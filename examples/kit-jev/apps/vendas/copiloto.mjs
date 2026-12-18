@@ -163,3 +163,66 @@ export function normalizarHistorico(h) {
     fala: String((x && x.fala) || '').replace(/\s+/g, ' ').trim().slice(0, LIMITES.fala),
   })).filter((x) => x.fala);
 }
+
+// Deterministic sales policy. ALR still evaluates every turn; this layer corrects
+// the interpretation of objections, buying signals and next steps.
+const vfold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const vhas = (t, ws) => ws.some((w) => t.includes(w));
+function vdist(keys, chosen, p = 0.86) {
+  const rest = Number(((1 - p) / Math.max(1, keys.length - 1)).toFixed(3));
+  const out = {};
+  for (const k of keys) out[k] = k === chosen ? p : rest;
+  return out;
+}
+export function decidirLocal(historico, fala, parcial = false) {
+  const top = vfold(fala);
+  const all = vfold([...historico.map((h) => h.fala), fala].join(' '));
+  const price = vhas(top, ['caro', 'carissimo', 'muito alto', 'nao cabe', 'sem verba', 'sem orcamento', 'apertado', 'desconto', 'mais barato', 'expensive', 'too much', 'cannot afford', 'can\'t afford', 'over budget', 'cheaper', 'discount', 'price is high']);
+  const timing = vhas(top, ['agora nao', 'mais pra frente', 'mais para frente', 'depois', 'sem tempo', 'correria', 'ocupado', 'sobrecarregad', 'crise', 'nao e prioridade', 'vou pensar', 'not now', 'later', 'no time', 'busy', 'overload', 'not a priority', 'think about it']);
+  const trust = vhas(top, ['nao acredito', 'funciona mesmo', 'duvida', 'medo', 'nao confio', 'confiar', 'promessa', 'numeros', 'ja tentei', 'nao deu certo', 'does it really work', 'not sure it works', 'distrust', 'burned before', 'scam']);
+  const partner = vhas(top, ['socio', 'esposa', 'marido', 'chefe', 'diretoria', 'gerente', 'preciso aprovar', 'consultar', 'outra pessoa decide', 'partner', 'boss', 'director', 'approve', 'check with']);
+  const competitor = vhas(top, ['ja uso', 'usamos', 'ja tenho', 'concorrente', 'outro sistema', 'ferramenta parecida', 'already use', 'we use', 'competitor', 'another system', 'similar tool']);
+  const value = vhas(top, ['nao entendi', 'pra que serve', 'nao preciso', 'nao faz sentido', 'nao vejo valor', 'do not understand', 'don\'t understand', 'do not need', 'why do i need', 'no value']);
+  let obj = 'nenhuma';
+  if (price) obj = 'preco';
+  else if (timing) obj = 'momento_ruim';
+  else if (trust) obj = 'confianca_no_resultado';
+  else if (partner) obj = 'precisa_consultar_socio';
+  else if (competitor) obj = 'ja_usa_concorrente';
+  else if (value) obj = 'nao_entendeu_valor';
+  const buy = vhas(top, ['pode mandar o contrato', 'manda o contrato', 'quero comecar', 'quero fechar', 'fechado', 'aceito', 'vamos comecar', 'pode comecar', 'agendar', 'manda o link', 'como faco para comecar', 'quero o piloto', 'send the contract', 'let us start', 'let\'s start', 'i accept', 'iam in', 'i\'m in', 'sign me up', 'start the pilot', 'book it', 'go ahead']);
+  const greeting = vhas(top, ['ola', 'oi', 'bom dia', 'boa tarde', 'boa noite', 'hello', 'hi ', 'good morning', 'good afternoon']);
+  const hasQuestion = top.includes('?') || vhas(top, ['como', 'quanto', 'qual', 'quando', 'onde', 'por que', 'pode', 'how', 'what', 'when', 'where', 'why', 'can you']);
+  const positive = vhas(top, ['gostei', 'interessante', 'legal', 'otimo', 'perfeito', 'faz sentido', 'quero', 'great', 'nice', 'interesting', 'sounds good', 'perfect', 'i want']);
+  const angry = vhas(top, ['absurdo', 'ridiculo', 'pessimo', 'horrivel', 'nao aguento', 'ridiculous', 'terrible', 'awful', 'angry']);
+  const sinal = buy ? 0.92 : (obj === 'preco' ? 0.18 : obj === 'momento_ruim' ? 0.1 : greeting ? 0.15 : positive ? 0.65 : hasQuestion ? 0.35 : 0.25);
+  const sentLevel = angry ? 0 : obj === 'preco' ? 1 : obj !== 'nenhuma' ? 2 : buy ? 4 : positive ? 3 : 2;
+  let stage = 'descoberta';
+  if (buy) stage = 'fechamento';
+  else if (obj !== 'nenhuma' || vhas(all, ['preco', 'plano', 'valor', 'contrato', 'piloto', 'garantia', 'desconto', 'price', 'plan', 'contract', 'pilot', 'guarantee'])) stage = 'negociacao';
+  else if (vhas(all, ['atendix', 'sistema', 'funciona', 'recurso', 'audio', 'agendamento', 'feature', 'automation', 'whatsapp'])) stage = 'apresentacao';
+  else if (greeting && !hasQuestion) stage = 'abertura';
+  const cards = Object.keys(CARDS);
+  let card = 'pergunta_aberta';
+  if (buy) card = 'fechamento_direto';
+  else if (obj === 'preco') card = vhas(top, ['parcel', 'mensalidade', 'fluxo de caixa', 'cash flow', 'installment']) ? 'parcelamento' : 'roi_30_dias';
+  else if (obj === 'momento_ruim') card = 'urgencia_real';
+  else if (obj === 'confianca_no_resultado') card = 'piloto_14_dias';
+  else if (obj === 'precisa_consultar_socio') card = 'quem_mais_decide';
+  else if (obj === 'ja_usa_concorrente') card = 'tabela_concorrente';
+  else if (obj === 'nao_entendeu_valor') card = 'resumir_valor';
+  else if (positive && hasQuestion) card = 'case_parecido';
+  else if (greeting && !hasQuestion) card = 'validar_e_ouvir';
+  const risk = buy ? 0.08 : obj === 'preco' && timing ? 0.82 : obj !== 'nenhuma' ? 0.62 : 0.3;
+  const close = buy ? 0.9 : obj === 'preco' ? 0.22 : obj !== 'nenhuma' ? 0.35 : positive ? 0.58 : 0.4;
+  if (parcial && !top.trim()) { /* keep neutral while the utterance is incomplete */ }
+  return interpretar({
+    objecao: { choice: obj, confidence: 0.86, probabilities: vdist(Object.keys(OBJECOES), obj) },
+    sinal_compra: { type: 'noul', noul: sinal },
+    sentimento: { type: 'score', score: sentLevel, probabilities: vdist(['0', '1', '2', '3', '4'], String(sentLevel)) },
+    estagio: { choice: stage, probabilities: vdist(ORDEM_ESTAGIOS, stage) },
+    proximo_passo: { choice: card, confidence: 0.86, probabilities: vdist(cards, card) },
+    risco_perder: { type: 'noul', noul: risk },
+    chance_fechar: { type: 'noul', noul: close },
+  });
+}

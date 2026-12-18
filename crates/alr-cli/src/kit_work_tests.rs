@@ -215,6 +215,57 @@ fn compact_jev(value: &mut Value) {
     }
 }
 
+fn display_value(value: String) -> String {
+    match value.as_str() {
+        "frear_suave" => "Brake gently".to_string(),
+        "frear_forte" => "Brake hard".to_string(),
+        "manter" => "Maintain speed".to_string(),
+        "acelerar" => "Accelerate".to_string(),
+        "mudar_para_esquerda" => "Change to left lane".to_string(),
+        "mudar_para_direita" => "Change to right lane".to_string(),
+        "pista_livre" => "clear road".to_string(),
+        "carro_lento_a_frente" => "slow car ahead".to_string(),
+        "semaforo_vermelho" => "red light".to_string(),
+        "semaforo_amarelo" => "yellow light".to_string(),
+        "pedestre" => "pedestrian".to_string(),
+        "obstaculo" => "obstacle in lane".to_string(),
+        "limite_de_velocidade" => "speed limit".to_string(),
+        "seguir_reto" => "Go straight".to_string(),
+        "virar_direita" => "Turn right".to_string(),
+        "virar_esquerda" => "Turn left".to_string(),
+        "escrever" => "Write".to_string(),
+        "responder" => "Respond".to_string(),
+        "anotar" => "Take note".to_string(),
+        "explicar_termo" => "Explain term".to_string(),
+        "contornar" => "Handle objection".to_string(),
+        "pergunta_para_voce" => "Question for you".to_string(),
+        "objecao" => "Objection".to_string(),
+        "decisao" => "Decision".to_string(),
+        "tarefa_ou_prazo" => "Task or deadline".to_string(),
+        "publicada" => "Published".to_string(),
+        "aviso" => "Published with warning".to_string(),
+        "ocultada" => "Hidden".to_string(),
+        "silenciada" => "Author muted".to_string(),
+        "bloquear" => "Blocked".to_string(),
+        "revisar" => "Under review".to_string(),
+        "permitir" => "Allow".to_string(),
+        "golpe" => "Scam".to_string(),
+        "suspeito" => "Suspicious".to_string(),
+        "seguro" => "Looks safe".to_string(),
+        "neutro" => "Neutral".to_string(),
+        "positivo" => "Positive".to_string(),
+        "negativo" => "Negative".to_string(),
+        "loja" => "Shop".to_string(),
+        "provar" => "Try".to_string(),
+        "guiar" => "Guide".to_string(),
+        "rotas" => "Routes".to_string(),
+        "sentimento" => "Sentiment".to_string(),
+        "odontologia" => "Dental".to_string(),
+        "mercado" => "Market".to_string(),
+        _ => value,
+    }
+}
+
 fn hl(label: &str, value: impl Into<String>) -> Value {
     json!({ "label": label, "value": value.into() })
 }
@@ -444,9 +495,9 @@ async fn test_carro(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value>
         |response| is_ok(response) && has_text(response, "/acao"),
         |response| {
             vec![
-                hl("Action", text_at(response, "/acao")),
+                hl("Action", display_value(text_at(response, "/acao"))),
                 hl("Action confidence", pct_at(response, "/confianca")),
-                hl("Reason", text_at(response, "/motivo")),
+                hl("Reason", display_value(text_at(response, "/motivo"))),
                 hl(
                     "Danger score",
                     format!("{} / 3", fixed_at(response, "/perigo/score", 2)),
@@ -491,7 +542,10 @@ async fn test_cidade(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
                 hl("Event", text_at(response, "/evento/titulo")),
             ];
             if response.pointer("/classificacao/lugar").is_some() {
-                highlights.push(hl("Place", text_at(response, "/classificacao/lugar")));
+                highlights.push(hl(
+                    "Place",
+                    display_value(text_at(response, "/classificacao/lugar")),
+                ));
                 highlights.push(hl(
                     "Mood score",
                     fixed_at(response, "/classificacao/animo", 2),
@@ -531,7 +585,7 @@ async fn test_chat(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
 
     let message = json!({
         "sid": sid.clone(),
-        "texto": "Que aula boa, adorei a explicação!",
+        "texto": "What a great class, I loved the explanation!",
         "nonce": format!("alr-verify-{now}")
     });
     let (send_step, _) = request_step(
@@ -548,7 +602,10 @@ async fn test_chat(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
         |response| is_ok(response) && has_text(response, "/msg/status"),
         |response| {
             vec![
-                hl("Moderation status", text_at(response, "/msg/status")),
+                hl(
+                    "Moderation status",
+                    display_value(text_at(response, "/msg/status")),
+                ),
                 hl("Reason", text_at(response, "/msg/motivo")),
                 hl("Category", text_at(response, "/msg/cat")),
                 hl("Action", text_at(response, "/msg/acao")),
@@ -564,7 +621,7 @@ async fn test_cluely(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
     let sid = format!("alrverify{:013}", now % 10_000_000_000_000);
     let body = json!({
         "sid": sid,
-        "fala": "Quanto custa o plano anual de vocês?",
+        "fala": "How much does the annual plan cost?",
         "contexto": { "id": "vendas" },
         "auto": false
     });
@@ -624,21 +681,30 @@ async fn test_cluely(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
             if let Some(data) = &jev_event {
                 highlights.push(hl(
                     "Detected action",
-                    data.pointer("/d/acao")
-                        .and_then(Value::as_str)
-                        .unwrap_or("nada"),
+                    display_value(
+                        data.pointer("/d/acao")
+                            .and_then(Value::as_str)
+                            .unwrap_or("nada")
+                            .to_string(),
+                    ),
                 ));
                 highlights.push(hl(
                     "Help type",
-                    data.pointer("/d/tipo")
-                        .and_then(Value::as_str)
-                        .unwrap_or("none"),
+                    display_value(
+                        data.pointer("/d/tipo")
+                            .and_then(Value::as_str)
+                            .unwrap_or("none")
+                            .to_string(),
+                    ),
                 ));
                 highlights.push(hl(
                     "Moment",
-                    data.pointer("/d/momento")
-                        .and_then(Value::as_str)
-                        .unwrap_or("—"),
+                    display_value(
+                        data.pointer("/d/momento")
+                            .and_then(Value::as_str)
+                            .unwrap_or("—")
+                            .to_string(),
+                    ),
                 ));
                 highlights.push(hl("Heard", truncate_chars(&text_at(data, "/texto"), 90)));
                 highlights.push(hl("Help confidence", pct_at(data, "/d/ajuda_p")));
@@ -671,7 +737,7 @@ async fn test_cluely(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
 
 async fn test_estudio(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> {
     let body = json!({
-        "texto": "Minha clínica é uma clínica odontológica em Porto Alegre, com 4 dentistas e agendamento pelo WhatsApp.",
+        "texto": "My clinic is a dental clinic in Porto Alegre, with 4 dentists and WhatsApp booking.",
         "rota": false
     });
     let request = Some(body.clone());
@@ -743,7 +809,7 @@ async fn test_estudio(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Valu
                     ("Main channel", "/answers/canal/choice"),
                 ] {
                     if let Some(value) = entender.pointer(pointer).and_then(Value::as_str) {
-                        highlights.push(hl(label, value));
+                        highlights.push(hl(label, display_value(value.to_string())));
                     }
                 }
             }
@@ -775,13 +841,13 @@ async fn test_planilha(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Val
         "importada": {
             "nome": "ALR verification",
             "contexto": "Small demo spreadsheet used by the Playground work test.",
-            "colunas": ["Comentário"],
+            "colunas": ["Comment"],
             "linhas": [
-                ["Adorei o atendimento, cheguei rápido."],
-                ["O produto atrasou e ninguém respondeu."]
+                ["Loved the service, I arrived quickly."],
+                ["The product was late and nobody answered."]
             ]
         },
-        "titulo": "Sentimento"
+        "titulo": "Sentiment"
     });
     let request = Some(body.clone());
     let outcome = http_request(client, port, ip, "POST", "/api/coluna", Some(&body), 90).await;
@@ -853,10 +919,13 @@ async fn test_planilha(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Val
                     highlights.push(hl("Column type", label));
                 }
                 if let Some(model) = tipo_value.pointer("/spec/modelo").and_then(Value::as_str) {
-                    highlights.push(hl("Model selected", model));
+                    highlights.push(hl("Model selected", display_value(model.to_string())));
                 }
                 if let Some(model) = tipo_value.pointer("/interp/modelo").and_then(Value::as_str) {
-                    highlights.push(hl("Column type chosen by ALR", model));
+                    highlights.push(hl(
+                        "Column type chosen by ALR",
+                        display_value(model.to_string()),
+                    ));
                 }
             }
             if fim.is_some() {
@@ -925,7 +994,7 @@ async fn test_site(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
                     "Visitor profile",
                     format!(
                         "{} ({})",
-                        text_at(response, "/perfil/escolha"),
+                        display_value(text_at(response, "/perfil/escolha")),
                         pct_at(response, "/perfil/p")
                     ),
                 ),
@@ -933,12 +1002,18 @@ async fn test_site(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
                     "Interest",
                     format!(
                         "{} ({})",
-                        text_at(response, "/interesse/escolha"),
+                        display_value(text_at(response, "/interesse/escolha")),
                         pct_at(response, "/interesse/p")
                     ),
                 ),
-                hl("Next section", text_at(response, "/proxima/escolha")),
-                hl("Page action", text_at(response, "/acao/escolha")),
+                hl(
+                    "Next section",
+                    display_value(text_at(response, "/proxima/escolha")),
+                ),
+                hl(
+                    "Page action",
+                    display_value(text_at(response, "/acao/escolha")),
+                ),
                 hl("Exit probability", pct_at(response, "/prob_entrar")),
             ]
         },
@@ -981,7 +1056,7 @@ async fn test_suporte(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Valu
 
 async fn test_vendas(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> {
     let body = json!({
-        "fala": "Está caro demais, vou pensar e falo com você depois",
+        "fala": "It is too expensive, I will think about it and talk to you later",
         "historico": []
     });
     let (step, _) = request_step(
@@ -1033,7 +1108,10 @@ async fn test_escudo(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
                 hl("Attack type", text_at(response, "/tipo/label")),
                 hl("Severity", text_at(response, "/severidade/nivel")),
                 hl("Target", text_at(response, "/alvo/label")),
-                hl("WAF verdict", text_at(response, "/waf/veredito")),
+                hl(
+                    "WAF verdict",
+                    display_value(text_at(response, "/waf/veredito")),
+                ),
             ]
         },
     )
@@ -1092,7 +1170,7 @@ async fn test_golpe(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value>
         |response| is_ok(response) && has_text(response, "/veredito"),
         |response| {
             vec![
-                hl("Verdict", text_at(response, "/veredito")),
+                hl("Verdict", display_value(text_at(response, "/veredito"))),
                 hl("Scam probability", pct_at(response, "/prob_golpe")),
                 hl("Type", text_at(response, "/tipo/label")),
                 hl("Guidance", text_at(response, "/acao/titulo")),
@@ -1117,7 +1195,7 @@ async fn test_golpe(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value>
         |response| is_ok(response) && has_text(response, "/veredito"),
         |response| {
             vec![
-                hl("Verdict", text_at(response, "/veredito")),
+                hl("Verdict", display_value(text_at(response, "/veredito"))),
                 hl("Scam probability", pct_at(response, "/prob_golpe")),
                 hl("Type", text_at(response, "/tipo/label")),
                 hl("Guidance", text_at(response, "/acao/titulo")),
@@ -1173,7 +1251,10 @@ async fn test_escape(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value
             let mut highlights = vec![
                 hl("Action", action),
                 hl("Confidence", pct_at(response, "/turno/raiox/confianca")),
-                hl("Tone", text_at(response, "/turno/raiox/tom/escolha")),
+                hl(
+                    "Tone",
+                    display_value(text_at(response, "/turno/raiox/tom/escolha")),
+                ),
             ];
             let scene = text_at(response, "/turno/saida/0/texto");
             if scene != "—" {
@@ -1356,7 +1437,7 @@ async fn test_tron(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
     if let Some(tick) = tick {
         let mut tick = tick.clone();
         compact_jev(&mut tick);
-        highlights.push(hl("Jev move", text_at(&tick, "/jev/0/move")));
+        highlights.push(hl("Jev move", display_value(text_at(&tick, "/jev/0/move"))));
         if let Some(in_time) = tick.pointer("/jev/0/noTempo").and_then(Value::as_bool) {
             highlights.push(hl(
                 "Decided in time",
@@ -1432,7 +1513,7 @@ pub(crate) fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> 
             {
                 "id": "c1",
                 "autor": "Ana",
-                "texto": "Adorei o vídeo, quero comprar o curso completo!",
+                "texto": "Loved the video, I want to buy the full course!",
                 "likes": 12,
                 "respostas": 0,
                 "respondido_canal": false,
@@ -1442,7 +1523,7 @@ pub(crate) fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> 
             {
                 "id": "c2",
                 "autor": "Bruno",
-                "texto": "Vocês têm certificado? Quanto custa o plano anual?",
+                "texto": "Do you have a certificate? How much does the annual plan cost?",
                 "likes": 4,
                 "respostas": 0,
                 "respondido_canal": false,
@@ -1452,7 +1533,7 @@ pub(crate) fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> 
             {
                 "id": "c3",
                 "autor": "Carla",
-                "texto": "Não entendi nada da parte três, ficou confuso.",
+                "texto": "I did not understand anything in part three, it was confusing.",
                 "likes": 1,
                 "respostas": 0,
                 "respondido_canal": false,
@@ -1462,7 +1543,7 @@ pub(crate) fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> 
             {
                 "id": "c4",
                 "autor": "Canal",
-                "texto": "Obrigado pelo apoio!",
+                "texto": "Thank you for the support!",
                 "likes": 7,
                 "respostas": 0,
                 "respondido_canal": true,
@@ -1587,13 +1668,86 @@ async fn test_comentarios(client: &reqwest::Client, port: u16, ip: &str) -> Vec<
     }
 }
 
-fn unavailable_reason(id: &str) -> Option<&'static str> {
-    match id {
-        "qa" => Some(
-            "The QA agent drives a real Chromium browser through Playwright, which is not installed in the Playground server image. Use the App tab on a host with Playwright and Chromium, or run the gateway probe below to verify POST /v1/decide.",
-        ),
-        _ => None,
+fn unavailable_reason(_id: &str) -> Option<&'static str> {
+    None
+}
+
+async fn test_qa(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> {
+    let body = json!({ "http_fallback": true });
+    let request = Some(body.clone());
+    let outcome = http_request(client, port, ip, "POST", "/api/run", Some(&body), 30).await;
+    let start = match outcome {
+        Err(error) => {
+            return vec![make_step(StepData {
+                label: "Run the adversarial QA probe through ALR",
+                method: "POST",
+                path: "/api/run",
+                request,
+                status: None,
+                ok: false,
+                elapsed_ms: 0,
+                response: Value::Null,
+                highlights: Vec::new(),
+                error: Some(error),
+            })]
+        }
+        Ok(outcome) => outcome,
+    };
+    let start_json: Value = serde_json::from_str(&start.body).unwrap_or(Value::Null);
+    let mut report: Option<Value> = None;
+    for _ in 0..600 {
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        if let Ok(outcome) = http_request(client, port, ip, "GET", "/api/ultimo", None, 10).await {
+            if let Ok(parsed) = serde_json::from_str::<Value>(&outcome.body) {
+                if let Some(rel) = parsed.get("relatorio") {
+                    if !rel.is_null() {
+                        report = Some(rel.clone());
+                        break;
+                    }
+                }
+            }
+        }
     }
+    let found = report
+        .as_ref()
+        .and_then(|value| value.pointer("/placar/encontrados"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let total = report
+        .as_ref()
+        .and_then(|value| value.pointer("/placar/total"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let ok = (200..300).contains(&start.status) && report.is_some() && found >= 1;
+    let mut highlights = Vec::new();
+    if let Some(rel) = &report {
+        highlights.push(hl("Bugs confirmed", format!("{found}/{total}")));
+        highlights.push(hl("Steps", text_at(rel, "/placar/passos")));
+        highlights.push(hl("ALR calls", text_at(rel, "/jev_calls")));
+        highlights.push(hl(
+            "Duration",
+            format!("{} ms", text_at(rel, "/duracao_ms")),
+        ));
+    }
+    let error = if ok {
+        None
+    } else if report.is_none() {
+        Some("QA run did not produce a report".to_string())
+    } else {
+        Some("QA run finished without a confirmed bug".to_string())
+    };
+    vec![make_step(StepData {
+        label: "Run the adversarial QA probe through ALR",
+        method: "POST",
+        path: "/api/run",
+        request,
+        status: Some(start.status),
+        ok,
+        elapsed_ms: start.elapsed_ms,
+        response: json!({ "start": start_json, "relatorio": report }),
+        highlights,
+        error,
+    })]
 }
 
 #[derive(Default)]
@@ -1738,6 +1892,7 @@ async fn run_work_test_inner(runtime: &KitWorkRuntime, app: &crate::kit_jev::Kit
         "form" => test_form(client, port, &ip).await,
         "golpe" => test_golpe(client, port, &ip).await,
         "planilha" => test_planilha(client, port, &ip).await,
+        "qa" => test_qa(client, port, &ip).await,
         "site" => test_site(client, port, &ip).await,
         "suporte" => test_suporte(client, port, &ip).await,
         "tron" => test_tron(client, port, &ip).await,

@@ -59,15 +59,15 @@ setInterval(() => {
 }, 600e3).unref();
 
 const PRESETS = [
-  { rotulo: '💸 Cobrado 2× + Procon', canal: 'whatsapp', texto: 'fui cobrado duas vezes, quero meu dinheiro de volta hoje ou vou no Procon' },
-  { rotulo: '🔒 Paguei e não tenho acesso', canal: 'whatsapp', texto: 'Paguei ontem e até agora não recebi o acesso. Minha aula ao vivo é hoje às 19h!' },
-  { rotulo: '👋 Quero cancelar', canal: 'email', assunto: 'Cancelamento', texto: 'Oi, queria cancelar minha assinatura. Estou sem tempo pra estudar neste semestre.' },
-  { rotulo: '🎓 Certificado', canal: 'email', assunto: 'Certificado', texto: 'Terminei o curso ontem. Como eu emito o certificado? Quero colocar no LinkedIn.' },
-  { rotulo: '🚀 Upgrade', canal: 'instagram', texto: 'Tô amando o curso! Como faço pra passar pro plano anual com as aulas ao vivo?' },
-  { rotulo: '🇺🇸 Em inglês', canal: 'email', assunto: 'Double charge', texto: 'Hi, I was charged twice for the annual plan. Please refund the extra charge as soon as possible.' },
+  { rotulo: '💸 Charged twice + Procon', canal: 'whatsapp', texto: 'I was charged twice, I want my money back today or I will go to Procon' },
+  { rotulo: '🔒 Paid but no access', canal: 'whatsapp', texto: 'I paid yesterday and still have no access. My live class is today at 7 p.m.!' },
+  { rotulo: '👋 I want to cancel', canal: 'email', assunto: 'Cancellation', texto: 'Hi, I would like to cancel my subscription. I have no time to study this semester.' },
+  { rotulo: '🎓 Certificate', canal: 'email', assunto: 'Certificate', texto: 'I finished the course yesterday. How do I issue the certificate? I want to add it to LinkedIn.' },
+  { rotulo: '🚀 Upgrade', canal: 'instagram', texto: 'I am loving the course! How do I switch to the annual plan with live classes?' },
+  { rotulo: '🇺🇸 In English', canal: 'email', assunto: 'Double charge', texto: 'Hi, I was charged twice for the annual plan. Please refund the extra charge as soon as possible.' },
 ];
-const PLANOS = ['Formação IA Pro · anual (R$ 1.497)', 'Formação IA Pro · mensal (R$ 147)', 'Comunidade Sinapse · mensal (R$ 67)', 'Curso Automação com n8n (R$ 397)', 'Sem compra (lead)'];
-const CLIENTE_HA = ['3 dias', '2 meses', '1 ano', '—'];
+const PLANOS = ['AI Pro Program · annual (R$ 1,497)', 'AI Pro Program · monthly (R$ 147)', 'Sinapse Community · monthly (R$ 67)', 'n8n Automation Course (R$ 397)', 'No purchase (lead)'];
+const CLIENTE_HA = ['3 days', '2 months', '1 year', '—'];
 
 const CONFIG = {
   departamentos: Object.fromEntries(Object.entries(DEPARTAMENTOS).map(([k, d]) => [k, { label: d.label, curto: d.curto, icone: d.icone, cor: d.cor }])),
@@ -90,12 +90,12 @@ app.post('/api/triar', async ({ body, jev, ip }) => {
   let t, seed = false;
   if (body && body.id != null) {
     const s = SEED_BY_ID.get(String(body.id));
-    if (!s) throw new HttpError(404, 'Ticket não encontrado.');
+    if (!s) throw new HttpError(404, 'Ticket not found.');
     t = s; seed = true;
   } else {
     t = normalizarTicket(body && body.ticket);
-    if (t.texto.length < LIMITES.textoMin) throw new HttpError(400, 'Escreva a mensagem do ticket (pelo menos algumas letras).');
-    if (t.texto.length > LIMITES.texto) throw new HttpError(400, `Mensagem longa demais (máximo ${LIMITES.texto.toLocaleString('pt-BR')} caracteres).`);
+    if (t.texto.length < LIMITES.textoMin) throw new HttpError(400, 'Write the ticket message (at least a few letters).');
+    if (t.texto.length > LIMITES.texto) throw new HttpError(400, `Message is too long (maximum ${LIMITES.texto.toLocaleString('en-US')} characters).`);
   }
   const cache = seed ? !seedAoVivo(ip) : false;
   const r = await jev({ state: buildState(t), questions: QUESTIONS, cache });
@@ -115,7 +115,7 @@ app.post('/api/triar', async ({ body, jev, ip }) => {
 // Backlog: vários tickets semente numa rodada — grupos de 12 tickets × 3 perguntas = 36 perguntas por chamada, chamadas em paralelo.
 app.post('/api/triar-lote', async ({ body, jev, ip }) => {
   const ids = [...new Set((Array.isArray(body && body.ids) ? body.ids : []).map(String))].filter((id) => SEED_BY_ID.has(id)).slice(0, LOTE.max);
-  if (!ids.length) throw new HttpError(400, 'Não há tickets na fila para triar em lote. Clique em Reiniciar.');
+  if (!ids.length) throw new HttpError(400, 'There are no tickets in the queue to triage in a batch. Click Restart.');
   const grupos = chunk(ids.map((id) => SEED_BY_ID.get(id)), LOTE.porChamada);
   const cache = !loteAoVivo(ip);
   const t0 = performance.now();

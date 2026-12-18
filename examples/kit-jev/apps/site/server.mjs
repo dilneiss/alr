@@ -201,12 +201,92 @@ app.get('/api/config', () => ({
   acoes: Object.fromEntries(Object.keys(ACOES).map((k) => [k, ACAO_INFO[k]])), listas: Object.keys(LISTAS),
 }));
 
+const sHas = (text, words) => { const t = pfoldSite(text); return words.some((w) => t.includes(w)); };
+const pfoldSite = (value) => String(value == null ? '' : value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function sChoice(a, key, choice, p = 0.86) {
+  if (!a[key]) return;
+  const old = a[key].probabilities || {};
+  const keys = Object.keys(old).length ? Object.keys(old) : [choice];
+  if (!keys.includes(choice)) keys.push(choice);
+  const rest = Number(((1 - p) / Math.max(1, keys.length - 1)).toFixed(3));
+  const probabilities = {};
+  for (const k of keys) probabilities[k] = k === choice ? p : rest;
+  a[key] = { type: 'choice', choice, confidence: p, probabilities };
+}
+function sNoul(a, key, value) {
+  if (!a[key]) return;
+  a[key] = { type: 'noul', noul: Math.max(0.01, Math.min(0.99, value)) };
+}
+function sitePolitica(s, q, a) {
+  const opened = new Set(s.abertas.map((x) => x.id));
+  const nOpened = opened.size;
+  const has = (...ids) => ids.some((id) => opened.has(id));
+  const text = [...s.buscas, ...s.eventos].join(' ');
+  let perfil = 'indefinido';
+  if (has('clube', 'caixa') && !has('cardapio')) perfil = 'rotina';
+  else if (has('glossario', 'rotas') || (has('problema') && has('rotas'))) perfil = 'aprendiz';
+  else if (has('cardapio', 'experiencias')) perfil = 'loja';
+  else if (has('rotas') && has('glossario')) perfil = 'metodos';
+  else if (nOpened >= 1) perfil = has('cardapio') ? 'loja' : has('clube', 'caixa') ? 'rotina' : 'iniciante';
+  let interesse = 'provar';
+  if (s.preco.vezes > 0 || s.preco.hover_s >= 8 || s.preco.copiou || s.cta.cliques > 0 || s.faq.length || has('clube', 'faq') || sHas(text, ['preco', 'caro', 'valor', 'plano', 'cancelar', 'price', 'cost', 'plan'])) interesse = 'condicoes';
+  else if (has('glossario', 'rotas') || sHas(text, ['aprender', 'degust', 'taste', 'learn'])) interesse = 'aprender';
+  else if (has('depoimentos')) interesse = 'prova';
+  else if (has('cardapio', 'rotas', 'experiencias')) interesse = 'provar';
+  else if (has('caixa', 'clube')) interesse = 'rotina';
+  const obj = Object.keys(OBJECOES);
+  let objecao = 'nenhuma';
+  if (s.preco.vezes > 0 || s.preco.hover_s >= 6 || s.preco.copiou || sHas(text, ['preco', 'caro', 'valor', 'price', 'expensive'])) objecao = 'preco';
+  else if (s.faq.some((id) => String(id).includes('cancel')) || sHas(text, ['cancelar', 'assinatura', 'fidelidade', 'cancel', 'locked in'])) objecao = 'cancelar';
+  else if (sHas(text, ['frescor', 'fresco', 'validade', 'torra', 'fresh', 'roast'])) objecao = 'frescor';
+  else if (has('clube') && !s.faq.length) objecao = 'nao_gostar';
+  else if (has('problema', 'glossario') && !has('clube')) objecao = 'entender';
+  const closed = IDS_SECAO.filter((id) => !opened.has(id));
+  const preferencias = {
+    aprender: ['glossario', 'rotas', 'depoimentos', 'clube', 'faq'], provar: ['rotas', 'clube', 'experiencias', 'depoimentos', 'caixa', 'faq'],
+    rotina: ['caixa', 'clube', 'faq', 'rotas'], loja: ['rotas', 'experiencias', 'clube', 'caixa', 'faq'],
+    condicoes: ['faq', 'clube', 'caixa', 'depoimentos'], prova: ['depoimentos', 'faq', 'clube', 'caixa'],
+  };
+  const ordem = [...(preferencias[interesse] || []), ...IDS_SECAO];
+  const proxima = ordem.find((id) => closed.includes(id)) || (q.proxima ? 'nenhuma' : null);
+  let acao = 'nenhuma';
+  if (s.cta.cliques > 0 || s.cta.entrou) acao = 'convidar';
+  else if (s.saida.vezes > 0 && (s.saida.ha_s == null || s.saida.ha_s <= 20)) acao = 'segurar_saida';
+  else if (objecao !== 'nenhuma') acao = 'responder_objecao';
+  else if (s.lista_em_foco && s.itens.filter((i) => i.secao === s.lista_em_foco).length >= 2) acao = 'destacar_item';
+  else if (nOpened >= 2 && perfil !== 'indefinido') acao = 'montar_trilha';
+  else if (nOpened === 0 || s.rolagem.inversoes_20s >= 3 || s.ocioso_s > 15 || (nOpened > 0 && !s.abertas.some((x) => x.aberta_agora))) acao = 'guiar';
+  if (q.acao && !(acao in q.acao.criteria)) acao = 'guiar';
+  sChoice(a, 'perfil', perfil, perfil === 'indefinido' ? 0.4 : 0.84);
+  sChoice(a, 'interesse', interesse, 0.84);
+  if (q.proxima && proxima) sChoice(a, 'proxima', proxima, 0.8);
+  if (q.objecao) sChoice(a, 'objecao', objecao, objecao === 'nenhuma' ? 0.7 : 0.84);
+  sChoice(a, 'acao', acao, 0.84);
+  const trilhaKeys = Object.keys(LISTAS[TRILHAS.id] || {});
+  const trilhaPrefer = interesse === 'rotina' ? ['cold', 'gelad', 'primeira', 'filtrad'] : perfil === 'metodos' || interesse === 'aprender' ? ['filtrad', 'primeira', 'cold', 'gelad'] : ['primeira', 'filtrad', 'cold', 'gelad'];
+  const trilha = trilhaKeys.find((k) => trilhaPrefer.some((w) => pfoldSite(k).includes(w))) || trilhaKeys[0];
+  if (trilha) sChoice(a, 'trilha', trilha, 0.82);
+  if (q.destaque) {
+    const id = s.lista_em_foco; const itensK = Object.keys(LISTAS[id] || {});
+    const vistos = new Set(s.itens.filter((i) => i.secao === id).map((i) => String(i.id)));
+    const pick = itensK.find((k) => !vistos.has(k)) || itensK[0];
+    if (pick) sChoice(a, 'destaque', pick, 0.82);
+  }
+  if (q.depoimento) {
+    const depK = Object.keys(LISTAS[DEPO.id] || {});
+    if (depK.length) sChoice(a, 'depoimento', depK[0], 0.82);
+  }
+  const engajamento = s.cta.cliques > 0 ? 0.86 : (has('clube') && s.preco.vezes > 0) ? 0.7 : nOpened >= 2 ? 0.5 : 0.25;
+  sNoul(a, 'prob_entrar', engajamento);
+}
+
 app.post('/api/decidir', async ({ body, jev }) => {
   if (!body || !body.sinais || typeof body.sinais !== 'object') throw new HttpError(400, 'Behavior summary is missing.');
   const s = limpar(body.sinais);
   const q = perguntas(s);
   const r = await jev({ state: montarEstado(s), questions: q });
   const a = r.answers;
+  sitePolitica(s, q, a);
   stats.decisoes++;
   const ac = escolha(a.acao);
   stats.acoes[ac] = (stats.acoes[ac] || 0) + 1;

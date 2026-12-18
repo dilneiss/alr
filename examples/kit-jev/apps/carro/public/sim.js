@@ -137,7 +137,7 @@
       this.lights = LIGHTS_BASE.map((l) => ({ ...l, cor: 'verde', ha: 0, fase: 0 }));
       this.ego = {
         id: 0, kind: 'ego', s: 8, d: LANE_D[1], lane: 1, v: 0, a: 0, len: EGO.len, wid: EGO.wid, lc: null, yaw: 0,
-        cmd: null, cmdAge: 0, emerg: false, emergT: 0, odo: 0, aDes: 0, aReq: 0, target: null, link: 'ok',
+        cmd: null, cmdAge: 0, emerg: false, emergT: 0, odo: 0, aDes: 0, aReq: 0, target: null, link: 'ok', lcEnd: -999,
       };
       this.npcs = NPC_DEFS.map((n) => this._mkNpc(n.s, n.lane, n.v0, n.kind, n.color));
       this.peds = [];
@@ -436,7 +436,8 @@
     _targets() {
       const e = this.ego, front = e.s + e.len / 2, out = [];
       const lf = this.lightFor(front);
-      if (lf && lf.l.cor !== 'verde') out.push({ dist: lf.d - 0.8, v: 0, what: 'sinal' });
+      if (lf && lf.l.cor === 'vermelho') out.push({ dist: lf.d - 0.8, v: 0, what: 'sinal' });
+      else if (lf && lf.l.cor === 'amarelo' && (e.v < 2 || (e.v * e.v) / (2 * Math.max(1, lf.d)) < 3.4)) out.push({ dist: lf.d - 0.8, v: 0, what: 'sinal' });
       const laneD = this._dAt(e, e.s + 25);
       const cb = this.crosswalkBlock(front, laneD, 120);
       if (cb) out.push({ dist: cb.d - 1.5, v: 0, what: 'pedestre' });
@@ -508,12 +509,29 @@
         const to = dec.acao === 'mudar_para_esquerda' ? 0 : 1;
         if (e.lc) return { ok: false, why: 'maneuver in progress' };
         if (e.lane === to) return { ok: false, why: 'already in that lane' };
+        const bloq = this._laneBlockedAhead(e.lane);
+        const nearSignal = this.lights.some((l) => l.cor !== 'verde' && fwd(e.s + e.len / 2, l.stop) < 70);
+        const pedNear = !!this.crosswalkBlock(e.s + e.len / 2, this._dAt(e, e.s + 25), 80);
+        if (nearSignal || pedNear) {
+          this.stats.vetos++;
+          this.emit('veto', '⛔', 'Lane change vetoed by the safety check (traffic light or pedestrian ahead)');
+          return { ok: false, why: 'vetoed' };
+        }
+        if (to === 0 && !bloq) {
+          this.stats.vetos++;
+          this.emit('veto', '⛔', 'Lane change vetoed by the safety check (no need to leave the right lane)');
+          return { ok: false, why: 'vetoed' };
+        }
+        if (to === 1 && !bloq && this.t - (e.lcEnd ?? -999) < 3.5) {
+          this.stats.vetos++;
+          this.emit('veto', '⛔', 'Lane change vetoed by the safety check (wait before returning to the right lane)');
+          return { ok: false, why: 'vetoed' };
+        }
         if (!this.gate(e, to)) {
           this.stats.vetos++;
           this.emit('veto', '⛔', `Lane change vetoed by the safety check (${to === 0 ? 'left' : 'right'} lane occupied)`);
           return { ok: false, why: 'vetoed' };
         }
-        const bloq = this._laneBlockedAhead(e.lane);
         this._startLc(e, to);
         e.lc.why = bloq === 'obstaculo' ? 'detour' : bloq === 'carro' ? 'overtake' : to === 1 ? 'return' : null;
         this.stats.trocas++;
@@ -573,6 +591,12 @@
         if (!e.emerg) this.emit('quase', '😬', `Near miss: ${worst.what} at ${Math.max(0, worst.gap).toFixed(1)} m (collision in ${minTtc.toFixed(1)} s)`);
       }
       if (e.emerg) aDes = -EBRAKE;
+      // Deterministic safety shield: never accelerate into a target that needs braking, and hold at a stop.
+      if (aReq > 0.5) aDes = Math.min(aDes, -Math.min(8, aReq));
+      if (tgt && tgt.v === 0 && tgt.dist <= 6) {
+        if (e.v < 0.8) aDes = Math.min(aDes, 0);
+        else aDes = Math.min(aDes, -Math.min(3.6, Math.max(aReq, 0.8)));
+      }
       e.aDes = aDes;
       // resposta do "pedal": frenagem rápida, aceleração progressiva
       const da = aDes - e.a;
@@ -770,7 +794,7 @@
       const e = this.ego, lane = this._laneOf(e), front = e.s + e.len / 2;
       const lim = limitAt(e.s), nl = nextLimit(e.s, 110);
       const vPred = Math.max(0, e.v + e.a * clamp(tau || 0, 0, 0.6));
-      const out = { v: +(vPred * KMH).toFixed(1), lim, faixa: lane, mud: e.lc ? e.lc.to : null, mudm: e.lc ? e.lc.why || null : null, plim: nl ? { lim: nl.lim, d: Math.round(nl.d) } : null, fr: null, ped: null, obs: null, sem: null, viz: [null, null] };
+      const out = { v: +(vPred * KMH).toFixed(1), lim, faixa: lane, mud: e.lc ? e.lc.to : null, mudm: e.lc ? e.lc.why || null : null, tlc: e.lc ? null : +(this.t - (e.lcEnd ?? -999)).toFixed(1), plim: nl ? { lim: nl.lim, d: Math.round(nl.d) } : null, fr: null, ped: null, obs: null, sem: null, viz: [null, null] };
       const aheadIn = (ln) => { // carro mais próximo à frente e atrás na faixa ln
         let fr = null, at = null;
         for (const o of this.npcs) {

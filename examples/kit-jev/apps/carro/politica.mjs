@@ -71,6 +71,7 @@ export function sanitize(raw) {
     ? { d: num(raw.sem.d, 0, DMAX), cor: raw.sem.cor, ha: num(raw.sem.ha, 0, 999) ?? 0 } : null;
   const viz = Array.isArray(raw.viz) ? raw.viz : [];
   s.viz = [faixa === 0 ? null : vizinha(viz[0]), faixa === 1 ? null : vizinha(viz[1])];
+  s.tlc = num(raw.tlc, 0, 999) ?? 999;
   return s;
 }
 
@@ -116,7 +117,13 @@ export function buildState(s) {
     limite_kmh: r0(s.lim),
     situacao_velocidade: s.v <= 1 ? 'stopped' : s.v > s.lim + 3 ? 'above the limit' : s.v >= s.lim - 2.5 ? 'at the limit' : s.v >= s.lim - 10 ? 'slightly below the limit' : 'well below the limit',
   };
-  if (s.plim) st.proximo_limite = s.plim.lim < s.lim ? `${r0(s.plim.lim)} km/h zone starts in ${r0(s.plim.d)} m — arrive already within the limit` : `limit rises to ${r0(s.plim.lim)} km/h in ${r0(s.plim.d)} m`;
+  if (s.plim) {
+    st.proximo_limite = s.plim.lim < s.lim ? `${r0(s.plim.lim)} km/h zone starts in ${r0(s.plim.d)} m — arrive already within the limit` : `limit rises to ${r0(s.plim.lim)} km/h in ${r0(s.plim.d)} m`;
+    st.proximo_limite_kmh = r0(s.plim.lim);
+    st.proximo_limite_distancia_m = r0(s.plim.d);
+    st.proximo_limite_menor = s.plim.lim < s.lim;
+  }
+  st.tempo_desde_troca_s = r1(s.tlc);
   st.faixa_atual = s.faixa === 0 ? 'left' : 'right';
   if (s.mud != null) {
     const lado = s.mud === 0 ? 'left' : 'right';
@@ -138,6 +145,10 @@ export function buildState(s) {
   const esq = descVizinha(s.viz[0], s), dir = descVizinha(s.viz[1], s);
   st.faixa_esquerda = esq.txt;
   st.faixa_direita = dir.txt;
+  st.faixa_esquerda_entrar = !!esq.entrar;
+  st.faixa_esquerda_livre = !!esq.livre;
+  st.faixa_direita_entrar = !!dir.entrar;
+  st.faixa_direita_livre = !!dir.livre;
   return { state: st, esq, dir };
 }
 
@@ -148,10 +159,10 @@ export function buildState(s) {
 export function buildQuestions(s, lanes) {
   const crit = { ...ACOES };
   const bloqueada = (s.obs && s.obs.d < 70) || (s.fr && s.fr.d < 60 && lento(s.fr, s));
-  const sinalPerto = s.sem && s.sem.cor !== 'verde' && s.sem.d < 60;
-  // stopped/almost stopped only changes lane to get out from behind an obstacle or stopped car (not at a light, nor with a pedestrian)
+  const sinalPerto = s.sem && s.sem.cor !== 'verde' && s.sem.d < 70;
+  // Never change lanes to dodge a light or a pedestrian; stopped/almost stopped only changes lane to get out from behind an obstacle or stopped car.
   const devagarOk = s.v >= 8 || (!sinalPerto && !s.ped && ((s.obs && s.obs.d < 30) || (s.fr && s.fr.v <= 1 && s.fr.d < 25)));
-  const pode = (l) => s.mud == null && devagarOk && l.entrar && (l.livre || bloqueada);
+  const pode = (l) => s.mud == null && devagarOk && !sinalPerto && !s.ped && l.entrar && (l.livre || bloqueada);
   if (!pode(lanes.esq)) delete crit.mudar_para_esquerda;
   if (!pode(lanes.dir)) delete crit.mudar_para_direita;
   return {

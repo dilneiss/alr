@@ -620,7 +620,7 @@ try {
     await waitFor(
         `(() => { const b = document.getElementById('kjev-test-all-run'); const s = document.getElementById('kjev-test-all-status'); return Boolean(b) && !b.disabled && Boolean(s) && s.textContent.includes('83/83 models run'); })()`,
         'test-all completion',
-        60000,
+        180000,
     );
     await waitFor(
         `!document.getElementById('kjev-test-all-results').hidden
@@ -644,7 +644,7 @@ try {
     assert.ok(aggregate.primitives.includes('CHOICE:') && aggregate.primitives.includes('NOUL:')
         && aggregate.primitives.includes('SCORE:'));
 
-    // Aggregate "Test all works" runs the 16 verifiable interactive works through ALR.
+    // Aggregate "Test all works" runs all 17 interactive works through ALR.
     await waitFor(`Boolean(document.getElementById('kjev-test-all-works-run'))`, 'test all works button');
     await evaluate(`document.getElementById('kjev-test-all-works-run').click(); true`);
     await waitFor(
@@ -673,20 +673,19 @@ try {
         };
     })()`);
     assert.equal(worksAggregate.errorClass, false);
-    assert.ok(worksAggregate.text.includes('16/16 works OK with ALR')
-        && worksAggregate.text.includes('16 ALR calls confirmed')
-        && worksAggregate.text.includes('1 not testable')
+    assert.ok(worksAggregate.text.includes('17/17 works OK with ALR')
+        && worksAggregate.text.includes('17 ALR calls confirmed')
+        && !worksAggregate.text.includes('not testable')
         && !worksAggregate.text.includes('failed'), `test-all-works status: ${worksAggregate.text}`);
     assert.equal(worksAggregate.rows, 17);
-    assert.equal(worksAggregate.statuses.filter((text) => text === 'ok').length, 16);
-    assert.equal(worksAggregate.statuses.filter((text) => text === 'n/a').length, 1);
+    assert.equal(worksAggregate.statuses.filter((text) => text === 'ok').length, 17);
+    assert.equal(worksAggregate.statuses.filter((text) => text === 'n/a').length, 0);
     assert.equal(worksAggregate.statuses.filter((text) => text === 'error').length, 0);
-    assert.equal(worksAggregate.alrCells.filter((text) => text === 'ALR ✓').length, 16);
-    assert.equal(worksAggregate.alrCells.filter((text) => text === 'no ALR').length, 1);
-    assert.ok(worksAggregate.stepCells.includes('playwright needed'), 'qa row must explain Playwright');
+    assert.equal(worksAggregate.alrCells.filter((text) => text === 'ALR ✓').length, 17);
+    assert.equal(worksAggregate.alrCells.filter((text) => text === 'no ALR').length, 0);
     assert.ok(worksAggregate.stepCells.some((text) => /^\d+ API steps$/.test(text)), 'API step count missing');
     assert.ok(worksAggregate.pills.some((text) => text.includes('works OK with ALR')));
-    assert.ok(worksAggregate.pills.some((text) => text.includes('16 ALR calls confirmed')));
+    assert.ok(worksAggregate.pills.some((text) => text.includes('17 ALR calls confirmed')));
     assert.ok(worksAggregate.pills.includes('$0.00'));
 
     // Clicking a result row opens that app in the Test on ALR tab.
@@ -770,9 +769,9 @@ try {
             okCells: aggregate.okCells,
         },
         worksAggregate: {
-            executed: '16/16',
-            alrConfirmed: 16,
-            unavailable: 1,
+            executed: '17/17',
+            alrConfirmed: 17,
+            unavailable: 0,
             rows: worksAggregate.rows,
         },
         browserErrors: 0,

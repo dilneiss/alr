@@ -1,5 +1,5 @@
-// Loja Bugada — servidor do alvo (páginas + API) montado dentro do app QA em /alvo/.
-// Os bugs do lado do servidor (busca vazia → 500; pedidos sem idempotência) estão marcados com "BUG PLANTADO".
+// Buggy Store — target server (pages + API) mounted inside the QA app at /alvo/.
+// Server-side bugs (empty search → 500; orders without idempotency) are marked with "PLANTED BUG".
 import fs from 'node:fs';
 import path from 'node:path';
 import { HttpError } from '../../shared/server/kit.mjs';
@@ -12,19 +12,19 @@ export function montarLoja(app, dir) {
   let SHELL = shell();
   if (process.env.NODE_ENV !== 'production') fs.watch(path.join(ALVO, 'index.html'), () => { try { SHELL = shell(); } catch {} });
 
-  const TITULOS = { home: 'Ofertas da semana', produto: 'Produto', carrinho: 'Carrinho', checkout: 'Finalizar compra', busca: 'Busca', 404: 'Página não encontrada' };
+  const TITULOS = { home: 'Weekly deals', produto: 'Product', carrinho: 'Cart', checkout: 'Checkout', busca: 'Search', 404: 'Page not found' };
   const publicos = { nome: LOJA.nome, produtos: LOJA.produtos, cupons: LOJA.cupons, carrinho_inicial: LOJA.carrinho_inicial, cliente: LOJA.cliente };
 
   function pagina(res, nome, status = 200, extra = {}) {
     const dados = JSON.stringify({ ...publicos, ...extra }).replace(/</g, '\\u003c');
-    const titulo = extra.titulo || TITULOS[nome] || 'Loja Bugada';
+    const titulo = extra.titulo || TITULOS[nome] || 'Buggy Store';
     const html = SHELL.replace('__PAGINA__', nome).replace('__TITULO__', titulo.replace(/[<>&"]/g, '')).replace('__DADOS__', dados);
     res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
     res.end(html);
   }
   function arquivo(res, nome, tipo) {
     fs.readFile(path.join(ALVO, nome), (err, buf) => {
-      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Não encontrado'); }
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
       res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'no-cache' });
       res.end(buf);
     });
@@ -34,7 +34,7 @@ export function montarLoja(app, dir) {
     res.end(JSON.stringify(obj));
   }
 
-  // ---------- páginas ----------
+  // ---------- pages ----------
   app.get('/alvo', ({ res }) => { res.writeHead(301, { Location: '/alvo/' }); res.end(); });
   app.get('/alvo/', ({ res }) => pagina(res, 'home'));
   app.get('/alvo/carrinho', ({ res }) => pagina(res, 'carrinho'));
@@ -51,7 +51,7 @@ export function montarLoja(app, dir) {
   // ---------- API ----------
   app.get('/alvo/api/busca', ({ res, query }) => {
     const q = typeof query.q === 'string' ? query.q.slice(0, 300) : '';
-    // BUG PLANTADO (busca_500): o "termo" só existe quando há texto; busca vazia explode em toLowerCase() → HTTP 500.
+    // PLANTED BUG (busca_500): "termo" only exists when there is text; an empty search crashes in toLowerCase() → HTTP 500.
     const termo = q.trim() ? q.trim() : undefined;
     try {
       const t = termo.toLowerCase();
@@ -63,7 +63,7 @@ export function montarLoja(app, dir) {
     }
   }, { rate: 240 });
 
-  // pedidos por sessão do navegador (memória limitada)
+  // orders per browser session (bounded memory)
   const pedidos = new Map(); // sid -> [{ id, nome, email, total, hora, at }]
   let proximo = 1001;
   const hora = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -85,7 +85,7 @@ export function montarLoja(app, dir) {
     if (nome.length > 300) return json(res, 400, { ok: false, erro: 'Name is too long (maximum 300 characters).' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { ok: false, erro: 'Invalid email.' });
     if (!Array.isArray(body.itens) || !body.itens.length) return json(res, 400, { ok: false, erro: 'Your cart is empty.' });
-    // BUG PLANTADO (pedido_duplicado): sem chave de idempotência — dois envios iguais viram dois pedidos.
+    // PLANTED BUG (pedido_duplicado): no idempotency key — two identical submits become two orders.
     const pedido = { id: proximo++, nome: nome.slice(0, 120), email, total: Number(body.total) || 0, hora: hora(), at: Date.now() };
     if (!pedidos.has(sid) && pedidos.size >= 2000) pedidos.delete(pedidos.keys().next().value);
     const lista = pedidos.get(sid) || [];
@@ -95,7 +95,7 @@ export function montarLoja(app, dir) {
     return json(res, 201, { ok: true, pedido: publico, pedidos: lista.slice(-5).reverse().map(({ at: _a, email: _m, ...p }) => p) });
   }, { rate: 240 });
 
-  // qualquer outro endereço dentro da loja → página 404 de verdade
+  // any other address inside the store → a real 404 page
   app.get(/^\/alvo\/.+$/, ({ res, url }) => {
     if (url.pathname.startsWith('/alvo/api/')) throw new HttpError(404, 'API route not found', 'not_found');
     return pagina(res, '404', 404);

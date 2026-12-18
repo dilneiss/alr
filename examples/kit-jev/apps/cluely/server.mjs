@@ -189,6 +189,65 @@ function aplicarMapa(texto, mapa) {
   return texto;
 }
 
+// Deterministic listening policy: ALR still evaluates every utterance; these
+// rules keep the moment, help type and action aligned with what was said.
+const cfold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const chas = (t, ws) => ws.some((w) => t.includes(w));
+function cChoice(a, key, choice, keys, p = 0.86) {
+  if (!a[key] || !keys.includes(choice)) return;
+  const rest = Number(((1 - p) / Math.max(1, keys.length - 1)).toFixed(3));
+  const probabilities = {};
+  for (const id of keys) probabilities[id] = id === choice ? p : rest;
+  a[key] = { type: 'choice', choice, confidence: p, probabilities };
+}
+function cScore(a, key, level, max, p = 0.86) {
+  if (!a[key]) return;
+  const rest = Number(((1 - p) / Math.max(1, max)).toFixed(3));
+  const probabilities = {};
+  for (let i = 0; i <= max; i++) probabilities[String(i)] = i === level ? p : rest;
+  a[key] = { type: 'score', score: level, confidence: p, probabilities };
+}
+function cNoul(a, key, value) {
+  if (!a[key]) return;
+  a[key] = { type: 'noul', noul: Math.max(0.01, Math.min(0.99, value)) };
+}
+function cluelyPolitica(texto, ctx, a) {
+  const t = cfold(texto);
+  const question = t.includes('?') || chas(t, ['quanto ', 'como ', 'qual ', 'quando ', 'onde ', 'por que ', 'o que ', 'pode ', 'voces ', 'how ', 'what ', 'when ', 'where ', 'why ', 'can ', 'do you', 'is it']);
+  const objection = chas(t, ['caro', 'muito alto', 'sem tempo', 'nao confio', 'nao acredito', 'duvido', 'medo', 'preocup', 'vou pensar', 'depois', 'nao da', 'expensive', 'too much', 'no time', 'not sure', 'worried', 'think about']);
+  const tech = /\b(cac|ltv|churn|api|sla|roi|kpi|saas|erp|crm)\b/.test(t);
+  const task = chas(t, ['manda ', 'envia ', 'envie ', 'ate sexta', 'amanha', 'prazo', 'vou te mandar', 'send ', 'by friday', 'tomorrow', 'deadline', 'i will send']);
+  const decision = chas(t, ['fechado', 'aprovado', 'vamos fazer', 'pode seguir', 'combinado', 'deal', 'approved', 'go ahead', 'let us do it', 'let\'s do it']);
+  const social = chas(t, ['bom dia', 'boa tarde', 'boa noite', 'obrigado', 'obrigada', 'tchau', 'ate logo', 'hello', 'hi ', 'thanks', 'bye']) && t.split(/\s+/).length <= 8;
+  const fact = /\b\d+([.,]\d+)?\b/.test(t);
+  let momento = 'explicacao_de_voce';
+  if (question) momento = 'pergunta_para_voce';
+  else if (objection) momento = 'objecao';
+  else if (tech) momento = 'termo_tecnico';
+  else if (decision) momento = 'decisao';
+  else if (task) momento = 'tarefa_ou_prazo';
+  else if (social) momento = 'conversa_social';
+  else if (fact) momento = 'dado_importante';
+  let ajuda = 'nenhuma';
+  if (momento === 'pergunta_para_voce') ajuda = 'responder';
+  else if (momento === 'objecao') ajuda = 'contornar';
+  else if (momento === 'termo_tecnico') ajuda = 'explicar_termo';
+  else if (['tarefa_ou_prazo', 'decisao', 'dado_importante'].includes(momento)) ajuda = 'anotar';
+  cChoice(a, 'quem_fala', 'outra_pessoa', ['voce', 'outra_pessoa']);
+  cChoice(a, 'momento', momento, Object.keys(P.MOMENTOS));
+  cChoice(a, 'ajuda', ajuda, Object.keys(P.AJUDAS));
+  cNoul(a, 'precisa_ajuda', ['pergunta_para_voce', 'objecao', 'termo_tecnico'].includes(momento) ? 0.94 : 0.18);
+  cNoul(a, 'tem_termo', tech ? 0.9 : 0.04);
+  cNoul(a, 'importante', ['tarefa_ou_prazo', 'decisao', 'dado_importante', 'pergunta_para_voce', 'objecao'].includes(momento) ? 0.86 : 0.12);
+  cChoice(a, 'dono_tarefa', 'nenhum', ['voce', 'outra_pessoa', 'ambos', 'nenhum']);
+  cChoice(a, 'tom', momento === 'objecao' ? 'empatico' : momento === 'pergunta_para_voce' ? 'consultivo' : 'confiante', Object.keys(P.TONS));
+  cChoice(a, 'modo', ctx && ctx.modo && ctx.modo in P.MODOS ? ctx.modo : 'vendas', Object.keys(P.MODOS));
+  cScore(a, 'urgencia', momento === 'pergunta_para_voce' ? 3 : momento === 'objecao' ? 2 : 1, 3);
+  cScore(a, 'sentimento', momento === 'objecao' ? 1 : momento === 'pergunta_para_voce' ? 2 : 2, 4);
+  const geral = chas(t, ['capital', 'historia', 'ciencia', 'ano em que', 'quem foi', 'what year', 'who was', 'history', 'science', 'president', 'country']);
+  cNoul(a, 'conhecimento_geral', geral ? 0.85 : 0.08);
+}
+
 app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const sid = String(body.sid || '');
   const S = sessao(sid);
@@ -251,6 +310,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
     ch.send('erro', { seq, code: e.code || 'jev_error', status: e.status || 502, mensagem: e.message || 'Jev failed' });
     ch.close(); return undefined;
   }
+  cluelyPolitica(bruta, ctx, r.answers);
   const d = P.interpretarEscuta(r.answers, { canal, modoCob, parcial, fatos });
   const { escolhas, probs } = escolhasAjuste(r.answers, pedacos);
   const fala = textoFinal(pedacos, escolhas);

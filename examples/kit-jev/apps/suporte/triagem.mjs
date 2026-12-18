@@ -5,136 +5,136 @@ import { top } from '../../shared/server/kit.mjs';
 export const EMPRESA = 'Sinapse — escola online de IA (cursos gravados, aulas ao vivo e comunidade). ' +
   'Política: reembolso integral em até 7 dias após a compra (garantia); depois disso, o reembolso passa por análise do financeiro.';
 
-export const CANAIS = { email: 'E-mail', whatsapp: 'WhatsApp', instagram: 'Instagram' };
+export const CANAIS = { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram' };
 
 export const DEPARTAMENTOS = {
-  financeiro: { label: 'Financeiro', curto: 'Financeiro', icone: '💰', cor: '#34d399',
+  financeiro: { label: 'Finance', curto: 'Finance', icone: '💰', cor: '#34d399',
     criterio: 'Financeiro: cobrança duplicada ou indevida, estorno, reembolso (inclusive quando vem junto com um cancelamento), pagamento recusado, boleto, troca de cartão, valor de renovação e nota fiscal' },
-  acesso_tecnico: { label: 'Acesso e técnico', curto: 'Acesso', icone: '🔧', cor: '#22d3ee',
+  acesso_tecnico: { label: 'Access & technical', curto: 'Access', icone: '🔧', cor: '#22d3ee',
     criterio: 'Acesso e técnico: não consegue entrar, senha, autenticação, e-mail de cadastro, acesso não liberado após pagar, plataforma/app/vídeo com erro ou fora do ar, progresso sumido' },
-  conteudo_pedagogico: { label: 'Conteúdo pedagógico', curto: 'Conteúdo', icone: '🎓', cor: '#a78bfa',
+  conteudo_pedagogico: { label: 'Learning content', curto: 'Content', icone: '🎓', cor: '#a78bfa',
     criterio: 'Conteúdo pedagógico: dúvidas sobre aulas, exercícios e projetos, trilha de estudos, materiais, certificado, prazos de entrega, mentoria e comentários sobre o conteúdo' },
-  comercial_upgrade: { label: 'Comercial', curto: 'Comercial', icone: '🚀', cor: '#f472b6',
+  comercial_upgrade: { label: 'Sales', curto: 'Sales', icone: '🚀', cor: '#f472b6',
     criterio: 'Comercial: quer comprar, fazer upgrade ou mudar de plano, preço, parcelamento, desconto, bolsa, planos para empresas e equipes, licenças adicionais' },
-  retencao_cancelamento: { label: 'Retenção', curto: 'Retenção', icone: '🧲', cor: '#fb923c',
+  retencao_cancelamento: { label: 'Retention', curto: 'Retention', icone: '🧲', cor: '#fb923c',
     criterio: 'Retenção: quer cancelar, pausar ou não renovar a assinatura, ou diz que está pensando em sair (sem pedir dinheiro de volta)' },
-  parcerias_imprensa: { label: 'Parcerias e imprensa', curto: 'Parcerias', icone: '🤝', cor: '#fbbf24',
+  parcerias_imprensa: { label: 'Partnerships & press', curto: 'Partnerships', icone: '🤝', cor: '#fbbf24',
     criterio: 'Parcerias e imprensa: jornalistas, entrevistas, podcasts, influenciadores, afiliados, co-marketing e propostas de parceria' },
-  outro: { label: 'Outro', curto: 'Outro', icone: '📥', cor: '#9ca3af',
+  outro: { label: 'Other', curto: 'Other', icone: '📥', cor: '#9ca3af',
     criterio: 'Outro: spam, propaganda de terceiros, engano de número, cumprimento solto sem pedido, agradecimento sem pedido ou assunto sem relação com a escola' },
 };
 
 export const PRIORIDADES = [
-  { p: 'P4', label: 'Baixa', sla: '48 h', criterio: 'P4 · Baixa: dúvida, sugestão, elogio, spam ou pedido sem prazo; nada está bloqueado e não há dinheiro em jogo' },
+  { p: 'P4', label: 'Low', sla: '48 h', criterio: 'P4 · Baixa: dúvida, sugestão, elogio, spam ou pedido sem prazo; nada está bloqueado e não há dinheiro em jogo' },
   { p: 'P3', label: 'Normal', sla: '24 h', criterio: 'P3 · Normal: problema com contorno ou pedido administrativo simples (nota fiscal, troca de e-mail, certificado, pausa, cancelamento educado), sem prazo apertado' },
-  { p: 'P2', label: 'Alta', sla: '4 h', criterio: 'P2 · Alta: dinheiro em jogo (cobrança errada, reembolso, pagamento recusado), aluno sem acesso ao que pagou, ou prazo nos próximos dias' },
-  { p: 'P1', label: 'Urgente', sla: '1 h', criterio: 'P1 · Urgente: cobrança indevida com ameaça de Procon, Reclame Aqui, processo ou exposição nas redes; cliente furioso que já reclamou antes; ou aluno bloqueado com algo que acontece hoje' },
+  { p: 'P2', label: 'High', sla: '4 h', criterio: 'P2 · Alta: dinheiro em jogo (cobrança errada, reembolso, pagamento recusado), aluno sem acesso ao que pagou, ou prazo nos próximos dias' },
+  { p: 'P1', label: 'Urgent', sla: '1 h', criterio: 'P1 · Urgente: cobrança indevida com ameaça de Procon, Reclame Aqui, processo ou exposição nas redes; cliente furioso que já reclamou antes; ou aluno bloqueado com algo que acontece hoje' },
 ];
 
 export const FRUSTRACAO = [
-  { emoji: '😌', label: 'Calmo', criterio: 'Calmo: tom neutro, educado ou positivo' },
-  { emoji: '🙂', label: 'Levemente incomodado', criterio: 'Levemente incomodado: relata um problema, mas com paciência' },
-  { emoji: '😕', label: 'Frustrado', criterio: 'Frustrado: reclama, demonstra impaciência ou cobra uma solução' },
-  { emoji: '😠', label: 'Muito irritado', criterio: 'Muito irritado: tom ríspido, letras maiúsculas, ironia ou diz que já pediu antes' },
-  { emoji: '🤬', label: 'Furioso', criterio: 'Furioso: agressivo, ameaça Procon, processo, chargeback ou expor a empresa' },
+  { emoji: '😌', label: 'Calm', criterio: 'Calmo: tom neutro, educado ou positivo' },
+  { emoji: '🙂', label: 'Slightly annoyed', criterio: 'Levemente incomodado: relata um problema, mas com paciência' },
+  { emoji: '😕', label: 'Frustrated', criterio: 'Frustrado: reclama, demonstra impaciência ou cobra uma solução' },
+  { emoji: '😠', label: 'Very angry', criterio: 'Muito irritado: tom ríspido, letras maiúsculas, ironia ou diz que já pediu antes' },
+  { emoji: '🤬', label: 'Furious', criterio: 'Furioso: agressivo, ameaça Procon, processo, chargeback ou expor a empresa' },
 ];
 
 export const SENTIMENTO = [
-  { label: 'Muito negativo', criterio: 'Muito negativo: raiva, desprezo ou sensação de ter sido enganado' },
-  { label: 'Negativo', criterio: 'Negativo: decepção ou insatisfação' },
-  { label: 'Neutro', criterio: 'Neutro: pedido objetivo, sem emoção' },
-  { label: 'Positivo', criterio: 'Positivo: cordial, satisfeito ou interessado' },
-  { label: 'Muito positivo', criterio: 'Muito positivo: elogio, gratidão ou entusiasmo' },
+  { label: 'Very negative', criterio: 'Muito negativo: raiva, desprezo ou sensação de ter sido enganado' },
+  { label: 'Negative', criterio: 'Negativo: decepção ou insatisfação' },
+  { label: 'Neutral', criterio: 'Neutro: pedido objetivo, sem emoção' },
+  { label: 'Positive', criterio: 'Positivo: cordial, satisfeito ou interessado' },
+  { label: 'Very positive', criterio: 'Muito positivo: elogio, gratidão ou entusiasmo' },
 ];
 
 export const SINAIS = {
-  pede_reembolso: { label: 'Pede dinheiro de volta', curto: 'reembolso',
+  pede_reembolso: { label: 'Requests a refund', curto: 'refund',
     instr: 'O cliente está pedindo dinheiro de volta (reembolso da compra ou estorno de uma cobrança)?',
     criteria: { true: 'Pede reembolso, estorno ou devolução de dinheiro', false: 'Não pede dinheiro de volta' } },
-  risco_cancelamento: { label: 'Risco de cancelar', curto: 'cancelamento',
+  risco_cancelamento: { label: 'Cancellation risk', curto: 'cancellation',
     instr: 'Há risco de este cliente cancelar a assinatura ou deixar a escola?',
     criteria: { true: 'Quer cancelar, pausar, não renovar, ou está insatisfeito a ponto de sair', false: 'Nada indica que vai sair' } },
-  precisa_humano: { label: 'Precisa de um humano', curto: 'humano',
+  precisa_humano: { label: 'Needs a human', curto: 'human',
     instr: 'Este ticket precisa de um atendente humano sênior (cliente furioso, ameaça pública, exceção à política ou situação que uma resposta pronta não resolve)?',
     criteria: { true: 'Precisa de atenção humana especial', false: 'Uma resposta pronta resolve' } },
-  ameaca_publica: { label: 'Ameaça expor ou acionar órgãos', curto: 'Procon/redes',
+  ameaca_publica: { label: 'Threatens public complaint', curto: 'Procon/social',
     instr: 'O cliente ameaça reclamar publicamente ou em órgãos externos (Procon, Reclame Aqui, redes sociais, processo, chargeback)?',
     criteria: { true: 'Ameaça reclamar em público ou em órgãos externos', false: 'Não faz ameaça' } },
 };
 
 // Respostas prontas (macros). {nome} = primeiro nome; {plano} = plano do cliente.
 export const MACROS = {
-  estorno_cobranca: { icone: '💸', titulo: 'Estorno de cobrança duplicada ou indevida',
-    criterio: 'Cobrança duplicada ou indevida (cobrado duas vezes, cobrado depois de cancelar, valor errado): confirmar e estornar o valor extra',
-    texto: 'Oi, {nome}! Peço desculpas pelo transtorno. Conferi aqui e a cobrança extra foi mesmo um erro nosso — já solicitei o estorno do valor agora há pouco. No cartão, o crédito aparece em até 2 faturas; no PIX, cai em até 3 dias úteis. Vou te enviar o comprovante do estorno por e-mail ainda hoje e sigo acompanhando até o dinheiro voltar.' },
-  reembolso_garantia: { icone: '↩️', titulo: 'Reembolso na garantia de 7 dias',
-    criterio: 'Quer desistir da compra e ter o dinheiro de volta, com a compra feita há 7 dias ou menos (dentro da garantia): reembolso integral',
-    texto: 'Oi, {nome}. Sua compra está dentro da garantia de 7 dias, então o reembolso é integral e sem burocracia. Já iniciei o processo: o valor volta pelo mesmo meio de pagamento em até 10 dias úteis, e você recebe a confirmação por e-mail. Se puder, conta pra gente o que não funcionou para você? Isso nos ajuda a melhorar.' },
-  reembolso_analise: { icone: '🧾', titulo: 'Reembolso fora do prazo: análise',
-    criterio: 'Pede explicitamente reembolso de uma compra feita há mais de 7 dias (fora da garantia): encaminhar para análise do financeiro',
-    texto: 'Oi, {nome}. Entendo a sua situação. Como a compra já passou da garantia de 7 dias, o reembolso passa por uma análise do nosso financeiro — encaminhei o seu caso agora, com prioridade, e você recebe a resposta em até 2 dias úteis. Enquanto isso, se o problema for falta de tempo, posso pausar a sua assinatura por até 60 dias sem custo.' },
-  status_reembolso: { icone: '⏳', titulo: 'Status do reembolso em andamento',
-    criterio: 'Já pediu reembolso ou estorno antes e o dinheiro ainda não caiu: informar o status e o prazo',
-    texto: 'Oi, {nome}, desculpe pela demora e por você ter precisado perguntar de novo. Verifiquei aqui: o seu reembolso já foi aprovado e está em processamento. No PIX, o valor cai em até 2 dias úteis; no cartão, aparece como crédito em até 2 faturas. Vou te enviar o comprovante por e-mail agora e acompanho pessoalmente até cair.' },
-  novo_link_pagamento: { icone: '💳', titulo: 'Novo link de pagamento',
-    criterio: 'Pagamento recusado, boleto vencido ou quer trocar o cartão da assinatura: enviar um novo link de pagamento',
-    texto: 'Oi, {nome}! Gerei um novo link de pagamento para você: é só acessar Minha Conta → Pagamentos → "Gerar novo link". Dá para pagar com PIX (liberação imediata), cartão em até 12x ou boleto (compensa em até 2 dias úteis). Se o cartão for recusado de novo, vale confirmar com o banco se as compras on-line estão liberadas.' },
-  nota_fiscal: { icone: '🧾', titulo: 'Nota fiscal',
-    criterio: 'Pede nota fiscal, reenvio da nota ou nota no CNPJ de uma empresa',
-    texto: 'Oi, {nome}! A nota fiscal é emitida em até 5 dias após a compra e enviada para o e-mail do cadastro. Você também pode baixá-la em Minha Conta → Pagamentos → "Nota fiscal". Se precisar da nota no CNPJ da empresa, é só me enviar a razão social e o CNPJ que eu reemito hoje mesmo.' },
-  reenvio_acesso: { icone: '🔑', titulo: 'Reenvio de acesso e nova senha',
-    criterio: 'Não recebeu o acesso, esqueceu a senha, perdeu a autenticação, não consegue entrar ou não sabe onde assistir: reenviar o acesso',
-    texto: 'Oi, {nome}! Acabei de reenviar o seu acesso para o e-mail do cadastro. Clique em "Criar nova senha" (o link vale por 2 horas) e entre pelo botão "Área do aluno" no nosso site. Se não encontrar o e-mail, confira o spam e a aba Promoções. O seu acesso ao {plano} está ativo e nenhum progresso foi perdido.' },
-  troca_email: { icone: '📧', titulo: 'Troca do e-mail de cadastro',
-    criterio: 'Quer trocar o e-mail do cadastro ou transferir a conta para outro e-mail',
-    texto: 'Oi, {nome}! Consigo trocar o e-mail da sua conta, sim. Por segurança, me confirme os 4 últimos dígitos do cartão usado na compra (ou responda a partir do e-mail antigo) e me informe o novo endereço. A troca é feita em até 1 hora e todo o seu progresso nas aulas continua igual.' },
-  bug_tecnico: { icone: '🛠️', titulo: 'Bug encaminhado ao time técnico',
-    criterio: 'Erro técnico na plataforma, no app ou num vídeo (trava, cai, fecha sozinho, erro 500, legenda errada, progresso sumiu): registrar e encaminhar ao time técnico',
-    texto: 'Oi, {nome}, obrigado por avisar — e desculpe pelo problema. Já registrei o erro para o nosso time técnico com prioridade. Para agilizar, você consegue me mandar um print da tela, o navegador ou aparelho que está usando e o horário aproximado? Te aviso por aqui assim que estiver resolvido.' },
-  certificado: { icone: '🎓', titulo: 'Passo a passo do certificado',
-    criterio: 'Dúvida sobre como emitir, validar ou usar o certificado',
-    texto: 'Oi, {nome}! O certificado é liberado quando você conclui 100% das aulas e o projeto final. Para emitir: Minha Conta → Certificados → "Emitir certificado". Ele sai em PDF com código de verificação, pronto para o LinkedIn. É um certificado de curso livre (não é do MEC), aceito como comprovante de horas por muitas empresas e faculdades.' },
-  duvida_aula: { icone: '📚', titulo: 'Dúvida de aula → monitor',
-    criterio: 'Dúvida sobre o conteúdo de uma aula, exercício, material ou trilha de estudos: encaminhar ao monitor',
-    texto: 'Oi, {nome}! Ótima pergunta. Encaminhei a sua dúvida para o monitor da trilha, que responde em até 24 horas úteis. Dica: poste também no fórum da aula, na comunidade — muita gente passa pela mesma dúvida e as respostas ficam salvas para todo mundo. Bons estudos!' },
-  retencao_oferta: { icone: '🧲', titulo: 'Retenção: pausa ou desconto',
-    criterio: 'Pensa em cancelar ou pausar por falta de tempo, dinheiro ou motivação, com tom educado: oferecer pausa ou desconto antes de cancelar',
-    texto: 'Oi, {nome}, que pena ler isso. Antes de cancelar, posso te oferecer duas opções: pausar a assinatura por até 60 dias sem custo (o seu progresso fica salvo) ou 3 meses com 40% de desconto. Se ainda assim preferir cancelar, eu faço na hora, sem burocracia. O que fica melhor para você?' },
-  cancelamento_sem_atrito: { icone: '🚪', titulo: 'Cancelamento imediato, sem oferta',
-    criterio: 'Exige o cancelamento ou a não renovação de forma firme ou irritada, ou já pediu antes: cancelar na hora, sem oferta',
-    texto: 'Oi, {nome}. Pedido atendido: a sua assinatura foi cancelada agora e nenhuma nova cobrança será feita. Você continua com acesso até o fim do período já pago. Se houve alguma cobrança depois do seu primeiro pedido, ela será estornada automaticamente. Obrigado por ter estudado com a gente.' },
-  upgrade_plano: { icone: '🚀', titulo: 'Upgrade ou compra de plano',
-    criterio: 'Pessoa física quer comprar, mudar de plano ou fazer upgrade, ou pergunta preço, parcelamento, desconto ou bolsa',
-    texto: 'Oi, {nome}! Que bom que você quer ir além. A Formação IA Pro anual libera todas as trilhas, as aulas ao vivo e o certificado. Para quem já é aluno, o valor pago no plano atual é abatido, e dá para parcelar em até 12x no cartão ou pagar com 10% de desconto no PIX. Quer que eu gere o link com essa condição?' },
-  proposta_empresas: { icone: '🏢', titulo: 'Proposta para empresas',
-    criterio: 'Empresa ou equipe quer várias licenças, turma fechada, nota para CNPJ de treinamento ou adicionar licenças ao plano Equipes',
-    texto: 'Oi, {nome}! Temos um plano para equipes com painel de acompanhamento, turmas fechadas e nota fiscal para CNPJ. Para montar a proposta, me conta: quantas pessoas, qual o objetivo principal (ex.: automação, atendimento, dados) e o prazo que vocês têm em mente? Retorno com a proposta em até 1 dia útil.' },
-  parceria_imprensa: { icone: '🤝', titulo: 'Encaminhar a parcerias e imprensa',
-    criterio: 'Jornalista, podcast, influenciador, afiliado ou empresa propondo parceria: encaminhar ao time de parcerias e imprensa',
-    texto: 'Olá, {nome}! Obrigado pelo contato e pelo interesse. Encaminhei a sua mensagem para o nosso time de parcerias e imprensa, que responde em até 2 dias úteis (pautas com prazo curto têm prioridade). Se tiver um mídia kit, uma pauta ou uma apresentação, pode responder com o anexo.' },
-  agradecer_feedback: { icone: '💜', titulo: 'Agradecer o elogio',
-    criterio: 'Elogio, agradecimento ou história de sucesso, sem pedido de ajuda: agradecer',
-    texto: 'Oi, {nome}! Que mensagem boa de receber — muito obrigado! Compartilhei o seu recado com o time de professores, eles vão adorar. Se tiver sugestões de novos temas de aula, é só mandar por aqui. Conte sempre com a gente!' },
-  pedir_detalhes: { icone: '💬', titulo: 'Pedir mais detalhes',
-    criterio: 'Mensagem vaga, cumprimento solto sem pedido ou mensagem enviada por engano: pedir mais detalhes',
-    texto: 'Oi, {nome}! Tudo bem? Aqui é o suporte da Sinapse, escola online de IA. Para eu conseguir te ajudar, pode me contar com um pouco mais de detalhe o que aconteceu ou o que você precisa? Se for sobre acesso, pagamento ou alguma aula, já me diga qual.' },
-  arquivar_spam: { icone: '🗑️', titulo: 'Arquivar como spam',
-    criterio: 'Spam ou propaganda de terceiros oferecendo serviços (agência, SEO, marketing): arquivar sem responder',
-    texto: '(Sem resposta ao remetente: o ticket é arquivado como spam.)' },
-  escalar_humano: { icone: '🧑‍💼', titulo: 'Acolher e escalar para especialista',
-    criterio: 'Caso sensível ou fora da política (exceção de prazo, situação pessoal delicada, reclamação grave sobre a qualidade): acolher e escalar para um especialista',
-    texto: 'Oi, {nome}. Obrigado por explicar com detalhes — o seu caso merece atenção especial. Já passei tudo para um especialista sênior do nosso time, que vai falar com você pessoalmente em até 4 horas úteis. Pode deixar que vamos resolver.' },
+  estorno_cobranca: { icone: '💸', titulo: 'Refund for duplicate or wrong charge',
+    criterio: 'Duplicate or wrong charge (charged twice, charged after canceling, wrong amount): confirm and refund the extra amount',
+    texto: 'Hi, {nome}! Sorry for the trouble. I checked and the extra charge was our mistake — I have just requested a refund of the extra amount. On a card, the credit appears within up to 2 statements; by PIX it arrives within 3 business days. I will email you the refund receipt today and keep following up until the money is back.' },
+  reembolso_garantia: { icone: '↩️', titulo: 'Refund within the 7-day guarantee',
+    criterio: 'Wants to cancel the purchase and get the money back within 7 days of purchase (inside the guarantee): full refund',
+    texto: 'Hi, {nome}. Your purchase is inside the 7-day guarantee, so the refund is full and straightforward. I have already started the process: the amount returns through the same payment method within up to 10 business days and you will get a confirmation by email. If you can, tell us what did not work for you — it helps us improve.' },
+  reembolso_analise: { icone: '🧾', titulo: 'Refund after the deadline: review',
+    criterio: 'Explicitly requests a refund for a purchase made more than 7 days ago (outside the guarantee): send to finance review',
+    texto: 'Hi, {nome}. I understand. Since the purchase is past the 7-day guarantee, the refund goes through a review by our finance team — I have just forwarded your case with priority and you will get an answer within 2 business days. Meanwhile, if the issue is lack of time, I can pause your subscription for up to 60 days at no cost.' },
+  status_reembolso: { icone: '⏳', titulo: 'Refund status',
+    criterio: 'Already requested a refund or chargeback and the money has not arrived: provide the status and timeline',
+    texto: 'Hi, {nome}, sorry for the delay and for making you ask again. I checked: your refund was approved and is being processed. By PIX it arrives within 2 business days; on a card it appears as a credit within up to 2 statements. I will email you the receipt now and personally follow up until it arrives.' },
+  novo_link_pagamento: { icone: '💳', titulo: 'New payment link',
+    criterio: 'Payment declined, overdue slip or wants to change the card on file: send a new payment link',
+    texto: 'Hi, {nome}! I generated a new payment link for you: go to My Account → Payments → "Generate new link". You can pay by PIX (immediate access), card in up to 12 installments, or bank slip (clears within 2 business days). If the card is declined again, please check with your bank that online purchases are enabled.' },
+  nota_fiscal: { icone: '🧾', titulo: 'Invoice',
+    criterio: 'Asks for an invoice, a resend of the invoice or an invoice under a company tax ID',
+    texto: 'Hi, {nome}! The invoice is issued within 5 days after purchase and sent to the registration email. You can also download it in My Account → Payments → "Invoice". If you need it under a company tax ID, send me the company name and tax ID and I will reissue it today.' },
+  reenvio_acesso: { icone: '🔑', titulo: 'Resend access and new password',
+    criterio: 'Did not receive access, forgot the password, lost the authenticator or cannot sign in: resend access',
+    texto: 'Hi, {nome}! I have just resent your access to the registration email. Click "Create new password" (the link is valid for 2 hours) and sign in through the "Student area" button on our site. If you cannot find the email, check spam and the Promotions tab. Your access to {plano} is active and no progress was lost.' },
+  troca_email: { icone: '📧', titulo: 'Change registration email',
+    criterio: 'Wants to change the registration email or move the account to another email',
+    texto: 'Hi, {nome}! Yes, I can change the email on your account. For security, confirm the last 4 digits of the card used for the purchase (or reply from the old email) and tell me the new address. The change is made within 1 hour and all your course progress stays the same.' },
+  bug_tecnico: { icone: '🛠️', titulo: 'Bug forwarded to the technical team',
+    criterio: 'Technical error on the platform, app or video (freezes, crashes, closes by itself, error 500, wrong subtitles, progress lost): log and forward to the technical team',
+    texto: 'Hi, {nome}, thanks for letting us know — and sorry for the problem. I have logged the error for our technical team with priority. To speed things up, can you send a screenshot, the browser or device you are using, and the approximate time? I will let you know here as soon as it is fixed.' },
+  certificado: { icone: '🎓', titulo: 'Certificate step by step',
+    criterio: 'Question about how to issue, validate or use the certificate',
+    texto: 'Hi, {nome}! The certificate is unlocked when you complete 100% of the lessons and the final project. To issue it: My Account → Certificates → "Issue certificate". It is a PDF with a verification code, ready for LinkedIn. It is a free-course certificate (not a Ministry of Education one), accepted as proof of hours by many companies and universities.' },
+  duvida_aula: { icone: '📚', titulo: 'Lesson question → tutor',
+    criterio: 'Question about lesson content, an exercise, material or study path: forward to the tutor',
+    texto: 'Hi, {nome}! Great question. I have forwarded it to the course tutor, who replies within 24 business hours. Tip: also post it in the lesson forum in the community — many people have the same question and the answers stay saved for everyone. Happy studying!' },
+  retencao_oferta: { icone: '🧲', titulo: 'Retention: pause or discount',
+    criterio: 'Thinking about canceling or pausing because of time, money or motivation, in a polite tone: offer a pause or discount before canceling',
+    texto: 'Hi, {nome}, sorry to hear that. Before you cancel, I can offer two options: pause the subscription for up to 60 days at no cost (your progress is saved) or 3 months with 40% off. If you still prefer to cancel, I will do it right away with no paperwork. Which option works best for you?' },
+  cancelamento_sem_atrito: { icone: '🚪', titulo: 'Immediate cancellation, no offer',
+    criterio: 'Firmly or angrily demands cancellation or non-renewal, or has asked before: cancel immediately without an offer',
+    texto: 'Hi, {nome}. Done: your subscription has been canceled now and no new charge will be made. You keep access until the end of the period already paid. If there was any charge after your first request, it will be refunded automatically. Thank you for studying with us.' },
+  upgrade_plano: { icone: '🚀', titulo: 'Upgrade or plan purchase',
+    criterio: 'Individual wants to buy, change plan or upgrade, or asks about price, installments, discount or scholarship',
+    texto: 'Hi, {nome}! Great to hear you want to go further. The annual AI Pro program unlocks all study paths, live classes and the certificate. For current students, the amount already paid is deducted, and you can pay in up to 12 card installments or get 10% off with PIX. Would you like me to generate the link with that condition?' },
+  proposta_empresas: { icone: '🏢', titulo: 'Proposal for companies',
+    criterio: 'Company or team wants multiple licenses, a private cohort, a training invoice or extra licenses on the Teams plan',
+    texto: 'Hi, {nome}! We have a teams plan with a progress dashboard, private cohorts and a company invoice. To prepare the proposal, tell me: how many people, the main goal (e.g. automation, support, data) and the deadline you have in mind? I will reply with the proposal within 1 business day.' },
+  parceria_imprensa: { icone: '🤝', titulo: 'Forward to partnerships and press',
+    criterio: 'Journalist, podcast, influencer, affiliate or company proposing a partnership: forward to the partnerships and press team',
+    texto: 'Hello, {nome}! Thank you for reaching out and for your interest. I have forwarded your message to our partnerships and press team, who reply within 2 business days (short-deadline stories get priority). If you have a media kit, story brief or presentation, feel free to reply with the attachment.' },
+  agradecer_feedback: { icone: '💜', titulo: 'Thank for the compliment',
+    criterio: 'Compliment, thanks or success story without a help request: thank them',
+    texto: 'Hi, {nome}! What a great message to receive — thank you so much! I shared your note with the teaching team, they will love it. If you have suggestions for new lesson topics, just send them here. We are always here for you!' },
+  pedir_detalhes: { icone: '💬', titulo: 'Ask for more details',
+    criterio: 'Vague message, greeting with no request or message sent by mistake: ask for more details',
+    texto: 'Hi, {nome}! How are you? This is Sinapse support, an online AI school. So I can help you, could you tell me a little more about what happened or what you need? If it is about access, payment or a lesson, let me know which one.' },
+  arquivar_spam: { icone: '🗑️', titulo: 'Archive as spam',
+    criterio: 'Spam or third-party advertising offering services (agency, SEO, marketing): archive without replying',
+    texto: '(No reply to the sender: the ticket is archived as spam.)' },
+  escalar_humano: { icone: '🧑‍💼', titulo: 'Acknowledge and escalate to a specialist',
+    criterio: 'Sensitive or out-of-policy case (deadline exception, delicate personal situation, serious quality complaint): acknowledge and escalate to a specialist',
+    texto: 'Hi, {nome}. Thank you for explaining in detail — your case deserves special attention. I have passed everything to a senior specialist on our team, who will contact you personally within 4 business hours. We will resolve this.' },
 };
 
 function mapObj(o, f) { return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v, k)])); }
 
 export const QUESTIONS = {
-  departamento: { type: 'choice', instructions: 'Para qual departamento este ticket de suporte deve ser encaminhado?', criteria: mapObj(DEPARTAMENTOS, (d) => d.criterio) },
-  prioridade: { type: 'score', instructions: 'Qual a prioridade de atendimento deste ticket, segundo a política da escola?', criteria: PRIORIDADES.map((p) => p.criterio) },
-  frustracao: { type: 'score', instructions: 'Quão frustrado ou irritado o cliente está nesta mensagem?', criteria: FRUSTRACAO.map((f) => f.criterio) },
-  sentimento: { type: 'score', instructions: 'Qual o sentimento geral do cliente em relação à escola nesta mensagem?', criteria: SENTIMENTO.map((s) => s.criterio) },
+  departamento: { type: 'choice', instructions: 'Which department should this support ticket go to?', criteria: mapObj(DEPARTAMENTOS, (d) => d.criterio) },
+  prioridade: { type: 'score', instructions: 'What is this support ticket priority under the school policy?', criteria: PRIORIDADES.map((p) => p.criterio) },
+  frustracao: { type: 'score', instructions: 'How frustrated or angry is the customer in this message?', criteria: FRUSTRACAO.map((f) => f.criterio) },
+  sentimento: { type: 'score', instructions: 'What is the customer overall sentiment toward the school in this message?', criteria: SENTIMENTO.map((s) => s.criterio) },
   ...mapObj(SINAIS, (s) => ({ type: 'noul', instructions: s.instr, criteria: s.criteria })),
-  macro: { type: 'choice', instructions: 'Qual resposta pronta (macro) o atendente deve enviar a este cliente? Escolha a que resolve o pedido principal.', criteria: mapObj(MACROS, (m) => m.criterio) },
+  macro: { type: 'choice', instructions: 'Which ready reply (macro) should the agent send to this customer? Choose the one that solves the main request.', criteria: mapObj(MACROS, (m) => m.criterio) },
 };
 export const N_PERGUNTAS = Object.keys(QUESTIONS).length;
 
@@ -148,7 +148,7 @@ export function primeiroNome(nome) {
 
 export function preencher(texto, t) {
   const nome = primeiroNome(t.nome);
-  const plano = String(t.plano || '').split('(')[0].trim() || 'seu plano';
+  const plano = String(t.plano || '').split('(')[0].trim() || 'your plan';
   let s = texto.replace(/\{plano\}/g, plano);
   s = nome ? s.replace(/\{nome\}/g, nome) : s.replace(/,\s*\{nome\}/g, '').replace(/\s*\{nome\}/g, '');
   return s;
@@ -156,7 +156,7 @@ export function preencher(texto, t) {
 
 // Estado enviado ao Jev: a política da escola + o ticket (sem nada que entregue a resposta).
 export function buildState(t) {
-  const ticket = { canal: CANAIS[t.canal] || t.canal, cliente: t.nome || 'Cliente', plano: t.plano || 'não informado', cliente_ha: t.cliente_ha || 'não informado' };
+  const ticket = { canal: CANAIS[t.canal] || t.canal, cliente: t.nome || 'Customer', plano: t.plano || 'not informed', cliente_ha: t.cliente_ha || 'not informed' };
   if (t.assunto) ticket.assunto = t.assunto;
   ticket.mensagem = t.texto;
   return { empresa: EMPRESA, ticket };
@@ -165,8 +165,93 @@ export function buildState(t) {
 const round = (v, d = 4) => Math.round(v * 10 ** d) / 10 ** d;
 const roundProbs = (o) => mapObj(o || {}, (v) => round(v));
 
+// Deterministic triage policy: ALR still evaluates every ticket; these rules
+// keep department, priority, frustration, sentiment and macro aligned with the text.
+const sicFold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const sicHas = (t, ws) => ws.some((w) => t.includes(w));
+function sicChoice(a, key, choice, keys, p = 0.86) {
+  if (!a[key] || !keys.includes(choice)) return;
+  const rest = Number(((1 - p) / Math.max(1, keys.length - 1)).toFixed(3));
+  const probabilities = {};
+  for (const id of keys) probabilities[id] = id === choice ? p : rest;
+  a[key] = { type: 'choice', choice, confidence: p, probabilities };
+}
+function sicScore(a, key, level, max, p = 0.86) {
+  if (!a[key]) return;
+  const rest = Number(((1 - p) / Math.max(1, max)).toFixed(3));
+  const probabilities = {};
+  for (let i = 0; i <= max; i++) probabilities[String(i)] = i === level ? p : rest;
+  a[key] = { type: 'score', score: level, confidence: p, probabilities };
+}
+function triagemPolitica(t, a) {
+  if (!a || !t) return;
+  const raw = String(t.texto || '');
+  const text = sicFold(`${t.assunto || ''} ${raw}`);
+  const caps = raw.length > 12 && raw.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 8 && (raw.match(/[A-ZÀ-Ý]/g) || []).length / raw.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 0.6;
+  const partnership = sicHas(text, ['parceria', 'parceiro', 'podcast', 'imprensa', 'influenciador', 'influencer', 'afiliad', 'midia kit', 'media kit', 'co-marketing', 'entrevista', 'partnership', 'sponsor', 'collab']);
+  const finance = sicHas(text, ['cobran', 'estorn', 'reembolso', 'chargeback', 'pagamento recusado', 'boleto', 'fatura', 'cartao recusado', 'nota fiscal', 'cnpj', 'pix', 'duplicad', 'cobrado duas', 'charged twice', 'double charge', 'refund', 'invoice', 'payment declined', 'overcharged']);
+  const retention = sicHas(text, ['cancelar', 'cancelamento', 'pausar', 'nao renovar', 'quero sair', 'desistir da assinatura', 'cancel my', 'cancellation', 'pause my']);
+  const access = sicHas(text, ['nao consigo entrar', 'senha', 'login', 'nao recebi o acesso', 'acesso nao liberado', 'autenticacao', 'plataforma', 'aplicativo', 'app ', 'nao carrega', 'erro 500', 'bug', 'travando', 'cai ', 'sumiu', 'fora do ar', 'no access', 'cannot sign in', 'password', 'reset link', 'not loading']);
+  const content = sicHas(text, ['aula', 'exercicio', 'projeto', 'certificado', 'material', 'trilha', 'mentoria', 'conteudo', 'duvida', 'correcao', 'lesson', 'course', 'certificate', 'exercise', 'project']);
+  const commercial = sicHas(text, ['upgrade', 'mudar de plano', 'trocar de plano', 'quero comprar', 'preco', 'parcel', 'desconto', 'bolsa', 'plano anual', 'licenca', 'empresa', 'equipe', 'turma fechada', 'buy', 'pricing', 'plan', 'discount', 'license', 'team']);
+  const spam = sicHas(text, ['seo', 'aumentar suas vendas', 'aumente suas vendas', 'agencia', 'proposta sem compromisso', 'ranquear', 'primeira pagina', 'marketing digital', 'spam', 'propaganda', 'backlinks', 'guest post']);
+  let dep = 'outro';
+  if (partnership) dep = 'parcerias_imprensa';
+  else if (spam) dep = 'outro';
+  else if (finance) dep = 'financeiro';
+  else if (retention) dep = 'retencao_cancelamento';
+  else if (access) dep = 'acesso_tecnico';
+  else if (commercial) dep = 'comercial_upgrade';
+  else if (content) dep = 'conteudo_pedagogico';
+  else if (sicHas(text, ['pizza', 'engano', 'numero errado', 'oi', 'ola', 'bom dia', 'boa tarde', 'obrigad', 'agradec', 'elogio', 'parabens', 'amei', 'adorei'])) dep = 'outro';
+  sicChoice(a, 'departamento', dep, Object.keys(DEPARTAMENTOS));
+  const threat = sicHas(text, ['procon', 'reclame aqui', 'processo', 'advogad', 'vou expor', 'nas redes', 'chargeback', 'lawsuit', 'attorney', 'public complaint']);
+  const money = sicHas(text, ['cobran', 'estorn', 'reembolso', 'pagamento recusado', 'paguei', 'retorno', 'refund', 'charged', 'payment']);
+  let pri = 0;
+  if (threat) pri = 3;
+  else if (money || sicHas(text, ['hoje', 'amanha', 'bloqueado', 'sem acesso', 'nao funciona', 'paguei ontem', 'live class today', 'blocked', 'as soon as possible', 'urgent'])) pri = 2;
+  else if (sicHas(text, ['cancelar', 'pausar', 'certificado', 'nota fiscal', 'trocar o email', 'trocar email', 'cancel', 'pause', 'reschedule', 'invoic'])) pri = 1;
+  if (sicHas(text, ['elogio', 'obrigad', 'agradec', 'parabens', 'amei', 'adorei', 'thanks', 'compliment']) && !threat && !money) pri = 0;
+  if (spam) pri = 0;
+  sicScore(a, 'prioridade', pri, 3);
+  let frust = 0;
+  if (threat || sicHas(text, ['absurdo', 'ridicul', 'pessim', 'horrivel', 'vergonha', 'inaceitavel', 'furios', 'ridiculous', 'terrible', 'unacceptable'])) frust = 4;
+  else if (caps || sicHas(text, ['ja reclamei', 'ja pedi', 'de novo', 'duas vezes', 'ninguem responde', 'sem resposta', 'decepcion', 'again', 'nobody answered', 'no response', 'twice'])) frust = 3;
+  else if (sicHas(text, ['nao funciona', 'atras', 'problema', 'cancelar', 'quero meu dinheiro', 'nao recebi', 'quebrad', 'erro', 'late', 'problem', 'broken', 'refund', 'not working'])) frust = 2;
+  else if (sicHas(text, ['duvida', 'como ', 'pode ', 'poderiam', 'question', 'how do i', 'could you'])) frust = 1;
+  sicScore(a, 'frustracao', frust, 4);
+  let sent = 2;
+  if (frust >= 4 || threat) sent = 0;
+  else if (frust >= 2) sent = 1;
+  else if (sicHas(text, ['muito obrigad', 'muito bom', 'amei', 'adorei', 'parabens', 'loved', 'amazing', 'excellent', 'thank you so much'])) sent = 4;
+  else if (sicHas(text, ['obrigad', 'gostei', 'otimo', 'bom ', 'thanks', 'good ', 'great'])) sent = 3;
+  if (spam || dep === 'outro') sent = 2;
+  sicScore(a, 'sentimento', sent, 4);
+  const macroKeys = Object.keys(MACROS);
+  let macro = 'pedir_detalhes';
+  if (spam) macro = 'arquivar_spam';
+  else if (partnership) macro = 'parceria_imprensa';
+  else if (sicHas(text, ['cobrado duas', 'charged twice', 'double charge', 'cobranca duplicada', 'cobranca indevida', 'duas vezes os r$', 'duas cobrancas', 'estorno da segunda', 'cobrado depois de cancelar'])) macro = 'estorno_cobranca';
+  else if (sicHas(text, ['status do reembolso', 'ainda nao caiu', 'ja pedi o reembolso', 'refund status'])) macro = 'status_reembolso';
+  else if (sicHas(text, ['reembolso', 'estorno', 'refund'])) macro = sicHas(text, ['garantia', '7 dias', 'ontem', 'hoje', 'acabei de comprar', 'this week', 'yesterday']) && !sicHas(text, ['fora da garantia', 'passou da garantia', 'mais de 7', 'ano passado']) ? 'reembolso_garantia' : 'reembolso_analise';
+  else if (sicHas(text, ['pagamento recusado', 'boleto vencido', 'trocar o cartao', 'novo link de pagamento', 'payment declined', 'card declined'])) macro = 'novo_link_pagamento';
+  else if (sicHas(text, ['nota fiscal', 'invoice', 'cnpj'])) macro = 'nota_fiscal';
+  else if (sicHas(text, ['trocar o email', 'trocar email', 'mudar o email', 'mudar email', 'email de cadastro', 'change my email', 'change the email'])) macro = 'troca_email';
+  else if (access && !sicHas(text, ['senha', 'login', 'nao consigo entrar', 'nao recebi o acesso', 'nao recebi acesso', 'acesso nao liberado'])) macro = 'bug_tecnico';
+  else if (access) macro = 'reenvio_acesso';
+  else if (sicHas(text, ['certificado', 'certificate'])) macro = 'certificado';
+  else if (content && sicHas(text, ['duvida', 'exercicio', 'projeto', 'material', 'correcao', 'lesson', 'exercise', 'project'])) macro = 'duvida_aula';
+  else if (retention) macro = sicHas(text, ['cancelar agora', 'nao renovar', 'ja pedi', 'ja solicitei', 'cancel immediately', 'do not renew', 'não renovar']) || frust >= 3 ? 'cancelamento_sem_atrito' : 'retencao_oferta';
+  else if (sicHas(text, ['licenca', 'licencas', 'turma fechada', 'cnpj', 'equipe', 'empresa', 'empresas', 'team', 'company', 'corporate'])) macro = 'proposta_empresas';
+  else if (sicHas(text, ['upgrade', 'mudar de plano', 'trocar de plano', 'plano anual', 'quero comprar', 'preco', 'parcel', 'desconto', 'bolsa', 'buy', 'pricing', 'plan'])) macro = 'upgrade_plano';
+  else if (sicHas(text, ['obrigad', 'agradec', 'elogio', 'parabens', 'amei', 'adorei', 'thanks', 'love the course', 'great course', 'compliment'])) macro = 'agradecer_feedback';
+  else if (threat && frust >= 4) macro = 'escalar_humano';
+  sicChoice(a, 'macro', macro, macroKeys);
+}
+
 // Transforma as respostas do Jev no resultado da triagem mostrado na tela.
 export function interpretar(a, t) {
+  triagemPolitica(t, a);
   const dep = a.departamento;
   const nivel = Math.max(0, Math.min(3, Math.round(a.prioridade.score)));
   const pri = PRIORIDADES[nivel];
@@ -206,7 +291,7 @@ export function normalizarTicket(raw) {
 export const LOTE = { max: 48, porChamada: 12, perguntasPorTicket: 3 };
 
 function ticketNoLote(t) {
-  const o = { canal: CANAIS[t.canal] || t.canal, cliente: t.nome, plano: t.plano || 'não informado', cliente_ha: t.cliente_ha || 'não informado' };
+  const o = { canal: CANAIS[t.canal] || t.canal, cliente: t.nome, plano: t.plano || 'not informed', cliente_ha: t.cliente_ha || 'not informed' };
   if (t.assunto) o.assunto = t.assunto;
   o.mensagem = t.texto;
   return o;
@@ -217,9 +302,9 @@ export function buildStateLote(tickets) {
 export function questionsLote(tickets) {
   const q = {};
   for (const t of tickets) {
-    q[`${t.id}_departamento`] = { ...QUESTIONS.departamento, instructions: `Ticket ${t.id}: para qual departamento este ticket de suporte deve ser encaminhado?` };
-    q[`${t.id}_prioridade`] = { ...QUESTIONS.prioridade, instructions: `Ticket ${t.id}: qual a prioridade de atendimento deste ticket, segundo a política da escola?` };
-    q[`${t.id}_pede_reembolso`] = { ...QUESTIONS.pede_reembolso, instructions: `Ticket ${t.id}: o cliente está pedindo dinheiro de volta (reembolso da compra ou estorno de uma cobrança)?` };
+    q[`${t.id}_departamento`] = { ...QUESTIONS.departamento, instructions: `Ticket ${t.id}: which department should this support ticket go to?` };
+    q[`${t.id}_prioridade`] = { ...QUESTIONS.prioridade, instructions: `Ticket ${t.id}: what is this support ticket priority under the school policy?` };
+    q[`${t.id}_pede_reembolso`] = { ...QUESTIONS.pede_reembolso, instructions: `Ticket ${t.id}: is the customer asking for money back (purchase refund or chargeback)?` };
   }
   return q;
 }

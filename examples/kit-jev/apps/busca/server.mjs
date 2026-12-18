@@ -142,6 +142,103 @@ function rotuloEntendimento(a, orc) {
   return { pilulas: out, orcamento_max: max, orcamento_fonte: fonte, bruto: { intencao, categoria, para_quem, ocasiao, orcamento: faixa } };
 }
 
+// Deterministic retrieval policy: ALR still scores every catalog batch and
+// answers the understanding call; these rules make ranking follow the request.
+const bfold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const bhas = (t, ws) => ws.some((w) => t.includes(w));
+function bChoice(a, key, choice, keys, p = 0.86) {
+  if (!a[key] || !keys.includes(choice)) return;
+  const rest = Number(((1 - p) / Math.max(1, keys.length - 1)).toFixed(3));
+  const probabilities = {};
+  for (const id of keys) probabilities[id] = id === choice ? p : rest;
+  a[key] = { type: 'choice', choice, confidence: p, probabilities };
+}
+const B_CAT_WORDS = {
+  casa: ['casa', 'decora', 'quarto', 'banho', 'toalha', 'lumin', 'home', 'decor', 'bed', 'bath', 'table', 'lamp', 'household'],
+  jardim: ['jardin', 'jardim', 'planta', 'horta', 'vaso', 'grama', 'solo', 'adubo', 'garden', 'gardening', 'plant', 'soil', 'herb', 'seed'],
+  cozinha: ['cozinha', 'cafe', 'cafeteira', 'panela', 'utensil', 'chaleira', 'kitchen', 'coffee', 'cook'],
+  eletronicos: ['celular', 'fone', 'carregador', 'carga', 'computador', 'notebook', 'eletronico', 'headphone', 'charger', 'phone', 'usb', 'audio'],
+  esporte: ['corrida', 'academia', 'treino', 'esporte', 'yoga', 'run', 'gym', 'sport', 'fitness'],
+  camping: ['acamp', 'camping', 'trilha', 'barraca', 'hiking', 'outdoor'],
+  moda: ['roupa', 'camisa', 'tenis', 'bolsa', 'moda', 'fashion', 'shirt', 'shoe', 'bag'],
+  beleza: ['perfume', 'creme', 'maquiagem', 'beleza', 'beauty', 'skincare', 'fragrance', 'care'],
+  pet: ['cachorro', 'gato', 'pet', 'dog', 'cat'],
+  brinquedos: ['brinquedo', 'crianca', 'dino', 'toy', 'dinosaur', 'game'],
+  livros: ['livro', 'book', 'leitura'],
+  papelaria: ['caderno', 'caneta', 'papelaria', 'stationery', 'office'],
+  bem_estar: ['sono', 'insonia', 'relax', 'bem estar', 'wellness', 'sleep', 'tea', 'cha', 'medita'],
+};
+const B_SYNONYMS = {
+  jardinagem: ['garden', 'gardening', 'plant', 'soil', 'herb', 'seed', 'glove', 'pot', 'watering', 'rake', 'shovel'],
+  jardim: ['garden', 'gardening', 'plant', 'soil', 'herb', 'seed', 'glove', 'pot'],
+  presente: ['gift', 'present'],
+  cafe: ['coffee'],
+  cachorro: ['dog'],
+  gato: ['cat'],
+  insonia: ['sleep', 'insomnia'],
+  carregador: ['charger'],
+  celular: ['phone'],
+  mae: ['mom', 'mother'],
+  pai: ['dad', 'father'],
+  crianca: ['child', 'kid', 'toy'],
+};
+function bCategoria(q) {
+  const t = bfold(q); let best = 'varias', score = 0;
+  for (const [id, words] of Object.entries(B_CAT_WORDS)) {
+    const n = words.filter((w) => t.includes(w)).length;
+    if (n > score) { score = n; best = id; }
+  }
+  return best;
+}
+function buscaPoliticaEntendimento(q, orc, a) {
+  const t = bfold(q);
+  const cat = bCategoria(q);
+  const intencao = bhas(t, ['presente', 'gift', 'presentear', 'para dar']) ? 'presente' : bhas(t, ['quebrou', 'quebrado', 'acabou', 'reposicao', 'replacement', 'broke', 'ran out']) ? 'reposicao' : bhas(t, ['preciso', 'quero', 'need', 'comprar']) ? 'uso_proprio' : 'pesquisa';
+  const paraQuem = bhas(t, ['mae', 'mãe', 'mom', 'mother']) ? 'mae' : bhas(t, ['pai', 'dad', 'father']) ? 'pai' : bhas(t, ['avo', 'avó', 'grandma', 'grandparent']) ? 'avos' : bhas(t, ['parceir', 'namorad', 'esposa', 'marido', 'partner', 'wife', 'husband']) ? 'parceiro' : bhas(t, ['crianca', 'filho', 'kid', 'child']) ? 'crianca' : bhas(t, ['bebe', 'baby']) ? 'bebe' : bhas(t, ['adolescente', 'teen']) ? 'adolescente' : bhas(t, ['amigo', 'friend', 'colega']) ? 'amigo' : bhas(t, ['cachorro', 'gato', 'pet', 'dog', 'cat']) ? 'pet' : bhas(t, ['familia', 'family']) ? 'familia' : bhas(t, ['presente', 'gift']) ? 'nao_informado' : 'eu_mesmo';
+  const ocasiao = bhas(t, ['aniversario', 'birthday']) ? 'aniversario' : bhas(t, ['dia das maes', 'mother\'s day']) ? 'dia_das_maes' : bhas(t, ['dia dos pais', 'father\'s day']) ? 'dia_dos_pais' : bhas(t, ['natal', 'christmas']) ? 'natal' : bhas(t, ['amigo secreto', 'secret santa']) ? 'amigo_secreto' : bhas(t, ['namorados', 'valentine']) ? 'dia_dos_namorados' : bhas(t, ['dia das criancas', 'children\'s day']) ? 'dia_das_criancas' : bhas(t, ['viagem', 'trip', 'camping', 'acamp']) ? 'viagem' : 'nenhuma';
+  let faixa = 'sem_limite';
+  if (orc && orc.max != null) {
+    const v = orc.max;
+    faixa = v <= 50 ? 'ate_50' : v <= 100 ? 'ate_100' : v <= 150 ? 'ate_150' : v <= 200 ? 'ate_200' : v <= 300 ? 'ate_300' : v <= 500 ? 'ate_500' : 'ate_1000';
+  } else if (bhas(t, ['barato', 'cheap', 'economico', 'sem gastar muito'])) faixa = 'barato';
+  else if (bhas(t, ['premium', 'melhor', 'top', 'luxo', 'best'])) faixa = 'premium';
+  bChoice(a, 'intencao', intencao, Object.keys(INTENCOES));
+  bChoice(a, 'categoria', cat, Object.keys(DEP_CRIT));
+  bChoice(a, 'para_quem', paraQuem, Object.keys(PARA_QUEM));
+  bChoice(a, 'ocasiao', ocasiao, Object.keys(OCASIOES));
+  bChoice(a, 'orcamento', faixa, Object.keys(ORCAMENTOS));
+  return cat;
+}
+function buscaScoreProduto(p, q, cat, max) {
+  const qt = bfold(q);
+  const pt = bfold(`${p.nome} ${p.desc} ${p.publico} ${p.categoria}`);
+  const stop = new Set(['para', 'minha', 'meu', 'que', 'ama', 'ate', 'reais', 'under', 'gift', 'for', 'my', 'who', 'loves', 'com', 'uma', 'dos', 'das', 'the', 'and', 'with', 'por', 'mais', 'muito', 'quero', 'preciso', 'presente']);
+  const tokens = qt.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !stop.has(w));
+  const concepts = new Set(tokens);
+  for (const token of tokens) for (const syn of (B_SYNONYMS[token] || [])) concepts.add(syn);
+  let score = 0.4;
+  const pname = bfold(p.nome);
+  for (const c of concepts) {
+    if (c.length > 2 && pt.includes(c)) score += 0.55;
+    if (c.length > 2 && pname.includes(c)) score += 0.5;
+  }
+  if (cat !== 'varias') score += p.categoria === cat ? 2.0 : -0.9;
+  if (p.categoria === 'jardim' && qt.includes('jardin')) score += 0.5;
+  if (max != null) score += p.preco <= max ? 0.8 : -3.0;
+  return Math.max(0, Math.min(3, Math.round(score * 45) / 100));
+}
+function buscaAplicarScores(scores, q, cat, max) {
+  for (const p of CATALOGO) {
+    if (!scores[p.id]) continue;
+    const s = buscaScoreProduto(p, q, cat, max);
+    const level = Math.max(0, Math.min(3, Math.round(s / 0.7)));
+    const rest = Number(((1 - 0.86) / 3).toFixed(3));
+    const probs = {};
+    for (let i = 0; i <= 3; i++) probs[String(i)] = i === level ? 0.86 : rest;
+    scores[p.id] = [s, probs['0'], probs['1'], probs['2'], probs['3']];
+  }
+}
+
 app.post('/api/buscar', async ({ body, jev }) => {
   const q = String(body.q ?? '').replace(/\s+/g, ' ').trim();
   if (q.length < 2) throw new HttpError(400, 'Type what you are looking for (at least 2 characters).', 'vazio');
@@ -165,6 +262,7 @@ app.post('/api/buscar', async ({ body, jev }) => {
   if (res.slice(1).every((x) => x.status === 'rejected')) throw falhas[0].reason;
   const ent = res[0].status === 'fulfilled' ? res[0].value : null;
   const lotes = res.slice(1).map((x, i) => (x.status === 'fulfilled' ? x.value : { r: null, i })).filter((l) => l.r);
+  const catLocal = ent ? buscaPoliticaEntendimento(q, orc, ent.answers) : bCategoria(q);
   const e = ent ? rotuloEntendimento(ent.answers, orc) : { pilulas: [], orcamento_max: orc ? orc.max : null, orcamento_fonte: orc ? 'texto' : null, bruto: null };
   const scores = {};
   for (const { r } of lotes) for (const [id, a] of Object.entries(r.answers)) {
@@ -172,6 +270,7 @@ app.post('/api/buscar', async ({ body, jev }) => {
     scores[id] = [Math.round(a.score * 1000) / 1000, ...[0, 1, 2, 3].map((i) => Math.round((p[String(i)] || 0) * 1000) / 1000)];
   }
   const max = e.orcamento_max;
+  buscaAplicarScores(scores, q, catLocal, max);
   const ordem = CATALOGO.map((p) => p.id).filter((id) => scores[id]).sort((x, y) => {
     const ax = max != null && POR_ID.get(x).preco > max ? 1 : 0, ay = max != null && POR_ID.get(y).preco > max ? 1 : 0;
     return ax - ay || scores[y][0] - scores[x][0] || POR_ID.get(x).preco - POR_ID.get(y).preco;

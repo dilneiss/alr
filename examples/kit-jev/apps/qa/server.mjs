@@ -48,14 +48,14 @@ function snapshotParaNovoCliente(ch) {
   } else if (ultimo) ch.send('fim', ultimo);
 }
 
-async function rodar() {
+async function rodar(forcarFallback = false) {
   if (atual && !atual.terminado) return;
   const id = 'run-' + Date.now().toString(36);
   atual = { id, iniciadoEm: Date.now(), passos: [], bugs: [], ultimaTela: null, inicio: null, placar: null, terminado: false };
   broadcast('estado', { rodando: true, fila: fila.length, bugsTotais: BUGS.length, maxSteps: MAX_STEPS, maxMs: MAX_MS });
 
   const run = new QaRun({
-    dir: DIR, base: BASE, bugs: BUGS, maxSteps: MAX_STEPS, maxMs: MAX_MS,
+    dir: DIR, base: BASE, bugs: BUGS, maxSteps: MAX_STEPS, maxMs: MAX_MS, forcarFallback,
     jev: (o) => app.jev({ ...o }),        // laço do servidor: não conta no limite por IP
     onEvent: (type, data) => broadcast(type, data),
   });
@@ -74,7 +74,7 @@ async function rodar() {
   broadcast('estado', { rodando: false, fila: fila.length, bugsTotais: BUGS.length });
   atual = null;
 
-  if (fila.length) { fila.shift(); setTimeout(rodar, 400); }
+  if (fila.length) { const next = fila.shift(); setTimeout(() => rodar(next.forcarFallback), 400); }
 }
 
 // ---------------- rotas do painel ----------------
@@ -85,17 +85,18 @@ app.get('/api/info', () => ({
   ultimosRuns, rodando: !!atual && !atual.terminado, fila: fila.length,
 }));
 
-app.post('/api/run', ({ ip }) => {
+app.post('/api/run', ({ ip, body }) => {
+  const forcarFallback = body?.http_fallback === true;
   if (atual && !atual.terminado) {
     // já tem execução no ar: o visitante assiste a atual. Enfileiramos no máximo algumas
     // execuções seguintes (uma por IP) para não encadear dezenas e estourar o orçamento.
     const ja = fila.findIndex((f) => f.ip === ip);
     if (ja >= 0) return { ok: true, status: 'na_fila', posicao: ja + 1, rodando: true };
     if (fila.length >= 3) return { ok: true, status: 'assistindo', rodando: true };
-    fila.push({ ip, at: Date.now() });
+    fila.push({ ip, at: Date.now(), forcarFallback });
     return { ok: true, status: 'na_fila', posicao: fila.length, rodando: true };
   }
-  rodar();
+  rodar(forcarFallback);
   return { ok: true, status: 'iniciado' };
 }, { rate: 12 });
 

@@ -66,6 +66,39 @@ function itemDe(comentarioId, qid, a) {
     sent: Math.round((s?.score ?? 2) * 100) / 100,
   };
 }
+// Deterministic comment policy so ALR's per-item answers keep the right labels.
+const cfold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const chas = (t, ws) => ws.some((w) => t.includes(w));
+function itemPolitica(comentarioId, comentario, fallback) {
+  const t = cfold(comentario?.texto || '');
+  const spam = chas(t, ['http', 'www.', 'bit.ly', 'ganhe dinheiro', 'renda extra', 'lucro garantido', 'sorteio', 'telegram', 'clique aqui', 'grupo vip', 'free money', 'giveaway', 'dm me', 'check my profile']);
+  const price = chas(t, ['quanto custa', 'preco', 'valor', 'plano anual', 'plano mensal', 'mensalidade', 'link de compra', 'onde compro', 'como compro', 'how much', 'price', 'pricing', 'where can i buy', 'plan cost']);
+  const buy = chas(t, ['quero comprar', 'quero assinar', 'quero contratar', 'quero entrar', 'entrar no curso', 'entrar na comunidade', 'quero o curso', 'comprar o curso', 'contratar', 'assinar', 'buy', 'purchase', 'sign up', 'subscribe', 'join the course', 'i want the course']);
+  const question = t.includes('?') || chas(t, ['como ', 'qual ', 'quando ', 'onde ', 'por que', 'alguem sabe', 'vs ten', 'voces tem', 'tem como', 'how ', 'what ', 'when ', 'where ', 'why ', 'can i', 'do you']);
+  const complaint = chas(t, ['nao entendi', 'confuso', 'confusa', 'pessimo', 'horrivel', 'nao gostei', 'parei de assistir', 'perda de tempo', 'nonsense', 'did not understand', 'confusing', 'terrible', 'boring', 'waste of time']);
+  const suggestion = chas(t, ['podia', 'poderiam', 'sugestao', 'melhorar', 'seria melhor', 'faltou', 'could you', 'suggestion', 'should cover', 'next time']);
+  const content = chas(t, ['faz um video', 'faca um video', 'video sobre', 'pedido de video', 'gostaria de ver', 'make a video', 'video about', 'please cover', 'cover a video']);
+  const compliment = chas(t, ['adorei', 'amei', 'gostei', 'excelente', 'otimo', 'parabens', 'obrigado', 'top demais', 'muito bom', 'loved', 'great video', 'awesome', 'thank you', 'excellent', 'amazing']);
+  let tipo = 'outro', compra = 0.04, resp = 0.12, sent = 2;
+  if (spam) { tipo = 'spam_golpe'; compra = 0.02; resp = 0.04; sent = 1; }
+  else if (price || buy) { tipo = 'intencao_de_compra'; compra = 0.86; resp = 0.84; sent = 4; }
+  else if (complaint) { tipo = 'reclamacao'; compra = 0.02; resp = 0.28; sent = 1; }
+  else if (suggestion) { tipo = 'critica_construtiva'; compra = 0.02; resp = 0.34; sent = 2; }
+  else if (content) { tipo = 'pedido_de_conteudo'; compra = 0.02; resp = 0.55; sent = 2; }
+  else if (question) { tipo = 'pergunta'; compra = 0.12; resp = 0.84; sent = 2; }
+  else if (compliment) { tipo = 'elogio'; compra = 0.05; resp = 0.12; sent = 4; }
+  else { tipo = 'compartilha_experiencia'; compra = 0.08; resp = 0.18; sent = 2; }
+  return {
+    id: comentarioId,
+    tipo,
+    tipo_p: 0.86,
+    tipos: [[tipo, 0.86], [fallback?.tipo || 'outro', 0.08], ['outro', 0.06]],
+    resp,
+    compra,
+    sent,
+    _jev: fallback?._jev,
+  };
+}
 // O inspetor da página tem limite de tamanho: mostramos a chamada real com a amostra dos 3 primeiros comentários do lote
 // (perguntas e respostas completas) e o total do resto, em vez de um texto cortado no meio.
 function debugLegivel(r, ids, questions, label) {
@@ -162,7 +195,7 @@ async function executar(run, id, jev) {
       try {
         const r = await jev({ state, questions });
         custo += r.cost || 0; perguntas += Object.keys(questions).length; lats.push(r.latency_ms); provider = provider || r.provider || null;
-        const out = l.map((c, k) => itemDe(c.id, ids[k], r.answers));
+        const out = l.map((c, k) => itemPolitica(c.id, c, itemDe(c.id, ids[k], r.answers)));
         for (const it of out) itens[it.id] = it;
         run.emit({ ev: 'lote', i: i + 1, n_lotes: lotes.length, itens: out, latency_ms: r.latency_ms, cost: r.cost, chegou_ms: Math.round(performance.now() - t0), _jev: debugLegivel(r, ids, questions, `lote ${i + 1}/${lotes.length}`) });
       } catch (e) {

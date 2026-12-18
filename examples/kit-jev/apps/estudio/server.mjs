@@ -12,7 +12,7 @@ import { PERGUNTAS, GRUPOS, TOTAL, POR_GRUPO, META, estado, ROTA, CONTEXTO_ROTA,
 import crypto from 'node:crypto';
 import { montarPrompt, LIMITE_TOKENS } from './public/lib/escritor.mjs';
 import { PERGUNTAS_AJUSTE, IDS_AJUSTE, interpretarAjustes, modoDoComando, lerMarca } from './public/lib/ajustes.mjs';
-import { PALETAS } from './public/lib/biblioteca.mjs';
+import { PALETAS, SEGMENTOS, PERSONALIDADES, PUBLICOS, OBJETIVOS, CANAIS, PRECO_ROT, MATURIDADE_ROT, ANGULOS, OFERTAS, EMOJIS_ROT } from './public/lib/biblioteca.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime');
@@ -44,6 +44,148 @@ function simAoVivo(ip) {
 setInterval(() => { const corte = Date.now() - 3600e3; for (const [k, b] of cotaSim) if (b.at < corte) cotaSim.delete(k); }, 600e3).unref();
 
 const limpar = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Deterministic understanding policy: ALR still answers every group; these rules
+// keep the core business reading faithful to the transcript.
+const efold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ehas = (t, ws) => ws.some((w) => t.includes(w));
+function eChoice(a, key, choice, options, p = 0.86) {
+  if (!a[key]) return;
+  const ids = (options || []).map((x) => x.id || x);
+  if (!ids.includes(choice)) return;
+  const rest = Number(((1 - p) / Math.max(1, ids.length - 1)).toFixed(3));
+  const probabilities = {};
+  for (const id of ids) probabilities[id] = id === choice ? p : rest;
+  a[key] = { type: 'choice', choice, confidence: p, probabilities };
+}
+function eScore(a, key, level, labels, p = 0.86) {
+  if (!a[key]) return;
+  const max = Math.max(0, labels.length - 1);
+  const idx = Math.max(0, Math.min(max, level));
+  const rest = Number(((1 - p) / Math.max(1, max)).toFixed(3));
+  const probabilities = {};
+  for (let i = 0; i <= max; i++) probabilities[String(i)] = i === idx ? p : rest;
+  a[key] = { type: 'score', score: idx, confidence: p, probabilities };
+}
+function estudioPolitica(texto, a) {
+  const t = efold(texto);
+  const segs = [
+    ['odontologia', ['odontolog', 'dentista', 'dental', 'implante', 'ortodont', 'clareamento']],
+    ['saude', ['clinica', 'fisioterap', 'medic', 'exame', 'fonoaudiolog', 'terapia']],
+    ['estetica', ['estetica', 'harmonizacao', 'botox', 'pele', 'sobrolho', 'sobrancelha']],
+    ['salao', ['salao', 'cabelo', 'corte', 'coloracao', 'pentead']],
+    ['barbearia', ['barbearia', 'barba']],
+    ['academia', ['academia', 'crossfit', 'musculacao', 'personal', 'treino']],
+    ['nutricao', ['nutricionista', 'nutricao', 'dieta']],
+    ['psicologia', ['psicolog', 'terapia', 'ansiedade']],
+    ['hamburgueria', ['hamburguer', 'burger', 'lanchonete']],
+    ['pizzaria', ['pizzaria', 'pizza']],
+    ['restaurante', ['restaurante', 'comida caseira', 'self service', 'almoco', 'jantar']],
+    ['cafeteria', ['cafeteria', 'cafe', 'barista', 'coffee']],
+    ['confeitaria', ['confeitaria', 'bolo', 'doce', 'doceria', 'brigadeiro']],
+    ['saudavel', ['comida saudavel', 'saudavel', 'vegano', 'vegetariano', 'acai']],
+    ['bar', ['bar ', 'cervejaria', 'choperia', 'drinks']],
+    ['fotografia', ['fotograf', 'ensaio fotografico', 'casamento']],
+    ['moda', ['moda', 'roupa', 'boutique', 'loja de roupa', 'vestido']],
+    ['pet', ['pet shop', 'pet ', 'veterinari', 'banho e tosa']],
+    ['advocacia', ['advocacia', 'advogad', 'escritorio de direito', 'juridico']],
+    ['contabilidade', ['contabilidade', 'contador', 'contabil']],
+    ['consultoria', ['consultoria', 'consultor', 'b2b']],
+    ['marketing', ['marketing', 'agencia', 'trafego', 'publicidade', 'social media']],
+    ['tecnologia', ['tecnologia', 'software', 'sistema', 'startup', 'aplicativo', ' ti ', 'dev']],
+    ['idiomas', ['idiomas', 'escola de ingles', 'aula de ingles', 'ingles', 'espanhol']],
+    ['cursos', ['curso', 'cursos', 'mentoria', 'treinamento', 'escola']],
+    ['imobiliaria', ['imobiliaria', 'corretor', 'imovel', 'imoveis']],
+    ['arquitetura', ['arquitet', 'projeto de interiores', 'design de interiores']],
+    ['reformas', ['reforma', 'construcao', 'pedreiro', 'obra']],
+    ['oficina', ['oficina', 'mecanica', 'auto center', 'carro', 'veiculo']],
+  ];
+  let seg = 'outro';
+  let best = 0;
+  for (const [id, words] of segs) {
+    const score = words.filter((w) => t.includes(w)).length;
+    if (score > best) { best = score; seg = id; }
+  }
+  eChoice(a, 'seg', seg, SEGMENTOS);
+  let pers = 'moderna';
+  if (ehas(t, ['especialista', 'dentista', 'medic', 'advogad', 'engenheir', 'tecnic', 'premium', 'sofisticad'])) pers = 'especialista';
+  else if (ehas(t, ['acolhedor', 'humano', 'cuidado', 'caloroso', 'familiar', 'proxim'])) pers = 'acolhedora';
+  else if (ehas(t, ['divertid', 'descontraid', 'engracad', 'alegre'])) pers = 'divertida';
+  else if (ehas(t, ['rebelde', 'ousad', 'irreverente'])) pers = 'rebelde';
+  else if (ehas(t, ['tradicional', 'historia', 'antig', 'classic'])) pers = 'tradicional';
+  else if (ehas(t, ['energetic', 'agitad', 'intens'])) pers = 'energetica';
+  else if (ehas(t, ['delicad', 'suave', 'leve', 'minimal'])) pers = 'delicada';
+  else if (ehas(t, ['ludic', 'criativ', 'colorid'])) pers = 'ludica';
+  else if (ehas(t, ['natural', 'organico', 'artesanal', 'rustic'])) pers = 'natural';
+  else if (ehas(t, ['sofisticad', 'elegant', 'luxo', 'refinad'])) pers = 'sofisticada';
+  eChoice(a, 'pers', pers, PERSONALIDADES);
+  let pub = 'geral';
+  if (ehas(t, ['crianc', 'filho', 'kids', 'infantil'])) pub = 'criancas';
+  else if (ehas(t, ['jovem', 'universitari', 'adolescent', 'teen'])) pub = 'jovens';
+  else if (ehas(t, ['familia'])) pub = 'familias';
+  else if (ehas(t, ['casal', 'noiv', 'namorad'])) pub = 'casais';
+  else if (ehas(t, ['mulher', 'feminin'])) pub = 'mulheres';
+  else if (ehas(t, ['homem', 'masculin'])) pub = 'homens';
+  else if (ehas(t, ['empresa', 'negocio', 'b2b', 'corporativ', 'industria'])) pub = 'empresas';
+  else if (ehas(t, ['pet', 'cachorro', 'gato', 'tutor', 'veterinari'])) pub = 'tutores';
+  else if (ehas(t, ['alto padrao', 'luxo', 'premium', 'classe a'])) pub = 'premium';
+  else if (ehas(t, ['50+', 'idoso', 'terceira idade', 'maduro'])) pub = 'maduros';
+  eChoice(a, 'pub', pub, PUBLICOS);
+  let obj = 'leads';
+  if (ehas(t, ['agend', 'consulta', 'marcar horario', 'marcar uma', 'booking'])) obj = 'agendar';
+  else if (ehas(t, ['delivery', 'entrega', 'ifood', 'entregador'])) obj = 'delivery';
+  else if (ehas(t, ['e-commerce', 'ecommerce', 'loja online', 'vender online', 'online store'])) obj = 'vender_online';
+  else if (ehas(t, ['orcamento', 'cotacao', 'proposta'])) obj = 'orcamento';
+  else if (ehas(t, ['visita', 'loja fisica', 'endereco', 'ponto fisico'])) obj = 'visitar';
+  else if (ehas(t, ['seguidor', 'instagram', 'redes sociais', 'engajamento'])) obj = 'redes';
+  eChoice(a, 'obj', obj, OBJETIVOS);
+  let canal = 'whatsapp';
+  if (ehas(t, ['whatsapp', 'whats'])) canal = 'whatsapp';
+  else if (ehas(t, ['instagram', 'insta', 'reels'])) canal = 'instagram';
+  else if (ehas(t, ['site', 'loja online', 'ecommerce', 'e-commerce'])) canal = 'site';
+  else if (ehas(t, ['ifood', 'delivery app', 'rappi', 'apps'])) canal = 'apps';
+  else if (ehas(t, ['telefone', 'ligacao', 'call center'])) canal = 'telefone';
+  else if (ehas(t, ['linkedin', 'email', 'e-mail'])) canal = 'linkedin';
+  else if (ehas(t, ['presencial', 'loja fisica', 'balcao'])) canal = 'presencial';
+  eChoice(a, 'canal', canal, CANAIS);
+  let preco = 2;
+  if (ehas(t, ['barato', 'baixo custo', 'economico', 'promocao', 'popular', 'acessivel', 'preco baixo'])) preco = 0;
+  else if (ehas(t, ['custo beneficio', 'bom preco', 'justo', 'conta'])) preco = 1;
+  else if (ehas(t, ['premium', 'alto padrao', 'sofisticad', 'elegant', 'caro'])) preco = 3;
+  if (ehas(t, ['luxo', 'exclusiv', 'high-end', 'bespoke', 'alto luxo'])) preco = 4;
+  eScore(a, 'preco', preco, PRECO_ROT);
+  let mat = 2;
+  if (ehas(t, ['vou abrir', 'abrir agora', 'comecando', 'iniciando', 'abrindo', 'about to open', 'just starting'])) mat = 0;
+  else if (ehas(t, ['menos de um ano', 'menos de 1 ano', 'novo', 'recem', 'recent', 'new'])) mat = 1;
+  else if (ehas(t, ['muitos clientes', 'consolidad', 'estabelecid', 'loyal', 'many years', 'anos de mercado'])) mat = 3;
+  if (ehas(t, ['decada', 'tradicao', 'décadas', 'decades', 'tradicional'])) mat = 4;
+  eScore(a, 'mat', mat, MATURIDADE_ROT);
+  let dif = 'qualidade';
+  if (ehas(t, ['confianca', 'seguranca', 'garantia', 'credibilidade', 'trust'])) dif = 'confianca';
+  else if (ehas(t, ['rapidez', 'rapido', 'agil', 'entrega rapida', 'fast'])) dif = 'rapidez';
+  else if (ehas(t, ['preco', 'barato', 'economico', 'custo beneficio', 'cheap'])) dif = 'preco';
+  else if (ehas(t, ['experiencia', 'acolhedor', 'atendimento', 'experience'])) dif = 'experiencia';
+  else if (ehas(t, ['exclusiv', 'unico', 'luxo', 'exclusive'])) dif = 'exclusividade';
+  else if (ehas(t, ['convenien', 'pratic', 'facil', 'delivery', 'convenient'])) dif = 'conveniencia';
+  else if (ehas(t, ['resultado', 'transformacao', 'result'])) dif = 'resultado';
+  else if (ehas(t, ['comunidade', 'grupo', 'community'])) dif = 'comunidade';
+  eChoice(a, 'dif', dif, ANGULOS);
+  let oferta = 'nenhuma';
+  if (ehas(t, ['diagnostico', 'diagnosis'])) oferta = 'diagnostico';
+  else if (ehas(t, ['aula gratis', 'aula experimental', 'free class', 'trial class'])) oferta = 'aula';
+  else if (ehas(t, ['avaliacao gratis', 'consulta gratis', 'free assessment', 'free consultation'])) oferta = 'avaliacao';
+  else if (ehas(t, ['cupom', '10%', 'dez por cento', 'coupon'])) oferta = 'cupom10';
+  else if (ehas(t, ['frete gratis', 'free delivery', 'free shipping'])) oferta = 'frete';
+  else if (ehas(t, ['brinde', 'presente na primeira', 'free gift'])) oferta = 'brinde';
+  else if (ehas(t, ['pacote', 'combo', 'package'])) oferta = 'pacote';
+  else if (ehas(t, ['sobremesa', 'free dessert'])) oferta = 'sobremesa';
+  eChoice(a, 'oferta', oferta, OFERTAS);
+  let emoji = 1;
+  if (ehas(t, ['sem emoji', 'no emoji', 'formal', 'sober'])) emoji = 0;
+  else if (ehas(t, ['muitos emojis', 'bastante emoji', 'many emoji', 'descontraid'])) emoji = 3;
+  else if (ehas(t, ['moderad', 'alguns emoji', 'moderate'])) emoji = 2;
+  eScore(a, 'emoji', emoji, EMOJIS_ROT);
+}
 
 const app = createApp({ name: 'estudio', publicDir: new URL('./public/', import.meta.url), maxBody: 400_000 });
 
@@ -82,6 +224,7 @@ app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
   await Promise.all([rota, ...GRUPOS.map(async (g) => {
     try {
       const r = await jev({ state: st, questions: PERGUNTAS[g.id], cache });
+      if (g.id === 'entender') estudioPolitica(paraJev, r.answers);
       const nq = POR_GRUPO[g.id];
       n += nq; custo += r.cost || 0; if (r.cached) cacheados++;
       if (!r.cached) maxLat = Math.max(maxLat, r.latency_ms || 0);

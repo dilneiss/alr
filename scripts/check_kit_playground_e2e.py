@@ -1040,11 +1040,11 @@ def main() -> None:
                     expect(status == 200, f"work tests aggregate failed: {status} {report}")
                     for key, value in (
                         ("total", 17),
-                        ("verificaveis", 16),
-                        ("executados", 16),
+                        ("verificaveis", 17),
+                        ("executados", 17),
                         ("falhas", 0),
-                        ("indisponiveis", 1),
-                        ("alr_confirmados", 16),
+                        ("indisponiveis", 0),
+                        ("alr_confirmados", 17),
                     ):
                         expect(report.get(key) == value,
                                f"test-all-works.{key}: {report.get(key)} != {value}")
@@ -1054,14 +1054,9 @@ def main() -> None:
                         for field in ("n", "id", "titulo", "categoria", "status", "latencia_ms",
                                       "steps", "alr_called", "provider", "reason"):
                             expect(field in row, f"test-all-works row missing {field}: {row}")
-                        if row["id"] == "qa":
-                            expect(row["status"] == "unavailable" and row["alr_called"] is False
-                                   and "Playwright" in str(row.get("reason", "")),
-                                   f"qa aggregate row: {row}")
-                        else:
-                            expect(row["status"] == "ok" and row["alr_called"] is True
-                                   and row["provider"] == "ALR local" and row["steps"] >= 1,
-                                   f"work aggregate row {row['id']}: {row}")
+                        expect(row["status"] == "ok" and row["alr_called"] is True
+                               and row["provider"] == "ALR local" and row["steps"] >= 1,
+                               f"work aggregate row {row['id']}: {row}")
                     for app_id in ("carro", "tron", "comentarios", "busca", "escape"):
                         status, after = client.get(f"kit/work/{app_id}/status")
                         expect(status == 200 and after.get("running") is False,

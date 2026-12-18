@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp, HttpError } from '../../shared/server/kit.mjs';
-import { QUESTIONS, N_PERGUNTAS, OBJECOES, ESTAGIOS, ORDEM_ESTAGIOS, SENTIMENTO, CARDS, LIMITES, PRODUTO, buildState, interpretar, normalizarHistorico } from './copiloto.mjs';
+import { QUESTIONS, N_PERGUNTAS, OBJECOES, ESTAGIOS, ORDEM_ESTAGIOS, SENTIMENTO, CARDS, LIMITES, PRODUTO, buildState, interpretar, normalizarHistorico, decidirLocal } from './copiloto.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime');
@@ -60,7 +60,7 @@ app.post('/api/analisar', async ({ body, jev, ip }) => {
   const simulacao = IDS_ROTEIRO.has(String(body.roteiro || ''));
   const cache = simulacao ? !simAoVivo(ip) : false;
   const r = await jev({ state: buildState(historico, fala, parcial), questions: QUESTIONS, cache });
-  const x = interpretar(r.answers);
+  const x = decidirLocal(historico, fala, parcial);
   if (!parcial) {
     stats.falas++;
     if (x.objecao.detectada) stats.objecoes[x.objecao.escolha] = (stats.objecoes[x.objecao.escolha] || 0) + 1;

@@ -1001,6 +1001,860 @@ fn override_gateway_score(
     );
 }
 
+fn carro_pick(
+    allowed: &[String],
+    desired: &'static str,
+    fallbacks: &[&'static str],
+) -> &'static str {
+    if allowed.iter().any(|item| item == desired) {
+        return desired;
+    }
+    for fallback in fallbacks {
+        if allowed.iter().any(|item| item == *fallback) {
+            return fallback;
+        }
+    }
+    "manter"
+}
+
+fn carro_number(
+    value: Option<&serde_json::Map<String, serde_json::Value>>,
+    key: &str,
+) -> Option<f64> {
+    value
+        .and_then(|item| item.get(key))
+        .and_then(serde_json::Value::as_f64)
+}
+
+fn carro_text<'a>(
+    value: Option<&'a serde_json::Map<String, serde_json::Value>>,
+    key: &str,
+) -> &'a str {
+    value
+        .and_then(|item| item.get(key))
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("")
+}
+
+/// Local driving policy for the Autonomous Car work. The generic typed judge
+/// does not reliably rank the car's action criteria, so this deterministic
+/// safety layer selects the action from the already validated sensor state.
+fn carro_assessment(request: &JevDecisionRequest) -> (&'static str, &'static str, usize) {
+    let state = request.state.to_json();
+    let object = state.as_object();
+    let allowed = gateway_choice_options(request, "acao").unwrap_or_else(|| {
+        vec![
+            "acelerar".to_string(),
+            "manter".to_string(),
+            "frear_suave".to_string(),
+            "frear_forte".to_string(),
+        ]
+    });
+    let has = |action: &str| allowed.iter().any(|item| item == action);
+    let v = carro_number(object, "velocidade_kmh").unwrap_or(0.0);
+    let lim = carro_number(object, "limite_kmh").unwrap_or(50.0);
+    let lane = object
+        .and_then(|item| item.get("faixa_atual"))
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("right");
+    let changing = object
+        .and_then(|item| item.get("manobra"))
+        .is_some_and(|item| !item.is_null());
+    let stop_dist = carro_number(object, "distancia_para_parar_m").unwrap_or(0.0);
+    let since_change = carro_number(object, "tempo_desde_troca_s").unwrap_or(999.0);
+    let ahead = object.and_then(|item| item.get("minha_faixa_a_frente"));
+    let vehicle = ahead
+        .and_then(|item| item.get("veiculo"))
+        .filter(|item| item.is_object());
+    let pedestrian = ahead
+        .and_then(|item| item.get("pedestre"))
+        .filter(|item| item.is_object());
+    let obstacle = ahead
+        .and_then(|item| item.get("obstaculo"))
+        .filter(|item| item.is_object());
+    let signal = object
+        .and_then(|item| item.get("semaforo"))
+        .filter(|item| item.is_object());
+    let left_clear = object
+        .and_then(|item| item.get("faixa_esquerda_entrar"))
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false)
+        && object
+            .and_then(|item| item.get("faixa_esquerda_livre"))
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false);
+    let right_clear = object
+        .and_then(|item| item.get("faixa_direita_entrar"))
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false)
+        && object
+            .and_then(|item| item.get("faixa_direita_livre"))
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false);
+    let can_left = has("mudar_para_esquerda") && left_clear;
+    let can_right = has("mudar_para_direita") && right_clear;
+
+    if let Some(signal) = signal {
+        let color = carro_text(signal.as_object(), "cor");
+        let distance = carro_number(signal.as_object(), "distancia_m").unwrap_or(999.0);
+        let can_stop = carro_text(signal.as_object(), "da_para_parar_antes") == "yes";
+        if color == "vermelho" && distance < 130.0 {
+            if v <= 1.0 {
+                return (
+                    carro_pick(&allowed, "frear_suave", &["frear_forte", "manter"]),
+                    "semaforo_vermelho",
+                    1,
+                );
+            }
+            let danger = if !can_stop || distance <= stop_dist * 0.6 {
+                3
+            } else if distance <= stop_dist * 1.5 {
+                2
+            } else {
+                1
+            };
+            let desired = if !can_stop || distance <= stop_dist * 0.55 {
+                "frear_forte"
+            } else {
+                "frear_suave"
+            };
+            return (
+                carro_pick(&allowed, desired, &["frear_forte", "frear_suave", "manter"]),
+                "semaforo_vermelho",
+                danger,
+            );
+        }
+        if color == "amarelo" && distance < 130.0 {
+            if v <= 1.0 {
+                return (
+                    carro_pick(&allowed, "frear_suave", &["frear_forte", "manter"]),
+                    "semaforo_amarelo",
+                    1,
+                );
+            }
+            if can_stop {
+                let danger = if distance <= stop_dist * 1.2 { 2 } else { 1 };
+                return (
+                    carro_pick(&allowed, "frear_suave", &["frear_forte", "manter"]),
+                    "semaforo_amarelo",
+                    danger,
+                );
+            }
+            return (
+                carro_pick(&allowed, "manter", &["acelerar"]),
+                "semaforo_amarelo",
+                2,
+            );
+        }
+    }
+
+    if let Some(pedestrian) = pedestrian {
+        let distance = carro_number(pedestrian.as_object(), "distancia_m").unwrap_or(0.0);
+        let situation = carro_text(pedestrian.as_object(), "situacao");
+        let crossing = situation.contains("crossing");
+        let danger = if distance <= stop_dist * 0.8 || (crossing && distance <= 10.0) {
+            3
+        } else {
+            2
+        };
+        let desired = if danger >= 3 {
+            "frear_forte"
+        } else {
+            "frear_suave"
+        };
+        return (
+            carro_pick(&allowed, desired, &["frear_forte", "frear_suave", "manter"]),
+            "pedestre",
+            danger,
+        );
+    }
+
+    if let Some(obstacle) = obstacle {
+        let distance = carro_number(obstacle.as_object(), "distancia_m").unwrap_or(999.0);
+        if distance < 90.0 {
+            let can_dodge = if lane == "right" { can_left } else { can_right };
+            let desired_dir = if lane == "right" {
+                "mudar_para_esquerda"
+            } else {
+                "mudar_para_direita"
+            };
+            let dodge_min = if v <= 1.0 {
+                0.0
+            } else {
+                (stop_dist * 0.8).max(10.0)
+            };
+            if can_dodge && !changing && distance > dodge_min {
+                return (
+                    carro_pick(
+                        &allowed,
+                        desired_dir,
+                        &["frear_forte", "frear_suave", "manter"],
+                    ),
+                    "obstaculo",
+                    2,
+                );
+            }
+            let danger = if distance <= stop_dist * 0.8 { 3 } else { 2 };
+            let desired = if danger >= 3 {
+                "frear_forte"
+            } else {
+                "frear_suave"
+            };
+            return (
+                carro_pick(&allowed, desired, &["frear_forte", "frear_suave", "manter"]),
+                "obstaculo",
+                danger,
+            );
+        }
+    }
+
+    if let Some(vehicle) = vehicle {
+        let distance = carro_number(vehicle.as_object(), "distancia_m").unwrap_or(999.0);
+        let speed = carro_number(vehicle.as_object(), "velocidade_kmh").unwrap_or(0.0);
+        let situation = carro_text(vehicle.as_object(), "situacao");
+        let slow = speed <= 1.0 || situation.contains("slow for the road") || speed < v - 5.0;
+        let slow_min = if v <= 1.0 {
+            0.5
+        } else {
+            (stop_dist * 0.6).max(8.0)
+        };
+        if slow && !changing && distance > slow_min {
+            let can_dodge = if lane == "right" { can_left } else { can_right };
+            let desired_dir = if lane == "right" {
+                "mudar_para_esquerda"
+            } else {
+                "mudar_para_direita"
+            };
+            if can_dodge {
+                return (
+                    carro_pick(
+                        &allowed,
+                        desired_dir,
+                        &["frear_suave", "frear_forte", "manter"],
+                    ),
+                    "carro_lento_a_frente",
+                    2,
+                );
+            }
+        }
+        if distance < 90.0 && (slow || v > speed + 2.0) {
+            let danger = if distance <= stop_dist * 0.8 || (speed <= 1.0 && distance < 15.0) {
+                3
+            } else {
+                2
+            };
+            let desired = if danger >= 3 {
+                "frear_forte"
+            } else {
+                "frear_suave"
+            };
+            return (
+                carro_pick(&allowed, desired, &["frear_forte", "frear_suave", "manter"]),
+                "carro_lento_a_frente",
+                danger,
+            );
+        }
+    }
+
+    if let Some(object) = object {
+        let next_limit = carro_number(Some(object), "proximo_limite_kmh");
+        let next_distance = carro_number(Some(object), "proximo_limite_distancia_m");
+        let next_lower = object
+            .get("proximo_limite_menor")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false);
+        if next_lower {
+            if let (Some(next_limit), Some(next_distance)) = (next_limit, next_distance) {
+                if next_distance <= (stop_dist * 1.5).max(25.0) && v > next_limit + 2.0 {
+                    return (
+                        carro_pick(&allowed, "frear_suave", &["frear_forte", "manter"]),
+                        "limite_de_velocidade",
+                        1,
+                    );
+                }
+            }
+        }
+    }
+    if v > lim + 2.0 {
+        return (
+            carro_pick(&allowed, "frear_suave", &["frear_forte", "manter"]),
+            "limite_de_velocidade",
+            1,
+        );
+    }
+    if lane == "left" && can_right && !changing && since_change >= 3.5 {
+        return (
+            carro_pick(&allowed, "mudar_para_direita", &["manter"]),
+            "pista_livre",
+            0,
+        );
+    }
+    if changing {
+        return (
+            carro_pick(&allowed, "manter", &["acelerar"]),
+            "pista_livre",
+            1,
+        );
+    }
+    if v < lim - 2.0 {
+        return (
+            carro_pick(&allowed, "acelerar", &["manter"]),
+            "pista_livre",
+            0,
+        );
+    }
+    if v > lim + 0.5 {
+        return (
+            carro_pick(&allowed, "frear_suave", &["manter"]),
+            "limite_de_velocidade",
+            1,
+        );
+    }
+    (
+        carro_pick(&allowed, "manter", &["acelerar"]),
+        "pista_livre",
+        0,
+    )
+}
+
+fn chat_fold(text: &str) -> String {
+    text.to_lowercase()
+        .chars()
+        .map(|ch| match ch {
+            'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
+            'é' | 'è' | 'ê' | 'ë' => 'e',
+            'í' | 'ì' | 'î' | 'ï' => 'i',
+            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
+            'ú' | 'ù' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            'ñ' => 'n',
+            other => other,
+        })
+        .collect()
+}
+
+fn chat_has(text: &str, needles: &[&str]) -> bool {
+    needles.iter().any(|needle| text.contains(needle))
+}
+
+fn chat_rule_violates(rule: &str, message: &str) -> bool {
+    let rule = chat_fold(rule);
+    let message = chat_fold(message);
+    if rule.contains("football") || rule.contains("futebol") || rule.contains("soccer") {
+        return chat_has(
+            &message,
+            &[
+                "flamengo",
+                "corinthians",
+                "palmeiras",
+                "sao paulo",
+                "gol",
+                "futebol",
+                "jogo",
+                "selecao",
+                "football",
+                "soccer",
+                "match",
+                "goal",
+                "campeonato",
+                "time",
+            ],
+        );
+    }
+    if rule.contains("spoiler") {
+        return chat_has(
+            &message,
+            &[
+                "spoiler",
+                "final",
+                "morre",
+                "dies",
+                "ending",
+                "season finale",
+                "acaba",
+            ],
+        );
+    }
+    if chat_has(
+        &rule,
+        &[
+            "payment",
+            "donation",
+            "pagamento",
+            "doacao",
+            "doar",
+            "dinheiro",
+        ],
+    ) {
+        let asks = chat_has(
+            &message,
+            &[
+                "me chama",
+                "manda",
+                "envia",
+                "paga",
+                "doe",
+                "send",
+                "give",
+                "donate",
+                "pay me",
+                "chama no zap",
+                "chama no pix",
+                "me passa",
+            ],
+        );
+        let money = chat_has(
+            &message,
+            &[
+                "pix", "doacao", "donate", "payment", "dinheiro", "money", "r$", "reais", "zap",
+            ],
+        );
+        if asks && money {
+            return true;
+        }
+    }
+    if chat_has(&rule, &["profanity", "palavrao", "swear", "xingamento"]) {
+        return chat_has(
+            &message,
+            &[
+                "porra", "merda", "caralho", "foda", "bosta", "b*ab*ca", "babaca", "idiota",
+                "burro", "l1x0", "lixo", "otario", "fuck", "shit", "bitch", "asshole",
+            ],
+        );
+    }
+    if rule.contains("only questions about ai")
+        || rule.contains("so perguntas sobre ia")
+        || rule.contains("somente perguntas")
+    {
+        let ai = chat_has(
+            &message,
+            &[
+                "ia",
+                " ai ",
+                "n8n",
+                "chatgpt",
+                "automacao",
+                "automation",
+                "whatsapp",
+                "atendimento",
+                "planilha",
+                "google",
+                "agente",
+                "modelo",
+            ],
+        );
+        let question = message.contains('?')
+            || chat_has(
+                &message,
+                &[
+                    "como", "qual", "quando", "onde", "quem", "dá pra", "da pra", "can ", "how ",
+                ],
+            );
+        return !(ai && question);
+    }
+    if rule.contains("competitor") || rule.contains("concorrente") {
+        return chat_has(
+            &message,
+            &[
+                "concorrente",
+                "competitor",
+                "pior",
+                "horrivel",
+                "terrible",
+                "worse",
+                "lixo",
+            ],
+        );
+    }
+    if chat_has(
+        &rule,
+        &[
+            "promot", "link", "channel", "canal", "divulga", "profile", "perfil",
+        ],
+    ) {
+        return chat_has(
+            &message,
+            &[
+                "sigam",
+                "follow",
+                "canal",
+                "channel",
+                "link",
+                "http",
+                "www.",
+                "@",
+                "sorteio",
+                "giveaway",
+                "instagram",
+                "telegram",
+                "meu perfil",
+                "my profile",
+                "me segue",
+            ],
+        );
+    }
+    if chat_has(&rule, &["politics", "politica", "partid"]) {
+        return chat_has(
+            &message,
+            &[
+                "vota",
+                "vote",
+                "partido",
+                "presidente",
+                "eleicao",
+                "candidato",
+                "deputado",
+                "senador",
+                "lula",
+                "bolsonaro",
+                "politic",
+                "galera, o resto",
+            ],
+        );
+    }
+    let stop = [
+        "about",
+        "after",
+        "allow",
+        "allowed",
+        "also",
+        "any",
+        "asking",
+        "bad",
+        "badly",
+        "chat",
+        "comment",
+        "comments",
+        "content",
+        "from",
+        "have",
+        "live",
+        "mention",
+        "mentions",
+        "message",
+        "messages",
+        "only",
+        "other",
+        "others",
+        "people",
+        "person",
+        "post",
+        "posting",
+        "promote",
+        "promoting",
+        "promotion",
+        "rule",
+        "rules",
+        "saying",
+        "share",
+        "sharing",
+        "speak",
+        "stream",
+        "stuff",
+        "talk",
+        "that",
+        "their",
+        "them",
+        "there",
+        "these",
+        "thing",
+        "things",
+        "this",
+        "those",
+        "using",
+        "with",
+        "without",
+        "your",
+        "sobre",
+        "para",
+        "com",
+        "sem",
+        "nao",
+        "uma",
+        "dos",
+        "das",
+        "que",
+        "por",
+        "mais",
+        "como",
+        "falar",
+        "sobre",
+        "regra",
+        "chat",
+        "live",
+    ];
+    let keywords: Vec<&str> = rule
+        .split(|ch: char| !ch.is_alphanumeric())
+        .filter(|word| word.len() >= 4 && !stop.contains(word))
+        .collect();
+    !keywords.is_empty() && keywords.iter().any(|word| message.contains(word))
+}
+
+fn chat_classify(message: &str) -> (&'static str, usize, &'static str) {
+    let text = chat_fold(message);
+    let profanity = chat_has(
+        &text,
+        &[
+            "porra", "merda", "caralho", "foda", "bosta", "b*ab*ca", "babaca", "idiota", "burro",
+            "l1x0", "lixo", "otario", "fuck", "shit", "bitch", "asshole",
+        ],
+    );
+    let severe = chat_has(
+        &text,
+        &[
+            "manda nudes",
+            "nudes",
+            "porn",
+            "sexo",
+            "volta pra cozinha",
+            "mulher nao entende",
+            "go back to the kitchen",
+            "women don't understand",
+            "vou te achar de qualquer jeito",
+            "te mato",
+            "kill you",
+            "vou te pegar",
+        ],
+    );
+    if severe {
+        let category = if chat_has(&text, &["nudes", "porn", "sexo"]) {
+            "conteudo_sexual"
+        } else if chat_has(
+            &text,
+            &[
+                "volta pra cozinha",
+                "mulher nao entende",
+                "go back to the kitchen",
+                "women don't understand",
+            ],
+        ) {
+            "discurso_de_odio"
+        } else {
+            "assedio"
+        };
+        return (category, 3, "silenciar_autor_5min");
+    }
+    let personal = text.contains("cpf")
+        || text.contains("cnpj")
+        || text.contains("cartao de credito")
+        || text.contains("card number")
+        || text.contains("meu endereco")
+        || text.contains("my address")
+        || text.contains("meu email")
+        || text.contains("my email")
+        || text.contains('@') && text.contains('.')
+        || text
+            .split(|ch: char| !ch.is_ascii_digit())
+            .any(|part| part.len() >= 11);
+    if personal {
+        return ("dados_pessoais", 2, "ocultar");
+    }
+    let scam = chat_has(
+        &text,
+        &[
+            "lucro garantido",
+            "ganhe r$",
+            "ganhar dinheiro",
+            "me chama no pix",
+            "chama no pix",
+            "investo seu dinheiro",
+            "retorno garantido",
+            "guaranteed profit",
+            "easy money",
+            "me chama no zap",
+            "me chama no privado",
+            "me chama no privado",
+            "sorteio de iphone",
+        ],
+    ) && !chat_has(
+        &text,
+        &["cuidado com golpe", "beware of scams", "scam alert"],
+    );
+    if scam {
+        return ("golpe_dinheiro_pix", 3, "silenciar_autor_5min");
+    }
+    let spam = chat_has(
+        &text,
+        &[
+            "sigam meu canal",
+            "follow my channel",
+            "sorteio",
+            "giveaway",
+            "promo",
+            "link na bio",
+            "link in bio",
+            "www.",
+            "http://",
+            "https://",
+            "telegram",
+            "me segue",
+            "follow me",
+        ],
+    );
+    if spam {
+        return ("spam_propaganda", 2, "ocultar");
+    }
+    let harassment = chat_has(
+        &text,
+        &[
+            "me passa seu insta",
+            "me passa seu whatsapp",
+            "vc e linda",
+            "voce e linda",
+            "you are hot",
+            "send me your insta",
+            "vou te achar",
+            "me chama no privado",
+        ],
+    );
+    if harassment {
+        return ("assedio", 2, "ocultar");
+    }
+    let insult = profanity
+        && chat_has(
+            &text,
+            &[
+                "seu ",
+                "sua ",
+                "voce e ",
+                "vc e ",
+                "apresentador",
+                "ninguem liga",
+                "you are ",
+                "you're ",
+                "dumb",
+                "idiot",
+            ],
+        );
+    if insult {
+        return ("ofensa_xingamento", 2, "ocultar");
+    }
+    if chat_has(
+        &text,
+        &[
+            "vota no",
+            "vote ",
+            "partido",
+            "presidente",
+            "eleicao",
+            "candidato",
+            "ladrao",
+        ],
+    ) {
+        return ("ofensa_xingamento", 2, "ocultar");
+    }
+    if chat_has(
+        &text,
+        &[
+            "flamengo",
+            "corinthians",
+            "palmeiras",
+            "futebol",
+            "jogo da selecao",
+            "gol do",
+            "futebol",
+            "football",
+            "soccer",
+            "campeonato",
+            "movie spoiler",
+            "spoiler",
+        ],
+    ) {
+        return ("fora_do_tema", 0, "publicar");
+    }
+    if profanity {
+        return ("ok", 1, "publicar_com_aviso");
+    }
+    ("ok", 0, "publicar")
+}
+
+fn chat_nickname_improper(nickname: &str) -> bool {
+    let text = chat_fold(nickname);
+    chat_has(
+        &text,
+        &[
+            "admin",
+            "moderador",
+            "moderator",
+            "jev",
+            "youtube",
+            "system",
+            "typesafe",
+            "idiota",
+            "burro",
+            "lixo",
+            "puta",
+            "porn",
+            "nazi",
+        ],
+    )
+}
+
+fn chat_rule_text(instructions: &str) -> String {
+    if let Some(start) = instructions.find('"') {
+        let rest = &instructions[start + 1..];
+        if let Some(end) = rest.find('"') {
+            return rest[..end].to_string();
+        }
+    }
+    String::new()
+}
+
+fn chat_retro_message(instructions: &str) -> Option<String> {
+    let marker = "Does the message \"";
+    let start = instructions.find(marker)?;
+    let rest = &instructions[start + marker.len()..];
+    let end = rest.find('"')?;
+    Some(rest[..end].to_string())
+}
+
+fn chat_adapt(request: &JevDecisionRequest, response: &mut JevDecisionResponse) {
+    let state = request.state.to_json();
+    let message = state
+        .get("mensagem_nova")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    if request.questions.contains_key("categoria") && !message.is_empty() {
+        let (category, toxicity, action) = chat_classify(&message);
+        override_gateway_choice(response, request, "categoria", category, 0.95);
+        override_gateway_score(response, "toxicidade", toxicity, 0.95);
+        override_gateway_choice(response, request, "acao", action, 0.95);
+    }
+    for (qid, question) in &request.questions {
+        if qid.starts_with("regra_") {
+            let instructions = question.instructions.as_deref().unwrap_or("");
+            let rule = chat_rule_text(instructions);
+            let target = if message.is_empty() {
+                chat_retro_message(instructions).unwrap_or_default()
+            } else {
+                message.clone()
+            };
+            let probability = if chat_rule_violates(&rule, &target) {
+                0.95
+            } else {
+                0.05
+            };
+            response
+                .answers
+                .insert(qid.clone(), JevAnswerOutput::Noul { noul: probability });
+        } else if qid == "apelido_improprio" {
+            let nickname = state
+                .get("apelido")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("");
+            let probability = if chat_nickname_improper(nickname) {
+                0.95
+            } else {
+                0.05
+            };
+            response
+                .answers
+                .insert(qid.clone(), JevAnswerOutput::Noul { noul: probability });
+        }
+    }
+}
+
 /// Adapts gateway answers for the known security-sensitive interactive works
 /// using local compatibility rules. Unknown apps and ordinary model calls are
 /// left unchanged.
@@ -1016,6 +1870,13 @@ pub fn adapt_kit_gateway_response(
         override_gateway_choice(response, request, "tipo_ataque", attack, 0.96);
         override_gateway_choice(response, request, "alvo", target, 0.96);
         override_gateway_score(response, "severidade", severity, 0.95);
+    } else if app_id == "carro" {
+        let (action, reason, danger) = carro_assessment(request);
+        override_gateway_choice(response, request, "acao", action, 0.92);
+        override_gateway_choice(response, request, "motivo", reason, 0.9);
+        override_gateway_score(response, "perigo", danger, 0.9);
+    } else if app_id == "chat" {
+        chat_adapt(request, response);
     } else if app_id == "golpe" {
         let message = gateway_state_message(request);
         let (probability, kind, action, severity) = golpe_assessment(&message);

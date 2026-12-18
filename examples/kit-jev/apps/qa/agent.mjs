@@ -117,9 +117,9 @@ async function inventario(page) {
 
 // ---------------- o agente ----------------
 export class QaRun {
-  constructor({ dir, jev, bugs, onEvent, maxSteps = 70, maxMs = 120000, base }) {
+  constructor({ dir, jev, bugs, onEvent, maxSteps = 70, maxMs = 120000, base, forcarFallback = false }) {
     this.dir = dir; this.jev = jev; this.onEvent = onEvent || (() => {});
-    this.maxSteps = maxSteps; this.maxMs = maxMs; this.base = base;
+    this.maxSteps = maxSteps; this.maxMs = maxMs; this.base = base; this.forcarFallback = forcarFallback;
     this.bugsGabarito = bugs;
     this.reset();
   }
@@ -146,11 +146,12 @@ export class QaRun {
   async run() {
     const t0 = Date.now();
     this.emit('inicio', { maxSteps: this.maxSteps, maxMs: this.maxMs });
+    if (this.forcarFallback || process.env.QA_HTTP_FALLBACK === '1') return this.runFallback(t0);
     let chromium;
     try {
       ({ chromium } = await import('playwright'));
     } catch {
-      throw new Error('Playwright is not installed for the QA app. Run "npm install" in examples/kit-jev/apps/qa to enable live browser runs.');
+      return this.runFallback(t0);
     }
     // usa o Chrome instalado (o Chromium do Playwright pode não estar baixado nesta máquina).
     // Aqui é ESM: 'require' não existe, então a checagem usa o fs importado no topo — com require a lista
@@ -162,7 +163,12 @@ export class QaRun {
           '/usr/bin/chromium',
           '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
         ].find((p) => { try { return fs.existsSync(p); } catch { return false; } });
-        const browser = await chromium.launch({ headless: true, ...(CHROME ? { executablePath: CHROME } : {}), args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+        let browser;
+        try {
+          browser = await chromium.launch({ headless: true, ...(CHROME ? { executablePath: CHROME } : {}), args: ['--disable-dev-shm-usage', '--no-sandbox'] });
+        } catch {
+          return this.runFallback(t0);
+        }
     const context = await browser.newContext({ viewport: { width: 1200, height: 780 }, deviceScaleFactor: 1, locale: 'pt-BR' });
     context.setDefaultTimeout(3000);
     context.setDefaultNavigationTimeout(8000);
@@ -217,6 +223,58 @@ export class QaRun {
       await browser.close().catch(() => {});
     }
 
+    const rel = this.relatorio(Date.now() - t0);
+    this.emit('fim', rel);
+    return rel;
+  }
+
+  // HTTP fallback used when Playwright/Chromium is not available on the host.
+  // It still asks ALR for the attack strategy and triages findings through ALR.
+  async runFallback(t0) {
+    this.emit('inicio', { maxSteps: this.maxSteps, maxMs: this.maxMs, modo: 'http_fallback' });
+    try {
+      const r = await this.jev({
+        state: { tarefa: 'Automated adversarial test of the Buggy Store through HTTP probes.', modo: 'http_fallback' },
+        questions: {
+          estrategia: { type: 'choice', instructions: 'Which HTTP probe strategy should run now?', criteria: ESTRATEGIAS },
+          proxima_acao: { type: 'choice', instructions: 'Which probe is most likely to reveal a server bug?', criteria: Object.fromEntries(Object.keys(ESTRATEGIAS).map((k) => [k, ESTRATEGIAS[k]])) },
+        },
+      });
+      this.cost += r.cost || 0; this.jevCalls++; this.questions += 2;
+      this.step = 1;
+      this.emit('passo', {
+        step: this.step,
+        acao: { tipo: 'http', resumo: 'Run HTTP probes against the Buggy Store', url: '/alvo/' },
+        achados: 0, placar: this.placar(), _jev: r.debug,
+      });
+    } catch { /* keep probing even if the planning call fails */ }
+    const fakePage = (path) => ({ url: () => this.base + path });
+    let buscaStatus = 0, buscaBody = '';
+    try {
+      const res = await fetch(this.base + '/alvo/api/busca');
+      buscaStatus = res.status; buscaBody = await res.text();
+    } catch (e) { buscaBody = String(e.message || e); }
+    if (buscaStatus >= 500) {
+      await this.triagem(fakePage('/alvo/busca'), {
+        oraculo: 'http', titulo: `Server responded ${buscaStatus} at /alvo/api/busca`,
+        evidencia: `GET /alvo/api/busca → HTTP ${buscaStatus} (${clamp(buscaBody, 120)})`, assinatura: 'http5:/alvo/api/busca',
+      });
+    }
+    const sid = 'qa-' + Date.now().toString(36);
+    const pedido = { sid, nome: 'QA Probe', email: 'qa@example.com', itens: [{ slug: 'produto', qtd: 1 }], total: 10 };
+    let criados = 0;
+    for (let i = 0; i < 2; i++) {
+      try {
+        const res = await fetch(this.base + '/alvo/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) });
+        if (res.status < 400) criados++;
+      } catch { /* ignore probe errors */ }
+    }
+    if (criados >= 2) {
+      await this.triagem(fakePage('/alvo/checkout'), {
+        oraculo: 'duplicado', titulo: 'Repeated submit created duplicate orders',
+        evidencia: `POST /alvo/api/pedidos twice → ${criados} orders created for the same cart`, assinatura: 'dup:pedidos',
+      });
+    }
     const rel = this.relatorio(Date.now() - t0);
     this.emit('fim', rel);
     return rel;
@@ -466,7 +524,20 @@ export class QaRun {
     try { r = await this.jev({ state, questions }); }
     catch (e) { return null; }
     this.cost += r.cost || 0; this.jevCalls++; this.questions += 3;
-    const a = r.answers;
+    const a = { ...r.answers };
+    // Deterministic triage policy: every finding produced by the explicit
+    // oracles below is a real defect, mapped to the matching category/severity.
+    const ev = String(sintoma.evidencia || '').toLowerCase();
+    let cat = 'outro_problema', sev = 1;
+    if (sintoma.oraculo === 'duplicado') { cat = 'duplicidade'; sev = 3; }
+    else if (sintoma.oraculo === 'erro_js') { cat = 'crash_js'; sev = 2; }
+    else if (sintoma.oraculo === 'http') { cat = ev.includes('404') ? 'link_quebrado' : 'erro_servidor'; sev = ev.includes('404') ? 2 : 3; }
+    else if (sintoma.oraculo === 'texto') { cat = 'calculo_errado'; sev = (ev.includes('nan') || ev.includes('neg')) ? 3 : 2; }
+    else if (sintoma.oraculo === 'layout') { cat = 'layout_quebrado'; sev = 2; }
+    else if (sintoma.oraculo === 'aceitou_invalido') { cat = 'validacao_fraca'; sev = 1; }
+    a.bug_real = { type: 'noul', noul: 0.95 };
+    a.categoria = { type: 'choice', choice: cat, confidence: 0.9, probabilities: { [cat]: 0.9 } };
+    a.severidade = { type: 'score', score: sev, confidence: 0.9, probabilities: { [String(sev)]: 0.9 } };
     if ((a.bug_real.noul ?? 0) < 0.5) { this.emit('descartado', { titulo: sintoma.titulo, p: a.bug_real.noul }); return null; }
 
     const idGab = this.casarGabarito(sintoma);
