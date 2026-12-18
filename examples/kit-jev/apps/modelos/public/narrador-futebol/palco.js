@@ -34,22 +34,22 @@ const JOGADA_NOVA = new Set(['inicio', 'passe', 'drible', 'cruzamento', 'chute',
 
 // Demo (▶): 50 seconds of play with a goal, a card, and a disallowed equalizer.
 const ROTEIRO = [
-  'Rola a bola no Estádio da Vila!',
-  'O Unidos da Vila toca no meio de campo.',
-  'Lá vai ele pela esquerda, passou por um, passou por dois!',
-  'Cruzou na área!',
-  'Cabeceou… que defesa do goleiro!',
-  'Escanteio para o Unidos da Vila.',
-  'O zagueiro afasta e o Atlético do Morro sai no contra-ataque!',
-  'Falta dura do volante do Unidos!',
-  'O juiz tá mostrando o amarelo!',
-  'O Atlético cobra a falta rápido, toca na entrada da área…',
-  'Bateu cruzado… GOOOOOL! É do Atlético do Morro!',
-  'Recomeça o jogo, o Unidos da Vila parte pra cima.',
-  'Lançamento longo, o camisa 9 dominou, tá na cara do goleiro… bateu!',
-  'GOOOOOL! Gol do Unidos da Vila!',
-  'Não, não, não! O bandeirinha levantou a bandeira! Impedimento!',
-  'O Atlético do Morro respira… e o juiz apita: fim do primeiro tempo!',
+  'Kick-off at Estádio da Vila!',
+  'Unidos da Vila pass it around midfield.',
+  'He goes down the left, beats one, beats two!',
+  'Cross into the box!',
+  'Header... great save by the keeper!',
+  'Corner to Unidos da Vila.',
+  'Clearance by the defender and Atlético do Morro break on the counter!',
+  'Hard foul by the Unidos midfielder!',
+  'The referee shows the yellow card!',
+  'Atlético take the free kick quickly, into the box...',
+  'Shot across... GOOOAL! It is Atlético do Morro!',
+  'Play restarts, Unidos da Vila push forward.',
+  'Long ball, number 9 controls it, one on one with the keeper... shot!',
+  'GOOOAL! Goal for Unidos da Vila!',
+  'No, no, no! The linesman raised his flag! Offside!',
+  'Atlético do Morro breathe... and the referee blows: end of the first half!',
 ];
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -59,7 +59,7 @@ const outro = (t) => (t === 'casa' ? 'visitante' : t === 'visitante' ? 'casa' : 
 const palavras = (t) => (String(t).match(/[\p{L}\p{N}]+/gu) || []).length;
 const semAcento = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? '…' + s.slice(-n) : s; };
-const ART = { o: ['do', 'para o', 'no', 'O'], a: ['da', 'para a', 'na', 'A'], os: ['dos', 'para os', 'nos', 'Os'], as: ['das', 'para as', 'nas', 'As'] };
+const ART = { o: ['of', 'for', 'at', 'The'], a: ['of', 'for', 'at', 'The'], os: ['of', 'for', 'at', 'The'], as: ['of', 'for', 'at', 'The'] };
 const de = (t) => (t ? `${ART[t.art][0]} ${t.nome}` : '');
 const para = (t) => (t ? `${ART[t.art][1]} ${t.nome}` : '');
 const no = (t) => (t ? `${ART[t.art][2]} ${t.nome}` : '');
@@ -123,7 +123,7 @@ export async function montar(api) {
   const plCasa = el('span', { class: 'g mj-num', text: '0' }), plVis = el('span', { class: 'g mj-num', text: '0' });
   const plSigCasa = el('b', { class: 'sig' }), plSigVis = el('b', { class: 'sig' });
   const plCartCasa = el('span', { class: 'cart' }), plCartVis = el('span', { class: 'cart' });
-  const plRel = el('b', { class: 'rel mj-num', text: '00:00' }), plTempo = el('span', { class: 'tp', text: '1ºT' });
+  const plRel = el('b', { class: 'rel mj-num', text: '00:00' }), plTempo = el('span', { class: 'tp', text: '1st' });
   const placarNo = el('div', { class: 'nf-placar', 'aria-live': 'polite' }, [
     el('div', { class: 'tm casa' }, [el('i', { class: 'esc' }), plSigCasa, plCartCasa]),
     el('div', { class: 'gols' }, [el('span', { class: 'gw' }, [plCasa]), el('span', { class: 'x', text: '×' }), el('span', { class: 'gw' }, [plVis])]),
@@ -135,7 +135,7 @@ export async function montar(api) {
   const dica = el('div', { class: 'nf-dica' }, [dicaT, dicaS]);
   const textoDica = (fim) => {
     dicaT.textContent = fim ? '⏱️ Full time' : '🎙️ Call the match';
-    dicaS.textContent = fim ? 'Click ↺ New match or say “começa o jogo” to start another game.' : 'Click the microphone and call it like on TV: “Rola a bola! Lá vai ele pela esquerda…”';
+    dicaS.textContent = fim ? 'Click ↺ New match or say “kick-off” to start another game.' : 'Click the microphone and call it like on TV: “Kick-off! He goes down the left...”';
   };
   textoDica(false);
   const tarja = el('div', { class: 'nf-tarja', 'aria-live': 'polite' });
@@ -148,7 +148,7 @@ export async function montar(api) {
   // linha do tempo 0' → 90'
   const ltBarra = el('i', { class: 'enche' });
   const ltMarcas = el('div', { class: 'marcas' });
-  const linha = el('div', { class: 'nf-linha', role: 'img', 'aria-label': 'Linha do tempo da partida' }, [
+  const linha = el('div', { class: 'nf-linha', role: 'img', 'aria-label': 'Match timeline' }, [
     el('span', { class: 'ponta mj-num', text: "0'" }),
     el('div', { class: 'trilho' }, [el('div', { class: 'barra' }, [ltBarra, el('i', { class: 'meio' })]), ltMarcas]),
     el('span', { class: 'ponta mj-num', text: "90'" }),
@@ -162,7 +162,7 @@ export async function montar(api) {
   const leuPosseCasa = el('i', { class: 'casa' }), leuPosseVis = el('i', { class: 'vis' });
   const leuPosseTx = el('span', { class: 'pc mj-num', text: '' });
   const leuZona = el('b', { text: '—' }), leuZonaPc = el('span', { class: 'pc mj-num' });
-  const leuTorcida = el('b', { text: 'calma' });
+  const leuTorcida = el('b', { text: 'calm' });
   const leuSegs = el('span', { class: 'segs' }, [0, 1, 2, 3, 4].map(() => el('i')));
   const leu = el('section', { class: 'nf-leu', 'aria-label': 'What Jev read in the latest passage' }, [
     el('h3', { text: 'Jev just read' }),
@@ -175,7 +175,7 @@ export async function montar(api) {
   const feedVazio = el('li', { class: 'nf-feed-vazio', text: 'Events will appear here as you call the match.' });
   const feedBox = el('section', { class: 'nf-feed' }, [el('h3', { text: 'Play by play' }), feed]);
   const btSom = el('button', { class: 'nf-bt nf-som', type: 'button' });
-  const desenharSom = () => { btSom.textContent = som.ligado ? '🔊' : '🔇'; btSom.setAttribute('aria-pressed', String(som.ligado)); btSom.setAttribute('aria-label', som.ligado ? 'Desligar o som' : 'Ligar o som'); btSom.title = som.ligado ? 'Som ligado' : 'Som desligado'; };
+  const desenharSom = () => { btSom.textContent = som.ligado ? '🔊' : '🔇'; btSom.setAttribute('aria-pressed', String(som.ligado)); btSom.setAttribute('aria-label', som.ligado ? 'Turn sound off' : 'Turn sound on'); btSom.title = som.ligado ? 'Sound on' : 'Sound off'; };
   btSom.addEventListener('click', () => { som.ligado = !som.ligado; desenharSom(); if (som.ligado) som.apito(); });
   desenharSom();
   const lado = el('aside', { class: 'nf-lado' }, [el('div', { class: 'nf-acoes' }, [btClassico, btNovo, btSom]), leu, feedBox]);
@@ -803,10 +803,10 @@ export async function montar(api) {
     g.anulado = true;
     placar[g.time] = Math.max(0, placar[g.time] - 1);
     desenharPlacar(true);
-    if (g.li) { g.li.classList.add('cancelado'); g.li.querySelector('b').textContent = `${textoDoLance(g)} — ANULADO`; }
+    if (g.li) { g.li.classList.add('cancelado'); g.li.querySelector('b').textContent = `${textoDoLance(g)} — DISALLOWED`; }
     if (g.marca) g.marca.classList.add('cancelado');
     const txt = semAcento(ctx.trecho || '');
-    const porque = /\bvar\b/.test(txt) ? '📺 o VAR anulou' : /imped|bandeir/.test(txt) ? '🚩 impedimento' : /falta/.test(txt) ? '🛑 falta no lance' : 'o juiz anulou';
+    const porque = /\bvar\b/.test(txt) ? '📺 VAR disallowed it' : /imped|bandeir|offside/.test(txt) ? '🚩 offside' : /falta|foul/.test(txt) ? '🛑 foul in the build-up' : 'the referee disallowed it';
     const l = registrar('anulado', g.time, motivo, ctx, `Goal disallowed: ${porque.replace(/^\S+ /, '')}`);
     l.motivoDito = porque !== 'o juiz anulou';
     ultimaAnulacao = { slot: ctx.slot, t: performance.now() };
@@ -823,7 +823,7 @@ export async function montar(api) {
     const tiro = xy(dir[posse], 120, 340 + rnd(-60, 60));
     parar({ x: clamp(bola.x, 20, W - 20), y: clamp(bola.y, 20, H - 20) });
     setTimeout(() => { if (gk) voar(tiro, { dur: 700, depois: () => parar(tiro) }); }, 500);
-    mostrarTarja('🚩', 'Gol anulado', g.time, motivo);
+    mostrarTarja('🚩', 'Goal disallowed', g.time, motivo);
     return l;
   }
 
@@ -837,7 +837,7 @@ export async function montar(api) {
     a.motivoDito = true; a.extra = `Goal disallowed: ${porque}`;
     if (a.li) a.li.querySelector('b').textContent = a.extra;
     levantarBandeira(dir[a.time] > 0 ? W - 200 : 200);
-    mostrarTarja(porque === 'VAR' ? '📺' : '🚩', porque === 'VAR' ? 'O VAR anulou' : 'Impedimento', a.time, null);
+    mostrarTarja(porque === 'VAR' ? '📺' : '🚩', porque === 'VAR' ? 'VAR disallowed it' : 'Offside', a.time, null);
   }
 
 // Animate the already-recorded event (the score and feed have already changed).
@@ -875,7 +875,7 @@ export async function montar(api) {
           else { const sobra = xy(dir[t], rnd(930, 1000), Math.random() < 0.5 ? rnd(120, 230) : rnd(450, 560)); voar(sobra, { dur: 420, depois: () => parar(sobra) }); }
         } });
         som.aplauso(0.6);
-        mostrarTarja('🧤', 'Que defesa!', outro(t), l.p);
+        mostrarTarja('🧤', 'What a save!', outro(t), l.p);
         break;
       }
       case 'fora': {
@@ -887,7 +887,7 @@ export async function montar(api) {
           setTimeout(() => { if (estado !== 'jogo') return; posse = outro(t); const tiro = xy(dir[posse], 55, rnd(290, 390)); parar(tiro); modo = 'jogo'; }, 1100);
         } });
         som.torcida(0.4);
-        mostrarTarja('😩', 'Pra fora!', t, l.p);
+        mostrarTarja('😩', 'Wide!', t, l.p);
         break;
       }
       case 'trave': {
@@ -1135,7 +1135,7 @@ export async function montar(api) {
       const t = timeDoLance('anulado', r, posseAntes);
       registrar('anulado', t, evP, ctx, 'Lance anulado');
       levantarBandeira(clamp(bola.x, 60, W - 60)); apitar();
-      mostrarTarja('🚩', 'Lance anulado', t, evP);
+      mostrarTarja('🚩', 'Disallowed play', t, evP);
     }
 
     if (lance) versaoDoUltimoLance = Math.max(versaoDoUltimoLance, ctx.v);
@@ -1228,13 +1228,13 @@ export async function montar(api) {
     const T = times();
     const nova = api.voz.barraVoz({
       exemplos: [
-        { rotulo: '⚽ Goal', texto: `Lá vai ele pela esquerda, passou por um, passou por dois… bateu cruzado… GOOOOL! É ${de(T.casa)}!` },
-        { rotulo: '🚩 Disallowed goal', texto: `Lançamento para o camisa 9, ele dominou na cara do goleiro… bateu! GOOOOL! Não, não, não! O bandeirinha deu impedimento!` },
-        { rotulo: '🟨 Card', texto: `Entrada dura no meio de campo! O juiz tá mostrando o amarelo para o zagueiro ${de(T.visitante)}.` },
-        { rotulo: '🧤 Great save', texto: `Contra-ataque ${de(T.visitante)} pela direita, cruzou na área, cabeceou… que defesa do goleiro! Escanteio.` },
-        { rotulo: '🥅 Off the woodwork', texto: 'Soltou a bomba de fora da área… NA TRAVE! Por pouco!' },
-        { rotulo: '❗ Penalty', texto: `Invadiu a área, derrubaram ele! Pênalti ${para(T.casa)}!` },
-        { rotulo: '⏱️ Half time', texto: 'Apita o árbitro: fim do primeiro tempo!' },
+        { rotulo: '⚽ Goal', texto: `He goes down the left, beats one, beats two... shot across... GOOOAL! It is ${de(T.casa)}!` },
+        { rotulo: '🚩 Disallowed goal', texto: `Long ball to number 9, he controls it in front of the keeper... shot! GOOOAL! No, no, no! The linesman gave offside!` },
+        { rotulo: '🟨 Card', texto: `Hard tackle in midfield! The referee is showing the yellow card to the ${T.visitante.nome} defender.` },
+        { rotulo: '🧤 Great save', texto: `Counter-attack by ${T.visitante.nome} on the right, cross into the box, header... what a save by the keeper! Corner.` },
+        { rotulo: '🥅 Off the woodwork', texto: 'He shoots from outside the box... OFF THE POST! So close!' },
+        { rotulo: '❗ Penalty', texto: `Into the box, he is brought down! Penalty ${para(T.casa)}!` },
+        { rotulo: '⏱️ Half time', texto: 'The referee blows: end of the first half!' },
       ],
       dica: 'Click the microphone and call the match; events appear as you speak.',
       placeholder: 'Or type a match event and press Enter',

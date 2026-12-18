@@ -242,6 +242,19 @@ impl HttpSecurityState {
     }
 }
 
+/// Bounded multi-step evaluations (the Kit JEV works smoke test starts and
+/// probes every interactive app) need a longer deadline than routine requests.
+const LONG_RUNNING_ROUTE_TIMEOUT_MS: u64 = 120_000;
+
+fn request_timeout_ms_for_path(config: &HttpSecurityConfig, path: &str) -> u64 {
+    let base = config.request_timeout_ms.max(10);
+    if path.trim_end_matches('/') == "/api/v1/kit/test-all-works" {
+        base.max(LONG_RUNNING_ROUTE_TIMEOUT_MS)
+    } else {
+        base
+    }
+}
+
 /// Enforces rate limit, bounded concurrency, and request timeout cleanly.
 pub async fn enforce_limits(
     State(state): State<HttpSecurityState>,
@@ -284,7 +297,8 @@ pub async fn enforce_limits(
             .into_response();
     };
 
-    let timeout = Duration::from_millis(state.config.request_timeout_ms.max(10));
+    let timeout =
+        Duration::from_millis(request_timeout_ms_for_path(&state.config, req.uri().path()));
     let deadline = tokio::time::Instant::now() + timeout;
     let permit = Arc::new(permit);
     req.extensions_mut().insert(CpuAdmission {
@@ -595,6 +609,27 @@ mod tests {
             .expect("response");
         assert_eq!(response.status(), StatusCode::REQUEST_TIMEOUT);
         assert_eq!(state.semaphore.available_permits(), 1);
+    }
+
+    #[test]
+    fn kit_test_all_works_gets_an_extended_deadline() {
+        let cfg = HttpSecurityConfig::default();
+        assert_eq!(
+            request_timeout_ms_for_path(&cfg, "/api/v1/kit/test-all-works/"),
+            LONG_RUNNING_ROUTE_TIMEOUT_MS
+        );
+        assert_eq!(
+            request_timeout_ms_for_path(&cfg, "/v1/decide"),
+            cfg.request_timeout_ms
+        );
+        let configured = HttpSecurityConfig {
+            request_timeout_ms: 300_000,
+            ..Default::default()
+        };
+        assert_eq!(
+            request_timeout_ms_for_path(&configured, "/api/v1/kit/test-all-works"),
+            300_000
+        );
     }
 
     #[test]

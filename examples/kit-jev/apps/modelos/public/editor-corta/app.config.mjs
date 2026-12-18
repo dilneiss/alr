@@ -44,13 +44,13 @@ export default {
   categoria: 'ao-vivo',
   ordem: 0.6,
   resumo: 'Record while you speak. Made a mistake and started over, or said "cut that"? The mistake is already gone, and at the end you hear the edited take.',
-  descricao: 'You press REC and talk. On every sentence that closes, Jev decides in ~0.3 s whether it stays or leaves (hesitation, off-camera talk, half sentence, repetition) and whether it is a new attempt at the previous one. What is an order from you the code obeys without asking: "corta isso", "apaga essa parte", "esquece o que eu falei", "vou de novo" remove what you just said, even said in the same breath; and when you restart the same sentence, only the last attempt stays. The timeline shows the cuts right away and, when you stop, the edited version is ready to listen to and download as .wav. To adapt, replace the cut rules with those of your format: podcast, class, narration.',
+  descricao: 'You press REC and talk. On every sentence that closes, Jev decides in ~0.3 s whether it stays or leaves (hesitation, off-camera talk, half sentence, repetition) and whether it is a new attempt at the previous one. What is an order from you the code obeys without asking: "cut that", "delete that part", "forget what I said", "start again" remove what you just said, even said in the same breath; and when you restart the same sentence, only the last attempt stays. The timeline shows the cuts right away and, when you stop, the edited version is ready to listen to and download as .wav. To adapt, replace the cut rules with those of your format: podcast, class, narration.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#14b8a6', acento2: '#f43f5e' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'press REC and record like in a real video: start a sentence and say "não, peraí", start over; restart the same sentence two or three times (only the last stays); say a sentence and add "corta isso"; drop an "é… tipo assim". When you stop, listen to the edited version and compare it with the original.',
+    comoTestar: 'press REC and record like in a real video: start a sentence and say "no, wait", start over; restart the same sentence two or three times (only the last stays); say a sentence and add "cut that"; drop an "uh... like". When you stop, listen to the edited version and compare it with the original.',
   },
   contexto: {
     tarefa: 'editing a spoken recording (video for YouTube, podcast or class): deciding, sentence by sentence, what stays in the final cut',

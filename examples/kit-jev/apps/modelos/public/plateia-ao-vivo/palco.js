@@ -1,34 +1,34 @@
-// Tela da "Plateia que Reage": auditório em perspectiva, termômetro da plateia, curva da fala e relatório.
-// Cada frase fechada (e as pausas das frases longas) vira UMA chamada (jogada "reagir"): o tipo da frase, o gancho e a
-// reação de cada pessoa da plateia. Todo o resto é código: rostos, balões, ondas, luz, termômetro, curva e relatório.
+// Screen for "An Audience That Reacts": auditorium in perspective, audience thermometer, speech curve and report.
+// Each finished sentence (and pauses in long sentences) becomes ONE call (play "reagir"): the sentence type, the hook and the
+// reaction of each person in the audience. Everything else is code: faces, balloons, waves, light, thermometer, curve and report.
 
 const CAMISAS = ['#1e3a8a', '#0f766e', '#a16207', '#4d7c0f', '#9a3412', '#6b21a8', '#be185d', '#334155', '#0e7490', '#b45309', '#3f6212', '#1d4ed8', '#7e22ce', '#155e75', '#854d0e', '#047857'];
 
 // o rosto de cada reação; o código "carrega" a expressão quando a reação é forte ou se repete
 const ROSTO = { rindo: '😂', empolgado: '🤩', convencido: '😌', curioso: '🤔', neutro: '😐', cetico: '🤨', confuso: '😵‍💫', entediado: '🥱', incomodado: '😠' };
 const ADJ = {
-  rindo: ['rindo', 'rindo', 'rindo', 'rindo'],
-  empolgado: ['empolgado', 'empolgada', 'empolgados', 'empolgadas'],
-  convencido: ['convencido', 'convencida', 'convencidos', 'convencidas'],
-  curioso: ['curioso', 'curiosa', 'curiosos', 'curiosas'],
-  neutro: ['neutro', 'neutra', 'neutros', 'neutras'],
-  cetico: ['cético', 'cética', 'céticos', 'céticas'],
-  confuso: ['confuso', 'confusa', 'confusos', 'confusas'],
-  entediado: ['entediado', 'entediada', 'entediados', 'entediadas'],
-  incomodado: ['incomodado', 'incomodada', 'incomodados', 'incomodadas'],
+  rindo: ['laughing', 'laughing', 'laughing', 'laughing'],
+  empolgado: ['excited', 'excited', 'excited', 'excited'],
+  convencido: ['convinced', 'convinced', 'convinced', 'convinced'],
+  curioso: ['curious', 'curious', 'curious', 'curious'],
+  neutro: ['neutral', 'neutral', 'neutral', 'neutral'],
+  cetico: ['skeptical', 'skeptical', 'skeptical', 'skeptical'],
+  confuso: ['confused', 'confused', 'confused', 'confused'],
+  entediado: ['bored', 'bored', 'bored', 'bored'],
+  incomodado: ['annoyed', 'annoyed', 'annoyed', 'annoyed'],
 };
 const adj = (r, g, plural) => (ADJ[r] || [r, r, r, r])[(plural ? 2 : 0) + (g === 'f' ? 1 : 0)];
-const GANCHO = ['derruba', 'fraca', 'segura', 'prende', 'irresistível'];
+const GANCHO = ['weak', 'weak', 'ok', 'strong', 'irresistible'];
 
-// a demonstração do ▶: a abertura de um vídeo do YouTube, com as duas viradas (a piada e a frase arrogante)
+// the ▶ demo: the opening of a YouTube video, with two turns (the joke and the arrogant sentence)
 const DEMO = [
-  'Fala, pessoal! Hoje eu vou te mostrar como ficar rico com inteligência artificial em sete dias, sem fazer nada.',
-  'Brincadeira! Se fosse fácil assim, eu estaria numa praia, e não gravando isto às duas da manhã.',
-  'A Márcia, que tem uma marmitaria em Guarulhos, passou de 30 para 85 pedidos por semana respondendo o WhatsApp com IA.',
-  'Para isso, ela usou um agente com RAG, embeddings e um webhook no n8n.',
-  'E quem não entendeu isso, sinceramente, nem deveria estar assistindo a este canal.',
-  'Desculpa, foi grosseiro: vai ficar tão simples que até o meu avô, que imprime e-mail para ler, vai conseguir fazer.',
-  'Então se inscreve, ativa o sininho e comenta aqui embaixo qual é o seu negócio.',
+  'Hey everyone! Today I am going to show you how to get rich with artificial intelligence in seven days, without doing anything.',
+  'Just kidding! If it were that easy, I would be on a beach, not recording this at two in the morning.',
+  'Marcia, who runs a lunch delivery service in Guarulhos, went from 30 to 85 orders a week by answering WhatsApp with AI.',
+  'To do that, she used an agent with RAG, embeddings and a webhook in n8n.',
+  'And anyone who did not understand that, honestly, should not even be watching this channel.',
+  'Sorry, that was rude: it will be so simple that even my grandpa, who prints emails to read them, will be able to do it.',
+  'So subscribe, hit the bell and comment below what your business is.',
 ];
 
 // geometria do auditório (em unidades do tamanho do assento da primeira fila)
@@ -46,8 +46,8 @@ const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function nomes(lista, max = 3) {
   const n = lista.map((g) => g.p.nome);
-  if (n.length <= max) return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0] || '';
-  return n.slice(0, max).join(', ') + ` e mais ${n.length - max}`;
+  if (n.length <= max) return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || '';
+  return n.slice(0, max).join(', ') + ` and ${n.length - max} more`;
 }
 
 export async function montar(api) {
@@ -73,32 +73,32 @@ export async function montar(api) {
   const raiz = el('div', { class: 'pl' });
 
   // topo: plateia escolhida, termômetro e "% com você"
-  const btEscolha = el('button', { class: 'pl-escolha', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', title: 'Trocar a plateia' });
-  const menu = el('div', { class: 'pl-menu', role: 'menu', 'aria-label': 'Plateias prontas', hidden: true });
+  const btEscolha = el('button', { class: 'pl-escolha', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', title: 'Change the audience' });
+  const menu = el('div', { class: 'pl-menu', role: 'menu', 'aria-label': 'Ready-made audiences', hidden: true });
   const escolhaWrap = el('div', { class: 'pl-escolha-wrap' }, [btEscolha, menu]);
   const segs = {};
-  const barraTermo = el('div', { class: 'pl-termo-barra', role: 'img', 'aria-label': 'Reações da plateia' });
+  const barraTermo = el('div', { class: 'pl-termo-barra', role: 'img', 'aria-label': 'Audience reactions' });
   for (const r of REACOES) {
     const s = el('span', { class: 'pl-seg', 'data-r': r.id }, [el('b', { text: r.icone }), el('i', { class: 'mj-num' })]);
     s.style.setProperty('--c', r.cor);
     segs[r.id] = s; barraTermo.append(s);
   }
-  const termoT = el('div', { class: 'pl-termo-t' }, [el('span', { text: 'Termômetro da plateia' }), el('span', { class: 'pl-termo-leg' })]);
+  const termoT = el('div', { class: 'pl-termo-t' }, [el('span', { text: 'Audience thermometer' }), el('span', { class: 'pl-termo-leg' })]);
   const comNum = el('b', { class: 'n', text: '—' });
   const comDelta = el('span', { class: 'd mj-num' });
-  const comBox = el('div', { class: 'pl-com' }, [comNum, el('span', { class: 't' }, ['com', el('br'), 'você']), comDelta]);
+  const comBox = el('div', { class: 'pl-com' }, [comNum, el('span', { class: 't' }, ['with', el('br'), 'you']), comDelta]);
   const barraTopo = el('div', { class: 'pl-barra' }, [escolhaWrap, el('div', { class: 'pl-termo' }, [termoT, barraTermo]), comBox]);
 
   // o auditório
   const fileiras = el('div', { class: 'pl-fileiras' });
   const camadaBaloes = el('div', { class: 'pl-baloes', 'aria-hidden': 'true' });
   const camadaEfeitos = el('div', { class: 'pl-efeitos', 'aria-hidden': 'true' });
-  const placaTipo = el('span', { class: 'pl-placa-tipo', text: 'A plateia está esperando' });
+  const placaTipo = el('span', { class: 'pl-placa-tipo', text: 'The audience is waiting' });
   const placaGancho = el('span', { class: 'pl-placa-gancho' });
   const placaN = el('span', { class: 'pl-placa-n mj-num' });
   const placa = el('div', { class: 'pl-placa' }, [placaN, placaTipo, placaGancho]);
   const fitaWrap = el('div', { class: 'pl-fita' }, [api.fita.no]);
-  const sala = el('section', { class: 'pl-sala', 'data-clima': 'calmo', 'aria-label': 'Auditório' }, [
+  const sala = el('section', { class: 'pl-sala', 'data-clima': 'calmo', 'aria-label': 'Auditorium' }, [
     el('div', { class: 'pl-fundo', 'aria-hidden': 'true' }),
     el('div', { class: 'pl-feixes', 'aria-hidden': 'true' }, [el('i', { class: 'f1' }), el('i', { class: 'f2' }), el('i', { class: 'f3' })]),
     fileiras,
@@ -117,13 +117,13 @@ export async function montar(api) {
   const svgNS = 'http://www.w3.org/2000/svg';
   const curvaSvg = document.createElementNS(svgNS, 'svg');
   curvaSvg.setAttribute('class', 'pl-curva-svg'); curvaSvg.setAttribute('aria-hidden', 'true');
-  const curvaVazia = el('span', { class: 'pl-curva-vazia', text: 'Uma marca por frase: quanto mais alto, mais gente com você.' });
+  const curvaVazia = el('span', { class: 'pl-curva-vazia', text: 'One mark per sentence: the higher it is, the more people are with you.' });
   const curvaDica = el('div', { class: 'pl-curva-dica', hidden: true });
-  const curvaBox = el('div', { class: 'pl-curva', role: 'img', 'aria-label': 'Curva da fala: ainda sem frases' }, [curvaSvg, curvaVazia, curvaDica]);
-  const btNova = el('button', { class: 'pl-bt', type: 'button', title: 'Começar uma fala nova com a mesma plateia', onclick: () => recomecar() }, ['↺ ', el('span', { text: 'Nova fala' })]);
-  const btFim = el('button', { class: 'pl-bt pl-bt--ouro', type: 'button', title: 'Encerrar a fala e ver o relatório da plateia', disabled: true, onclick: () => abrirRelatorio() }, ['🏁 ', el('span', { text: 'Encerrar' })]);
+  const curvaBox = el('div', { class: 'pl-curva', role: 'img', 'aria-label': 'Speech curve: no sentences yet' }, [curvaSvg, curvaVazia, curvaDica]);
+  const btNova = el('button', { class: 'pl-bt', type: 'button', title: 'Start a new speech with the same audience', onclick: () => recomecar() }, ['↺ ', el('span', { text: 'New speech' })]);
+  const btFim = el('button', { class: 'pl-bt pl-bt--ouro', type: 'button', title: 'End the speech and see the audience report', disabled: true, onclick: () => abrirRelatorio() }, ['🏁 ', el('span', { text: 'Finish' })]);
   const baixo = el('div', { class: 'pl-baixo' }, [
-    el('span', { class: 'pl-curva-t', text: 'Curva da fala' }), curvaBox,
+    el('span', { class: 'pl-curva-t', text: 'Speech curve' }), curvaBox,
     el('div', { class: 'pl-acoes' }, [btNova, btFim, som.botao(el)]),
   ]);
 
@@ -131,7 +131,7 @@ export async function montar(api) {
   const avisoSr = el('p', { class: 'pl-sr', 'aria-live': 'polite' });
 
   // cortinas que fecham para o relatório e para trocar de plateia
-  const relatorio = el('div', { class: 'pl-relatorio', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Relatório da plateia', hidden: true });
+  const relatorio = el('div', { class: 'pl-relatorio', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Audience report', hidden: true });
   const panos = [el('div', { class: 'pl-pano esq', 'aria-hidden': 'true' }), el('div', { class: 'pl-pano dir', 'aria-hidden': 'true' })];
 
   raiz.append(barraTopo, sala, baixo, vozSlot, ...panos, relatorio, avisoSr);
@@ -141,13 +141,13 @@ export async function montar(api) {
   function desenharEscolha() {
     btEscolha.replaceChildren(
       el('span', { class: 'ic', text: plateia.icone }),
-      el('span', { class: 'tx' }, [el('b', { text: plateia.rotulo }), el('small', { class: 'mj-num', text: `${plateia.pessoas.length} pessoas` })]),
+      el('span', { class: 'tx' }, [el('b', { text: plateia.rotulo }), el('small', { class: 'mj-num', text: `${plateia.pessoas.length} people` })]),
       el('span', { class: 'seta', 'aria-hidden': 'true', text: '▾' }),
     );
     menu.replaceChildren(...spec.plateias.map((pl) => el('button', {
       class: 'pl-op' + (pl === plateia ? ' atual' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': String(pl === plateia),
       onclick: () => trocarPlateia(pl.id),
-    }, [el('span', { class: 'ic', text: pl.icone }), el('span', { class: 'tx' }, [el('b', { text: pl.rotulo }), el('small', { text: `${pl.pessoas.length} pessoas · ${pl.quem.split(',')[0]}` })])])));
+    }, [el('span', { class: 'ic', text: pl.icone }), el('span', { class: 'tx' }, [el('b', { text: pl.rotulo }), el('small', { text: `${pl.pessoas.length} people · ${pl.quem.split(',')[0]}` })])])));
   }
   function alternarMenu(abrir) {
     const vai = abrir ?? menu.hidden;
@@ -172,7 +172,7 @@ export async function montar(api) {
     gente = ordem.map((p, i) => {
       const rosto = el('span', { class: 'pl-rosto', 'aria-hidden': 'true', text: ROSTO.neutro });
       const g = { p, rosto, reacao: 'neutro', prob: 0, emoji: ROSTO.neutro, fileira: 0, xn: 0 };
-      g.no = el('button', { class: 'pl-assento', type: 'button', 'data-r': 'neutro', 'aria-label': `${p.nome}, ${p.idade} anos, ${p.vida}: neutro. Ver a ficha`, onclick: () => abrirFicha(g) }, [
+      g.no = el('button', { class: 'pl-assento', type: 'button', 'data-r': 'neutro', 'aria-label': `${p.nome}, ${p.idade} years old, ${p.vida}: neutral. See profile`, onclick: () => abrirFicha(g) }, [
         el('span', { class: 'pl-halo' }),
         el('span', { class: 'pl-encosto' }),
         el('span', { class: 'pl-pessoa' }, [el('span', { class: 'pl-corpo' }), rosto]),
@@ -263,8 +263,8 @@ export async function montar(api) {
     if (barra) barra.parar();
     barra = api.voz.barraVoz({
       exemplos: plateia.exemplos || [],
-      dica: 'Aperte o microfone e fale para a plateia, frase por frase',
-      placeholder: 'Ou digite uma frase e aperte Enter',
+      dica: 'Press the microphone and speak to the audience, sentence by sentence',
+      placeholder: 'Or type a sentence and press Enter',
       onTexto: (_, parcial) => {
         // com o microfone, quando a próxima frase começa a linha esquece a anterior (mostra só a frase atual)
         if (limparAoFalar && parcial && barra.ouvindo) { limparAoFalar = false; barra.limpar(); }
@@ -383,7 +383,7 @@ export async function montar(api) {
       if (emoji !== g.emoji || id !== antes) { g.emoji = emoji; mudaram.push(g); }
       g.no.dataset.r = id;
       g.no.style.setProperty('--rc', R[id].cor);
-      g.no.setAttribute('aria-label', `${g.p.nome}, ${g.p.idade} anos, ${g.p.vida}: ${adj(id, g.p.g)}. Ver a ficha`);
+      g.no.setAttribute('aria-label', `${g.p.nome}, ${g.p.idade} years old, ${g.p.vida}: ${adj(id, g.p.g)}. See profile`);
     }
     onda(mudaram);
     soltarBaloes(final, res.tipo, mudaram);
@@ -392,7 +392,7 @@ export async function montar(api) {
     desenharPlaca(res, final ? frase.n : null);
     sala.dataset.clima = clima(res);
     if (fichaAberta) abrirFicha(fichaAberta);
-    if (final) avisoSr.textContent = `Frase ${frase.n}, ${TIPOS[res.tipo].rotulo.toLowerCase()}: ${Math.round(res.com * 100)}% com você. ` +
+    if (final) avisoSr.textContent = `Sentence ${frase.n}, ${TIPOS[res.tipo].rotulo.toLowerCase()}: ${Math.round(res.com * 100)}% with you. ` +
       REACOES.filter((x) => res.cont[x.id]).sort((a, b) => res.cont[b.id] - res.cont[a.id]).slice(0, 4).map((x) => `${res.cont[x.id]} ${adj(x.id, 'm', res.cont[x.id] > 1)}`).join(', ') + '.';
   }
 
@@ -549,7 +549,7 @@ export async function montar(api) {
       s.querySelector('i').textContent = k;
       s.title = `${r.icone} ${k} ${r.rotulo}`;
     }
-    barraTermo.setAttribute('aria-label', 'Reações da plateia: ' + REACOES.filter((r) => res.cont[r.id]).map((r) => `${res.cont[r.id]} ${r.rotulo}`).join(', '));
+    barraTermo.setAttribute('aria-label', 'Audience reactions: ' + REACOES.filter((r) => res.cont[r.id]).map((r) => `${res.cont[r.id]} ${r.rotulo}`).join(', '));
     const pct = Math.round(res.com * 100);
     comNum.textContent = pct + '%';
     if (final) {
@@ -567,13 +567,13 @@ export async function montar(api) {
 
   function desenharPlaca(res, n) {
     const t = TIPOS[res.tipo];
-    placaN.textContent = n ? `frase ${n}` : 'falando…';
+    placaN.textContent = n ? `sentence ${n}` : 'speaking…';
     placaTipo.textContent = `${t.icone} ${t.rotulo}`;
     placaGancho.replaceChildren();
     if (res.gancho != null) {
-      placaGancho.append(el('span', { class: 'r', text: 'gancho' }));
+      placaGancho.append(el('span', { class: 'r', text: 'hook' }));
       for (let i = 0; i < 5; i++) placaGancho.append(el('i', { class: i <= res.gancho ? 'on' : '' }));
-      placaGancho.title = `Gancho: ${GANCHO[res.gancho]}`;
+      placaGancho.title = `Hook: ${GANCHO[res.gancho]}`;
     }
     placa.classList.remove('troca'); void placa.offsetWidth; placa.classList.add('troca');
   }
@@ -596,7 +596,7 @@ export async function montar(api) {
     const W = curvaBox.clientWidth, H = curvaBox.clientHeight;
     curvaVazia.hidden = prontas.length > 0;
     curvaSvg.replaceChildren();
-    if (!W || !H || !prontas.length) { curvaBox.setAttribute('aria-label', 'Curva da fala: ainda sem frases'); return; }
+    if (!W || !H || !prontas.length) { curvaBox.setAttribute('aria-label', 'Speech curve: no sentences yet'); return; }
     curvaSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const padX = 22, padT = 10, padB = 10;
     const maxV = Math.max(2, Math.floor((W - 2 * padX) / 22) + 1);
@@ -627,11 +627,11 @@ export async function montar(api) {
       curvaSvg.append(c);
     });
     const ult = prontas[prontas.length - 1];
-    curvaBox.setAttribute('aria-label', `Curva da fala: ${prontas.length} frases; a última com ${Math.round(ult.com * 100)}% com você`);
+    curvaBox.setAttribute('aria-label', `Speech curve: ${prontas.length} sentences; the last one with ${Math.round(ult.com * 100)}% with you`);
   }
   function mostrarDica(f, x) {
     const t = TIPOS[f.tipo];
-    curvaDica.replaceChildren(el('b', { text: `Frase ${f.n} · ${t.icone} ${Math.round(f.com * 100)}%` }), el('span', { text: f.texto }));
+    curvaDica.replaceChildren(el('b', { text: `Sentence ${f.n} · ${t.icone} ${Math.round(f.com * 100)}%` }), el('span', { text: f.texto }));
     curvaDica.hidden = false;
     curvaDica.style.left = limita(x - 150, 0, Math.max(0, curvaBox.clientWidth - 300)) + 'px';
   }
@@ -642,20 +642,20 @@ export async function montar(api) {
     fichaAberta = g;
     const p = g.p, prontas = frases.filter((f) => f.pronta);
     const linhas = [
-      ['😂 Ri de', p.ri], ['🤩 Se empolga com', p.empolga], ['😌 Se convence com', p.convence], ['🤨 Desconfia de', p.desconfia],
-      [`😵‍💫 Fica ${adj('confuso', p.g)} com`, p.confunde], ['🥱 Se entedia com', p.entedia], ['😠 Se irrita com', p.irrita],
+      ['😂 Laughs at', p.ri], ['🤩 Gets excited by', p.empolga], ['😌 Is convinced by', p.convence], ['🤨 Doubts', p.desconfia],
+      ['😵‍💫 Gets confused by', p.confunde], ['🥱 Gets bored by', p.entedia], ['😠 Gets annoyed by', p.irrita],
     ];
-    const card = el('div', { class: 'pl-ficha', role: 'dialog', 'aria-label': `Ficha de ${p.nome}` }, [
+    const card = el('div', { class: 'pl-ficha', role: 'dialog', 'aria-label': `Profile of ${p.nome}` }, [
       el('header', {}, [
         el('span', { class: 'av', text: p.avatar }),
         el('div', { class: 'id' }, [
           el('b', { text: `${p.nome}, ${p.idade}` }), el('span', { text: p.vida }),
-          el('span', { class: 'agora' }, [el('span', { class: 'emo', text: g.emoji }), ` agora: ${adj(g.reacao, p.g)}`, g.prob ? el('span', { class: 'mj-num pc', text: ' · ' + fmt.pct(g.prob) }) : null]),
+          el('span', { class: 'agora' }, [el('span', { class: 'emo', text: g.emoji }), ` now: ${adj(g.reacao, p.g)}`, g.prob ? el('span', { class: 'mj-num pc', text: ' · ' + fmt.pct(g.prob) }) : null]),
         ]),
-        el('button', { class: 'x', type: 'button', 'aria-label': 'Fechar a ficha', onclick: () => fecharFicha() }, ['✕']),
+        el('button', { class: 'x', type: 'button', 'aria-label': 'Close the profile', onclick: () => fecharFicha() }, ['✕']),
       ]),
       el('dl', {}, linhas.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
-      prontas.length ? el('p', { class: 'hist' }, [el('span', { class: 'r', text: 'Frase a frase' }), ...prontas.map((f) => el('span', { class: 'h', title: `Frase ${f.n}: ${adj(f.reacoes[p.id], p.g)}`, text: R[f.reacoes[p.id]]?.icone || '·' }))]) : null,
+      prontas.length ? el('p', { class: 'hist' }, [el('span', { class: 'r', text: 'Sentence by sentence' }), ...prontas.map((f) => el('span', { class: 'h', title: `Sentence ${f.n}: ${adj(f.reacoes[p.id], p.g)}`, text: R[f.reacoes[p.id]]?.icone || '·' }))]) : null,
     ]);
     sala.append(card);
     const rs = sala.getBoundingClientRect(), ra = g.no.getBoundingClientRect();
@@ -692,7 +692,7 @@ export async function montar(api) {
     return eventos.sort((a, b) => b.quem.length - a.quem.length).slice(0, 3).sort((a, b) => a.f.n - b.f.n).map(({ f, r, quem }) => {
       const n = gente.length;
       let t;
-      if (quem.length >= n * 0.9) t = `a plateia inteira ficou ${adj(r, 'f')} (${quem.length} de ${n})`;
+      if (quem.length >= n * 0.9) t = `the whole audience was ${adj(r, 'f')} (${quem.length} of ${n})`;
       else {
         const porG = {};
         for (const g of quem) porG[g.p.grupo] = (porG[g.p.grupo] || 0) + 1;
@@ -701,8 +701,8 @@ export async function montar(api) {
         const todasF = quem.every((g) => g.p.g === 'f');
         if (nG >= 2 && nG / totalG >= 0.6) {
           const resto = quem.length - nG;
-          t = `${grupo} ficaram ${adj(r, /^as /.test(grupo) ? 'f' : 'm', true)} (${nG} de ${totalG})` + (resto > 0 ? ` e mais ${resto}` : '');
-        } else t = `${nomes(quem)} ${quem.length === 1 ? 'ficou' : 'ficaram'} ${adj(r, todasF ? 'f' : 'm', quem.length > 1)}`;
+          t = `${grupo} were ${adj(r, /^as /.test(grupo) ? 'f' : 'm', true)} (${nG} of ${totalG})` + (resto > 0 ? ` and ${resto} more` : '');
+        } else t = `${nomes(quem)} ${quem.length === 1 ? 'was' : 'were'} ${adj(r, todasF ? 'f' : 'm', quem.length > 1)}`;
       }
       return { n: f.n, icone: R[r].icone, t };
     });
@@ -723,7 +723,7 @@ export async function montar(api) {
 
   function abrirRelatorio() {
     const prontas = frases.filter((f) => f.pronta);
-    if (!prontas.length) { ui.toast('Fale pelo menos uma frase para a plateia antes.'); return; }
+    if (!prontas.length) { ui.toast('Speak at least one sentence to the audience first.'); return; }
     fecharFicha(true); alternarMenu(false);
     const media = prontas.reduce((s, f) => s + f.com, 0) / prontas.length;
     const melhor = prontas.slice().sort((a, b) => b.com - a.com || b.saldo - a.saldo)[0];
@@ -734,31 +734,31 @@ export async function montar(api) {
     const cartao = (cls, titulo, f, extra) => el('article', { class: 'pl-rel-card ' + cls }, [
       el('h4', { text: titulo }),
       el('p', { class: 'fr', text: `«${f.texto}»` }),
-      el('p', { class: 'num' }, [el('b', { class: 'mj-num', text: Math.round(f.com * 100) + '%' }), ' com você · frase ' + f.n]),
+      el('p', { class: 'num' }, [el('b', { class: 'mj-num', text: Math.round(f.com * 100) + '%' }), ' with you · sentence ' + f.n]),
       el('p', { class: 'dom', text: extra }),
       barrinha(f),
-      el('p', { class: 'meta', text: `${TIPOS[f.tipo].icone} ${TIPOS[f.tipo].rotulo}` + (f.gancho != null ? ` · gancho: ${GANCHO[f.gancho]}` : '') }),
+      el('p', { class: 'meta', text: `${TIPOS[f.tipo].icone} ${TIPOS[f.tipo].rotulo}` + (f.gancho != null ? ` · hook: ${GANCHO[f.gancho]}` : '') }),
     ]);
-    const fechar = el('button', { class: 'pl-bt', type: 'button', onclick: () => fecharRelatorio() }, ['Voltar à plateia']);
+    const fechar = el('button', { class: 'pl-bt', type: 'button', onclick: () => fecharRelatorio() }, ['Back to the audience']);
     relatorio.replaceChildren(el('div', { class: 'pl-rel' }, [
       el('header', {}, [
-        el('div', { class: 'tit' }, [el('h3', { text: 'Relatório da plateia' }), el('p', { class: 'sub', text: `${plateia.icone} ${plateia.rotulo} · ${prontas.length} ${prontas.length === 1 ? 'frase' : 'frases'} · média de ${Math.round(media * 100)}% com você` })]),
+        el('div', { class: 'tit' }, [el('h3', { text: 'Audience report' }), el('p', { class: 'sub', text: `${plateia.icone} ${plateia.rotulo} · ${prontas.length} ${prontas.length === 1 ? 'sentence' : 'sentences'} · average ${Math.round(media * 100)}% with you` })]),
         el('div', { class: 'pl-rel-acoes' }, [
-          el('button', { class: 'pl-bt pl-bt--ouro', type: 'button', onclick: () => { fecharRelatorio(); recomecar(); } }, ['🎤 Falar de novo']),
+          el('button', { class: 'pl-bt pl-bt--ouro', type: 'button', onclick: () => { fecharRelatorio(); recomecar(); } }, ['🎤 Speak again']),
           fechar,
         ]),
       ]),
       el('div', { class: 'pl-rel-cards' }, [
-        cartao('melhor', '🏆 Melhor frase', melhor, domina(melhor, 'com') || domina(melhor)),
-        prontas.length > 1 ? cartao('pior', '💀 Pior frase', pior, domina(pior, 'contra') || domina(pior)) : el('article', { class: 'pl-rel-card pior' }, [el('h4', { text: '💀 Pior frase' }), el('p', { class: 'fr', text: 'Fale mais frases para comparar.' })]),
+        cartao('melhor', '🏆 Best sentence', melhor, domina(melhor, 'com') || domina(melhor)),
+        prontas.length > 1 ? cartao('pior', '💀 Worst sentence', pior, domina(pior, 'contra') || domina(pior)) : el('article', { class: 'pl-rel-card pior' }, [el('h4', { text: '💀 Worst sentence' }), el('p', { class: 'fr', text: 'Speak more sentences to compare.' })]),
         el('article', { class: 'pl-rel-card perdeu' }, [
-          el('h4', { text: '👋 Quem você perdeu' }),
-          linhasPerda.length ? el('ul', {}, linhasPerda.map((x) => el('li', {}, [el('b', { text: `Frase ${x.n} ${x.icone}` }), ' ' + x.t]))) : el('p', { class: 'fr', text: 'Ninguém virou contra você de uma frase para a outra. 👏' }),
-          el('p', { class: 'dom', text: contraFim.length ? `No fim, ${contraFim.length} ainda ${contraFim.length === 1 ? 'estava' : 'estavam'} contra você: ${nomes(contraFim)}.` : 'No fim, ninguém estava contra você.' }),
+          el('h4', { text: '👋 Who you lost' }),
+          linhasPerda.length ? el('ul', {}, linhasPerda.map((x) => el('li', {}, [el('b', { text: `Sentence ${x.n} ${x.icone}` }), ' ' + x.t]))) : el('p', { class: 'fr', text: 'Nobody turned against you from one sentence to the next. 👏' }),
+          el('p', { class: 'dom', text: contraFim.length ? `In the end, ${contraFim.length} ${contraFim.length === 1 ? 'was' : 'were'} still against you: ${nomes(contraFim)}.` : 'In the end, nobody was against you.' }),
         ]),
       ]),
       el('div', { class: 'pl-rel-lista' }, [
-        el('h4', { text: 'Frase a frase' }),
+        el('h4', { text: 'Sentence by sentence' }),
         el('ol', {}, prontas.map((f) => el('li', {}, [
           el('span', { class: 'n mj-num', text: f.n }),
           el('span', { class: 'tp', title: TIPOS[f.tipo].rotulo, text: TIPOS[f.tipo].icone }),
@@ -810,14 +810,14 @@ export async function montar(api) {
     for (const g of gente) {
       g.reacao = 'neutro'; g.prob = 0; g.emoji = ROSTO.neutro; g.rosto.textContent = ROSTO.neutro;
       g.no.dataset.r = 'neutro'; g.no.style.removeProperty('--rc');
-      g.no.setAttribute('aria-label', `${g.p.nome}, ${g.p.idade} anos, ${g.p.vida}: neutro. Ver a ficha`);
+      g.no.setAttribute('aria-label', `${g.p.nome}, ${g.p.idade} years old, ${g.p.vida}: neutral. See profile`);
     }
     camadaBaloes.replaceChildren(); camadaEfeitos.replaceChildren();
     const cont = Object.fromEntries(REACOES.map((r) => [r.id, 0])); cont.neutro = gente.length;
     termometro({ cont, com: 0 }, false);
     comNum.textContent = '—'; comDelta.textContent = ''; comDelta.className = 'd mj-num';
-    termoT.lastChild.textContent = 'fale a primeira frase';
-    placaN.textContent = ''; placaTipo.textContent = '🎤 A plateia está esperando'; placaGancho.replaceChildren();
+    termoT.lastChild.textContent = 'say the first sentence';
+    placaN.textContent = ''; placaTipo.textContent = '🎤 The audience is waiting'; placaGancho.replaceChildren();
     sala.dataset.clima = 'calmo';
     btFim.disabled = true; btFim.classList.remove('chama');
     desenharCurva();

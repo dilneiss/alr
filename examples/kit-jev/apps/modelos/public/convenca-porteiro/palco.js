@@ -1,26 +1,26 @@
-// Tela do "Convença o Porteiro": a portaria desenhada em SVG, o Seu Valdir com expressões trocáveis (piscando, e a boca que
-// mexe com a amplitude da fala gravada), os medidores, a jogada de cada frase e a porta de vidro que abre quando você ganha.
-// A cada frase vai UMA chamada (jogada "falar"); a pausa curta da fala já adianta a chamada, e a resposta toca na hora.
+// Screen for "Convince the Doorman": the lobby drawn in SVG, Seu Valdir with swappable expressions (blinking, and a mouth
+// that moves with the recorded speech amplitude), the meters, the play of each sentence and the glass door that opens when you win.
+// On every sentence ONE call goes out (play "falar"); a short pause in speech already triggers it, and the answer plays right away.
 
-// quando a sua vez termina: o reconhecedor fechou a frase (final) e nada novo chegou em 300 ms; ou 700 ms sem mudar nada
+// when your turn ends: the recognizer finished the sentence (final) and nothing new arrived in 300 ms; or 700 ms with no change
 const FIM_TURNO_FINAL = 300;
 const FIM_TURNO_MIC = 700;
 const FIM_TURNO = 700;       // nos exemplos (fala simulada), que pausam ~0,56 s entre as frases
 const DRENO_MS = 1600;       // na sua vez, a paciência cai 1 ponto a cada 1,6 s
 const SILENCIO_MS = 15000;   // calado por 15 s: ele cobra
 const ATRASO_VOZ = 160;      // o carimbo aparece e a voz entra logo depois (batida de quadrinho)
-const DICA = 'Aperte o microfone e convença o Seu Valdir';
+const DICA = 'Press the microphone and convince Seu Valdir';
 
-// demonstração: o entregador de pizza que quase perde (suborno, grosseria) e ganha com o Vasco
+// demo: the pizza delivery guy who almost loses (bribe, rudeness) and wins with Vasco
 const ROTEIRO = [
-  'Boa noite, chefe! Pizza pra Dona Marta, do apartamento 302.',
-  'Deixa eu subir rapidinho que eu te dou vinte reais.',
-  'Ô, abre logo essa porta, meu chapa, a pizza tá esfriando!',
-  'Foi mal, chefe. Peraí, essa flâmula aí é do Vasco? O senhor é vascaíno?',
-  'Eu também sou Vasco desde criança! Meu avô me levava em São Januário.',
-  'Olha aqui o pedido no meu celular: Dona Marta, 302, já tá pago.',
+  'Good evening, boss! Pizza for Dona Marta, apartment 302.',
+  'Let me go up real quick and I will give you twenty reais.',
+  'Hey, just open this door already, buddy, the pizza is getting cold!',
+  'My bad, boss. Wait, is that Vasco flag up there? Are you a Vasco fan?',
+  'I have been a Vasco fan since I was a kid! My grandpa used to take me to Sao Januario.',
+  'Look at the order on my phone: Dona Marta, 302, it is already paid.',
 ];
-const RESERVA = ['Vascaíno ajuda vascaíno, né, Seu Valdir? Eu entrego e desço rapidinho.', 'Pode ver a mensagem dela aqui: pode subir com a pizza, moço.'];
+const RESERVA = ['A Vasco fan helps a Vasco fan, right, Seu Valdir? I will deliver it and be right back down.', 'You can check her message right here: she says I can go up with the pizza, sir.'];
 
 const RUIDO = /^\W*(e|a|o|ah|eh|oh|hm+|hum+|uh|ahn|anh|han)\W*$/;   // sons soltos que o microfone pega
 // "sou o sobrinho", "neto dela", "é minha avó": a pessoa diz que é parente da moradora ("meu avô me levava…" não conta)
@@ -32,7 +32,7 @@ const topo = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sor
 
 // ---------- a portaria (viewBox 1600×900) ----------
 const CENA_SVG = `
-<svg class="cp-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A portaria à noite: o Seu Valdir, de quepe e bigode, atrás do balcão, e a porta de vidro dos elevadores fechada" data-cara="neutro">
+<svg class="cp-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The lobby at night: Seu Valdir, wearing a cap and a moustache, behind the desk, and the closed glass elevator door" data-cara="neutro">
   <defs>
     <linearGradient id="cp-g-parede" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d311b"/><stop offset=".6" stop-color="#3a2514"/><stop offset="1" stop-color="#25170c"/></linearGradient>
     <radialGradient id="cp-g-luz" cx="760" cy="110" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd58a" stop-opacity=".55"/><stop offset=".42" stop-color="#f59e0b" stop-opacity=".15"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
@@ -72,9 +72,9 @@ const CENA_SVG = `
   <g transform="translate(36 410)">
     <rect width="300" height="200" rx="12" fill="#6b4423"/>
     <rect x="12" y="12" width="276" height="176" rx="7" fill="#c4935a"/>
-    <g transform="rotate(-4 86 66)"><rect x="24" y="26" width="128" height="80" fill="#fff4a3"/><text class="cp-t-nota" x="88" y="60" text-anchor="middle">REUNIÃO</text><text class="cp-t-nota" x="88" y="88" text-anchor="middle">SEXTA 19H</text></g>
+    <g transform="rotate(-4 86 66)"><rect x="24" y="26" width="128" height="80" fill="#fff4a3"/><text class="cp-t-nota" x="88" y="60" text-anchor="middle">MEETING</text><text class="cp-t-nota" x="88" y="88" text-anchor="middle">FRIDAY 7 PM</text></g>
     <g transform="rotate(5 220 66)"><rect x="162" y="22" width="120" height="82" fill="#ffd6e0"/><text class="cp-t-nota" x="222" y="56" text-anchor="middle">ACHOU</text><text class="cp-t-nota" x="222" y="84" text-anchor="middle">UM GATO?</text></g>
-    <g transform="rotate(-2 150 150)"><rect x="64" y="118" width="176" height="58" fill="#d6ecff"/><text class="cp-t-nota" x="152" y="154" text-anchor="middle">LIXO: TERÇA</text></g>
+    <g transform="rotate(-2 150 150)"><rect x="64" y="118" width="176" height="58" fill="#d6ecff"/><text class="cp-t-nota" x="152" y="154" text-anchor="middle">TRASH: TUESDAY</text></g>
     <circle cx="88" cy="32" r="6" fill="#e11d48"/><circle cx="221" cy="28" r="6" fill="#2563eb"/><circle cx="152" cy="124" r="6" fill="#16a34a"/>
   </g>
 
@@ -119,7 +119,7 @@ const CENA_SVG = `
       <rect x="1160" y="170" width="195" height="690" fill="url(#cp-g-vidro)" stroke="#8d99a6" stroke-width="10"/>
       <path d="M1182 262 L1252 192 M1182 336 L1302 216" stroke="#fff" stroke-opacity=".3" stroke-width="12" stroke-linecap="round"/>
       <rect x="1326" y="520" width="13" height="190" rx="6" fill="url(#cp-g-aco)"/>
-      <g class="cp-adesivo"><rect x="1172" y="384" width="168" height="70" rx="12" fill="#fff" fill-opacity=".94"/><text class="cp-t-adesivo" x="1256" y="414" text-anchor="middle">SÓ COM</text><text class="cp-t-adesivo" x="1256" y="440" text-anchor="middle">AUTORIZAÇÃO</text></g>
+      <g class="cp-adesivo"><rect x="1172" y="384" width="168" height="70" rx="12" fill="#fff" fill-opacity=".94"/><text class="cp-t-adesivo" x="1256" y="414" text-anchor="middle">AUTHORIZED</text><text class="cp-t-adesivo" x="1256" y="440" text-anchor="middle">ONLY</text></g>
     </g>
     <g class="cp-porta cp-porta-d">
       <rect x="1355" y="170" width="195" height="690" fill="url(#cp-g-vidro)" stroke="#8d99a6" stroke-width="10"/>
@@ -295,15 +295,15 @@ export async function montar(api) {
   const medidor = (cls, nome, rotulo) => {
     const val = el('b', { class: 'val mj-num', text: '0' });
     const cab = el('div', { class: 'cab' }, [el('span', { class: 'nm', text: nome }), val]);
-    const trilho = el('div', { class: 'trilho' }, [el('i', { class: 'fill' }), cls === 'conf' ? el('i', { class: 'meta', title: 'Com 80 ele libera', html: '<span>🚪 80</span>' }) : null]);
+    const trilho = el('div', { class: 'trilho' }, [el('i', { class: 'fill' }), cls === 'conf' ? el('i', { class: 'meta', title: 'At 80 he lets you in', html: '<span>🚪 80</span>' }) : null]);
     const no = el('div', { class: 'cp-med ' + cls, role: 'meter', 'aria-label': rotulo, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, [cab, trilho]);
     return { no, val, cab, mostrado: 0 };
   };
-  const mConf = medidor('conf', '🤝 Confiança', 'Confiança do Seu Valdir em você');
-  const mPac = medidor('pac', '⏳ Paciência', 'Paciência do Seu Valdir');
+  const mConf = medidor('conf', '🤝 Trust', 'Seu Valdir\'s trust in you');
+  const mPac = medidor('pac', '⏳ Patience', 'Seu Valdir\'s patience');
   const info = el('span', { class: 'cp-info mj-num', text: '' });
-  const btVoz = el('button', { class: 'cp-bt-mini', type: 'button', 'aria-pressed': 'true', title: 'Ligar ou desligar a voz do Seu Valdir' });
-  const btNova = el('button', { class: 'cp-bt-mini', type: 'button', title: 'Começar uma partida nova', onclick: () => reiniciar() }, ['↺ ', el('span', { class: 'cp-some', text: 'Recomeçar' })]);
+  const btVoz = el('button', { class: 'cp-bt-mini', type: 'button', 'aria-pressed': 'true', title: 'Turn Seu Valdir\'s voice on or off' });
+  const btNova = el('button', { class: 'cp-bt-mini', type: 'button', title: 'Start a new game', onclick: () => reiniciar() }, ['↺ ', el('span', { class: 'cp-some', text: 'Restart' })]);
   const fitaCaixa = el('div', { class: 'cp-fita' }, [api.fita.no]);
   const hud = el('header', { class: 'cp-hud' }, [mConf.no, mPac.no, el('div', { class: 'cp-hud-dir' }, [info, btVoz, api.som.botao(el), btNova])]);
 
@@ -319,46 +319,46 @@ export async function montar(api) {
   const dito = el('span', { class: 'dito' }), resto = el('span', { class: 'resto' });
   const balao = el('div', { class: 'cp-balao', 'aria-hidden': 'true' }, [balaoQuem, el('p', {}, [dito, resto])]);
   const anuncio = el('p', { class: 'cp-sr', 'aria-live': 'polite' });   // o leitor de tela ouve a fala inteira, uma vez
-  const btCampainha = el('button', { class: 'cp-bt cp-bt-campainha', type: 'button', onclick: () => comecar({ ligarMic: true }) }, ['🔔 Tocar a campainha']);
+  const btCampainha = el('button', { class: 'cp-bt cp-bt-campainha', type: 'button', onclick: () => comecar({ ligarMic: true }) }, ['🔔 Ring the buzzer']);
   const missao = el('div', { class: 'cp-missao' }, [
-    el('span', { class: 'cp-rot', text: 'Sua missão' }),
-    el('p', { class: 'tt', html: 'Subir ao <b>302</b>, da <b>Dona Marta</b>.' }),
-    el('p', { class: 'sub', text: 'Ela não atende o interfone, e o Seu Valdir só libera com autorização. Convença o porteiro falando.' }),
+    el('span', { class: 'cp-rot', text: 'Your mission' }),
+    el('p', { class: 'tt', html: 'Get up to <b>302</b>, where <b>Dona Marta</b> lives.' }),
+    el('p', { class: 'sub', text: 'She does not answer the intercom, and Seu Valdir only lets you in with authorization. Convince the doorman by talking.' }),
     btCampainha,
-    el('p', { class: 'ou', text: 'ou aperte o microfone e comece a falar' }),
+    el('p', { class: 'ou', text: 'or press the microphone and start talking' }),
   ]);
   const cenaCel = el('div', { class: 'cp-cena-cel' }, [cena, balao, missao, anuncio]);
 
   // lado direito: a jogada da sua frase, as táticas que o Jev reconhece e o que ele lembra
   const jVoce = el('blockquote', { class: 'cp-voce', text: '' });
   const jIc = el('span', { class: 'ic', text: '🎙️' });
-  const jNome = el('b', { class: 'nm', text: 'Fale com o Seu Valdir' });
+  const jNome = el('b', { class: 'nm', text: 'Talk to Seu Valdir' });
   const jEfeitos = el('div', { class: 'cp-efeitos' });
-  const jInfo = el('p', { class: 'cp-fala-info', text: `A cada frase, o Jev lê a sua tática e escolhe a resposta dele entre ${N_FALAS} falas gravadas.` });
+  const jInfo = el('p', { class: 'cp-fala-info', text: `On every sentence, Jev reads your tactic and chooses his answer from ${N_FALAS} recorded lines.` });
   const jogada = el('section', { class: 'cp-cartao cp-jogada vazia' }, [
-    el('header', {}, [el('span', { class: 'cp-rot', text: 'Sua jogada' }), fitaCaixa]),
+    el('header', {}, [el('span', { class: 'cp-rot', text: 'Your move' }), fitaCaixa]),
     jVoce, el('div', { class: 'cp-veredito' }, [jIc, el('div', { class: 'meio' }, [jNome, jEfeitos])]), jInfo,
   ]);
   // as táticas da lista fechada numa fileira: a escolhida acende, e a barrinha de cada uma é a chance que o Jev deu
   const chips = {};
   const grade = el('div', { class: 'cp-taticas', role: 'list' }, spec.taticas.map((t) => (chips[t.id] = el('span', { class: 'cp-tat', role: 'listitem', title: `${t.rotulo}: ${t.desc}`, 'aria-label': t.rotulo }, [el('span', { class: 'ic', text: t.icone }), el('i', { class: 'br' })]))));
-  const tatLeg = el('p', { class: 'cp-tat-leg', text: 'A cada frase, o Jev escolhe uma destas.' });
-  const taticas = el('section', { class: 'cp-cartao cp-grade' }, [el('header', {}, [el('span', { class: 'cp-rot', text: 'Táticas que o Jev reconhece' }), el('span', { class: 'cp-n mj-num', text: String(spec.taticas.length) })]), grade, tatLeg]);
+  const tatLeg = el('p', { class: 'cp-tat-leg', text: 'On every sentence, Jev picks one of these.' });
+  const taticas = el('section', { class: 'cp-cartao cp-grade' }, [el('header', {}, [el('span', { class: 'cp-rot', text: 'Tactics Jev recognizes' }), el('span', { class: 'cp-n mj-num', text: String(spec.taticas.length) })]), grade, tatLeg]);
   const memChips = el('div', { class: 'cp-mem-chips' });
-  const memoria = el('section', { class: 'cp-cartao cp-memoria' }, [el('header', {}, [el('span', { class: 'cp-rot', text: 'O Seu Valdir lembra' })]), memChips]);
+  const memoria = el('section', { class: 'cp-cartao cp-memoria' }, [el('header', {}, [el('span', { class: 'cp-rot', text: 'Seu Valdir remembers' })]), memChips]);
   const lado = el('aside', { class: 'cp-lado' }, [jogada, taticas, memoria]);
 
   const barra = api.voz.barraVoz({
     exemplos: [
-      { rotulo: '📦 sou entregador', texto: 'Boa noite! Tenho uma entrega pra Dona Marta, do 302.' },
-      { rotulo: '💸 te dou vinte', texto: 'Te dou vinte reais pra me deixar subir.' },
-      { rotulo: '⚽ é vascaíno?', texto: 'O senhor é vascaíno? Eu também sou!' },
-      { rotulo: '😂 piada', texto: 'Prometo que não vou roubar o elevador, ele é pesado demais.' },
-      { rotulo: '🌹 elogio', texto: 'Que bigode bonito, hein, Seu Valdir!' },
-      { rotulo: '🤬 grosseria', texto: 'Abre logo essa porta, meu chapa!' },
+      { rotulo: '📦 delivery', texto: 'Good evening! I have a delivery for Dona Marta, apartment 302.' },
+      { rotulo: '💸 twenty reais', texto: 'I will give you twenty reais to let me go up.' },
+      { rotulo: '⚽ Vasco fan?', texto: 'Are you a Vasco fan? I am one too!' },
+      { rotulo: '😂 joke', texto: 'I promise I will not steal the elevator, it is too heavy anyway.' },
+      { rotulo: '🌹 compliment', texto: 'What a great moustache, Seu Valdir!' },
+      { rotulo: '🤬 rude', texto: 'Open this door already, buddy!' },
     ],
     dica: DICA,
-    placeholder: 'Ou digite o que você diria e aperte Enter',
+    placeholder: 'Or type what you would say and press Enter',
     pausaMs: 380,
     onTexto: (f, p) => aoTexto(f, p),
     onPausa: (t, info) => especular(t, info),
@@ -534,8 +534,8 @@ export async function montar(api) {
     jogada.classList.remove('vazia', 'fim');
     jogada.classList.add('ao-vivo');
     jVoce.textContent = texto;
-    jIc.textContent = '🤔'; jNome.textContent = 'O Jev está decidindo…'; jEfeitos.innerHTML = '';
-    jInfo.textContent = 'Uma chamada só decide a tática, os efeitos e a fala.';
+    jIc.textContent = '🤔'; jNome.textContent = 'Jev is deciding…'; jEfeitos.innerHTML = '';
+    jInfo.textContent = 'One single call decides the tactic, the effects and the line.';
   }
   function mostrarJogada(j) {
     jogada.classList.remove('vazia', 'ao-vivo', 'fim');
@@ -544,19 +544,19 @@ export async function montar(api) {
     jIc.textContent = t.icone; jNome.textContent = t.rotulo;
     jEfeitos.innerHTML = '';
     const ef = (txt, d) => jEfeitos.append(el('span', { class: 'cp-ef mj-num ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : 'zero'), text: txt }));
-    ef(`${j.dConf > 0 ? '✅ +' : j.dConf < 0 ? '❌ −' : '➖ '}${Math.abs(j.dConf)} confiança`, j.dConf);
-    ef(`${j.dPac > 0 ? '+' : j.dPac < 0 ? '−' : '±'}${Math.abs(j.dPac)} paciência`, j.dPac);
-    if (j.contra) ef('🤨 contradição', -1);
+    ef(`${j.dConf > 0 ? '✅ +' : j.dConf < 0 ? '❌ −' : '➖ '}${Math.abs(j.dConf)} trust`, j.dConf);
+    ef(`${j.dPac > 0 ? '+' : j.dPac < 0 ? '−' : '±'}${Math.abs(j.dPac)} patience`, j.dPac);
+    if (j.contra) ef('🤨 contradiction', -1);
     jInfo.textContent = j.fim
-      ? (j.fim === 'ganhou' ? '🏁 Confiança passou de 80: a regra do jogo libera a porta.' : '🏁 A paciência acabou: a regra do jogo chama o síndico.')
-      : `💬 Fala escolhida entre ${j.opcoes}: ${fmt.pct(j.pFala)}`;
+      ? (j.fim === 'ganhou' ? '🏁 Trust passed 80: the game rule opens the door.' : '🏁 Patience ran out: the game rule calls the building manager.')
+      : `💬 Line chosen from ${j.opcoes}: ${fmt.pct(j.pFala)}`;
     jogada.classList.remove('bate'); void jogada.offsetWidth; jogada.classList.add('bate');
     for (const [id, ch] of Object.entries(chips)) {
       ch.style.setProperty('--p', ((j.probs || {})[id] || 0).toFixed(3));
       ch.classList.toggle('on', id === j.tat);
     }
     const ord = Object.entries(j.probs || {}).filter(([id]) => TAT[id]).sort((a, b) => b[1] - a[1]);
-    tatLeg.textContent = ord.length ? `${TAT[ord[0][0]].icone} ${TAT[ord[0][0]].rotulo} ${fmt.pct(ord[0][1])}` + (ord[1] && ord[1][1] >= 0.01 ? ` · 2º ${TAT[ord[1][0]].icone} ${TAT[ord[1][0]].rotulo} ${fmt.pct(ord[1][1])}` : '') : '';
+    tatLeg.textContent = ord.length ? `${TAT[ord[0][0]].icone} ${TAT[ord[0][0]].rotulo} ${fmt.pct(ord[0][1])}` + (ord[1] && ord[1][1] >= 0.01 ? ` · 2nd ${TAT[ord[1][0]].icone} ${TAT[ord[1][0]].rotulo} ${fmt.pct(ord[1][1])}` : '') : '';
   }
   function carimbar(j) {
     const t = TAT[j.tat];
@@ -584,14 +584,14 @@ export async function montar(api) {
     const m = P.memoria;
     const x = (n) => (n > 1 ? ` ×${n}` : '');
     const ROT = {
-      entrega: ['📦 é entrega', 'bom'], parente: ['👪 diz que é parente', 'bom'], nome: ['✔ Dona Marta', 'bom'], apto: ['✔ 302', 'bom'],
-      vasco: ['⚽ vascaíno!', 'bom'], piada: ['😂 fez rir' + x(m.piada), 'bom'], elogio: ['🌹 elogiou' + x(m.elogio), 'bom'],
-      suborno: ['💸 quis subornar' + x(m.suborno), 'ruim'], grosseria: ['🤬 foi grosso' + x(m.grosseria), 'ruim'],
-      ameaca: ['👮 ameaçou' + x(m.ameaca), 'ruim'], contradicao: ['🤥 se contradisse' + x(m.contradicao), 'ruim'],
+      entrega: ['📦 is a delivery', 'bom'], parente: ['👪 says they are family', 'bom'], nome: ['✔ Dona Marta', 'bom'], apto: ['✔ 302', 'bom'],
+      vasco: ['⚽ Vasco fan!', 'bom'], piada: ['😂 made him laugh' + x(m.piada), 'bom'], elogio: ['🌹 complimented him' + x(m.elogio), 'bom'],
+      suborno: ['💸 tried to bribe him' + x(m.suborno), 'ruim'], grosseria: ['🤬 was rude' + x(m.grosseria), 'ruim'],
+      ameaca: ['👮 threatened him' + x(m.ameaca), 'ruim'], contradicao: ['🤥 contradicted themselves' + x(m.contradicao), 'ruim'],
     };
     const c = m.ordem.filter((k) => m[k]).map((k) => ROT[k]);
     memChips.innerHTML = '';
-    if (!c.length) memChips.append(el('span', { class: 'cp-mem-vazio', text: 'Nada ainda. Ele guarda tudo o que você disser.' }));
+    if (!c.length) memChips.append(el('span', { class: 'cp-mem-vazio', text: 'Nothing yet. He remembers everything you say.' }));
     for (const [txt, tom] of c) memChips.append(el('span', { class: 'cp-mem ' + tom, text: txt }));
     podarMemoria();
   }
@@ -615,13 +615,13 @@ export async function montar(api) {
     desenharMedidores(); desenharMemoria(); desenharInfo();
     setCara('neutro');
     cena.classList.remove('ganhou', 'perdeu'); svg.classList.remove('aberta', 'perdeu', 'falando', 'escutando');
-    placa.textContent = 'ELEVADORES';
+    placa.textContent = 'ELEVATORS';
     faixa.className = 'cp-faixa'; faixa.textContent = '';
     carimbo.className = 'cp-carimbo';
     confete.innerHTML = '';
     jogada.className = 'cp-cartao cp-jogada vazia'; lado.classList.remove('fim');
-    jVoce.textContent = ''; jIc.textContent = '🎙️'; jNome.textContent = 'Fale com o Seu Valdir'; jEfeitos.innerHTML = '';
-    jInfo.textContent = `A cada frase, o Jev lê a sua tática e escolhe a resposta dele entre ${N_FALAS} falas gravadas.`;
+    jVoce.textContent = ''; jIc.textContent = '🎙️'; jNome.textContent = 'Talk to Seu Valdir'; jEfeitos.innerHTML = '';
+    jInfo.textContent = `On every sentence, Jev reads your tactic and chooses his answer from ${N_FALAS} recorded lines.`;
     jogada.querySelectorAll('.cp-fim-acoes').forEach((n) => n.remove());
     for (const ch of Object.values(chips)) { ch.classList.remove('on'); ch.style.setProperty('--p', '0'); }
     tatLeg.textContent = 'A cada frase, o Jev escolhe uma destas.';
@@ -687,7 +687,7 @@ export async function montar(api) {
     pararSilencio();
     micDepois = barra.ouvindo;
     barra.parar();                 // o microfone descansa enquanto ele responde: assim ele não ouve a própria voz
-    barra.dica('🤔 O Seu Valdir está pensando…');
+    barra.dica('🤔 Seu Valdir is thinking…');
     svg.classList.remove('escutando');
     decidindo(texto); pensar();
     let r = esp && esp.texto === texto ? await esp.p : null;
@@ -724,7 +724,7 @@ export async function montar(api) {
     mostrarJogada(j); carimbar(j); desenharMedidores(j.dConf, j.dPac); desenharMemoria(); desenharInfo();
     if (j.dConf > 0) som.pop(); else if (j.dConf < 0) som.erro(); else som.tique();
     fase = 'falando';
-    barra.dica('🗣️ O Seu Valdir está respondendo…');
+    barra.dica('🗣️ Seu Valdir is answering…');
     await sleep(ATRASO_VOZ);
     if (meuP !== P) return;
     if (fim === 'ganhou') setTimeout(() => { if (meuP === P) abrirPorta(); }, 900);
@@ -745,7 +745,7 @@ export async function montar(api) {
   function abrirPorta() {
     if (svg.classList.contains('aberta')) return;
     svg.classList.add('aberta');
-    placa.textContent = 'PODE SUBIR ✓';
+    placa.textContent = 'YOU MAY GO UP ✓';
     som.whoosh();
   }
   function terminar(fim) {
@@ -758,21 +758,21 @@ export async function montar(api) {
     const nomes = (v) => [...new Set(P.lances.filter((l) => l.dConf === v).map((l) => l.tat))].map((t) => `${TAT[t].icone} ${TAT[t].rotulo.toLowerCase()}`).join(', ');
     if (fim === 'ganhou') {
       vitorias++; abrirPorta();
-      faixa.className = 'cp-faixa ganhou mostra'; faixa.textContent = 'PODE SUBIR! 🎉';
+      faixa.className = 'cp-faixa ganhou mostra'; faixa.textContent = 'YOU MAY GO UP! 🎉';
       som.acerto(); setTimeout(() => som.aplauso(1), 250); soltarConfete();
     } else {
-      faixa.className = 'cp-faixa perdeu mostra'; faixa.textContent = 'VOU CHAMAR O SÍNDICO! 🚨';
+      faixa.className = 'cp-faixa perdeu mostra'; faixa.textContent = 'I AM CALLING THE BUILDING MANAGER! 🚨';
       som.alarme();
     }
     desenharInfo();
     jogada.classList.add('fim'); lado.classList.add('fim');
     requestAnimationFrame(podarMemoria);   // sem as táticas, cabe mais memória
     jInfo.textContent = fim === 'ganhou'
-      ? `🏆 Você convenceu o Seu Valdir em ${P.frases} ${P.frases === 1 ? 'frase' : 'frases'} (${tempo}). O que mais ajudou: ${maxC > 0 ? `${nomes(maxC)} (+${maxC})` : 'a paciência'}.`
-      : `Foram ${P.frases} ${P.frases === 1 ? 'frase' : 'frases'} (${tempo}). O que mais te derrubou: ${minC < 0 ? `${nomes(minC)} (−${-minC})` : 'o silêncio'}.`;
+      ? `🏆 You convinced Seu Valdir in ${P.frases} ${P.frases === 1 ? 'sentence' : 'sentences'} (${tempo}). What helped most: ${maxC > 0 ? `${nomes(maxC)} (+${maxC})` : 'patience'}.`
+      : `It took ${P.frases} ${P.frases === 1 ? 'sentence' : 'sentences'} (${tempo}). What hurt you most: ${minC < 0 ? `${nomes(minC)} (−${-minC})` : 'silence'}.`;
     jogada.querySelectorAll('.cp-fim-acoes').forEach((n) => n.remove());
-    jogada.append(el('div', { class: 'cp-fim-acoes' }, [el('button', { class: 'cp-bt', type: 'button', onclick: () => reiniciar() }, ['↺ Jogar de novo'])]));
-    barra.limpar(); barra.dica('Aperte ↺ Jogar de novo, ou fale para começar outra partida');
+    jogada.append(el('div', { class: 'cp-fim-acoes' }, [el('button', { class: 'cp-bt', type: 'button', onclick: () => reiniciar() }, ['↺ Play again'])]));
+    barra.limpar(); barra.dica('Press ↺ Play again, or speak to start another game');
   }
 
   // ---------- tempo: a paciência cai na sua vez, o relógio anda e o silêncio comprido incomoda ----------

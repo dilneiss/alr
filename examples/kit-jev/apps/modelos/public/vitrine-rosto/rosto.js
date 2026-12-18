@@ -13,14 +13,14 @@ const agora = () => performance.now();
 
 // os 8 números que o painel mostra (e que viram palavras)
 export const SINAIS = [
-  { id: 'sorriso', rotulo: 'Sorriso' },
-  { id: 'testa', rotulo: 'Testa franzida' },
-  { id: 'surpresa', rotulo: 'Surpresa' },
-  { id: 'boca', rotulo: 'Boca tensa' },
-  { id: 'olhos', rotulo: 'Olhos fechando' },
-  { id: 'fora', rotulo: 'Olhar fora' },
-  { id: 'perto', rotulo: 'Perto · longe', centro: true },
-  { id: 'cabeca', rotulo: 'Cabeça mexendo' },
+  { id: 'sorriso', rotulo: 'Smile' },
+  { id: 'testa', rotulo: 'Frown' },
+  { id: 'surpresa', rotulo: 'Surprise' },
+  { id: 'boca', rotulo: 'Tense mouth' },
+  { id: 'olhos', rotulo: 'Eyes closing' },
+  { id: 'fora', rotulo: 'Looking away' },
+  { id: 'perto', rotulo: 'Near · far', centro: true },
+  { id: 'cabeca', rotulo: 'Head moving' },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -58,20 +58,20 @@ export function criarCamera({ url, aoEstado }) {
   function preaquecer() { carregar().catch(() => {}); }
 
   async function ligar(video) {
-    if (!window.isSecureContext) throw Object.assign(new Error('A câmera só funciona em conexão segura (https ou localhost).'), { amigavel: true });
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('Este navegador não deixa usar a câmera. Use os botões de expressão ou o ▶.'), { amigavel: true });
+    if (!window.isSecureContext) throw Object.assign(new Error('The camera only works on a secure connection (https or localhost).'), { amigavel: true });
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('This browser does not allow camera use. Use the expression buttons or ▶.'), { amigavel: true });
     aoEstado && aoEstado('pedindo');
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
     } catch (e) {
-      const msg = { NotAllowedError: 'O navegador bloqueou a câmera. Libere no cadeado da barra de endereço, ou use os botões de expressão.', NotFoundError: 'Nenhuma câmera encontrada. Use os botões de expressão ou o ▶.', NotReadableError: 'A câmera está ocupada por outro programa. Feche o outro e tente de novo.' }[e && e.name];
-      throw Object.assign(new Error(msg || 'Não consegui ligar a câmera: ' + (e && e.message || e)), { amigavel: true });
+      const msg = { NotAllowedError: 'The browser blocked the camera. Allow it in the address bar lock, or use the expression buttons.', NotFoundError: 'No camera found. Use the expression buttons or ▶.', NotReadableError: 'The camera is in use by another program. Close it and try again.' }[e && e.name];
+      throw Object.assign(new Error(msg || 'Could not turn on the camera: ' + (e && e.message || e)), { amigavel: true });
     }
     video.srcObject = stream; video.muted = true; video.playsInline = true;
     await video.play().catch(() => {});
     aoEstado && aoEstado('carregando');
     try { await carregar(); }
-    catch (e) { desligar(video); throw Object.assign(new Error('Não consegui carregar o leitor de rosto (ele vem da internet na primeira vez). Use os botões de expressão.'), { amigavel: true, causa: e }); }
+    catch (e) { desligar(video); throw Object.assign(new Error('Could not load the face reader (it comes from the internet the first time). Use the expression buttons.'), { amigavel: true, causa: e }); }
   }
 
   function desligar(video) {
@@ -252,7 +252,7 @@ export function criarLeitor({ aoEvento } = {}) {
   const num = Object.fromEntries(SINAIS.map((s) => [s.id, s.centro ? 0.5 : 0]));
   const niv = Object.fromEntries(Object.keys(LIM).map((k) => [k, { nivel: 0, desde: 0, cand: 0, baixo: 0 }]));
   const ev = { nao: 0, sim: 0, bocejo: 0, aproximou: 0, afastou: 0, surpresa: 0 };
-  let foraDir = 'o lado', jawSerie = [], yawSerie = [], pitchSerie = [], falandoAte = 0, bocejoDesde = 0, pertoEstado = 0, inclinadaDesde = 0;
+  let foraDir = 'the side', jawSerie = [], yawSerie = [], pitchSerie = [], falandoAte = 0, bocejoDesde = 0, pertoEstado = 0, inclinadaDesde = 0;
   let ultimoQuadro = agora(), geo = null, ultimoRostoT = 0;
   const ult = { jaw: 0, arreg: 0 };
   const os = { yaw: { ext: null, dir: 0, n: 0, t: 0 }, pitch: { ext: null, dir: 0, n: 0, t: 0 } };
@@ -343,7 +343,7 @@ export function criarLeitor({ aoEvento } = {}) {
     // olhar o painel embaixo da tela inclina a cabeça uns 10°: "para baixo" só conta acima de ~17° (celular no colo: 30°+)
     const fLado = Math.abs(yawDeg) / 30, fBaixo = pitchDeg / 28, fCima = -pitchDeg / 24;
     cru.fora = clamp(Math.max(fLado, fBaixo, fCima, olharLado * 0.9));
-    foraDir = fBaixo >= Math.max(fLado, fCima) ? 'baixo' : fCima > fLado ? 'cima' : 'o lado';
+    foraDir = fBaixo >= Math.max(fLado, fCima) ? 'down' : fCima > fLado ? 'up' : 'the side';
     // perto/longe: distância entre os olhos (corrigida pelo giro da cabeça) contra a calibrada (0,5 = como no começo)
     const r = g.tam / Math.cos((Math.min(25, Math.abs(yawDeg)) * Math.PI) / 180) / (base.tam || g.tam);
     const deFrente = Math.abs(yawDeg) < 18 && Math.abs(pitchDeg) < 18;
@@ -383,39 +383,39 @@ export function criarLeitor({ aoEvento } = {}) {
   }
   let estadoFalando = false;
 
-  const dur = (ms) => (ms < 1000 ? 'agora' : ms > 20000 ? 'há mais de 20 s' : `há ${Math.floor(ms / 1000)} s`);
+  const dur = (ms) => (ms < 1000 ? 'just now' : ms > 20000 ? 'more than 20 s ago' : `${Math.floor(ms / 1000)} s ago`);
   const recente = (tEv, ms) => tEv && agora() - tEv < ms;
 
   // as frases que vão para o Jev (as mais fortes primeiro)
   function palavras() {
     const t = agora();
-    if (fonte === 'nenhuma') return ['câmera desligada: sem sinais do rosto, só o mouse'];
-    if (!presente) return [t - ausenteDesde < 900 ? 'procurando o rosto na câmera' : `nenhum rosto na frente da câmera ${dur(t - ausenteDesde)}`];
-    if (!base) return ['calibrando a câmera (ainda sem sinais)'];
+    if (fonte === 'nenhuma') return ['camera off: no face signals, only the mouse'];
+    if (!presente) return [t - ausenteDesde < 900 ? 'looking for a face on the camera' : `no face in front of the camera ${dur(t - ausenteDesde)}`];
+    if (!base) return ['calibrating the camera (no signals yet)'];
     const f = [];
     const nv = (k) => niv[k];
-    if (nv('fora').nivel) f.push([3, `olhando para fora da tela, para ${foraDir}, ${dur(t - nv('fora').desde)}`]);
-    if (nv('sorriso').nivel) f.push([nv('sorriso').nivel + 1, `sorriso ${nv('sorriso').nivel === 2 ? 'forte' : 'leve'} ${dur(t - nv('sorriso').desde)}`]);
-    if (nv('testa').nivel) f.push([nv('testa').nivel + 1, `testa franzida ${nv('testa').nivel === 2 ? 'forte' : 'leve'} ${dur(t - nv('testa').desde)}`]);
+    if (nv('fora').nivel) f.push([3, `looking away from the screen, to ${foraDir}, ${dur(t - nv('fora').desde)}`]);
+    if (nv('sorriso').nivel) f.push([nv('sorriso').nivel + 1, `smile ${nv('sorriso').nivel === 2 ? 'strong' : 'light'} ${dur(t - nv('sorriso').desde)}`]);
+    if (nv('testa').nivel) f.push([nv('testa').nivel + 1, `frowning brow ${nv('testa').nivel === 2 ? 'strong' : 'light'} ${dur(t - nv('testa').desde)}`]);
     if (nv('surpresa').nivel) {
       const d = t - nv('surpresa').desde;
-      const partes = ['sobrancelhas levantadas', !estadoFalando && ult.jaw > 0.3 ? 'boca aberta' : '', ult.arreg > 0.3 ? 'olhos arregalados' : ''].filter(Boolean);
-      const txt = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
-      f.push([3.5, d < 1500 ? `${txt}, de repente (agora)` : `${txt} ${dur(d)}`]);
+      const partes = ['raised eyebrows', !estadoFalando && ult.jaw > 0.3 ? 'open mouth' : '', ult.arreg > 0.3 ? 'wide eyes' : ''].filter(Boolean);
+      const txt = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' and ' + partes[partes.length - 1] : partes[0];
+      f.push([3.5, d < 1500 ? `${txt}, suddenly (just now)` : `${txt} ${dur(d)}`]);
     }
-    if (nv('boca').nivel) f.push([1.5, `lábios apertados (boca tensa) ${dur(t - nv('boca').desde)}`]);
-    if (recente(ev.bocejo, 4000)) f.push([3, 'bocejou agora há pouco']);
-    if (nv('olhos').nivel) f.push([2.5, `olhos quase fechados ${dur(t - nv('olhos').desde)}`]);
-    if (recente(ev.nao, 3500)) f.push([3.2, 'balançou a cabeça dizendo não agora há pouco']);
-    if (recente(ev.sim, 3500)) f.push([3.2, 'acenou com a cabeça dizendo sim agora há pouco']);
-    if (recente(ev.aproximou, 3000)) f.push([2, 'aproximou o rosto da tela agora há pouco']);
-    else if (pertoEstado > 0) f.push([1, 'rosto bem perto da tela']);
-    if (recente(ev.afastou, 3000)) f.push([2, 'afastou o rosto da tela agora há pouco']);
-    if (inclinadaDesde && t - inclinadaDesde > 800) f.push([1.2, `cabeça inclinada de lado ${dur(t - inclinadaDesde)}`]);
+    if (nv('boca').nivel) f.push([1.5, `pressed lips (tense mouth) ${dur(t - nv('boca').desde)}`]);
+    if (recente(ev.bocejo, 4000)) f.push([3, 'yawned just now']);
+    if (nv('olhos').nivel) f.push([2.5, `eyes almost closed ${dur(t - nv('olhos').desde)}`]);
+    if (recente(ev.nao, 3500)) f.push([3.2, 'shook the head saying no just now']);
+    if (recente(ev.sim, 3500)) f.push([3.2, 'nodded the head saying yes just now']);
+    if (recente(ev.aproximou, 3000)) f.push([2, 'leaned the face toward the screen just now']);
+    else if (pertoEstado > 0) f.push([1, 'face very close to the screen']);
+    if (recente(ev.afastou, 3000)) f.push([2, 'leaned the face away from the screen just now']);
+    if (inclinadaDesde && t - inclinadaDesde > 800) f.push([1.2, `head tilted to the side ${dur(t - inclinadaDesde)}`]);
     f.sort((x, y) => y[0] - x[0]);
     const out = f.map((x) => x[1]).slice(0, 3);
-    if (!out.length) out.push(`rosto neutro, olhando para a tela, ${dur(t - neutroDesde)}`);
-    if (estadoFalando) out.push('falando (a boca mexe porque está falando)');
+    if (!out.length) out.push(`neutral face, looking at the screen, ${dur(t - neutroDesde)}`);
+    if (estadoFalando) out.push('talking (the mouth moves because they are talking)');
     return out;
   }
   return {

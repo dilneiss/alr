@@ -1,88 +1,88 @@
-// Tela do "Slides que Seguem a Sua Fala": um Keynote que ouve. A cada pausa da fala vai UMA chamada (jogada "ouvir"):
-// de qual slide você está falando, se você pediu "próximo" / "volta um" / "slide 5", e quais tópicos você já cobriu.
-// Regra da troca (medida com o Jev): pedido específico (começo, resumo, "slide 5") > assunto de outro slide com
-// confiança ≥ limiar.slide > "próximo" / "volta um". Conversa solta cai em "manter" e o slide fica.
+// Screen for "Slides That Follow Your Speech": a Keynote that listens. On every pause, ONE call (play "ouvir")
+// decides which slide you are talking about, whether you asked for "next" / "back one" / "slide 5", and which topics you covered.
+// Change rule (measured with Jev): specific request (start, summary, "slide 5") > another slide's subject with
+// confidence ≥ limiar.slide > "next" / "back one". Loose chat falls into "manter" and the slide stays.
 
-const LARG = 1600;               // o slide é desenhado em 1600×900 e escalado inteiro, como num Keynote
-const JANELA = 24;               // palavras da "fala recente" (desde a última troca): decide o slide e o pedido
-const NO_SLIDE = 110;            // palavras que contam para os tópicos do slide atual
-const SALTO = 30;                // ao pular por assunto, as últimas palavras já contam para o slide novo
-const INTERVALO = 600;           // no mínimo 600 ms entre chamadas (uma por vez)
+const LARG = 1600;               // the slide is drawn at 1600×900 and scaled whole, like in Keynote
+const JANELA = 24;               // words of "recent speech" (since the last change): decides the slide and the request
+const NO_SLIDE = 110;            // words that count for the current slide's topics
+const SALTO = 30;                // when jumping by subject, the last words already count for the new slide
+const INTERVALO = 600;           // at least 600 ms between calls (one at a time)
 const CHAVE_DECK = 'slides-seguem:deck', CHAVE_MD = 'slides-seguem:meu-deck';
 const ICONES = ['🎯', '💡', '🚀', '🧭', '📈', '🧩', '🔑', '✨', '📌', '🛠️', '🌱'];
 
-const EXEMPLO_MD = `# 🚀 Meu produto em 3 minutos
-- O problema que a gente resolve
-- Para quem é
-- O que muda na prática
+const EXEMPLO_MD = `# 🚀 My product in 3 minutes
+- The problem we solve
+- Who it is for
+- What changes in practice
 
-# ⚙️ Como funciona
-- Você se cadastra em 1 minuto
-- Conecta a sua planilha
-- Recebe o relatório toda segunda
+# ⚙️ How it works
+- You sign up in 1 minute
+- Connect your spreadsheet
+- Get the report every Monday
 
-# 💰 Quanto custa
-- Plano grátis para testar
-- Plano completo por mês
-- Cancele quando quiser
+# 💰 How much it costs
+- Free plan to try
+- Full plan per month
+- Cancel anytime
 
-# ✅ Resumo
-- Problema, solução e preço
-- Próximo passo: testar grátis`;
+# ✅ Summary
+- Problem, solution and price
+- Next step: try it free`;
 
-// falas de exemplo (passam pelo mesmo caminho do microfone), por deck
+// example lines (go through the same microphone path), by deck
 const EXEMPLOS = {
   'erros-ia': [
-    { rotulo: '🔒 pular para os dados', texto: 'Ah, e tem gente que cola o contrato do cliente inteiro no chat, com CPF e tudo!' },
-    { rotulo: '😄 piada (fica)', texto: 'Gente, juro que esse slide não fui eu que fiz com IA, tá? Kkkk.' },
-    { rotulo: '⏭️ próximo', texto: 'Beleza, próximo.' },
-    { rotulo: '⏪ volta lá no começo', texto: 'Voltando lá no começo: quase todo mundo já testou, né?' },
-    { rotulo: '⏩ vamos pro resumo', texto: 'Então, pra fechar, vamos pro resumo.' },
+    { rotulo: '🔒 jump to the data', texto: 'Oh, and some people paste the whole client contract into the chat, with their national ID and everything!' },
+    { rotulo: '😄 joke (stays)', texto: 'Honestly, I swear I did not make this slide with AI, okay? Haha.' },
+    { rotulo: '⏭️ next', texto: 'Alright, next.' },
+    { rotulo: '⏪ back to the start', texto: 'Going back to the start: almost everyone has tried it, right?' },
+    { rotulo: '⏩ go to the summary', texto: 'Okay, to wrap up, let us go to the summary.' },
   ],
   'whatsapp-ia': [
-    { rotulo: '🪃 o cliente que sumiu', texto: 'E aquele cliente que perguntou o preço e sumiu? Dá pra chamar de novo depois de uns dois dias.' },
-    { rotulo: '😄 piada (fica)', texto: 'Gente, eu ensaiei essa palestra pro meu gato ontem e ele dormiu no segundo slide, tá? Kkk.' },
-    { rotulo: '⏭️ pode passar', texto: 'Pode passar.' },
-    { rotulo: '⏮️ volta um', texto: 'Volta um.' },
-    { rotulo: '⏩ vamos pro resumo', texto: 'Vamos pro resumo.' },
+    { rotulo: '🪃 the customer who vanished', texto: 'And that customer who asked for the price and vanished? You can follow up after a couple of days.' },
+    { rotulo: '😄 joke (stays)', texto: 'I rehearsed this talk for my cat yesterday and he fell asleep on the second slide, really.' },
+    { rotulo: '⏭️ skip ahead', texto: 'Move on.' },
+    { rotulo: '⏮️ back one', texto: 'Go back one.' },
+    { rotulo: '⏩ go to the summary', texto: 'Let us go to the summary.' },
   ],
   proprio: [
-    { rotulo: '⏭️ próximo', texto: 'Beleza, próximo.' },
-    { rotulo: '⏮️ volta um', texto: 'Volta um.' },
-    { rotulo: '⏪ volta lá no começo', texto: 'Voltando lá no começo.' },
-    { rotulo: '⏩ vamos pro resumo', texto: 'Então, pra fechar, vamos pro resumo.' },
+    { rotulo: '⏭️ next', texto: 'Alright, next.' },
+    { rotulo: '⏮️ back one', texto: 'Go back one.' },
+    { rotulo: '⏪ back to the start', texto: 'Going back to the start.' },
+    { rotulo: '⏩ go to the summary', texto: 'Okay, to wrap up, let us go to the summary.' },
   ],
 };
 
-// a demonstração do ▶ (medida com o Jev: a piada e o "deixa eu ver" ficam; o contrato pula para o slide 5)
+// the ▶ demo (measured with Jev: the joke and "let me see" stay; the contract jumps to slide 5)
 const DEMO = [
-  'Bom dia, gente! Hoje eu vou falar de IA no trabalho.',
-  'Quem aqui já usou? Pois é, quase todo mundo, né?',
-  'Mas usar de verdade, todo dia, pouca gente usa.',
-  'Bom, próximo.',
-  'O primeiro erro é pedir sem contexto: a pessoa escreve só "faz um e-mail pro cliente" e pronto.',
-  'Só que a IA não sabe quem é o seu cliente, nem o tom que você quer.',
-  'Gente, juro que esse slide não fui eu que fiz com IA, tá? Kkkk.',
-  'Deixa eu ver… onde é que eu tava.',
-  'Ah, e uma coisa que me dá arrepio: tem gente que cola o contrato do cliente inteiro no chat, com CPF e tudo!',
-  'Isso não pode, viu? Troca o nome do cliente por um apelido.',
-  'Voltando lá no começo: eu falei que quase todo mundo já testou, né?',
-  'Então, pra fechar, vamos pro resumo.',
-  'Resumindo: contexto e exemplo sempre, revisa antes de mandar, nada de dado sigiloso e vai com calma, uma coisa de cada vez.',
+  'Good morning, everyone! Today I am going to talk about AI at work.',
+  'Who here has already tried it? Right, almost everyone, huh?',
+  'But using it for real, every day, few people do.',
+  'Okay, next.',
+  'The first mistake is asking without context: the person only writes "write an email to the client" and that is it.',
+  'But the AI does not know who your client is, or the tone you want.',
+  'Honestly, I swear I did not make this slide with AI, okay? Haha.',
+  'Let me see… where was I?',
+  'Oh, and one thing that gives me chills: some people paste the whole client contract into the chat, with their national ID and everything!',
+  'That is not okay, you know? Replace the client name with a nickname.',
+  'Going back to the start: I said almost everyone has already tried it, right?',
+  'So, to wrap up, let us go to the summary.',
+  'To summarize: context and examples always, review before sending, no confidential data, and take it slow, one thing at a time.',
 ];
 
 const PEDIDO_TXT = {
-  avancar: ['⏭️', 'Você pediu: próximo slide'], voltar: ['⏮️', 'Você pediu: voltar um'],
-  inicio: ['⏪', 'Você pediu: o começo'], resumo: ['⏩', 'Você pediu: o resumo'], nenhum: ['🗣️', 'Nenhum pedido'],
+  avancar: ['⏭️', 'You asked: next slide'], voltar: ['⏮️', 'You asked: back one'],
+  inicio: ['⏪', 'You asked: the start'], resumo: ['⏩', 'You asked: the summary'], nenhum: ['🗣️', 'No request'],
 };
-const PEDIDO_CURTO = { avancar: 'próximo', voltar: 'voltar um', inicio: 'começo', resumo: 'resumo', nenhum: 'nenhum' };
-const PEDIU = { avancar: 'Pediu o próximo', voltar: 'Pediu para voltar um', inicio: 'Pediu o começo', resumo: 'Pediu o resumo' };
+const PEDIDO_CURTO = { avancar: 'next', voltar: 'back one', inicio: 'start', resumo: 'summary', nenhum: 'none' };
+const PEDIU = { avancar: 'Asked for next', voltar: 'Asked to go back one', inicio: 'Asked for the start', resumo: 'Asked for the summary' };
 
 const palavras = (t) => String(t || '').split(/\s+/).filter(Boolean);
 const ler = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só não lembra */ } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* no storage: just does not remember */ } };
 
-// "# título" abre um slide, "- tópico" (ou *, •, 1.) é um tópico; um emoji no começo do título vira o desenho do slide
+// "# title" opens a slide, "- topic" (or *, •, 1.) is a topic; an emoji at the start of the title becomes the slide picture
 export function lerMarkdown(md) {
   const slides = [];
   let s = null;
@@ -128,27 +128,27 @@ export async function montar(api) {
   const faltouEl = el('div', { class: 'ss-faltou', role: 'status' });
   const anuncio = el('p', { class: 'ss-anuncio', 'aria-live': 'polite' });
   const btCheia = el('button', { class: 'ss-bt ss-bt-cheia', type: 'button', title: 'Tela cheia (F)', onclick: () => alternarCheia() }, [el('span', { class: 'ic', text: '⛶' }), el('span', { class: 'tx', text: 'Tela cheia' })]);
-  const btSair = el('button', { class: 'ss-sair', type: 'button', 'aria-label': 'Sair da tela cheia', title: 'Sair da tela cheia (Esc)', onclick: () => alternarCheia() }, ['✕']);
+  const btSair = el('button', { class: 'ss-sair', type: 'button', 'aria-label': 'Exit full screen', title: 'Exit full screen (Esc)', onclick: () => alternarCheia() }, ['✕']);
   const vagaFitaCheia = el('div', { class: 'ss-fita-cheia' });
   const moldura = el('div', { class: 'ss-moldura' }, [cena, selo, faltouEl, vagaFitaCheia, btSair]);
   const caixaSlide = el('div', { class: 'ss-caixa' }, [moldura]);
   const filme = el('div', { class: 'ss-filme', role: 'list', 'aria-label': 'Os slides do deck' });
-  const btDecks = el('button', { class: 'ss-bt', type: 'button', title: 'Trocar de deck ou colar o seu', onclick: () => abrirDecks() }, [el('span', { class: 'ic', text: '📚' }), el('span', { class: 'tx', text: 'Decks' })]);
-  const btRecomecar = el('button', { class: 'ss-bt', type: 'button', title: 'Recomeçar: volta à capa e apaga os tópicos', 'aria-label': 'Recomeçar', onclick: () => recomecar(true) }, [el('span', { class: 'ic', text: '↺' }), el('span', { class: 'tx', text: 'Recomeçar' })]);
+  const btDecks = el('button', { class: 'ss-bt', type: 'button', title: 'Switch deck or paste your own', onclick: () => abrirDecks() }, [el('span', { class: 'ic', text: '📚' }), el('span', { class: 'tx', text: 'Decks' })]);
+  const btRecomecar = el('button', { class: 'ss-bt', type: 'button', title: 'Restart: back to the cover and clear the topics', 'aria-label': 'Restart', onclick: () => recomecar(true) }, [el('span', { class: 'ic', text: '↺' }), el('span', { class: 'tx', text: 'Restart' })]);
   const rolo = el('div', { class: 'ss-rolo' }, [filme]);
-  const esq = el('section', { class: 'ss-esq', 'aria-label': 'Apresentação' }, [caixaSlide, rolo]);
+  const esq = el('section', { class: 'ss-esq', 'aria-label': 'Presentation' }, [caixaSlide, rolo]);
 
   // painel: o que o Jev está pensando
   const ponto = el('i', { class: 'ss-ponto', 'aria-hidden': 'true' });
-  const estadoOuvido = el('span', { class: 'ss-ouve', text: 'Pronto para ouvir' });
+  const estadoOuvido = el('span', { class: 'ss-ouve', text: 'Ready to listen' });
   const vagaFita = el('div', { class: 'ss-fita' });
   const probs = el('ol', { class: 'ss-probs', 'aria-label': 'Chance de cada slide ser o assunto da sua fala' });
-  const decisao = el('div', { class: 'ss-decisao', role: 'status' }, [el('span', { class: 'ic', text: '🎙️' }), el('div', {}, [el('b', { text: 'Fale e o slide segue você' }), el('span', { text: 'Pule de assunto, conte uma piada, diga "próximo".' })])]);
+  const decisao = el('div', { class: 'ss-decisao', role: 'status' }, [el('span', { class: 'ic', text: '🎙️' }), el('div', {}, [el('b', { text: 'Speak and the slide follows you' }), el('span', { text: 'Change subject, tell a joke, say "next".' })])]);
   const faltas = el('div', { class: 'ss-faltas', hidden: true });
   const painel = el('aside', { class: 'ss-painel', 'aria-label': 'O que o Jev decidiu' }, [
     el('header', {}, [el('h3', {}, [ponto, estadoOuvido]), api.som.botao(el)]),
     vagaFita,
-    el('div', { class: 'ss-sec-t' }, [el('span', { text: 'De qual slide você fala?' }), el('span', { class: 'ss-leg', text: `┆ troca acima de ${fmt.pct(L.slide)}` })]),
+    el('div', { class: 'ss-sec-t' }, [el('span', { text: 'Which slide are you talking about?' }), el('span', { class: 'ss-leg', text: `┆ switches above ${fmt.pct(L.slide)}` })]),
     el('div', { class: 'ss-probs-caixa' }, [probs, el('i', { class: 'ss-linha-limiar', 'aria-hidden': 'true' })]),
     decisao,
     faltas,
@@ -158,8 +158,8 @@ export async function montar(api) {
 
   const barra = api.voz.barraVoz({
     exemplos: EXEMPLOS['erros-ia'],
-    dica: 'Aperte o microfone e apresente: o slide segue você',
-    placeholder: 'Ou digite o que você falaria e aperte Enter',
+    dica: 'Press the microphone and present: the slide follows you',
+    placeholder: 'Or type what you would say and press Enter',
     onTexto: () => { if (linhaVoz) linhaVoz.scrollTop = linhaVoz.scrollHeight; },   // mostra sempre as palavras mais novas
     onPausa: () => pedir(),
   });
@@ -172,7 +172,7 @@ export async function montar(api) {
   new MutationObserver(() => {
     const ouvindo = barra.no.classList.contains('ouvindo'), simulando = barra.no.classList.contains('simulando');
     raiz.classList.toggle('ouvindo', ouvindo || simulando);
-    estadoOuvido.textContent = ouvindo || simulando ? 'O Jev está ouvindo' : 'Pronto para ouvir';
+    estadoOuvido.textContent = ouvindo || simulando ? 'Jev is listening' : 'Ready to listen';
   }).observe(barra.no, { attributes: true, attributeFilter: ['class'] });
 
   // o slide (1600×900) acompanha o tamanho da moldura
@@ -189,7 +189,7 @@ export async function montar(api) {
       el('span', { class: 'ss-top-bola', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>' }),
       el('span', { class: 'ss-top-txt' }, [el('span', { class: 'ss-tinta', text: t })]),
     ])));
-    const kicker = s.kicker || (i === 0 ? 'Apresentação' : lay === 'resumo' ? 'Resumo' : `Slide ${i + 1}`);
+    const kicker = s.kicker || (i === 0 ? 'Presentation' : lay === 'resumo' ? 'Summary' : `Slide ${i + 1}`);
     const lenT = s.titulo.length;
     const sl = el('div', { class: `ss-slide lay-${lay} t-${lenT > 52 ? 'xl' : lenT > 36 ? 'l' : lenT > 22 ? 'm' : 's'}`, 'data-i': String(i), style: { '--gx': `${78 - (i % 4) * 9}%`, '--gy': `${14 + (i % 3) * 8}%`, '--prog': ((i + 1) / n).toFixed(3) } }, [
       el('div', { class: 'ss-s-corpo' }, [
@@ -198,7 +198,7 @@ export async function montar(api) {
         tops,
       ]),
       el('div', { class: 'ss-s-emoji', 'aria-hidden': 'true' }, [el('span', { text: desenhoDe(s, i) })]),
-      el('div', { class: 'ss-s-rodape' }, [el('span', { text: i === 0 ? '🎙️ Fale e o slide segue você' : deck.titulo }), el('b', { text: `${i + 1} / ${n}` })]),
+      el('div', { class: 'ss-s-rodape' }, [el('span', { text: i === 0 ? '🎙️ Speak and the slide follows you' : deck.titulo }), el('b', { text: `${i + 1} / ${n}` })]),
       el('i', { class: 'ss-s-prog', 'aria-hidden': 'true' }),
     ]);
     pintarTopicos(i, sl);
@@ -235,7 +235,7 @@ export async function montar(api) {
     filme.innerHTML = ''; minis = [];
     deck.slides.forEach((s, i) => {
       const tela = el('div', { class: 'ss-mini-tela' }, [slideCompleto(i)]);
-      const b = el('button', { class: 'ss-mini', type: 'button', role: 'listitem', 'aria-label': `Ir para o slide ${i + 1}: ${s.titulo}`, title: `${i + 1}. ${s.titulo}`, onclick: () => irPara(i, { motivo: 'mao' }) }, [
+      const b = el('button', { class: 'ss-mini', type: 'button', role: 'listitem', 'aria-label': `Go to slide ${i + 1}: ${s.titulo}`, title: `${i + 1}. ${s.titulo}`, onclick: () => irPara(i, { motivo: 'mao' }) }, [
         tela, el('span', { class: 'ss-mini-n', text: String(i + 1) }), el('span', { class: 'ss-mini-selo', 'aria-hidden': 'true' }),
       ]);
       escala.observe(tela);
@@ -253,7 +253,7 @@ export async function montar(api) {
       b.classList.toggle('completo', completo);
       b.classList.toggle('falta', !completo && falta);
       selo.textContent = completo ? '✓' : falta ? String(tot - ac) : '';
-      selo.title = falta ? `faltou falar de ${tot - ac} tópico(s)` : '';
+      selo.title = falta ? `still need to cover ${tot - ac} topic(s)` : '';
     });
     desenharFaltas();
     const b = minis[atual];
@@ -271,8 +271,8 @@ export async function montar(api) {
     if (itens.length) {
       const { i, t } = itens[0];
       faltas.append(
-        el('span', { class: 'ss-faltas-t', text: 'Faltou:' }),
-        el('button', { type: 'button', title: `Faltou falar de: ${itens.map((x) => `${x.t} (slide ${x.i + 1})`).join('; ')}. Clique para voltar ao slide ${i + 1}.`, onclick: () => irPara(i, { motivo: 'mao' }) }, [el('b', { text: String(i + 1) }), el('span', { text: t })]),
+        el('span', { class: 'ss-faltas-t', text: 'Still missing:' }),
+        el('button', { type: 'button', title: `Still to cover: ${itens.map((x) => `${x.t} (slide ${x.i + 1})`).join('; ')}. Click to go back to slide ${i + 1}.`, onclick: () => irPara(i, { motivo: 'mao' }) }, [el('b', { text: String(i + 1) }), el('span', { text: t })]),
         itens.length > 1 ? el('span', { class: 'mais', text: `+${itens.length - 1}` }) : null,
       );
     }
@@ -284,7 +284,7 @@ export async function montar(api) {
   function montarProbs() {
     probs.innerHTML = ''; linhas = [];
     const itens = deck.slides.map((s, i) => ({ id: 's' + (i + 1), n: String(i + 1), nome: s.titulo }));
-    itens.push({ id: 'manter', n: '💬', nome: 'Conversa solta: fica' });
+    itens.push({ id: 'manter', n: '💬', nome: 'Loose chat: stays' });
     for (const it of itens) {
       const li = el('li', { class: 'ss-prob' + (it.id === 'manter' ? ' manter' : ''), 'data-id': it.id }, [
         el('i', { class: 'br', 'aria-hidden': 'true' }), el('span', { class: 'n', text: it.n }), el('span', { class: 'nm', text: it.nome }), el('span', { class: 'pc mj-num', text: '—' }),
@@ -301,7 +301,7 @@ export async function montar(api) {
     for (const { li, v } of lista) {
       li.style.setProperty('--p', v == null ? '0' : Math.max(0.004, v).toFixed(3));
       li.querySelector('.pc').textContent = v == null ? '—' : v >= 0.995 ? '99%' : v < 0.01 ? '0%' : fmt.pct(v);
-      li.title = v == null && p ? 'a capa só volta quando você pede ("volta lá no começo")' : '';
+      li.title = v == null && p ? 'the cover only returns when you ask ("back to the beginning")' : '';
       li.classList.toggle('fora', v == null && !!p);
       li.classList.toggle('topo', v != null && v >= L.slide);
     }
@@ -353,7 +353,7 @@ export async function montar(api) {
     visitas[i] = visitas[i] || 0;
     mostrarSlide(i, de);
     marcarFilme(); marcarProbs();
-    anuncio.textContent = `Slide ${i + 1} de ${deck.slides.length}: ${deck.slides[i].titulo}`;
+    anuncio.textContent = `Slide ${i + 1} of ${deck.slides.length}: ${deck.slides[i].titulo}`;
     som.whoosh();
     if (porque) mostrarSelo(...porque);
     if (motivo === 'assunto') querDeNovo = true;   // a mesma fala acende os tópicos do slide novo
@@ -373,7 +373,7 @@ export async function montar(api) {
     const falta = s.topicos.filter((_, j) => !ac.has(j));
     if (!falta.length) return;
     faltouEl.innerHTML = '';
-    faltouEl.append(el('span', { class: 'ic', text: '⚠️' }), el('span', { class: 'tx' }, [el('b', { text: 'Faltou falar de: ' }), `${falta[0]}${falta.length > 1 ? ` (e mais ${falta.length - 1})` : ''}`, el('em', { text: ` · slide ${i + 1}` })]));
+    faltouEl.append(el('span', { class: 'ic', text: '⚠️' }), el('span', { class: 'tx' }, [el('b', { text: 'Still to cover: ' }), `${falta[0]}${falta.length > 1 ? ` (and ${falta.length - 1} more)` : ''}`, el('em', { text: ` · slide ${i + 1}` })]));
     faltouEl.classList.add('on');
     clearTimeout(tFaltou); tFaltou = setTimeout(() => faltouEl.classList.remove('on'), 5200);
   }
@@ -470,7 +470,7 @@ export async function montar(api) {
         const tot = deck.slides[pk.atual].topicos.length;
         if (tot && acesos[pk.atual].size === tot) {   // falou de tudo: o slide comemora
           som.acerto();
-          mostrarSelo('✅', `Slide ${pk.atual + 1} completo: você falou de tudo`, 'completo');
+          mostrarSelo('✅', `Slide ${pk.atual + 1} complete: you covered everything`, 'completo');
           moldura.classList.remove('festa'); void moldura.offsetWidth; moldura.classList.add('festa');
         } else som.tique();
       }
@@ -481,31 +481,31 @@ export async function montar(api) {
     // 3) a troca
     const { top, p1, ptop, pp, idx, alvoPedido, limiar } = d;
     const pct = (v) => fmt.pct(Math.min(v, 0.99));
-    const detalhe = `assunto: ${top === 'manter' ? 'nenhum' : 'slide ' + top.slice(1)} ${pct(p1)} · pedido: ${PEDIDO_CURTO[ptop] || 'slide ' + (alvoPedido + 1)} ${pct(pp)}`;
+    const detalhe = `subject: ${top === 'manter' ? 'none' : 'slide ' + top.slice(1)} ${pct(p1)} · request: ${PEDIDO_CURTO[ptop] || 'slide ' + (alvoPedido + 1)} ${pct(pp)}`;
     if (d.tipo === 'pedido' || d.tipo === 'relativo') {
-      const [ic, tx] = ptop.startsWith('ir_s') ? ['🎯', `Você pediu: slide ${alvoPedido + 1}`] : PEDIDO_TXT[ptop];
-      const titulo = ptop.startsWith('ir_s') ? `Pediu o slide ${alvoPedido + 1}` : `${PEDIU[ptop]}: slide ${alvoPedido + 1}`;
+      const [ic, tx] = ptop.startsWith('ir_s') ? ['🎯', `You asked: slide ${alvoPedido + 1}`] : PEDIDO_TXT[ptop];
+      const titulo = ptop.startsWith('ir_s') ? `Asked for slide ${alvoPedido + 1}` : `${PEDIU[ptop]}: slide ${alvoPedido + 1}`;
       if (irPara(alvoPedido, { motivo: 'pedido', pk, porque: [ic, `${tx} · ${pct(pp)}`, 'pedido'] })) mostrarDecisao(ic, titulo, detalhe, 'pedido');
       else {
         corte = pk.N;   // o pedido foi ouvido: não vale de novo
-        mostrarDecisao(ic, ptop === 'avancar' ? 'Este já é o último slide' : ptop === 'voltar' ? 'Este já é o primeiro slide' : `${titulo} (já está nele)`, detalhe);
+        mostrarDecisao(ic, ptop === 'avancar' ? 'This is already the last slide' : ptop === 'voltar' ? 'This is already the first slide' : `${titulo} (already on it)`, detalhe);
       }
       return;
     }
     if (d.tipo === 'assunto') {
       const s = deck.slides[idx];
-      irPara(idx, { motivo: 'assunto', pk, porque: ['⚡', `Você falou de «${s.titulo}» · ${pct(p1)}`, 'assunto'] });
-      mostrarDecisao('⚡', `Pulou para o slide ${idx + 1}`, `você falou de «${s.titulo}» · ${pct(p1)}`, 'assunto');
+      irPara(idx, { motivo: 'assunto', pk, porque: ['⚡', `You talked about «${s.titulo}» · ${pct(p1)}`, 'assunto'] });
+      mostrarDecisao('⚡', `Jumped to slide ${idx + 1}`, `you talked about «${s.titulo}» · ${pct(p1)}`, 'assunto');
       return;
     }
     // ficou: explica por quê
     const outro = d.seg && d.seg !== 'manter' && d.seg !== 's' + (pk.atual + 1) && d.p2 >= 0.25 ? +d.seg.slice(1) : 0;
-    if (d.tipo === 'quase') mostrarDecisao('⏳', `Quase: slide ${idx + 1} (${pct(p1)})`, 'espera a frase terminar para trocar', 'duvida');
-    else if (top === 'manter' && p1 >= 0.5) mostrarDecisao('💬', 'Conversa solta: o slide fica', detalhe, 'fica');
-    else if (idx === pk.atual && outro) mostrarDecisao('🤔', `Na dúvida entre o slide ${idx + 1} e o ${outro}: fica`, detalhe, 'duvida');
-    else if (idx === pk.atual) mostrarDecisao('🎯', `Você está no assunto do slide ${idx + 1}`, detalhe, 'fica');
-    else if (idx >= 0) mostrarDecisao('✋', `Ficou: slide ${idx + 1} só com ${pct(p1)}`, `só troca acima de ${fmt.pct(limiar)} · ${detalhe}`, 'duvida');
-    else mostrarDecisao('💬', 'O slide fica', detalhe, 'fica');
+    if (d.tipo === 'quase') mostrarDecisao('⏳', `Almost: slide ${idx + 1} (${pct(p1)})`, 'wait for the sentence to end before switching', 'duvida');
+    else if (top === 'manter' && p1 >= 0.5) mostrarDecisao('💬', 'Loose chat: the slide stays', detalhe, 'fica');
+    else if (idx === pk.atual && outro) mostrarDecisao('🤔', `Unsure between slide ${idx + 1} and ${outro}: stays`, detalhe, 'duvida');
+    else if (idx === pk.atual) mostrarDecisao('🎯', `You are on the subject of slide ${idx + 1}`, detalhe, 'fica');
+    else if (idx >= 0) mostrarDecisao('✋', `Stayed: slide ${idx + 1} only with ${pct(p1)}`, `only switches above ${fmt.pct(limiar)} · ${detalhe}`, 'duvida');
+    else mostrarDecisao('💬', 'The slide stays', detalhe, 'fica');
   }
 
   // ---------- decks ----------
@@ -520,7 +520,7 @@ export async function montar(api) {
     mostrarSlide(0, null);
     montarFilme(); montarProbs(); desenharProbs(null);
     trocarExemplos(EXEMPLOS[d.id] || EXEMPLOS.proprio);
-    mostrarDecisao('🎙️', 'Fale e o slide segue você', 'Pule de assunto, conte uma piada, diga "próximo".');
+    mostrarDecisao('🎙️', 'Speak and the slide follows you', 'Change subject, tell a joke, say "next".');
   }
   function deckProprio(md) {
     const slides = lerMarkdown(md);
@@ -539,7 +539,7 @@ export async function montar(api) {
   function recomecar(avisar) {
     barra.limpar();
     prepararDeck(deck);
-    if (avisar) toast('De volta à capa. Os tópicos foram apagados.');
+    if (avisar) toast('Back to the cover. The topics were cleared.');
   }
   // os exemplos da barra de voz mudam com o deck (os botões passam pelo mesmo caminho do microfone)
   function trocarExemplos(lista) { barra.exemplos(lista); }
@@ -548,36 +548,36 @@ export async function montar(api) {
     if (raiz.classList.contains('ss-cheia')) alternarCheia();
     const md = ler(CHAVE_MD) || EXEMPLO_MD;
     const erro = el('p', { class: 'ss-m-erro', role: 'alert' });
-    const campo = el('textarea', { class: 'ss-m-campo', rows: '11', spellcheck: 'false', 'aria-label': 'O seu deck em markdown' });
+    const campo = el('textarea', { class: 'ss-m-campo', rows: '11', spellcheck: 'false', 'aria-label': 'Your deck in markdown' });
     campo.value = md;
     let janela = null;
     const cartao = (d) => el('button', { class: 'ss-m-deck' + (deck && deck.id === d.id ? ' atual' : ''), type: 'button', onclick: () => { usarDeck(d.id); janela.fechar(); } }, [
-      el('span', { class: 'emo', text: d.emoji }), el('span', { class: 'tx' }, [el('b', { text: d.titulo }), el('span', { text: `${d.slides.length} slides · ${d.slides.reduce((s, x) => s + x.topicos.length, 0)} tópicos` })]),
+      el('span', { class: 'emo', text: d.emoji }), el('span', { class: 'tx' }, [el('b', { text: d.titulo }), el('span', { text: `${d.slides.length} slides · ${d.slides.reduce((s, x) => s + x.topicos.length, 0)} topics` })]),
     ]);
     const conteudo = el('div', { class: 'ss-m' }, [
-      el('p', { class: 'ss-m-t', text: 'Decks prontos para apresentar de improviso' }),
+      el('p', { class: 'ss-m-t', text: 'Ready-made decks to present off the cuff' }),
       el('div', { class: 'ss-m-decks' }, Object.values(DECKS).map(cartao)),
-      el('p', { class: 'ss-m-t', text: '📝 Cole o seu deck' }),
-      el('p', { class: 'ss-m-ajuda', html: 'Uma linha <code># Título</code> abre cada slide; cada <code>- tópico</code> embaixo é um tópico que acende quando você fala dele. Até 12 slides de até 5 tópicos. Um emoji no começo do título vira o desenho do slide. Fica guardado só neste navegador.' }),
+      el('p', { class: 'ss-m-t', text: '📝 Paste your deck' }),
+      el('p', { class: 'ss-m-ajuda', html: 'A line <code># Title</code> opens each slide; each <code>- topic</code> below is a topic that lights up when you talk about it. Up to 12 slides with up to 5 topics each. An emoji at the start of the title becomes the slide picture. Stored only in this browser.' }),
       campo, erro,
       el('div', { class: 'ss-m-acoes' }, [
-        el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => { if (usarDeck('proprio', campo.value)) janela.fechar(); else erro.textContent = 'Preciso de pelo menos 2 slides: comece cada um com uma linha "# Título".'; } }, ['Apresentar o meu deck']),
-        el('button', { class: 'mj-btn', type: 'button', onclick: () => { campo.value = EXEMPLO_MD; erro.textContent = ''; } }, ['Ver um exemplo']),
+        el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => { if (usarDeck('proprio', campo.value)) janela.fechar(); else erro.textContent = 'I need at least 2 slides: start each one with a "# Title" line.'; } }, ['Present my deck']),
+        el('button', { class: 'mj-btn', type: 'button', onclick: () => { campo.value = EXEMPLO_MD; erro.textContent = ''; } }, ['See an example']),
       ]),
     ]);
-    janela = modal('Escolha o deck', conteudo, { largo: true });
+    janela = modal('Choose the deck', conteudo, { largo: true });
   }
 
   // ---------- tela cheia ----------
   function entrarCheia() {
     raiz.classList.add('ss-cheia');
     vagaFitaCheia.append(api.fita.no);
-    btCheia.querySelector('.tx').textContent = 'Sair da tela cheia';
+    btCheia.querySelector('.tx').textContent = 'Exit full screen';
   }
   function sairCheia() {
     raiz.classList.remove('ss-cheia');
     vagaFita.append(api.fita.no);
-    btCheia.querySelector('.tx').textContent = 'Tela cheia';
+    btCheia.querySelector('.tx').textContent = 'Full screen';
   }
   async function alternarCheia() {
     if (raiz.classList.contains('ss-cheia')) {
@@ -585,7 +585,7 @@ export async function montar(api) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     } else {
       entrarCheia();
-      try { if (raiz.requestFullscreen && !document.fullscreenElement) await raiz.requestFullscreen(); } catch { /* sem permissão: fica a tela cheia da página */ }
+      try { if (raiz.requestFullscreen && !document.fullscreenElement) await raiz.requestFullscreen(); } catch { /* no permission: stays in page full screen */ }
     }
   }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && raiz.classList.contains('ss-cheia')) sairCheia(); });
@@ -625,7 +625,7 @@ export async function montar(api) {
       await sleep(3200, sinal);
     } finally {
       if (!(antes !== 'erros-ia' && usarDeck(antes, ler(CHAVE_MD), { lembrar: false }))) recomecar(false);
-      barra.dica('Sua vez: aperte o microfone e apresente. O slide segue você.');
+      barra.dica('Your turn: press the microphone and present. The slide follows you.');
     }
   }
 

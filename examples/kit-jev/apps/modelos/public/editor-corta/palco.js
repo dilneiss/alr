@@ -63,7 +63,7 @@ export async function montar(api) {
   const lista = el('ol', { class: 'ec-blocos', 'aria-label': 'Recording phrases, in order' });
   const vazio = el('div', { class: 'ec-vazio' }, [
     el('p', { class: 'ec-vazio-t', text: 'Press REC and record as if you were making a real video.' }),
-    el('p', { class: 'ec-vazio-d', html: 'Start a sentence and say <b>"não, peraí"</b> ("no, wait"). Restart the same sentence as many times as you like: only the <b>last attempt</b> stays. Say a sentence followed by <b>"corta isso"</b> ("cut that"): it is removed. Each sentence becomes a block here, and Jev decides what stays and what goes as you speak.' }),
+    el('p', { class: 'ec-vazio-d', html: 'Start a sentence and say <b>"no, wait"</b>. Restart the same sentence as many times as you like: only the <b>last attempt</b> stays. Say a sentence followed by <b>"cut that"</b>: it is removed. Each sentence becomes a block here, and Jev decides what stays and what goes as you speak.' }),
   ]);
   const btEditado = el('button', { class: 'ec-bt ec-bt-play', type: 'button', disabled: true }, ['▶ Play edited version']);
   const btOriginal = el('button', { class: 'ec-bt', type: 'button', disabled: true }, ['⇄ Compare with original']);

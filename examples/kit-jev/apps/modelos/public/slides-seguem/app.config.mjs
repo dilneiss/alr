@@ -87,7 +87,7 @@ function opcoesSlide(deck, atual = 0) {
       id: 's' + (i + 1),
       desc: `Slide ${i + 1} of ${n}${s.kicker ? ` (${s.kicker})` : ''}: «${s.titulo}».${s.assunto ? ` Subject: ${s.assunto}.` : ''}${s.topicos.length ? ` Topics: ${s.topicos.join('; ')}.` : ''}`,
     })).filter(Boolean),
-    { id: 'manter', desc: 'no slide: loose chat, a joke, a greeting, a question to the audience, hesitation ("deixa eu ver", "é…"), a comment about the presentation itself, or a request with no subject ("próximo", "volta um")' },
+    { id: 'manter', desc: 'no slide: loose chat, a joke, a greeting, a question to the audience, hesitation ("let me see", "uh..."), a comment about the presentation itself, or a request with no subject ("next", "go back one")' },
   ];
 }
 
@@ -115,7 +115,7 @@ export default {
   categoria: 'ao-vivo',
   ordem: 0.8,
   resumo: 'Present without clicking: the right slide appears when you talk about it, and each bullet lights up when you mention it.',
-  descricao: 'You present by talking and, on every pause, a single call decides in ~0.35 s which slide you are talking about, which bullets you already covered (they light up with a highlighter) and whether you asked for "próximo", "volta um" or "vai pro slide 5". The slide only changes above 70% confidence (measured: real jumps come with 97–100%; a joke, "deixa eu ver" and loose chat fall into "keep") and the choice comes from a closed list: it never goes to a slide that does not exist. To adapt, paste your deck in markdown (# title and - bullet) or replace the DECKS at the top of app.config.mjs.',
+  descricao: 'You present by talking and, on every pause, a single call decides in ~0.35 s which slide you are talking about, which bullets you already covered (they light up with a highlighter) and whether you asked for "next", "go back one" or "go to slide 5". The slide only changes above 70% confidence (measured: real jumps come with 97–100%; a joke, "let me see" and loose chat fall into "keep") and the choice comes from a closed list: it never goes to a slide that does not exist. To adapt, paste your deck in markdown (# title and - bullet) or replace the DECKS at the top of app.config.mjs.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#6366f1', acento2: '#22d3ee' },
@@ -124,6 +124,8 @@ export default {
       comoTestar: 'Press the microphone and present in your own words without reading the slide. Jump to another subject, tell a joke, say "next" or "go back to the beginning".',
   },
   decks: DECKS,
+  // Thresholds measured with Jev (see the notes below and the tests).
+  limiar: { slide: 0.7, saidaResumo: 0.9, pedido: 0.6, concorda: 0.5, topico: 0.73, manterMax: 0.03, minimoPalavras: 5 },
 // When the screen changes automatically (measured with Jev; see the tests).
   // when the screen changes by itself (measured with the real Jev; see the tests)
   // slide: confidence to change by the subject (measured: real jumps 97–100%; generic talk up to 52–68%).

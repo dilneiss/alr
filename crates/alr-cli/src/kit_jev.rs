@@ -1172,12 +1172,15 @@ fn carro_assessment(request: &JevDecisionRequest) -> (&'static str, &'static str
     if let Some(obstacle) = obstacle {
         let distance = carro_number(obstacle.as_object(), "distancia_m").unwrap_or(999.0);
         if distance < 90.0 {
-            let can_dodge = if lane == "right" { can_left } else { can_right };
+            // The app already masks the lane change: it is offered only when the
+            // other lane is safe to enter and my lane is blocked ahead. Trust the
+            // mask here so a stopped car can still leave the lane behind a cone.
             let desired_dir = if lane == "right" {
                 "mudar_para_esquerda"
             } else {
                 "mudar_para_direita"
             };
+            let can_dodge = has(desired_dir);
             let dodge_min = if v <= 1.0 {
                 0.0
             } else {

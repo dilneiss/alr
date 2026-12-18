@@ -238,15 +238,16 @@ function palavrasCom(texto) {
 // o que se manda cortar. "essa"/"esse" sozinhos só valem se não vier um substantivo depois ("corta essa cebola" é
 // receita, não comando): depois deles, só o fim do final ou uma palavra que não segue um "essa" (artigo, pronome…)
 const DEPOIS_DEM = '(?=$| (?:o|a|os|as|um|uma|eu|e|entao|hoje|vamos|vou|agora|bom|ta|nao|de|do|da)(?![a-z0-9]))';
-const OBJ = `(?:isso(?: ai| aqui| tudo| que eu (?:falei|disse))?|isto|essa (?:parte|frase|ai|aqui|ultima(?: frase| parte)?)|esse (?:pedaco|trecho|ai|aqui|ultimo(?: pedaco| trecho)?)|(?:essa|esse)${DEPOIS_DEM}|a ultima(?: frase| parte)?|o ultimo(?: pedaco| trecho)?|o que eu (?:falei|disse)|tudo isso|daqui)`;
-const CORTAR = '(?:corta|corte|cortar|apaga|apague|apagar|tira|tire|tirar|deleta|delete|deletar|exclui|exclua|excluir|remove|remova|remover)';
-const ESQUECER = '(?:esquece|esqueca|esquecam|ignora|ignore|ignorem|desconsidera|desconsidere)';
-const REFAZER = '(?:de novo|denovo|novamente|refazer|recomecar|comecar de novo|gravar de novo|regravar|falar de novo|fazer de novo|outra vez)';
-const QUEM = '(?:eu vou|vou|vamos|deixa eu|bora|vou ter que|tenho que|preciso)';
+const OBJ = `(?:isso(?: ai| aqui| tudo| que eu (?:falei|disse))?|isto|essa (?:parte|frase|ai|aqui|ultima(?: frase| parte)?)|esse (?:pedaco|trecho|ai|aqui|ultimo(?: pedaco| trecho)?)|(?:essa|esse)${DEPOIS_DEM}|a ultima(?: frase| parte)?|o ultimo(?: pedaco| trecho)?|o que eu (?:falei|disse)|tudo isso|daqui|(?:that|this|it)(?: (?:part|sentence|phrase|one))?|the last (?:part|sentence|phrase)|what i (?:said|told you)|all of (?:that|it))`;
+const CORTAR = '(?:corta|corte|cortar|apaga|apague|apagar|tira|tire|tirar|deleta|delete|deletar|exclui|exclua|excluir|remove|remova|remover|cut|cuts|remove|removes|delete|deletes|erase|erases|drop|drops|trash|trashes)';
+const ESQUECER = '(?:esquece|esqueca|esquecam|ignora|ignore|ignorem|desconsidera|desconsidere|forget|ignores?)';
+const REFAZER = '(?:de novo|denovo|novamente|refazer|recomecar|comecar de novo|gravar de novo|regravar|falar de novo|fazer de novo|outra vez|again|redo|restart|start over|start again|record again)';
+const QUEM = '(?:eu vou|vou|vamos|deixa eu|bora|vou ter que|tenho que|preciso|i will|i\'ll|we will|we\'ll|let me|i am going to|i\'m going to|i need to|i have to)';
+const OBJ_EN = `(?:that|this|it|that part|that sentence|the last part|the last sentence|what i said|all of (?:that|it))`;
 // ordens explícitas: valem em qualquer ponto do final (é o caso do comando colado no conteúdo)
 const ORDENS = [
-  { tipo: 'tudo', re: `(?:${CORTAR}|${ESQUECER}|zera) tudo(?! que| de| o que| isso que)` },
-  { tipo: 'tudo', re: `${QUEM} (?:comecar|recomecar|gravar|fazer) (?:tudo )?(?:de novo )?do (?:zero|comeco|inicio)` },
+  { tipo: 'tudo', re: `(?:${CORTAR}|${ESQUECER}|zera) (?:tudo(?! que| de| o que| isso que)|all(?: of that)?|everything)(?! (?:that|the))` },
+  { tipo: 'tudo', re: `${QUEM} (?:comecar|recomecar|gravar|fazer) (?:tudo )?(?:de novo )?do (?:zero|comeco|inicio)|${QUEM} (?:start|restart|record) (?:all )?(?:again )?from (?:scratch|the beginning|zero)` },
   { tipo: 'anterior', re: `isso (?:ai |aqui )?(?:eu |a gente )?(?:corto|corta|cortamos|apago|apaga|tiro|tira|edito|deleto)(?: depois| na edicao| fora)?` },
   { tipo: 'anterior', re: `${CORTAR} ${OBJ}` },
   { tipo: 'anterior', re: `${ESQUECER} ${OBJ}` },
@@ -255,24 +256,24 @@ const ORDENS = [
 // interjeições de erro e de bastidor; onde valem: 'qualquer' lugar · 'inicioFim' (começo ou fim do final) · 'inicio' ·
 // 'inteiroFim' (o final inteiro, ou o fim dele) — e sempre que estiverem coladas num comando já aceito
 const SOLTAS = [
-  { tipo: 'anterior', re: '(?:ops|putz)(?: (?:errei|me enrolei|falei errado))?', onde: 'qualquer' },
+  { tipo: 'anterior', re: '(?:ops|putz|oops|my bad)(?: (?:errei|me enrolei|falei errado|i messed up|i was wrong))?', onde: 'qualquer' },
   { tipo: 'anterior', re: 'droga(?: (?:errei|me enrolei|falei errado))?', onde: 'inicioFim' },
   { tipo: 'anterior', re: '(?:errei|me enrolei|me embolei|falei errado|troquei tudo)(?: tudo| de novo| aqui| ai)?', onde: 'qualquer' },
-  { tipo: 'anterior', re: 'nao era isso', onde: 'inicioFim' },
-  { tipo: 'anterior', re: 'nao (?:pera|perai|pera ai)', onde: 'qualquer' },
-  { tipo: 'anterior', re: 'nao (?:espera ai|calma)(?: ai)?', onde: 'inicioFim' },
-  { tipo: 'anterior', re: '(?:comeca|recomeca|faz|grava|fala) de novo', onde: 'inicioFim' },
-  { tipo: 'anterior', re: 'nao nao(?: nao)*', onde: 'inicio' },
-  { tipo: 'anterior', re: '(?:de novo|outra vez|mais uma vez)', onde: 'inicio' },
-  { tipo: 'anterior', re: '(?:corta|apaga|deleta)(?: ai| isso ai)?', onde: 'inteiroFim' },
-  { tipo: 'bastidor', re: '(?:pera|perai|pera ai)', onde: 'qualquer' },
-  { tipo: 'bastidor', re: '(?:espera ai|calma ai)', onde: 'inicioFim' },
-  { tipo: 'bastidor', re: '(?:ja )?(?:ta|esta) gravando|valendo|tres dois um', onde: 'inicioFim' },
+  { tipo: 'anterior', re: '(?:nao era isso|that is not it|that is wrong|not that)', onde: 'inicioFim' },
+  { tipo: 'anterior', re: '(?:nao (?:pera|perai|pera ai)|no,? wait|hold on|wait a second)', onde: 'qualquer' },
+  { tipo: 'anterior', re: '(?:nao (?:espera ai|calma)(?: ai)?|wait up|no,? hold on)', onde: 'inicioFim' },
+  { tipo: 'anterior', re: '(?:comeca|recomeca|faz|grava|fala) de novo|(?:start|begin|record|try) again', onde: 'inicioFim' },
+  { tipo: 'anterior', re: 'nao nao(?: nao)*|no,? no(?:,? no)*', onde: 'inicio' },
+  { tipo: 'anterior', re: '(?:de novo|outra vez|mais uma vez|again|once more|one more time)', onde: 'inicio' },
+  { tipo: 'anterior', re: '(?:corta|apaga|deleta)(?: ai| isso ai)?|(?:cut|delete|remove|erase) (?:that|this|it)(?: out)?', onde: 'inteiroFim' },
+  { tipo: 'bastidor', re: '(?:pera|perai|pera ai|wait)', onde: 'qualquer' },
+  { tipo: 'bastidor', re: '(?:espera ai|calma ai|hold on)', onde: 'inicioFim' },
+  { tipo: 'bastidor', re: '(?:ja )?(?:ta|esta) gravando|valendo|tres dois um|(?:is this|am i) recording|three two one', onde: 'inicioFim' },
 ];
 // quem vem antes do verbo faz dele uma descrição, não uma ordem ("o editor corta isso sozinho", "não apaga isso")
-const SUJEITO = new Set(['nao', 'nunca', 'eu', 'ele', 'ela', 'eles', 'elas', 'voce', 'voces', 'nos', 'editor', 'programa', 'app', 'aplicativo', 'sistema', 'ferramenta', 'ia', 'jev', 'que', 'onde', 'quando', 'como', 'porque', 'se', 'ja', 'so', 'sempre', 'tambem', 'automaticamente']);
-const ENCHE = new Set(['ah', 'eh', 'e', 'hum', 'hm', 'tipo', 'assim', 'entao', 'bom', 'ta', 'ok', 'beleza', 'ne']);
-const CONJ = new Set(['e', 'ou', 'mas', 'nem']);   // "… e você pode…" é paralelismo, não recomeço (com acento: "é" não é "e")
+const SUJEITO = new Set(['nao', 'nunca', 'eu', 'ele', 'ela', 'eles', 'elas', 'voce', 'voces', 'nos', 'editor', 'programa', 'app', 'aplicativo', 'sistema', 'ferramenta', 'ia', 'jev', 'que', 'onde', 'quando', 'como', 'porque', 'se', 'ja', 'so', 'sempre', 'tambem', 'automaticamente', 'not', 'never', 'i', 'he', 'she', 'they', 'you', 'we', 'program', 'system', 'tool', 'ai', 'that', 'where', 'when', 'how', 'because', 'if', 'already', 'only', 'always', 'also', 'automatically']);
+const ENCHE = new Set(['ah', 'eh', 'e', 'hum', 'hm', 'tipo', 'assim', 'entao', 'bom', 'ta', 'ok', 'beleza', 'ne', 'uh', 'um', 'like', 'so', 'well', 'okay', 'fine']);
+const CONJ = new Set(['e', 'ou', 'mas', 'nem', 'and', 'or', 'but', 'nor']);   // "… e você pode…" é paralelismo, não recomeço (com acento: "é" não é "e")
 const PESO = { tudo: 3, anterior: 2, bastidor: 1 };
 
 export function dividir(texto) {
@@ -719,7 +720,7 @@ export function emendar(pcm, sr, plano) {
 export const LIMIAR = { tipo: 0.5, refaz: 0.62, continua: 0.5, apagar: 0.6, refazComeco: 0.35 };
 // frase longa só sai com evidência forte: hesitação/bastidor são curtos por natureza
 const LONGA = { palavras: 7, confianca: 0.8 };
-export const MOTIVO = { hesitacao: 'hesitação', bastidor: 'bastidor', metade: 'pela metade', repeticao: 'repetição', refeita: 'refeita', apagada: 'mandou cortar', comando: 'comando', manual: 'você cortou', sem_texto: 'sem fala' };
+export const MOTIVO = { hesitacao: 'hesitation', bastidor: 'behind-the-scenes', metade: 'incomplete phrase', repeticao: 'repetition', refeita: 'restarted phrase', apagada: 'spoken cut command', comando: 'spoken command', manual: 'manual cut', sem_texto: 'no speech' };
 const JANELA = { frases: 10, segundos: 45 };   // até onde olhar para trás atrás de outra tentativa da mesma frase
 
 export function criarEdicao(op = {}) {

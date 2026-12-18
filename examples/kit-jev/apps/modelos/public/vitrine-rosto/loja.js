@@ -1,32 +1,32 @@
-// A loja de demonstração (Ressoa): a página do produto, as áreas que o mouse "olha" (preço, fotos, avaliações…), a coluna
-// "Para você, agora" onde os módulos entram e saem animados, e o cursor de mentira da simulação. Tudo aqui é fictício.
+// The demo store (Ressoa): the product page, the areas the mouse "looks at" (price, photos, reviews...), the
+// "For you, now" column where modules slide in and out, and the fake cursor used by the simulation. Everything here is fictional.
 
-// áreas da página: [nome em palavras para o Jev ("parado sobre ___"), "andando ___"]
+// page areas: [name in words for Jev ("still on ___"), "moving through ___"]
 export const AREAS = {
-  fotos: ['as FOTOS', 'pelas FOTOS'],
-  preco: ['o PREÇO', 'pelo PREÇO'],
-  avaliacoes: ['as AVALIAÇÕES', 'pelas AVALIAÇÕES'],
-  cores: ['as CORES', 'pelas CORES'],
-  comprar: ['o botão COMPRAR', 'pelo botão COMPRAR'],
-  frete: ['o FRETE', 'pelo FRETE'],
-  ficha: ['a FICHA TÉCNICA', 'pela FICHA TÉCNICA'],
+  fotos: ['the PHOTOS', 'through the PHOTOS'],
+  preco: ['the PRICE', 'through the PRICE'],
+  avaliacoes: ['the REVIEWS', 'through the REVIEWS'],
+  cores: ['the COLOURS', 'through the COLOURS'],
+  comprar: ['the BUY button', 'through the BUY button'],
+  frete: ['SHIPPING', 'through SHIPPING'],
+  ficha: ['the SPECS', 'through the SPECS'],
 };
 
-export const AREAS_CURTAS = { fotos: 'FOTOS', preco: 'PREÇO', avaliacoes: 'AVALIAÇÕES', cores: 'CORES', comprar: 'COMPRAR', frete: 'FRETE', ficha: 'FICHA' };
+export const AREAS_CURTAS = { fotos: 'PHOTOS', preco: 'PRICE', avaliacoes: 'REVIEWS', cores: 'COLOURS', comprar: 'BUY', frete: 'SHIPPING', ficha: 'SPECS' };
 
 const CORES = [
-  { id: 'prata', nome: 'Prata', filtro: 'none', bola: 'linear-gradient(135deg,#f4f4f5,#a1a1aa)' },
-  { id: 'grafite', nome: 'Grafite', filtro: 'brightness(.42) contrast(1.25) saturate(.6)', bola: 'linear-gradient(135deg,#52525b,#18181b)' },
+  { id: 'prata', nome: 'Silver', filtro: 'none', bola: 'linear-gradient(135deg,#f4f4f5,#a1a1aa)' },
+  { id: 'grafite', nome: 'Graphite', filtro: 'brightness(.42) contrast(1.25) saturate(.6)', bola: 'linear-gradient(135deg,#52525b,#18181b)' },
   { id: 'coral', nome: 'Coral', filtro: 'sepia(1) saturate(3.4) hue-rotate(-28deg) brightness(.98)', bola: 'linear-gradient(135deg,#ffb199,#ff6b35)' },
-  { id: 'areia', nome: 'Areia', filtro: 'sepia(.75) saturate(1.3) brightness(1.02)', bola: 'linear-gradient(135deg,#f5e6c8,#c8a671)' },
+  { id: 'areia', nome: 'Sand', filtro: 'sepia(.75) saturate(1.3) brightness(1.02)', bola: 'linear-gradient(135deg,#f5e6c8,#c8a671)' },
 ];
 const FOTOS = [
-  { id: 'frente', rotulo: 'De frente', img: 'headphone', cls: '' },
-  { id: 'lado', rotulo: 'De lado', img: 'headphone', cls: 'lado' },
-  { id: 'detalhe', rotulo: 'Almofada', img: 'headphone', cls: 'detalhe' },
-  { id: 'estojo', rotulo: 'Estojo', img: 'package', cls: 'objeto' },
+  { id: 'frente', rotulo: 'Front', img: 'headphone', cls: '' },
+  { id: 'lado', rotulo: 'Side', img: 'headphone', cls: 'lado' },
+  { id: 'detalhe', rotulo: 'Ear cushion', img: 'headphone', cls: 'detalhe' },
+  { id: 'estojo', rotulo: 'Case', img: 'package', cls: 'objeto' },
 ];
-const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const DIAS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   const { el, toast } = ui;
@@ -38,24 +38,24 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   const sacolaN = el('b', { text: '0' });
   const topo = el('header', { class: 'vr-loja-topo' }, [
     el('div', { class: 'vr-marca' }, [img('cloud', 'vr-marca-ic'), el('b', { text: P.loja })]),
-    el('nav', { class: 'vr-nav', 'aria-label': 'Seções da loja' }, [el('span', { class: 'on', text: 'Fones' }), el('span', { text: 'Caixas de som' }), el('span', { text: 'Acessórios' })]),
-    el('span', { class: 'vr-demo', text: 'Loja de demonstração · preços fictícios' }),
-    el('span', { class: 'vr-sacola', title: 'Sacola' }, [img('shopping_bags', 'vr-sacola-ic'), sacolaN]),
+    el('nav', { class: 'vr-nav', 'aria-label': 'Store sections' }, [el('span', { class: 'on', text: 'Headphones' }), el('span', { text: 'Speakers' }), el('span', { text: 'Accessories' })]),
+    el('span', { class: 'vr-demo', text: 'Demo store · fictional prices' }),
+    el('span', { class: 'vr-sacola', title: 'Bag' }, [img('shopping_bags', 'vr-sacola-ic'), sacolaN]),
   ]);
 
   // ---------- galeria ----------
   let cor = CORES[0], foto = FOTOS[0];
-  const fotoImg = img('headphone', 'vr-foto-img', `${P.nome} na cor prata`);
+  const fotoImg = img('headphone', 'vr-foto-img', `${P.nome} in silver`);
   const fotoBrilho = el('div', { class: 'vr-foto-brilho', 'aria-hidden': 'true' });
   const fotoTag = el('span', { class: 'vr-foto-tag', text: `${P.nome} · ${cor.nome}` });
-  const ficha = el('ul', { class: 'vr-ficha', 'data-area': 'ficha', 'aria-label': 'Ficha técnica' }, [
-    el('li', {}, [img('muted_speaker'), el('span', { text: 'Cancela ruído' })]),
+  const ficha = el('ul', { class: 'vr-ficha', 'data-area': 'ficha', 'aria-label': 'Technical specs' }, [
+    el('li', {}, [img('muted_speaker'), el('span', { text: 'Noise cancelling' })]),
     el('li', {}, [img('battery'), el('span', { text: '40 h' })]),
   ]);
   const palco = el('div', { class: 'vr-foto' }, [el('div', { class: 'vr-foto-sol', 'aria-hidden': 'true' }), fotoImg, fotoBrilho, fotoTag, ficha]);
-  const minis = el('div', { class: 'vr-minis', role: 'group', 'aria-label': 'Fotos do produto' });
+  const minis = el('div', { class: 'vr-minis', role: 'group', 'aria-label': 'Product photos' });
   const botoesFoto = FOTOS.map((f) => {
-    const b = el('button', { class: 'vr-mini' + (f === foto ? ' on' : ''), type: 'button', 'aria-label': `Foto: ${f.rotulo}`, title: f.rotulo, onclick: () => trocarFoto(f) }, [img(f.img, 'vr-mini-img ' + f.cls)]);
+    const b = el('button', { class: 'vr-mini' + (f === foto ? ' on' : ''), type: 'button', 'aria-label': `Photo: ${f.rotulo}`, title: f.rotulo, onclick: () => trocarFoto(f) }, [img(f.img, 'vr-mini-img ' + f.cls)]);
     minis.append(b); return b;
   });
   const galeria = el('div', { class: 'vr-galeria', 'data-area': 'fotos' }, [palco, minis]);
@@ -64,7 +64,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     fotoImg.className = 'vr-foto-img ' + foto.cls;
     fotoImg.src = url(`assets/${foto.img}_3d.png`);
     fotoImg.style.filter = foto.img === 'headphone' ? cor.filtro : 'none';
-    fotoImg.alt = foto.img === 'headphone' ? `${P.nome} na cor ${cor.nome.toLowerCase()}` : foto.rotulo;
+    fotoImg.alt = foto.img === 'headphone' ? `${P.nome} in ${cor.nome.toLowerCase()}` : foto.rotulo;
     fotoTag.textContent = foto.img === 'headphone' ? `${P.nome} · ${cor.nome}` : foto.rotulo;
     botoesFoto.forEach((b, i) => { b.classList.toggle('on', FOTOS[i] === foto); const im = b.querySelector('img'); im.style.filter = FOTOS[i].img === 'headphone' ? cor.filtro : 'none'; });
     fotoImg.animate([{ opacity: 0, transform: 'scale(.92) translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -73,24 +73,24 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   function proximaFoto() { trocarFoto(FOTOS[(FOTOS.indexOf(foto) + 1) % FOTOS.length]); }
 
   // ---------- informações, preço, cores, comprar, frete ----------
-  const parcPill = el('span', { class: 'vr-parc' }, [img('credit_card', 'vr-parc-ic'), el('span', {}, ['ou ', el('b', { text: P.parcela }), ' sem juros'])]);
+  const parcPill = el('span', { class: 'vr-parc' }, [img('credit_card', 'vr-parc-ic'), el('span', {}, ['or ', el('b', { text: P.parcela }), ' interest free'])]);
   const preco = el('div', { class: 'vr-preco', 'data-area': 'preco' }, [
     el('div', { class: 'vr-valor mj-num', text: P.preco }),
-    el('div', { class: 'vr-preco-sub' }, [el('span', { class: 'vr-pix', text: 'à vista no Pix ou no cartão' }), parcPill]),
+    el('div', { class: 'vr-preco-sub' }, [el('span', { class: 'vr-pix', text: 'pay in full via Pix or card' }), parcPill]),
   ]);
   const corNome = el('b', { text: cor.nome });
-  const bolas = CORES.map((c) => el('button', { class: 'vr-bola' + (c === cor ? ' on' : ''), type: 'button', 'aria-label': `Cor ${c.nome}`, title: c.nome, style: { background: c.bola }, onclick: () => { cor = c; corNome.textContent = c.nome; bolas.forEach((b, i) => b.classList.toggle('on', CORES[i] === c)); if (foto.img !== 'headphone') foto = FOTOS[0]; aplicarFoto(); } }));
-  const cores = el('div', { class: 'vr-cores', 'data-area': 'cores' }, [el('span', { class: 'vr-cores-t' }, ['Cor: ', corNome]), el('div', { class: 'vr-bolas' }, bolas)]);
-  const comprar = el('button', { class: 'vr-comprar', type: 'button', 'data-area': 'comprar', onclick: () => { som.pop(); toast('Esta é uma loja de demonstração: nada é vendido aqui. 🙂'); } }, [img('sparkles', 'vr-comprar-ic'), el('span', { class: 'vr-comprar-tx', text: 'Comprar' }), el('i', { class: 'vr-comprar-brilho', 'aria-hidden': 'true' })]);
-  const sacolaBt = el('button', { class: 'vr-sacola-bt', type: 'button', 'aria-label': 'Pôr na sacola', title: 'Pôr na sacola', onclick: () => { sacolaN.textContent = String(+sacolaN.textContent + 1); som.tique(); toast('Na sacola (de mentira: é uma loja de demonstração).'); } }, [img('shopping_cart', 'vr-sacola-bt-ic')]);
+  const bolas = CORES.map((c) => el('button', { class: 'vr-bola' + (c === cor ? ' on' : ''), type: 'button', 'aria-label': `Colour ${c.nome}`, title: c.nome, style: { background: c.bola }, onclick: () => { cor = c; corNome.textContent = c.nome; bolas.forEach((b, i) => b.classList.toggle('on', CORES[i] === c)); if (foto.img !== 'headphone') foto = FOTOS[0]; aplicarFoto(); } }));
+  const cores = el('div', { class: 'vr-cores', 'data-area': 'cores' }, [el('span', { class: 'vr-cores-t' }, ['Colour: ', corNome]), el('div', { class: 'vr-bolas' }, bolas)]);
+  const comprar = el('button', { class: 'vr-comprar', type: 'button', 'data-area': 'comprar', onclick: () => { som.pop(); toast('This is a demo store: nothing is sold here. 🙂'); } }, [img('sparkles', 'vr-comprar-ic'), el('span', { class: 'vr-comprar-tx', text: 'Buy' }), el('i', { class: 'vr-comprar-brilho', 'aria-hidden': 'true' })]);
+  const sacolaBt = el('button', { class: 'vr-sacola-bt', type: 'button', 'aria-label': 'Add to bag', title: 'Add to bag', onclick: () => { sacolaN.textContent = String(+sacolaN.textContent + 1); som.tique(); toast('In the bag (pretend: this is a demo store).'); } }, [img('shopping_cart', 'vr-sacola-bt-ic')]);
   const amanha = new Date(Date.now() + 864e5);
   const prazo = el('b', { class: 'mj-num', text: '2 h 14 min' });
   const frete = el('div', { class: 'vr-frete', 'data-area': 'frete' }, [
-    el('span', { class: 'vr-frete-padrao' }, [img('delivery_truck', 'vr-frete-ic'), el('span', { text: 'Frete grátis · chega em 3 a 5 dias úteis' })]),
-    el('span', { class: 'vr-frete-amanha', title: `Chega amanhã, ${DIAS[amanha.getDay()]}, com frete grátis` }, [img('delivery_truck', 'vr-frete-ic'), el('span', {}, [el('b', { text: 'Chega amanhã' }), ' · peça em ', prazo])]),
+    el('span', { class: 'vr-frete-padrao' }, [img('delivery_truck', 'vr-frete-ic'), el('span', { text: 'Free shipping · arrives in 3 to 5 business days' })]),
+    el('span', { class: 'vr-frete-amanha', title: `Arrives tomorrow, ${DIAS[amanha.getDay()]}, with free shipping` }, [img('delivery_truck', 'vr-frete-ic'), el('span', {}, [el('b', { text: 'Arrives tomorrow' }), ' · order within ', prazo])]),
   ]);
-  const nota = el('button', { class: 'vr-nota', type: 'button', 'data-area': 'avaliacoes', onclick: () => toast('As avaliações desta loja de demonstração são fictícias.') }, [
-    el('span', { class: 'vr-estrelas', 'aria-hidden': 'true', text: '★★★★★' }), el('b', { class: 'mj-num', text: P.nota }), el('span', { text: `· ${P.avaliacoes} avaliações` }),
+  const nota = el('button', { class: 'vr-nota', type: 'button', 'data-area': 'avaliacoes', onclick: () => toast('The reviews of this demo store are fictional.') }, [
+    el('span', { class: 'vr-estrelas', 'aria-hidden': 'true', text: '★★★★★' }), el('b', { class: 'mj-num', text: P.nota }), el('span', { text: `· ${P.avaliacoes} reviews` }),
   ]);
   const info = el('div', { class: 'vr-info' }, [
     el('p', { class: 'vr-cat', text: `${P.categoria} · ${P.loja}` }),
@@ -99,17 +99,17 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     el('div', { class: 'vr-botoes' }, [comprar, sacolaBt]),
     frete,
     // só em telas altas (o CSS mostra a partir de ~1000 px de altura): a ficha completa
-    el('ul', { class: 'vr-detalhes', 'data-area': 'ficha', 'aria-label': 'Destaques do produto' }, [
-      ['muted_speaker', 'Cancelamento de ruído ativo, com modo ambiente'],
-      ['battery', '40 h de bateria; 10 min na tomada dão 5 h'],
-      ['cloud', 'Almofadas macias, só 250 g'],
-      ['package', 'Estojo rígido e cabo USB-C na caixa'],
+    el('ul', { class: 'vr-detalhes', 'data-area': 'ficha', 'aria-label': 'Product highlights' }, [
+      ['muted_speaker', 'Active noise cancelling, with ambient mode'],
+      ['battery', '40 h battery; 10 min on the charger gives 5 h'],
+      ['cloud', 'Soft ear cushions, only 250 g'],
+      ['package', 'Hard case and USB-C cable in the box'],
     ].map(([ic, tx]) => el('li', {}, [img(ic), el('span', { text: tx })]))),
   ]);
 
   // ---------- a coluna viva: "Para você, agora" ----------
   const cartoes = el('div', { class: 'vr-cartoes' });
-  const DICA_PADRAO = 'Aqui entram os módulos que a vitrine escolhe <b>pelo seu rosto</b>: 10x sem juros, versão mais barata, comparação…';
+  const DICA_PADRAO = 'Modules the display picks <b>from your face</b> appear here: 10x interest free, cheaper version, comparison...';
   const vazioTx = el('p', { html: DICA_PADRAO });
   const vazio = el('div', { class: 'vr-vazio' }, [
     el('div', { class: 'vr-vazio-ics', 'aria-hidden': 'true' }, ['credit_card', 'label', 'balance_scale', 'camera_with_flash', 'clapper_board'].map((n) => img(n))),
@@ -117,21 +117,21 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   ]);
   // com a câmera ligada, o espaço vazio vira uma sugestão do que testar
   function dica(aoVivo) {
-    vazioTx.innerHTML = aoVivo ? 'Câmera ligada! Experimente: <b>sorria</b> para as fotos, <b>franza a testa</b> olhando o preço, olhe para o lado…' : DICA_PADRAO;
+    vazioTx.innerHTML = aoVivo ? 'Camera on! Try it: <b>smile</b> at the photos, <b>frown</b> at the price, look away...' : DICA_PADRAO;
   }
-  const btLimpar = el('button', { class: 'vr-limpar', type: 'button', title: 'Tirar todos os módulos e recomeçar a vitrine', onclick: () => limpar(true) }, ['↺ ', el('span', { text: 'Recomeçar' })]);
-  const viva = el('aside', { class: 'vr-viva', 'aria-label': 'Vitrine viva: o que a loja mostra para você agora' }, [
-    el('header', { class: 'vr-viva-cab' }, [el('div', {}, [el('b', { text: 'Para você, agora' }), el('span', { text: 'muda com o seu rosto' })]), btLimpar]),
+  const btLimpar = el('button', { class: 'vr-limpar', type: 'button', title: 'Remove all modules and restart the display', onclick: () => limpar(true) }, ['↺ ', el('span', { text: 'Restart' })]);
+  const viva = el('aside', { class: 'vr-viva', 'aria-label': 'Live display: what the store shows you right now' }, [
+    el('header', { class: 'vr-viva-cab' }, [el('div', {}, [el('b', { text: 'For you, now' }), el('span', { text: 'changes with your face' })]), btLimpar]),
     cartoes,
   ]);
   cartoes.append(vazio);
   const anuncio = el('p', { class: 'vr-sr', 'aria-live': 'polite' });
 
-  const espera = el('div', { class: 'vr-espera', role: 'status' }, [img('eyes', 'vr-espera-ic'), el('span', { text: 'A vitrine está esperando você voltar' })]);
+  const espera = el('div', { class: 'vr-espera', role: 'status' }, [img('eyes', 'vr-espera-ic'), el('span', { text: 'The display is waiting for you to come back' })]);
   const cursor = el('div', { class: 'vr-cursor', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2.5l15.5 9.2-6.9 1.3 3.9 7.3-3 1.6-3.9-7.3L4.5 19z" fill="#17140f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' });
   const brilhos = el('div', { class: 'vr-brilhos', 'aria-hidden': 'true' });
 
-  const no = el('section', { class: 'vr-loja', 'aria-label': `Loja de demonstração ${P.loja}` }, [
+  const no = el('section', { class: 'vr-loja', 'aria-label': `Demo store ${P.loja}` }, [
     topo,
     el('div', { class: 'vr-produto' }, [galeria, info, viva]),
     espera, brilhos, cursor, anuncio,
@@ -144,53 +144,53 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     mais_barata: () => [
       el('div', { class: 'vr-mod-lado' }, [img('headphone', 'vr-mod-produto lite')]),
       el('div', { class: 'vr-mod-corpo' }, [
-        el('p', { class: 'vr-mod-t', text: 'Versão mais barata' }),
+        el('p', { class: 'vr-mod-t', text: 'Cheaper version' }),
         el('p', { class: 'vr-mod-l' }, [el('b', { text: P.barata.nome }), ' · ', el('b', { class: 'vr-laranja mj-num', text: P.barata.preco })]),
-        el('p', { class: 'vr-mod-l dim', text: `${P.barata.parcela} · sem cancelamento de ruído` }),
+        el('p', { class: 'vr-mod-l dim', text: `${P.barata.parcela} · no noise cancelling` }),
       ]),
     ],
     comparar: () => [
       el('div', { class: 'vr-mod-corpo largo' }, [
-        el('p', { class: 'vr-mod-t' }, [img('balance_scale', 'vr-mod-ic'), 'Comparar com o modelo de cima']),
+        el('p', { class: 'vr-mod-t' }, [img('balance_scale', 'vr-mod-ic'), 'Compare with the model above']),
         el('div', { class: 'vr-cmp' }, [
-          linha('', 'Nuvem', 'Max', 'cab'),
-          linha('Bateria', '40 h', '60 h'),
-          linha('Ruído', 'ativo', 'adaptativo'),
-          linha('Preço', 'R$ 899', 'R$ 1.299'),
+          linha('', 'Cloud', 'Max', 'cab'),
+          linha('Battery', '40 h', '60 h'),
+          linha('Noise', 'active', 'adaptive'),
+          linha('Price', 'R$ 899', 'R$ 1,299'),
         ]),
       ]),
     ],
     avaliacoes: () => [
       el('div', { class: 'vr-mod-corpo largo' }, [
-        el('p', { class: 'vr-mod-t' }, [img('camera_with_flash', 'vr-mod-ic'), 'Avaliações com foto · ', el('span', { class: 'vr-estrelas', text: '★' }), ' ' + P.nota]),
-        el('div', { class: 'vr-fotos-av' }, [['metro', 'no metrô'], ['laptop', 'no trabalho'], ['running_shoe', 'correndo']].map(([cena, rot]) => el('div', { class: 'vr-foto-av', title: `Foto de cliente: ${rot}` }, [img(cena, 'cena'), img('headphone', 'fone')]))),
-        el('p', { class: 'vr-mod-l' }, ['“O barulho do metrô some.” ', el('span', { class: 'dim', text: '— Marina, Recife' })]),
+        el('p', { class: 'vr-mod-t' }, [img('camera_with_flash', 'vr-mod-ic'), 'Reviews with photos · ', el('span', { class: 'vr-estrelas', text: '★' }), ' ' + P.nota]),
+        el('div', { class: 'vr-fotos-av' }, [['metro', 'on the underground'], ['laptop', 'at work'], ['running_shoe', 'running']].map(([cena, rot]) => el('div', { class: 'vr-foto-av', title: `Customer photo: ${rot}` }, [img(cena, 'cena'), img('headphone', 'fone')]))),
+        el('p', { class: 'vr-mod-l' }, ['“The underground noise disappears.” ', el('span', { class: 'dim', text: '— Marina, Recife' })]),
       ]),
     ],
     troca: () => [
       el('div', { class: 'vr-mod-lado' }, [img('counterclockwise_arrows_button', 'vr-mod-grande')]),
       el('div', { class: 'vr-mod-corpo' }, [
-        el('p', { class: 'vr-mod-t', text: 'Troca grátis em 30 dias' }),
-        el('p', { class: 'vr-mod-l', text: 'Não serviu? A gente busca na sua casa e devolve o dinheiro.' }),
+        el('p', { class: 'vr-mod-t', text: 'Free exchange in 30 days' }),
+        el('p', { class: 'vr-mod-l', text: 'Not right? We pick it up at your home and refund your money.' }),
       ]),
     ],
     video: () => [
-      el('div', { class: 'vr-video', role: 'img', 'aria-label': 'Vídeo de demonstração: o fone em uso no metrô' }, [
+      el('div', { class: 'vr-video', role: 'img', 'aria-label': 'Demo video: the headphones in use on the underground' }, [
         img('metro', 'vr-video-fundo'), img('headphone', 'vr-video-fone'),
         el('span', { class: 'vr-nota-mus n1', text: '♪' }), el('span', { class: 'vr-nota-mus n2', text: '♫' }), el('span', { class: 'vr-nota-mus n3', text: '♪' }),
         el('span', { class: 'vr-video-play', text: '▶' }), el('i', { class: 'vr-video-barra' }),
       ]),
       el('div', { class: 'vr-mod-corpo' }, [
-        el('p', { class: 'vr-mod-t', text: 'Vídeo: o Nuvem no metrô' }),
-        el('p', { class: 'vr-mod-l dim mj-num', text: '0:18 · em uso de verdade' }),
+        el('p', { class: 'vr-mod-t', text: 'Video: the Cloud on the underground' }),
+        el('p', { class: 'vr-mod-l dim mj-num', text: '0:18 · really in use' }),
       ]),
     ],
     chat: () => [
       el('div', { class: 'vr-mod-lado' }, [img('woman_technologist', 'vr-mod-grande')]),
       el('div', { class: 'vr-mod-corpo' }, [
-        el('p', { class: 'vr-mod-t' }, ['Rafa, especialista ', el('i', { class: 'vr-online', title: 'online' })]),
-        el('p', { class: 'vr-mod-l', text: '“Quer ajuda para escolher entre o Nuvem e o Max?”' }),
-        el('button', { class: 'vr-mod-bt', type: 'button', onclick: () => toast('Chat de demonstração: aqui entraria o seu atendimento.') }, ['Conversar']),
+        el('p', { class: 'vr-mod-t' }, ['Rafa, specialist ', el('i', { class: 'vr-online', title: 'online' })]),
+        el('p', { class: 'vr-mod-l', text: '“Need help choosing between the Cloud and the Max?”' }),
+        el('button', { class: 'vr-mod-bt', type: 'button', onclick: () => toast('Demo chat: your own support would go here.') }, ['Chat']),
       ]),
     ],
   };
@@ -201,14 +201,14 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     const mod = MOD[id];
     if (!mod || ativos.has(id)) return false;
     const t = performance.now();
-    anuncio.textContent = `A vitrine mostrou: ${mod.rotulo}`;
+    anuncio.textContent = `The display showed: ${mod.rotulo}`;
     if (mod.lugar === 'preco') { preco.classList.add('com-parc'); pulsar(preco); ativos.set(id, { t, porque }); som.pop(); return true; }
     if (mod.lugar === 'frete') { frete.classList.add('amanha'); pulsar(frete); ativos.set(id, { t, porque }); som.pop(); return true; }
     vazio.remove();
     const card = el('article', { class: 'vr-cartao vr-mod novo mod-' + id, 'data-area': 'mod-' + id }, [
       el('div', { class: 'vr-mod-cheio' }, MONTA[id]()),
       curto(mod),
-      el('p', { class: 'vr-porque' }, [el('span', { text: 'porque: ' }), porque || 'o que a vitrine leu']),
+      el('p', { class: 'vr-porque' }, [el('span', { text: 'because: ' }), porque || 'what the display read']),
     ]);
     // FLIP: os cartões que já estavam deslizam para baixo e encolhem; o novo entra por cima
     const antes = new Map([...cartoes.children].map((n) => [n, n.getBoundingClientRect()]));

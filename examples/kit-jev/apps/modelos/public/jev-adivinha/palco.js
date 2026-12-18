@@ -1,15 +1,15 @@
 // Jev Guesses It: the guess race, guess card, and categories light up as you speak.
 // Each pause makes ONE request (the "guess" move); an item's probability = category probability × item probability.
 
-// Portuguese demo responses are matched without accents: "acertou", "isso", "é isso"… and "não é", "não", "errou"…
-const SIM = /(^|[^a-z])(acertou|acerto|isso|exato|na mosca|certo|sim|e ele|e ela|correto)([^a-z]|$)/;
-const NAO = /^\W*(nao|errou|errado|nada a ver|negativo|nope)([^a-z]|$)/;
+// Responses are matched without accents: "yes", "got it", "that's it"... and "no", "wrong", "not it"...
+const SIM = /(^|[^a-z])(yes|got it|that's it|thats it|correct|right|exactly|acertou|isso|exato|sim)([^a-z]|$)/;
+const NAO = /^\W*(no|wrong|nope|not it|não é|nao|errou|errado)([^a-z]|$)/;
 
 // Demo script: the target, clues, and the person's responses.
 const ROTEIRO = [
-  { alvo: 'pinguim', pistas: ['É um bicho que vive no gelo.', 'Ele não voa.', 'E parece que anda de terno.'] },
-  { alvo: 'helicoptero', pistas: ['É um veículo que voa.', 'Mas ele não tem asa.', 'Tem uma hélice enorme em cima e fica parado no ar.'] },
-  { alvo: 'brigadeiro', pistas: ['É uma comida doce.', 'Pequena e redonda.', 'Tem em toda festa de aniversário, de chocolate com granulado.'] },
+  { alvo: 'pinguim', pistas: ['It is an animal that lives on ice.', 'It cannot fly.', 'And it looks like it is wearing a tuxedo.'] },
+  { alvo: 'helicoptero', pistas: ['It is a vehicle that flies.', 'But it has no wings.', 'It has a huge rotor on top and stays still in the air.'] },
+  { alvo: 'brigadeiro', pistas: ['It is a sweet food.', 'Small and round.', 'It is at every birthday party, made of chocolate with sprinkles.'] },
 ];
 
 const semAcento = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -62,10 +62,10 @@ export async function montar(api) {
 
   const barra = api.voz.barraVoz({
     exemplos: [
-      { rotulo: '🐧 ice animal', texto: 'É um bicho que vive no gelo. Ele não voa. E parece que anda de terno.' },
-      { rotulo: '🚁 flies without wings', texto: 'É um veículo que voa. Mas não tem asa. Tem uma hélice enorme em cima.' },
-      { rotulo: '🍫 party treat', texto: 'É uma comida doce, pequena e redonda, de festa de aniversário.' },
-      { rotulo: '🧛 afraid of garlic', texto: 'Não existe de verdade. Dorme num caixão e tem medo de alho.' },
+      { rotulo: '🐧 ice animal', texto: 'It is an animal that lives on ice. It cannot fly. And it looks like it is wearing a tuxedo.' },
+      { rotulo: '🚁 flies without wings', texto: 'It is a vehicle that flies. But it has no wings. It has a huge rotor on top.' },
+      { rotulo: '🍫 party treat', texto: 'It is a sweet food, small and round, from birthday parties.' },
+      { rotulo: '🧛 afraid of garlic', texto: 'It is not real. It sleeps in a coffin and is afraid of garlic.' },
     ],
     dica: 'Press the microphone and describe something without naming it',
     placeholder: 'Or type a clue and press Enter',
@@ -156,7 +156,7 @@ export async function montar(api) {
     trocarEmoji(it.emoji);
     orbe.style.setProperty('--p', it.p.toFixed(3));
     cartao.className = 'ad-cartao fase-' + tipo;
-    aviso.textContent = tipo === 'arriscou' ? 'Say "acertou" (got it) or "não é" (not it) in Portuguese, or use the buttons' : '';
+    aviso.textContent = tipo === 'arriscou' ? 'Say "got it" or "not it", or use the buttons' : '';
   }
 
   function trocarEmoji(e) {

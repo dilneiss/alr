@@ -7,24 +7,24 @@ import { criarLoja, AREAS, AREAS_CURTAS } from './loja.js';
 
 // expressões simuladas (botões e demonstração): o rosto simulado passa pelo MESMO leitor da câmera
 const EXPRESSOES = [
-  { id: 'gostei', rotulo: 'Gostei', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.95, escala: 1.06 }, aceno: 'sim', area: 'fotos' },
-  { id: 'caro', rotulo: 'Achei caro', img: 'face_with_raised_eyebrow', expr: { testa: 0.95, boca: 0.85 }, aceno: 'nao', area: 'preco' },
-  { id: 'tedio', rotulo: 'Sem interesse', img: 'sleeping_face', expr: { jaw: 0.95, olhos: 0.62, escala: 0.8, pitch: 6 }, area: 'longe' },
-  { id: 'distraido', rotulo: 'Distraído', img: 'eyes', expr: { yaw: 42, olharX: 1 }, area: 'longe' },
+  { id: 'gostei', rotulo: 'Liked it', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.95, escala: 1.06 }, aceno: 'sim', area: 'fotos' },
+  { id: 'caro', rotulo: 'Found it pricey', img: 'face_with_raised_eyebrow', expr: { testa: 0.95, boca: 0.85 }, aceno: 'nao', area: 'preco' },
+  { id: 'tedio', rotulo: 'Not interested', img: 'sleeping_face', expr: { jaw: 0.95, olhos: 0.62, escala: 0.8, pitch: 6 }, area: 'longe' },
+  { id: 'distraido', rotulo: 'Distracted', img: 'eyes', expr: { yaw: 42, olharX: 1 }, area: 'longe' },
 ];
 
 // a demonstração do ▶: uma linha do tempo de sinais simulados (marcada "simulação")
 const ROTEIRO = [
-  { ms: 3000, legenda: 'Olhando as fotos, sem expressão', expr: {}, area: 'fotos' },
-  { ms: 4300, legenda: 'Sorrindo para as fotos', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.92 }, area: 'fotos' },
-  { ms: 1300, legenda: 'Indo ver o preço…', expr: {}, area: 'preco' },
-  { ms: 4300, legenda: 'Franzindo a testa no preço', img: 'face_with_raised_eyebrow', expr: { testa: 0.95, boca: 0.8 }, area: 'preco' },
-  { ms: 4200, legenda: 'Balançando a cabeça: "não"', img: 'grimacing_face', expr: { testa: 0.9, boca: 0.5 }, aceno: 'nao', area: 'preco' },
-  { ms: 4600, legenda: 'Comparando com o Lite, cabeça inclinada', img: 'thinking_face', expr: { roll: 17, boca: 0.75 }, areas: ['fotos', 'mod-mais_barata', 'fotos', 'mod-mais_barata', 'fotos'] },
-  { ms: 4200, legenda: 'Olhando para o lado (distraído)', img: 'eyes', expr: { yaw: 44, olharX: 1 }, area: 'fotos' },
-  { ms: 4400, legenda: 'Bocejando e se afastando', img: 'yawning_face', expr: { jaw: 0.95, olhos: 0.6, escala: 0.8, pitch: 6 }, area: 'longe' },
-  { ms: 3600, legenda: 'Surpresa com o vídeo', img: 'face_with_open_mouth', expr: { sobr: 0.95, jaw: 0.55, arreg: 0.85 }, area: 'mod-video' },
-  { ms: 4800, legenda: 'Chegando perto, sorrindo e dizendo "sim"', img: 'smiling_face_with_heart-eyes', expr: { sorriso: 0.95, escala: 1.24 }, aceno: 'sim', area: 'comprar' },
+  { ms: 3000, legenda: 'Looking at the photos, no expression', expr: {}, area: 'fotos' },
+  { ms: 4300, legenda: 'Smiling at the photos', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.92 }, area: 'fotos' },
+  { ms: 1300, legenda: 'Going to check the price…', expr: {}, area: 'preco' },
+  { ms: 4300, legenda: 'Frowning at the price', img: 'face_with_raised_eyebrow', expr: { testa: 0.95, boca: 0.8 }, area: 'preco' },
+  { ms: 4200, legenda: 'Shaking the head: "no"', img: 'grimacing_face', expr: { testa: 0.9, boca: 0.5 }, aceno: 'nao', area: 'preco' },
+  { ms: 4600, legenda: 'Comparing with the Lite, head tilted', img: 'thinking_face', expr: { roll: 17, boca: 0.75 }, areas: ['fotos', 'mod-mais_barata', 'fotos', 'mod-mais_barata', 'fotos'] },
+  { ms: 4200, legenda: 'Looking to the side (distracted)', img: 'eyes', expr: { yaw: 44, olharX: 1 }, area: 'fotos' },
+  { ms: 4400, legenda: 'Yawning and leaning away', img: 'yawning_face', expr: { jaw: 0.95, olhos: 0.6, escala: 0.8, pitch: 6 }, area: 'longe' },
+  { ms: 3600, legenda: 'Surprised by the video', img: 'face_with_open_mouth', expr: { sobr: 0.95, jaw: 0.55, arreg: 0.85 }, area: 'mod-video' },
+  { ms: 4800, legenda: 'Leaning in, smiling and saying "yes"', img: 'smiling_face_with_heart-eyes', expr: { sorriso: 0.95, escala: 1.24 }, aceno: 'sim', area: 'comprar' },
 ];
 
 const balde = (s) => String(s).replace(/há (\d+) s/g, (_, n) => { n = +n; return 'há ' + (n <= 3 ? n : n <= 5 ? 4 : n <= 8 ? 6 : 9) + ' s'; });
@@ -46,17 +46,17 @@ export async function montar(api) {
   const video = el('video', { class: 'vr-cam-video', muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' });
   const cvTeste = el('canvas', { class: 'vr-cam-teste', 'aria-hidden': 'true' });
   const cvMalha = el('canvas', { class: 'vr-cam-malha', 'aria-hidden': 'true' });
-  const status = el('span', { class: 'vr-cam-status', text: 'Câmera desligada' });
-  const btLigar = el('button', { class: 'vr-cam-ligar', type: 'button', onclick: () => ligarCamera() }, [img('camera', 'vr-cam-ligar-ic'), el('span', { text: 'Ligar a câmera' })]);
-  const btDesligar = el('button', { class: 'vr-cam-mini', type: 'button', 'aria-label': 'Desligar a câmera', title: 'Desligar a câmera', onclick: () => desligarCamera() }, ['✕']);
-  const btRecal = el('button', { class: 'vr-cam-mini', type: 'button', 'aria-label': 'Calibrar de novo (fique com o rosto natural)', title: 'Calibrar de novo: fique com o rosto natural por 1 s', onclick: () => { leitor.recalibrar(); mostrarStatus(); } }, ['⟲']);
-  const btsExpr = EXPRESSOES.map((x) => el('button', { class: 'vr-expr', type: 'button', 'data-rotulo': x.rotulo, 'aria-label': `Simular expressão: ${x.rotulo.toLowerCase()}`, title: `Simular: ${x.rotulo.toLowerCase()}`, onclick: () => simularExpressao(x) }, [img(x.img, 'vr-expr-ic')]));
+  const status = el('span', { class: 'vr-cam-status', text: 'Camera off' });
+  const btLigar = el('button', { class: 'vr-cam-ligar', type: 'button', onclick: () => ligarCamera() }, [img('camera', 'vr-cam-ligar-ic'), el('span', { text: 'Turn on camera' })]);
+  const btDesligar = el('button', { class: 'vr-cam-mini', type: 'button', 'aria-label': 'Turn off camera', title: 'Turn off camera', onclick: () => desligarCamera() }, ['✕']);
+  const btRecal = el('button', { class: 'vr-cam-mini', type: 'button', 'aria-label': 'Calibrate again (keep a natural face)', title: 'Calibrate again: keep a natural face for 1 s', onclick: () => { leitor.recalibrar(); mostrarStatus(); } }, ['⟲']);
+  const btsExpr = EXPRESSOES.map((x) => el('button', { class: 'vr-expr', type: 'button', 'data-rotulo': x.rotulo, 'aria-label': `Simulate expression: ${x.rotulo.toLowerCase()}`, title: `Simulate: ${x.rotulo.toLowerCase()}`, onclick: () => simularExpressao(x) }, [img(x.img, 'vr-expr-ic')]));
   const legenda = el('div', { class: 'vr-cam-legenda', 'aria-live': 'polite' }, [el('span', { class: 'vr-leg-ic' }), el('span', { class: 'vr-leg-tx' }), el('i', { class: 'vr-leg-barra' })]);
   const erroCam = el('p', { class: 'vr-cam-erro', role: 'alert' });
   const caixa = el('div', { class: 'vr-cam-caixa desligada' }, [
     el('div', { class: 'vr-cam-espelho' }, [video, cvTeste, cvMalha]),
     status, el('div', { class: 'vr-cam-acoes' }, [btRecal, btDesligar]), btLigar, erroCam, legenda,
-    el('div', { class: 'vr-exprs', role: 'group', 'aria-label': 'Sem câmera? Simule uma expressão' }, [el('span', { class: 'vr-exprs-t', text: 'ou simule:' }), ...btsExpr]),
+    el('div', { class: 'vr-exprs', role: 'group', 'aria-label': 'No camera? Simulate an expression' }, [el('span', { class: 'vr-exprs-t', text: 'or simulate:' }), ...btsExpr]),
   ]);
   const cam = el('div', { class: 'vr-sec vr-cam' }, [caixa]);
 
@@ -67,28 +67,28 @@ export async function montar(api) {
     barras[s.id] = { b, fil };
     return b;
   }));
-  const mouseTx = el('span', { text: 'ainda não se mexeu' });
-  const num = el('div', { class: 'vr-sec vr-num' }, [el('p', { class: 'vr-sec-t', text: 'Os 8 números do rosto' }), listaBarras, el('p', { class: 'vr-mouse' }, [el('b', { text: 'Mouse: ' }), mouseTx])]);
+  const mouseTx = el('span', { text: 'has not moved yet' });
+  const num = el('div', { class: 'vr-sec vr-num' }, [el('p', { class: 'vr-sec-t', text: 'The 8 face numbers' }), listaBarras, el('p', { class: 'vr-mouse' }, [el('b', { text: 'Mouse: ' }), mouseTx])]);
 
-  const frases = el('ul', { class: 'vr-frases' }, [el('li', { class: 'vazio', text: 'Aqui aparecem as frases que o código escreve: é só isso que vai para o Jev.' })]);
-  const pal = el('div', { class: 'vr-sec vr-pal' }, [el('p', { class: 'vr-sec-t', text: 'Em palavras, para o Jev' }), frases]);
+  const frases = el('ul', { class: 'vr-frases' }, [el('li', { class: 'vazio', text: 'The sentences the code writes appear here: only this goes to Jev.' })]);
+  const pal = el('div', { class: 'vr-sec vr-pal' }, [el('p', { class: 'vr-sec-t', text: 'In words, for Jev' }), frases]);
 
   const leitIc = el('div', { class: 'vr-leit-ic' }, [img('neutral_face')]);
-  const leitNome = el('b', { class: 'vr-leit-nome', text: 'Esperando sinais' });
+  const leitNome = el('b', { class: 'vr-leit-nome', text: 'Waiting for signals' });
   const leitPct = el('span', { class: 'vr-leit-pct mj-num', text: '' });
   const leitBarras = el('div', { class: 'vr-leit-barras' });
-  const decisao = el('p', { class: 'vr-decisao' }, [el('span', { text: 'A vitrine ainda não mudou.' })]);
+  const decisao = el('p', { class: 'vr-decisao' }, [el('span', { text: 'The display has not changed yet.' })]);
   const fita = el('span', { class: 'vr-fita' }, [api.fita.no]);
   const jev = el('div', { class: 'vr-sec vr-jev' }, [
-    el('p', { class: 'vr-sec-t' }, [el('span', { text: 'A leitura do Jev' }), fita]),
+    el('p', { class: 'vr-sec-t' }, [el('span', { text: 'Jev reading' }), fita]),
     el('div', { class: 'vr-leit-top' }, [leitIc, el('div', { class: 'vr-leit-tx' }, [leitNome, leitPct])]),
     leitBarras, decisao,
   ]);
 
-  const painel = el('section', { class: 'vr-painel', 'aria-label': 'O que a vitrine percebeu' }, [
+  const painel = el('section', { class: 'vr-painel', 'aria-label': 'What the display noticed' }, [
     el('header', { class: 'vr-painel-cab' }, [
-      el('h3', { text: 'O que a vitrine percebeu' }),
-      el('p', { class: 'vr-selo' }, [img('locked', 'vr-selo-ic'), el('span', { text: 'A imagem não sai do seu computador: só 8 números por segundo viram palavras para o Jev.' })]),
+      el('h3', { text: 'What the display noticed' }),
+      el('p', { class: 'vr-selo' }, [img('locked', 'vr-selo-ic'), el('span', { text: 'The image never leaves your computer: only 8 numbers per second become words for Jev.' })]),
       som.botao(el),
     ]),
     el('div', { class: 'vr-painel-corpo' }, [cam, num, pal, jev]),
@@ -111,11 +111,11 @@ export async function montar(api) {
     caixa.classList.toggle('desligada', f === 'nenhuma' && !camLigada);
     caixa.classList.toggle('ao-vivo', f === 'camera');
     caixa.classList.toggle('simulando', f === 'simulacao');
-    let t = 'Câmera desligada';
-    if (estadoCam === 'pedindo') t = 'Pedindo a câmera…';
-    else if (estadoCam === 'carregando') t = 'Carregando o leitor de rosto…';
-    else if (f === 'simulacao') t = exprAtual ? `Simulação · ${exprAtual}` : 'Simulação';
-    else if (f === 'camera') t = !leitor.presente ? '● Ao vivo · procurando o rosto' : leitor.calibrando ? '● Calibrando: rosto natural' : '● Ao vivo';
+    let t = 'Camera off';
+    if (estadoCam === 'pedindo') t = 'Asking for the camera…';
+    else if (estadoCam === 'carregando') t = 'Loading the face reader…';
+    else if (f === 'simulacao') t = exprAtual ? `Simulation · ${exprAtual}` : 'Simulation';
+    else if (f === 'camera') t = !leitor.presente ? '● Live · looking for a face' : leitor.calibrando ? '● Calibrating: natural face' : '● Live';
     status.textContent = t;
   }
 
@@ -162,8 +162,8 @@ export async function montar(api) {
   const mouse = { area: null, desde: 0, mov: 0, hist: [], conhecido: false };
   let mouseFalso = false;
   function nomeArea(a, por) {
-    if (a.startsWith('mod-')) { const r = loja.rotuloDe(a.slice(4)); return por ? `pelo módulo «${r}»` : `o módulo «${r}»`; }
-    return AREAS[a] ? AREAS[a][por ? 1 : 0] : por ? 'pela página' : 'a página';
+    if (a.startsWith('mod-')) { const r = loja.rotuloDe(a.slice(4)); return por ? `through the module «${r}»` : `the module «${r}»`; }
+    return AREAS[a] ? AREAS[a][por ? 1 : 0] : por ? 'through the page' : 'the page';
   }
   // o cursor de mentira não vale como mouse de verdade depois que a simulação acaba
   function esquecerMouse() { Object.assign(mouse, { area: null, desde: 0, mov: 0, hist: [], conhecido: false }); ultimaChave = ''; }
@@ -177,17 +177,17 @@ export async function montar(api) {
   painel.addEventListener('pointermove', () => { if (!mouseFalso && mouse.area !== 'longe') mouseEm('longe'); });
 
   function fraseMouse() {
-    if (!mouse.conhecido) return 'o mouse ainda não se mexeu';
+    if (!mouse.conhecido) return 'the mouse has not moved yet';
     const t = agora(), a = mouse.area, dwell = t - mouse.desde;
-    // quem apresenta deixa o mouse parado no preço enquanto faz caretas: só depois de 20 s ele conta como esquecido
-    if (t - mouse.mov > 20000) return a && a !== 'longe' ? `mouse parado sobre ${nomeArea(a)} há mais de 20 s (talvez esquecido)` : 'mouse parado longe do produto há mais de 20 s';
-    // indo e voltando: nos últimos 5 s, só duas partes, alternando
+    // a presenter leaves the mouse on the price while making faces: only after 20 s does it count as forgotten
+    if (t - mouse.mov > 20000) return a && a !== 'longe' ? `mouse still on ${nomeArea(a)} for more than 20 s (maybe forgotten)` : 'mouse still far from the product for more than 20 s';
+    // back and forth: in the last 5 s, only two parts, alternating
     const rec = []; for (const [x, tt] of mouse.hist) if (t - tt < 5000 && x !== 'longe' && rec[rec.length - 1] !== x) rec.push(x);
     const dif = [...new Set(rec)];
-    if (rec.length >= 3 && dif.length === 2) return `mouse indo e voltando entre ${nomeArea(dif[0])} e ${nomeArea(dif[1])}`;
-    if (a === 'longe') return dwell >= 1000 ? `mouse parado longe do produto há ${Math.floor(dwell / 1000)} s` : 'mouse saindo do produto';
-    if (dwell >= 1000) return `mouse parado sobre ${nomeArea(a)} há ${Math.floor(dwell / 1000)} s`;
-    return `mouse andando ${nomeArea(a, true)}`;
+    if (rec.length >= 3 && dif.length === 2) return `mouse going back and forth between ${nomeArea(dif[0])} and ${nomeArea(dif[1])}`;
+    if (a === 'longe') return dwell >= 1000 ? `mouse still far from the product for ${Math.floor(dwell / 1000)} s` : 'mouse leaving the product';
+    if (dwell >= 1000) return `mouse still on ${nomeArea(a)} for ${Math.floor(dwell / 1000)} s`;
+    return `mouse moving ${nomeArea(a, true)}`;
   }
 
   // ---------- a conversa com o Jev ----------
@@ -208,7 +208,7 @@ export async function montar(api) {
     if (f === 'nenhuma' && !mouse.conhecido) return;
     if (f !== 'nenhuma' && leitor.calibrando) return;
     const d = dadosAgora();
-    if (/^(procurando|calibrando)/.test(d.rosto[0] || '')) return;   // estado de passagem: espera firmar
+    if (/^(looking for|calibrating)/.test(d.rosto[0] || '')) return;   // transient state: wait for it to settle
     const chave = JSON.stringify([d.rosto.map(balde), balde(d.mouse), d.na_tela.map((x) => x.id)]);
     if (chave === ultimaChave && !(leitor.ativo && t - ultimaChamada > 4500)) return;
     ultimaChave = chave; ultimaChamada = t; emVoo = true;
@@ -221,21 +221,21 @@ export async function montar(api) {
   }
   // a linha curta do mouse no painel (a frase inteira vai para o Jev e aparece em "Em palavras")
   function mouseCurto() {
-    if (!mouse.conhecido) return 'ainda não se mexeu';
-    const CURTO_MOD = { mais_barata: 'Lite', comparar: 'comparação', avaliacoes: 'avaliações', troca: 'troca', video: 'vídeo', chat: 'chat' };
+    if (!mouse.conhecido) return 'has not moved yet';
+    const CURTO_MOD = { mais_barata: 'Lite', comparar: 'comparison', avaliacoes: 'reviews', troca: 'exchange', video: 'video', chat: 'chat' };
     const t = agora(), a = mouse.area, nome = (x) => (x.startsWith('mod-') ? CURTO_MOD[x.slice(4)] || loja.rotuloDe(x.slice(4)) : AREAS_CURTAS[x] || x);
-    if (t - mouse.mov > 20000) return 'parado há muito tempo';
+    if (t - mouse.mov > 20000) return 'still for a long time';
     const f = fraseMouse();
-    const m = f.match(/^mouse indo e voltando/);
-    if (m) { const rec = []; for (const [x, tt] of mouse.hist) if (t - tt < 5000 && x !== 'longe' && rec[rec.length - 1] !== x) rec.push(x); const [p1, p2] = [...new Set(rec)]; return `indo e voltando: ${nome(p1)} ↔ ${nome(p2)}`; }
-    if (a === 'longe') return 'fora do produto';
+    const m = f.match(/^mouse going back and forth/);
+    if (m) { const rec = []; for (const [x, tt] of mouse.hist) if (t - tt < 5000 && x !== 'longe' && rec[rec.length - 1] !== x) rec.push(x); const [p1, p2] = [...new Set(rec)]; return `going back and forth: ${nome(p1)} ↔ ${nome(p2)}`; }
+    if (a === 'longe') return 'away from the product';
     const dwell = Math.floor((t - mouse.desde) / 1000);
-    return dwell >= 1 ? `parado em ${nome(a)} · ${dwell} s` : `andando: ${nome(a)}`;
+    return dwell >= 1 ? `still on ${nome(a)} · ${dwell} s` : `moving: ${nome(a)}`;
   }
   setInterval(() => { mouseTx.textContent = mouseCurto(); talvezPerguntar(false); }, 250);
 
-  // a mesma frase com outro tempo ("há 2 s" → "há 3 s") não é sinal novo: só as novas entram animadas
-  const semTempo = (t) => t.replace(/,? (há \d+ s|há mais de \d+ s|agora há pouco|agora)\b.*$/, '');
+  // the same sentence with a different time ("2 s ago" -> "3 s ago") is not a new signal: only new ones animate in
+  const semTempo = (t) => t.replace(/,? (\d+ s ago|more than 20 s ago|just now|now)\b.*$/, '');
   function mostrarFrases(d) {
     const novas = [...d.rosto, d.mouse];
     const velhas = new Set([...frases.children].map((x) => x.dataset.t));
@@ -262,16 +262,16 @@ export async function montar(api) {
   }
 
   // "porque: testa franzida forte + mouse no PREÇO" (curto, para caber no cartão)
-  const CURTAS = [[/^sorriso (leve|forte)/, 'sorriso $1'], [/^testa franzida (leve|forte)/, 'testa franzida $1'], [/^sobrancelhas levantadas/, 'cara de surpresa'],
-    [/^lábios apertados/, 'boca tensa'], [/^bocejou/, 'bocejo'], [/^olhos quase fechados/, 'olhos fechando'], [/^olhando para fora/, 'olhou para fora'],
-    [/^balançou a cabeça/, '"não" com a cabeça'], [/^acenou com a cabeça/, '"sim" com a cabeça'], [/^aproximou/, 'chegou perto'], [/^afastou/, 'se afastou'],
-    [/^cabeça inclinada/, 'cabeça inclinada'], [/^nenhum rosto/, 'saiu da câmera']];
+  const CURTAS = [[/^smile (light|strong)/, 'smile $1'], [/^frowning brow (light|strong)/, 'frown $1'], [/^raised eyebrows/, 'surprised face'],
+    [/^pressed lips/, 'tense mouth'], [/^yawned/, 'yawn'], [/^eyes almost closed/, 'eyes closing'], [/^looking away/, 'looked away'],
+    [/^shook the head/, '"no" with the head'], [/^nodded the head/, '"yes" with the head'], [/^leaned the face toward/, 'leaned in'], [/^leaned the face away/, 'leaned away'],
+    [/^head tilted/, 'head tilted'], [/^no face/, 'left the camera']];
   function porqueDe(d) {
     let face = '';
     for (const x of d.rosto) { const c = CURTAS.find(([re]) => re.test(x)); if (c) { face = x.match(c[0])[0].replace(c[0], c[1]); break; } }
-    const area = mouse.conhecido && mouse.area && mouse.area !== 'longe' ? (mouse.area.startsWith('mod-') ? `no «${loja.rotuloDe(mouse.area.slice(4))}»` : `${/^(fotos|avaliacoes|cores)$/.test(mouse.area) ? 'nas' : 'no'} ${AREAS_CURTAS[mouse.area]}`) : '';
-    const mov = /indo e voltando/.test(d.mouse) ? 'mouse indo e voltando' : area ? 'mouse ' + area : '';
-    return [face, mov].filter(Boolean).join(' + ') || 'o que a vitrine leu';
+    const area = mouse.conhecido && mouse.area && mouse.area !== 'longe' ? (mouse.area.startsWith('mod-') ? `on «${loja.rotuloDe(mouse.area.slice(4))}»` : `on ${AREAS_CURTAS[mouse.area]}`) : '';
+    const mov = /going back and forth/.test(d.mouse) ? 'mouse going back and forth' : area ? 'mouse ' + area : '';
+    return [face, mov].filter(Boolean).join(' + ') || 'what the display read';
   }
 
   let sentAtual = null;
@@ -304,17 +304,17 @@ export async function montar(api) {
     const m = MODS[mos.choice] || { rotulo: mos.choice, img: 'hourglass_not_done' };
     const pI = fmt.pct(int.noul);
     let fim, cls;
-    if (mostrou) { fim = `mudou · interromper ${pI}`; cls = 'sim'; }
-    else if (mos.choice === 'nada') { fim = 'a vitrine espera'; cls = 'nao'; }
-    else if (loja.tem(mos.choice)) { fim = 'já está na tela'; cls = 'nao'; }
-    else if (int.noul < limiarInterromper) { fim = `espera · interromper ${pI}`; cls = 'nao'; }
-    else { fim = 'sem certeza: espera'; cls = 'nao'; }
+    if (mostrou) { fim = `changed · interrupt ${pI}`; cls = 'sim'; }
+    else if (mos.choice === 'nada') { fim = 'the display waits'; cls = 'nao'; }
+    else if (loja.tem(mos.choice)) { fim = 'already on screen'; cls = 'nao'; }
+    else if (int.noul < limiarInterromper) { fim = `waiting · interrupt ${pI}`; cls = 'nao'; }
+    else { fim = 'not sure: waiting'; cls = 'nao'; }
     decisao.innerHTML = '';
     decisao.className = 'vr-decisao ' + (mostrou ? 'mudou' : 'esperou');
     decisao.append(
       img(m.img, 'vr-dec-ic'),
       el('span', { class: 'vr-dec-tx' }, [
-        el('b', { text: mos.choice === 'nada' ? 'Nada agora' : m.rotulo }), ` ${fmt.pct(pMos)} `,
+        el('b', { text: mos.choice === 'nada' ? 'Nothing now' : m.rotulo }), ` ${fmt.pct(pMos)} `,
         el('span', { class: cls, text: `· ${fim}` }),
       ]),
     );
@@ -335,7 +335,7 @@ export async function montar(api) {
       som.pop();
     } catch (e) {
       estadoCam = 'desligada';
-      erroCam.textContent = e.amigavel ? e.message : 'Não consegui ligar a câmera: ' + e.message;
+      erroCam.textContent = e.amigavel ? e.message : 'Could not turn on the camera: ' + e.message;
       if (e.causa) console.warn(e.causa);
     } finally { caixa.classList.remove('ligando'); mostrarStatus(); }
   }
@@ -427,7 +427,7 @@ export async function montar(api) {
         await sleep(p.ms - 380, sinal);
       }
       pausado = true;   // a última leitura (gostou, Comprar brilhando) fica na tela
-      legenda.querySelector('.vr-leg-tx').textContent = 'Fim da simulação: agora ligue a câmera e teste com o seu rosto';
+      legenda.querySelector('.vr-leg-tx').textContent = 'End of the simulation: now turn on the camera and test it with your face';
       legenda.querySelector('.vr-leg-ic').innerHTML = '';
       await sleep(2600, sinal);
     } finally {

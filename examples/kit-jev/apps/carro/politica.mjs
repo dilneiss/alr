@@ -160,8 +160,8 @@ export function buildQuestions(s, lanes) {
   const crit = { ...ACOES };
   const bloqueada = (s.obs && s.obs.d < 70) || (s.fr && s.fr.d < 60 && lento(s.fr, s));
   const sinalPerto = s.sem && s.sem.cor !== 'verde' && s.sem.d < 70;
-  // Never change lanes to dodge a light or a pedestrian; stopped/almost stopped only changes lane to get out from behind an obstacle or stopped car.
-  const devagarOk = s.v >= 8 || (!sinalPerto && !s.ped && ((s.obs && s.obs.d < 30) || (s.fr && s.fr.v <= 1 && s.fr.d < 25)));
+  // Never change lanes to dodge a light or a pedestrian; stopped/almost stopped only changes lane to get out from behind an obstacle or a slow/stopped car in my lane.
+  const devagarOk = s.v >= 8 || (!sinalPerto && !s.ped && bloqueada);
   const pode = (l) => s.mud == null && devagarOk && !sinalPerto && !s.ped && l.entrar && (l.livre || bloqueada);
   if (!pode(lanes.esq)) delete crit.mudar_para_esquerda;
   if (!pode(lanes.dir)) delete crit.mudar_para_direita;

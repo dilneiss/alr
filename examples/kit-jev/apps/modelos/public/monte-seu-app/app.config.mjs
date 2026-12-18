@@ -96,7 +96,7 @@ export default {
   tema: { acento: '#B23A22', acento2: '#17140F', modo: 'claro' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'press the microphone and tell your business and your problem ("tenho uma clínica e o paciente marca e falta"). Then change your mind halfway: "na verdade não é clínica, é uma loja de roupa".',
+    comoTestar: 'press the microphone and tell your business and your problem ("I have a clinic and patients book but do not show up"). Then change your mind halfway: "actually it is not a clinic, it is a clothing store".',
   },
   catalogo: CATALOGO,
   setores: SETORES, canais: CANAIS, dores: DORES,

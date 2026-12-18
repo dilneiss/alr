@@ -8,14 +8,14 @@
 const PRODUTO = {
   loja: 'Ressoa',
   categoria: 'Wireless headphones',
-  nome: 'Nuvem ANC',
-  preco: 'R$ 899,00',
-  parcela: '10x de R$ 89,90',
-  nota: '4,7',
-  avaliacoes: '1.284',
+  nome: 'Cloud ANC',
+  preco: 'R$ 899.00',
+  parcela: '10x R$ 89.90',
+  nota: '4.7',
+  avaliacoes: '1,284',
   destaques: ['Noise cancellation', '40-hour battery', 'Foldable, 250 g'],
-  barata: { nome: 'Nuvem Lite', preco: 'R$ 499,00', parcela: '10x de R$ 49,90' },
-  cima: { nome: 'Nuvem Max', preco: 'R$ 1.299,00' },
+  barata: { nome: 'Cloud Lite', preco: 'R$ 499.00', parcela: '10x R$ 49.90' },
+  cima: { nome: 'Cloud Max', preco: 'R$ 1,299.00' },
 };
 
 // ---------- Modules the display can put on the page (closed list: Jev never invents one) ----------

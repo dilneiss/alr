@@ -1,36 +1,36 @@
-// Tela do "O Hub que Ouve Você": a parede com todos os apps do hub, o perfil que se monta em chips e o pódio "para você".
-// A cada pausa da fala vai UMA chamada (jogada "ouvir"): setor, canal e dor + um "este app resolve?" por app. A parede se
-// reordena pela chance de cada app (FLIP): os que combinam sobem e crescem, os outros esmaecem.
+// Screen for "The Hub That Listens to You": the wall with every hub app, the profile built as chips and the "for you" podium.
+// On every speech pause ONE call goes out (play "ouvir"): sector, channel and pain + a "does this app solve it?" per app. The wall
+// reorders by each app's chance (FLIP): matching apps rise and grow, the others fade.
 
 const TAM = { xl: [3, 3], l: [2, 2], s: [1, 1] };   // colunas × linhas de cada tamanho de cartão
 const GAP = 5;
-const RECOMECAR = /(comecar de novo|recomeca(r)?|apaga(r)? tudo)\W*$/;
+const RECOMECAR = /(comecar de novo|recomeca(r)?|apaga(r)? tudo|start over|restart|reset)\W*$/;
 
-// como cada setor chama o cliente e o negócio, e o canal "no WhatsApp", "no e-mail"… (textos nossos)
-const ARTIGO = { paciente: 'o paciente', cliente: 'o cliente', aluno: 'o aluno', seguidor: 'o seguidor', 'usuário': 'o usuário', 'hóspede': 'o hóspede', 'você': 'o cliente' };
+// how each sector names the customer and the business, and the channel "on WhatsApp", "by email"… (our own text)
+const ARTIGO = { patient: 'the patient', client: 'the client', customer: 'the customer', student: 'the student', member: 'the member', follower: 'the follower', user: 'the user', 'pet owner': 'the pet owner', guest: 'the guest', you: 'the client' };
 const SEU = {
-  saude: 'a sua clínica', beleza: 'o seu salão', moda: 'a sua loja', varejo: 'a sua loja', comida: 'o seu restaurante', contabil: 'o seu escritório',
-  juridico: 'o seu escritório', imoveis: 'a sua imobiliária', educacao: 'a sua escola', fitness: 'a sua academia', servicos: 'o seu negócio',
-  transporte: 'a sua empresa', marketing: 'a sua agência', criador: 'o seu canal', software: 'o seu software', consultoria: 'a sua consultoria',
-  pet: 'o seu pet shop', turismo: 'a sua hospedagem', financas: 'a sua empresa', industria: 'a sua empresa', eventos: 'os seus eventos', outro: 'o seu negócio',
+  saude: 'your clinic', beleza: 'your salon', moda: 'your store', varejo: 'your store', comida: 'your restaurant', contabil: 'your office',
+  juridico: 'your office', imoveis: 'your real estate agency', educacao: 'your school', fitness: 'your gym', servicos: 'your business',
+  transporte: 'your company', marketing: 'your agency', criador: 'your channel', software: 'your software', consultoria: 'your consultancy',
+  pet: 'your pet shop', turismo: 'your lodging', financas: 'your company', industria: 'your company', eventos: 'your events', outro: 'your business',
 };
-const NO_CANAL = { whatsapp: 'no WhatsApp', telefone: 'no telefone', email: 'no e-mail', presencial: 'no balcão', site: 'no site', redes: 'nas redes sociais', reuniao: 'nas reuniões' };
+const NO_CANAL = { whatsapp: 'on WhatsApp', telefone: 'on the phone', email: 'by email', presencial: 'at the counter', site: 'on the website', redes: 'on social media', reuniao: 'in meetings' };
 
-// frase do pódio, por dor (o Jev só escolhe a dor; o texto é nosso)
+// podium sentence, by pain (Jev only picks the pain; the text is ours)
 const FRASE = {
-  atendimento: (c) => `Para responder ${c.o}${c.no ? ' ' + c.no : ''} sem demora e sem erro`,
-  some: (c) => `Para ${c.o} que some sem avisar`,
-  cobranca: (c) => `Para ${c.o} que atrasa o pagamento`,
-  excesso: (c) => (c.canal === 'email' ? 'Para quem se afoga em e-mail' : `Para quem se afoga em mensagens${c.no ? ' ' + c.no : ''}`),
-  golpe: () => 'Para barrar golpe e fraude antes do prejuízo',
-  preco: () => 'Para o orçamento sair na hora',
-  dados: () => 'Para pôr ordem nos seus dados e documentos',
-  conteudo: () => 'Para ter conteúdo sem passar o dia editando',
-  vendas: () => 'Para vender mais sem perder lead bom',
-  agentes: () => 'Para o seu agente de IA não fazer besteira',
-  ensino: () => 'Para ensinar e corrigir em menos tempo',
-  agenda: () => 'Para as reuniões pararem de engolir o seu dia',
-  outro: () => 'Os que mais combinam com o que você contou',
+  atendimento: (c) => `To answer ${c.o}${c.no ? ' ' + c.no : ''} quickly and without mistakes`,
+  some: (c) => `For ${c.o} who vanishes without notice`,
+  cobranca: (c) => `For ${c.o} who pays late`,
+  excesso: (c) => (c.canal === 'email' ? 'For anyone drowning in email' : `For anyone drowning in messages${c.no ? ' ' + c.no : ''}`),
+  golpe: () => 'To stop scams and fraud before the loss',
+  preco: () => 'To get quotes out in seconds',
+  dados: () => 'To bring order to your data and documents',
+  conteudo: () => 'To have content without editing all day',
+  vendas: () => 'To sell more without losing good leads',
+  agentes: () => 'To keep your AI agent from doing something dumb',
+  ensino: () => 'To teach and correct in less time',
+  agenda: () => 'To stop meetings from swallowing your day',
+  outro: () => 'The apps that best match what you told',
 };
 
 // o ícone do setor fica mais certeiro com a palavra que a pessoa disse ("odontológica" → 🦷)
@@ -72,10 +72,10 @@ export async function montar(api) {
     .then(([c, d]) => { if (c && Array.isArray(d)) INSTALADOS = new Set([...(c.apps || []).map((x) => x.id), ...d.map((x) => x.id)]); });
   function linksDe(a) {
     if (a.link) return { abrir: a.link, baixar: a.baixar || null };
-    if (INSTALADOS && !INSTALADOS.has(a.id)) return { nota: 'não instalado nesta VPS' };
-    if (a.tipo === 'sob-medida') return NO_HUB && a.sub ? { abrir: `https://${a.sub}.${location.hostname.replace(/^jev\./, '')}`, nota: 'sob medida' } : { nota: 'abre no hub do Jev' };
+    if (INSTALADOS && !INSTALADOS.has(a.id)) return { nota: 'not installed on this server' };
+    if (a.tipo === 'sob-medida') return NO_HUB && a.sub ? { abrir: `https://${a.sub}.${location.hostname.replace(/^jev\./, '')}`, nota: 'custom-built' } : { nota: 'opens in the Jev hub' };
     if (HOSPEDADO) return { abrir: api.url(`../${a.id}/`), baixar: window.MJ_KIT ? null : api.url(`../_baixar/${a.id}.zip`) };
-    return { nota: 'abre no hub do Jev' };
+    return { nota: 'opens in the Jev hub' };
   }
   function imagemDe(a) {
     if (a.imagem) return api.url(a.imagem);
@@ -86,39 +86,39 @@ export async function montar(api) {
   // ---------- tela ----------
   const raiz = el('div', { class: 'ms' });
   const chips = {};
-  const slots = el('div', { class: 'ms-chips', role: 'list', 'aria-label': 'O seu perfil, montado pelo Jev' });
-  for (const [k, vazio] of [['setor', 'o negócio?'], ['canal', 'o canal?'], ['dor', 'o problema?']]) {
+  const slots = el('div', { class: 'ms-chips', role: 'list', 'aria-label': 'Your profile, built by Jev' });
+  for (const [k, vazio] of [['setor', 'the business?'], ['canal', 'the channel?'], ['dor', 'the problem?']]) {
     const c = el('span', { class: 'ms-chip vazio', role: 'listitem', 'data-k': k });
     c.dataset.vazio = vazio;
     chips[k] = c; slots.append(c);
     esvaziarChip(c);
   }
-  const btRecomecar = el('button', { class: 'ms-bt ms-recomecar', type: 'button', title: 'Esquecer o que foi dito e contar outro negócio', onclick: () => novaRodada(true) }, [el('span', { 'aria-hidden': 'true', text: '↺' }), el('span', { class: 'tx', text: 'Recomeçar' })]);
-  const perfilNo = el('header', { class: 'ms-perfil' }, [el('span', { class: 'ms-rot', text: 'Seu negócio' }), slots]);
+  const btRecomecar = el('button', { class: 'ms-bt ms-recomecar', type: 'button', title: 'Forget what was said and tell another business', onclick: () => novaRodada(true) }, [el('span', { 'aria-hidden': 'true', text: '↺' }), el('span', { class: 'tx', text: 'Restart' })]);
+  const perfilNo = el('header', { class: 'ms-perfil' }, [el('span', { class: 'ms-rot', text: 'Your business' }), slots]);
 
-  const parede = el('div', { class: 'ms-parede', role: 'group', 'aria-label': 'Todos os apps do hub, do que mais combina para o que menos combina' });
+  const parede = el('div', { class: 'ms-parede', role: 'group', 'aria-label': 'Every app in the hub, from the best match to the worst match' });
   const paredeWrap = el('div', { class: 'ms-parede-wrap' }, [parede]);
   const conta = el('p', { class: 'ms-conta' });
   const legenda = el('div', { class: 'ms-legenda' }, [el('div', { class: 'ms-fita' }, [api.fita.no]), conta]);
 
   const frase = el('h2', { class: 'ms-frase', 'aria-live': 'polite' });
-  const podio = el('ol', { class: 'ms-podio', 'aria-label': 'Os 3 apps que mais combinam com o que você contou' });
-  const espera = el('p', { class: 'ms-espera', text: 'Ouvindo… os apps que resolvem sobem para cá assim que você contar o problema.' });
-  const perto = el('ol', { class: 'ms-perto', 'aria-label': 'Por enquanto, os mais perto' });
+  const podio = el('ol', { class: 'ms-podio', 'aria-label': 'The 3 apps that best match what you told' });
+  const espera = el('p', { class: 'ms-espera', text: 'Listening… the apps that solve it rise here as soon as you tell the problem.' });
+  const perto = el('ol', { class: 'ms-perto', 'aria-label': 'For now, the closest ones' });
   const convite = el('div', { class: 'ms-convite' });
-  const dir = el('aside', { class: 'ms-dir' }, [el('header', { class: 'ms-podio-cab' }, [el('div', { class: 'ms-podio-l1' }, [el('span', { class: 'ms-rot', text: 'Para você' }), btRecomecar]), frase]), podio, espera, perto, convite]);
+  const dir = el('aside', { class: 'ms-dir' }, [el('header', { class: 'ms-podio-cab' }, [el('div', { class: 'ms-podio-l1' }, [el('span', { class: 'ms-rot', text: 'For you' }), btRecomecar]), frase]), podio, espera, perto, convite]);
 
   const barra = api.voz.barraVoz({
     exemplos: [
-      { rotulo: '🦷 clínica', texto: 'Tenho uma clínica odontológica. Os pacientes marcam pelo WhatsApp e depois não aparecem.' },
-      { rotulo: '👗 loja no Instagram', texto: 'Tenho uma loja de roupa e vendo pelo Instagram. Chega muita mensagem perguntando preço e tamanho.' },
-      { rotulo: '🧾 contador', texto: 'Sou contador e recebo centenas de e-mails de cliente por dia, com nota fiscal e extrato.' },
-      { rotulo: '🎬 youtuber', texto: 'Sou criador de conteúdo no YouTube e não tenho tempo de tirar os cortes nem de ler os comentários.' },
-      { rotulo: '💻 dev com agentes', texto: 'Sou programador e uso o Claude Code. Tenho medo do agente apagar meus arquivos e de gastar demais com tokens.' },
-      { rotulo: '🍕 pizzaria', texto: 'Tenho uma pizzaria e os pedidos chegam pelo WhatsApp. É uma bagunça e a gente erra o pedido.' },
+      { rotulo: '🦷 clinic', texto: 'I have a dental clinic. Patients book on WhatsApp and then do not show up.' },
+      { rotulo: '👗 Instagram store', texto: 'I have a clothing store and sell on Instagram. Too many messages ask for price and size.' },
+      { rotulo: '🧾 accountant', texto: 'I am an accountant and get hundreds of client emails a day, with invoices and bank statements.' },
+      { rotulo: '🎬 YouTuber', texto: 'I am a YouTube creator and have no time to cut clips or read comments.' },
+      { rotulo: '💻 dev with agents', texto: 'I am a programmer and use Claude Code. I fear the agent will delete my files and spend too many tokens.' },
+      { rotulo: '🍕 pizzeria', texto: 'I have a pizzeria and orders come in on WhatsApp. It is a mess and we get orders wrong.' },
     ],
-    dica: 'Aperte o microfone e conte o seu negócio e o seu problema',
-    placeholder: 'Ou digite e aperte Enter',
+    dica: 'Press the microphone and tell your business and your problem',
+    placeholder: 'Or type and press Enter',
     onPausa: (texto) => aoFalar(texto),
     onTexto: () => { linhaVoz.scrollTop = linhaVoz.scrollHeight; },
   });
@@ -148,7 +148,7 @@ export async function montar(api) {
   }
   function emojiDe(a) { return el('span', { class: 'ms-t-emo', 'aria-hidden': 'true', text: a.emoji || '⚡' }); }
   const nApps = tiles.size;
-  conta.textContent = `${nApps} apps julgados a cada pausa, numa chamada só`;
+  conta.textContent = `${nApps} apps judged on every pause, in one single call`;
 
   // ---------- geometria da parede: o maior cartão que faz todos caberem na área ----------
   function geometria() {
@@ -243,7 +243,7 @@ export async function montar(api) {
   // ---------- o perfil em chips ----------
   function contexto() {
     const s = perfil.setor && SET[perfil.setor];
-    return { o: ARTIGO[(s && s.cliente) || 'cliente'] || 'o cliente', no: NO_CANAL[perfil.canal] || '', canal: perfil.canal };
+    return { o: ARTIGO[(s && s.cliente) || 'client'] || 'the client', no: NO_CANAL[perfil.canal] || '', canal: perfil.canal };
   }
   function rotuloChip(k, id) {
     if (k === 'setor') {
@@ -252,7 +252,7 @@ export async function montar(api) {
       return [extra ? extra[2] : SET[id].icone, SET[id].rotulo];
     }
     if (k === 'canal') return [CAN[id].icone, CAN[id].rotulo];
-    return [DOR[id].icone, DOR[id].rotulo.replace('{cliente}', contexto().o.replace(/^o /, ''))];
+    return [DOR[id].icone, DOR[id].rotulo.replace('{cliente}', contexto().o.replace(/^the /, ''))];
   }
   function lerEscolha(r) {
     if (!r || !r.probabilities) return { id: null, p: 0 };
@@ -296,7 +296,7 @@ export async function montar(api) {
   function mostrarVirada() {
     som.whoosh();
     chips.setor.querySelectorAll('.ms-selo').forEach((x) => x.remove());
-    const selo = el('span', { class: 'ms-selo', 'aria-hidden': 'true', text: '↻ mudou de ideia' });
+    const selo = el('span', { class: 'ms-selo', 'aria-hidden': 'true', text: '↻ changed their mind' });
     chips.setor.append(selo);
     clearTimeout(tVirada); tVirada = setTimeout(() => selo.remove(), 3400);
   }
@@ -304,9 +304,9 @@ export async function montar(api) {
   // ---------- o pódio ----------
   function textoDaFrase() {
     if (perfil.dor && FRASE[perfil.dor]) return FRASE[perfil.dor](contexto());
-    if (perfil.setor === 'pessoal') return 'Entendi. E o que você quer resolver?';
-    if (perfil.setor) return `Já entendi: ${SEU[perfil.setor] || 'o seu negócio'}. E o problema?`;
-    return 'Conte o que você faz e o que quer resolver';
+    if (perfil.setor === 'pessoal') return 'Got it. And what do you want to solve?';
+    if (perfil.setor) return `I got it: ${SEU[perfil.setor] || 'your business'}. And the problem?`;
+    return 'Tell me what you do and what you want to solve';
   }
   function desenharPodio() {
     const lista = [...tiles.values()].filter((t) => t.p != null).sort((x, y) => (y.p - x.p) || (x.a.n - y.a.n));
@@ -331,7 +331,7 @@ export async function montar(api) {
       n.querySelector('.ms-card-pc').textContent = pct(t.p);
       n.classList.toggle('talvez', t.p < L.podio);
     });
-    if (top.length) for (let i = top.length; i < 3; i++) podio.append(el('li', { class: 'ms-card vaga', 'aria-hidden': 'true' }, [el('span', { class: 'ms-card-n', text: String(i + 1) }), el('p', { class: 'ms-vaga-tx', text: 'Conte mais um detalhe e outro app aparece aqui.' })]));
+    if (top.length) for (let i = top.length; i < 3; i++) podio.append(el('li', { class: 'ms-card vaga', 'aria-hidden': 'true' }, [el('span', { class: 'ms-card-n', text: String(i + 1) }), el('p', { class: 'ms-vaga-tx', text: 'Tell one more detail and another app appears here.' })]));
     if (!ui.reduzMovimento) for (const n of podio.querySelectorAll('.ms-card[data-id]')) {
       const a = antes.get(n.dataset.id); if (!a) continue;
       const dy = a.top - n.getBoundingClientRect().top;
@@ -342,7 +342,7 @@ export async function montar(api) {
     // sem ninguém no pódio ainda: os 5 mais perto, em cinza, para a coluna reagir a cada pausa
     const quase = top.length ? [] : lista.slice(0, 5).filter((t) => t.p >= 0.05);
     perto.replaceChildren(...quase.map((t) => el('li', {}, [el('span', { class: 'emo', 'aria-hidden': 'true', text: t.a.emoji || '⚡' }), el('span', { class: 'nm', text: t.a.titulo }), el('b', { class: 'mj-num', text: pct(t.p) })])));
-    if (quase.length) perto.prepend(el('li', { class: 'ms-perto-t', text: 'Por enquanto, os mais perto:' }));
+    if (quase.length) perto.prepend(el('li', { class: 'ms-perto-t', text: 'For now, the closest ones:' }));
   }
   // o "por que este" usa as linhas que cabem no cartão (o cartão muda de altura com a janela)
   function ajustarLinhas() {
@@ -360,8 +360,8 @@ export async function montar(api) {
   function botoes(a) {
     const l = linksDe(a);
     const out = [];
-    if (l.abrir) out.push(el('a', { class: 'ms-bt tinta', href: l.abrir, target: '_blank', rel: 'noopener', 'aria-label': `Abrir ${a.titulo}` }, ['Abrir', el('span', { 'aria-hidden': 'true', text: '↗' })]));
-    if (l.baixar) out.push(el('a', { class: 'ms-bt', href: l.baixar, download: `${a.id}.zip`, 'aria-label': `Baixar ${a.titulo}` }, ['Baixar', el('span', { 'aria-hidden': 'true', text: '⬇' })]));
+    if (l.abrir) out.push(el('a', { class: 'ms-bt tinta', href: l.abrir, target: '_blank', rel: 'noopener', 'aria-label': `Open ${a.titulo}` }, ['Open', el('span', { 'aria-hidden': 'true', text: '↗' })]));
+    if (l.baixar) out.push(el('a', { class: 'ms-bt', href: l.baixar, download: `${a.id}.zip`, 'aria-label': `Download ${a.titulo}` }, ['Download', el('span', { 'aria-hidden': 'true', text: '⬇' })]));
     if (l.nota) out.push(el('span', { class: 'ms-nota', text: l.nota }));
     return out;
   }
@@ -378,10 +378,10 @@ export async function montar(api) {
     return el('li', { class: 'ms-card', 'data-id': a.id }, [fig,
       el('span', { class: 'ms-card-n', 'aria-hidden': 'true' }),
       el('h3', { class: 'ms-card-tit' }, [el('span', { class: 'emo', 'aria-hidden': 'true', text: a.emoji || '⚡' }), el('span', { text: a.titulo })]),
-      el('p', { class: 'ms-card-por' }, [el('b', { text: 'Por que este: ' }), a.resumo]),
+      el('p', { class: 'ms-card-por' }, [el('b', { text: 'Why this one: ' }), a.resumo]),
       el('div', { class: 'ms-card-pe' }, [
         el('span', { class: 'ms-card-barra', 'aria-hidden': 'true' }, [el('i')]),
-        el('b', { class: 'ms-card-pc mj-num', title: 'Chance de este app resolver o que você contou, segundo o Jev' }),
+        el('b', { class: 'ms-card-pc mj-num', title: 'Chance that this app solves what you told, according to Jev' }),
         el('span', { class: 'ms-card-bts' }, botoes(a)),
       ]),
     ]);
@@ -395,7 +395,7 @@ export async function montar(api) {
     const box = el('div', { class: 'ms-detalhe' }, [
       img && !t.no.classList.contains('sem-img') ? el('img', { class: 'ms-detalhe-img', src: img, alt: '' }) : el('div', { class: 'ms-detalhe-emo', 'aria-hidden': 'true', text: a.emoji || '⚡' }),
       el('p', { class: 'ms-detalhe-tx', text: a.resumo }),
-      t.p != null && ativo ? el('p', { class: 'ms-detalhe-pc', html: `<b class="mj-num">${pct(t.p)}</b> de chance de resolver o que você contou` }) : null,
+      t.p != null && ativo ? el('p', { class: 'ms-detalhe-pc', html: `<b class="mj-num">${pct(t.p)}</b> chance of solving what you told` }) : null,
       el('div', { class: 'ms-detalhe-bts' }, botoes(a)),
     ]);
     ui.modal(`${a.emoji || ''} ${a.titulo}`.trim(), box);
@@ -403,14 +403,14 @@ export async function montar(api) {
 
   // ---------- convite (antes de a pessoa falar) ----------
   const IDEIAS = [
-    ['🦷', 'Tenho uma clínica e o paciente marca e falta.', 'Tenho uma clínica odontológica. Os pacientes marcam pelo WhatsApp e depois não aparecem.'],
-    ['🧾', 'Sou contador e me afogo em e-mail.', 'Sou contador e recebo centenas de e-mails de cliente por dia, com nota fiscal e extrato.'],
-    ['💻', 'Uso agentes de IA e tenho medo do que eles fazem.', 'Sou programador e uso o Claude Code. Tenho medo do agente apagar meus arquivos e de gastar demais com tokens.'],
+    ['🦷', 'I have a clinic and patients book and do not show up.', 'I have a dental clinic. Patients book on WhatsApp and then do not show up.'],
+    ['🧾', 'I am an accountant and drowning in email.', 'I am an accountant and get hundreds of client emails a day, with invoices and bank statements.'],
+    ['💻', 'I use AI agents and fear what they do.', 'I am a programmer and use Claude Code. I fear the agent will delete my files and spend too many tokens.'],
   ];
   convite.append(
-    el('p', { class: 'ms-convite-t', html: 'Conte o seu<br>negócio' }),
-    el('p', { class: 'ms-convite-tx', text: `E o problema que você quer resolver, em voz alta. Os ${nApps} apps do hub se reorganizam enquanto você fala, e o certo sobe para o topo.` }),
-    el('ul', { class: 'ms-ideias', 'aria-label': 'Experimente dizer' }, IDEIAS.map(([ic, curto, texto]) => el('li', {}, [
+    el('p', { class: 'ms-convite-t', html: 'Tell me your<br>business' }),
+    el('p', { class: 'ms-convite-tx', text: `And the problem you want to solve, out loud. The ${nApps} apps in the hub rearrange as you speak, and the right one rises to the top.` }),
+    el('ul', { class: 'ms-ideias', 'aria-label': 'Try saying' }, IDEIAS.map(([ic, curto, texto]) => el('li', {}, [
       el('button', { class: 'ms-ideia', type: 'button', onclick: () => { novaRodada(false); barra.simular(texto).catch(() => {}); } }, [el('span', { class: 'ic', 'aria-hidden': 'true', text: ic }), el('span', { text: `«${curto}»` })]),
     ]))),
   );
@@ -466,13 +466,13 @@ export async function montar(api) {
 
   // ---------- demonstração: dois negócios falados, com uma correção no meio ----------
   const ROTEIRO = [
-    { fala: 'Eu tenho uma clínica odontológica aqui no centro.', depois: 700 },
-    { fala: 'Os pacientes marcam pelo WhatsApp, e depois simplesmente não aparecem.', depois: 2600 },
-    { fala: 'Não, pera. Na verdade não é clínica, é uma loja de roupa feminina.', depois: 900 },
-    { fala: 'Eu vendo pelo Instagram, e chega mensagem demais perguntando preço e tamanho.', depois: 3000 },
+    { fala: 'I have a dental clinic here downtown.', depois: 700 },
+    { fala: 'Patients book on WhatsApp, and then they simply do not show up.', depois: 2600 },
+    { fala: 'No, wait. Actually it is not a clinic, it is a women\'s clothing store.', depois: 900 },
+    { fala: 'I sell on Instagram, and too many messages ask for price and size.', depois: 3000 },
     { novo: true },
-    { fala: 'Agora outro negócio: eu tenho um escritório de contabilidade.', depois: 700 },
-    { fala: 'Recebo centenas de e-mails de cliente por dia, e eu tô afogado.', depois: 3400 },
+    { fala: 'Now another business: I have an accounting office.', depois: 700 },
+    { fala: 'I get hundreds of client emails a day, and I am drowning.', depois: 3400 },
   ];
   async function esperarJev(sinal) {
     await sleep(140, sinal);
