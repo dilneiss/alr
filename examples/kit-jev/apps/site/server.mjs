@@ -44,54 +44,54 @@ const NOMES_ITEM = Object.fromEntries(SEC.filter((s) => LISTAS[s.id]).map((s) =>
 // ---------------------------------------------------------------------------------------------------------------
 // Perguntas ao Jev — os critérios são a política de personalização (escritos no site.json, seção 3.4)
 // ---------------------------------------------------------------------------------------------------------------
-const PERFIS = { ...Object.fromEntries(J.perfis.map((p) => [p.id, preencher(p.criterio)])), indefinido: 'Ainda não dá para saber: abriu pouco ou nada, ou abriu coisas sem relação entre si' };
-const PERFIL_INFO = { ...Object.fromEntries(J.perfis.map((p) => [p.id, [p.emoji, p.rotulo]])), indefinido: ['🧭', 'Ainda explorando'] };
+const PERFIS = { ...Object.fromEntries(J.perfis.map((p) => [p.id, preencher(p.criterio)])), indefinido: 'Cannot tell yet: opened little or nothing, or opened unrelated things' };
+const PERFIL_INFO = { ...Object.fromEntries(J.perfis.map((p) => [p.id, [p.emoji, p.rotulo]])), indefinido: ['🧭', 'Still exploring'] };
 const INTERESSES = Object.fromEntries(J.interesses.map((x) => [x.id, preencher(x.criterio)]));
 const INTERESSE_INFO = Object.fromEntries(J.interesses.map((x) => [x.id, [x.emoji, x.rotulo]]));
 // cada objeção aponta para a resposta REAL do FAQ do site.json
 export const OBJECOES = {
-  nenhuma: ['Nenhuma objeção aparente: explora ou lê sem sinal de dúvida, ou já está concluindo', null],
+  nenhuma: ['No apparent objection: explores or reads without doubt signals, or is already deciding', null],
   ...Object.fromEntries(J.objecoes.map((o) => [o.id, [preencher(o.criterio), o.faq]])),
 };
-const OBJECAO_INFO = { nenhuma: ['🙂', 'Nenhuma'], ...Object.fromEntries(J.objecoes.map((o) => [o.id, [o.emoji, o.rotulo]])) };
-const juntar = (xs) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1]);
+const OBJECAO_INFO = { nenhuma: ['🙂', 'None'], ...Object.fromEntries(J.objecoes.map((o) => [o.id, [o.emoji, o.rotulo]])) };
+const juntar = (xs) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 const nomesListas = juntar(SEC.filter((s) => ['trilhas', 'lista'].includes(s.tipo)).map((s) => s.nome));
 const exObjecoes = J.objecoes.slice(0, 4).map((o) => o.rotulo.replace(/\?$/, '').toLowerCase()).join(', ');
-const confianca = juntar([DEPO && DEPO.nome, UM('equipe') && UM('equipe').nome, OFERTA.garantia ? 'a garantia' : 'as condições'].filter(Boolean));
+const confianca = juntar([DEPO && DEPO.nome, UM('equipe') && UM('equipe').nome, OFERTA.garantia ? 'the guarantee' : 'the terms'].filter(Boolean));
 export const ACOES = {
-  nenhuma: 'Não fazer nada: o visitante está bem, lendo o que abriu, ou a ajuda certa já foi mostrada há pouco; não interromper',
-  guiar: 'Guiar até a próxima seção fechada que vale abrir: o visitante terminou de ler o que abriu, parou, rolou sem abrir nada, ou está perdido',
-  destacar_item: `Destacar, dentro da seção aberta, os itens que combinam com este visitante: ele está numa lista longa (${nomesListas}) passando por vários itens`,
-  responder_objecao: `Responder a dúvida do momento com a resposta oficial: há uma objeção clara (ex.: ${exObjecoes})`,
-  montar_trilha: 'Montar a trilha pessoal do visitante (por onde começar, o que experimentar primeiro, onde tirar dúvidas): ele já abriu 2 ou mais seções de conteúdo com um perfil claro',
-  mostrar_prova: `Mostrar o depoimento de alguém parecido com o visitante: ele parece desconfiado (abriu ${confianca}) ou está perto de decidir`,
-  convidar: `Convidar para ${CONV.acao} com uma chamada feita para ele: interesse alto, já viu o que queria, voltou ao preço ou clicou em “${CONV.cta}”`,
-  segurar_saida: 'Segurar a saída mostrando o que ele abriu e as condições reais: o mouse saiu pelo topo da janela ou voltou rápido ao topo para ir embora',
+  nenhuma: 'Do nothing: the visitor is fine, reading what they opened, or the right help was just shown; do not interrupt',
+  guiar: 'Guide to the next closed section worth opening: the visitor finished reading what they opened, stopped, scrolled without opening anything, or is lost',
+  destacar_item: `Highlight, inside the open section, items that match this visitor: they are in a long list (${nomesListas}) going through several items`,
+  responder_objecao: `Answer the current doubt with the official reply: there is a clear objection (e.g.: ${exObjecoes})`,
+  montar_trilha: 'Build the visitor personal trail (where to start, what to try first, where to ask questions): they already opened 2 or more content sections with a clear profile',
+  mostrar_prova: `Show a testimonial from someone similar to the visitor: they seem skeptical (opened ${confianca}) or are close to deciding`,
+  convidar: `Invite to ${CONV.acao} with a tailored call to action: high interest, already saw what they wanted, returned to price or clicked “${CONV.cta}”`,
+  segurar_saida: 'Hold the exit by showing what they opened and the real terms: the mouse left through the top of the window or scrolled back to the top quickly to leave',
 };
-if (!DEPO) delete ACOES.mostrar_prova; // sem depoimentos, a ação não existe
+if (!DEPO) delete ACOES.mostrar_prova; // without testimonials, the action does not exist
 const ACAO_INFO = {
-  nenhuma: ['🤫', 'Não interromper'], guiar: ['🧭', 'Guiar até a próxima seção'], destacar_item: ['✨', 'Destacar itens para você'], responder_objecao: ['💡', 'Responder a dúvida'],
-  montar_trilha: ['🗺️', 'Montar a sua trilha'], mostrar_prova: ['💬', 'Mostrar depoimento parecido'], convidar: ['🎟️', 'Convite sob medida'], segurar_saida: ['🚪', 'Segurar a saída'],
+  nenhuma: ['🤫', 'Do not interrupt'], guiar: ['🧭', 'Guide to the next section'], destacar_item: ['✨', 'Highlight items for you'], responder_objecao: ['💡', 'Answer the doubt'],
+  montar_trilha: ['🗺️', 'Build your trail'], mostrar_prova: ['💬', 'Show a similar testimonial'], convidar: ['🎟️', 'Tailored invitation'], segurar_saida: ['🚪', 'Hold the exit'],
 };
 
 function perguntas(s) {
   const fechadas = IDS_SECAO.filter((id) => !s.abertas.some((a) => a.id === id));
   const q = {
-    perfil: { type: 'choice', instructions: 'Pelo que o visitante abriu, leu, buscou e perguntou nesta página, quem ele é?', criteria: PERFIS },
-    interesse: { type: 'choice', instructions: 'O que este visitante mais quer desta página AGORA, pelo que abriu e onde passou mais tempo?', criteria: INTERESSES },
+    perfil: { type: 'choice', instructions: 'From what the visitor opened, read, searched and asked on this page, who are they?', criteria: PERFIS },
+    interesse: { type: 'choice', instructions: 'What does this visitor most want from this page NOW, based on what they opened and where they spent the most time?', criteria: INTERESSES },
     proxima: {
-      type: 'choice', instructions: 'Das seções que o visitante AINDA NÃO ABRIU, qual é a próxima que mais vale a pena ele abrir, pelo perfil e pelo que ele já abriu? Se não sobrou nada útil ou ele já está concluindo, escolha nenhuma.',
-      criteria: { ...Object.fromEntries(fechadas.map((id) => [id, SECOES[id]])), nenhuma: 'Nenhuma: ele já abriu o que importa, ou já está concluindo' },
+      type: 'choice', instructions: 'Of the sections the visitor HAS NOT OPENED yet, which one is most worth opening next, based on their profile and what they already opened? If nothing useful is left or they are already deciding, choose none.',
+      criteria: { ...Object.fromEntries(fechadas.map((id) => [id, SECOES[id]])), nenhuma: 'None: they already opened what matters, or are already deciding' },
     },
-    objecao: { type: 'choice', instructions: 'Qual dúvida ou objeção está segurando este visitante AGORA?', criteria: Object.fromEntries(Object.entries(OBJECOES).map(([k, [t]]) => [k, t])) },
+    objecao: { type: 'choice', instructions: 'What doubt or objection is holding this visitor back NOW?', criteria: Object.fromEntries(Object.entries(OBJECOES).map(([k, [t]]) => [k, t])) },
     acao: {
-      type: 'choice', instructions: 'O que a página deve fazer AGORA para ajudar este visitante? Não repita uma ação já mostrada há menos de 25 s; se ele está lendo algo que acabou de abrir, prefira não interromper.',
+      type: 'choice', instructions: 'What should the page do NOW to help this visitor? Do not repeat an action shown less than 25 s ago; if they are reading something they just opened, prefer not to interrupt.',
       criteria: ACOES,
     },
     trilha: { type: 'choice', instructions: TRILHAS.pergunta, criteria: Object.fromEntries(LISTAS[TRILHAS.id]) },
     // com 1 depoimento só não há o que escolher (uma choice precisa de 2 opções): a pergunta não existe
-    depoimento: DEPO && DEPO.itens.length >= 2 ? { type: 'choice', instructions: 'Qual depoimento é de alguém mais parecido com este visitante?', criteria: Object.fromEntries(LISTAS[DEPO.id]) } : undefined,
-    prob_entrar: { type: 'noul', instructions: `Este visitante vai ${CONV.acao} nesta visita?`, criteria: { true: `Vai ${CONV.acao} nesta visita`, false: `Não vai ${CONV.acao} nesta visita` } },
+    depoimento: DEPO && DEPO.itens.length >= 2 ? { type: 'choice', instructions: 'Which testimonial comes from someone most similar to this visitor?', criteria: Object.fromEntries(LISTAS[DEPO.id]) } : undefined,
+    prob_entrar: { type: 'noul', instructions: `Will this visitor ${CONV.acao} on this visit?`, criteria: { true: `Will ${CONV.acao} on this visit`, false: `Will not ${CONV.acao} on this visit` } },
   };
   if (!q.depoimento) delete q.depoimento;
   // com todas as seções já abertas não sobra "próxima" para escolher (uma choice precisa de 2+ opções): a pergunta sai
@@ -101,7 +101,7 @@ function perguntas(s) {
     const vistos = s.itens.filter((i) => i.secao === s.lista_em_foco).map((i) => NOMES_ITEM[s.lista_em_foco][i.id]).filter(Boolean);
     q.destaque = {
       type: 'choice',
-      instructions: `O visitante está na lista "${SECAO_INFO[s.lista_em_foco][1]}". Qual item mostrar primeiro para ELE, pelo perfil e pelo que abriu na página?${vistos.length ? ` Ele já olhou: ${vistos.slice(-5).join(', ')}.` : ''}`,
+      instructions: `The visitor is in the list "${SECAO_INFO[s.lista_em_foco][1]}". Which item should be shown first for THEM, based on their profile and what they opened on the page?${vistos.length ? ` They already looked at: ${vistos.slice(-5).join(', ')}.` : ''}`,
       criteria: Object.fromEntries(LISTAS[s.lista_em_foco]),
     };
   }
@@ -159,29 +159,29 @@ function montarEstado(s) {
   const fechadas = IDS_SECAO.filter((id) => !s.abertas.some((a) => a.id === id));
   const itensTxt = s.itens.map((i) => `${nomeSec(i.secao)} → ${NOMES_ITEM[i.secao][i.id]} (${i.acao}${i.s ? `, ${i.s} s` : ''})`);
   return {
-    pagina: `${preencher(J.pagina)} Quase tudo começa FECHADO: o visitante clica para abrir cada seção e cada item.`,
-    comportamento_do_visitante: {
-      tempo_na_pagina: `${s.t} s`,
-      olhando_agora: s.secao_atual === 'topo' ? 'o topo da página' : nomeSec(s.secao_atual),
-      secoes_que_abriu_em_ordem: abertas.length ? abertas.map((a) => `${nomeSec(a.id)} (${a.aberta_s} s aberta${a.vezes > 1 ? `, abriu ${a.vezes}×` : ''}${a.fechou_rapido ? ', fechou logo em seguida' : ''}${a.aberta_agora ? '' : ', já fechou'})`) : 'nenhuma ainda',
-      secoes_ainda_fechadas: fechadas.map(nomeSec),
-      itens_que_abriu_ou_leu: itensTxt.length ? itensTxt : 'nenhum',
-      blocos_abertos: s.blocos.length ? s.blocos : 'nenhum',
+    pagina: `${preencher(J.pagina)} Almost everything starts CLOSED: the visitor clicks to open each section and each item.`,
+    visitor_behavior: {
+      time_on_page: `${s.t} s`,
+      looking_at_now: s.secao_atual === 'topo' ? 'the top of the page' : nomeSec(s.secao_atual),
+      sections_opened_in_order: abertas.length ? abertas.map((a) => `${nomeSec(a.id)} (${a.aberta_s} s open${a.vezes > 1 ? `, opened ${a.vezes}×` : ''}${a.fechou_rapido ? ', closed right after' : ''}${a.aberta_agora ? '' : ', already closed'})`) : 'none yet',
+      sections_still_closed: fechadas.map(nomeSec),
+      items_opened_or_read: itensTxt.length ? itensTxt : 'none',
+      blocks_opened: s.blocos.length ? s.blocos : 'none',
       buscou: s.buscas.length ? s.buscas.map((b) => `"${b}"`) : 'nada',
-      perguntas_frequentes_abertas: s.faq.length ? s.faq.map((id) => FAQ.itens.find((f) => f.id === id).pergunta) : 'nenhuma',
-      preco: OFERTA.preco ? (s.preco.vezes ? `passou o mouse no preço ${s.preco.vezes} vez(es), ${s.preco.hover_s} s no total${s.preco.copiou ? '; copiou o valor' : ''}` : 'ainda não olhou o preço de perto') : 'a página não mostra preço (“Fale com a gente”)',
-      acao_final: s.cta.entrou ? `CONCLUIU: ${CONV.concluida} (${FORM} de demonstração concluído)` : s.cta.checkout_aberto ? `abriu o ${FORM}: ${s.cta.campos} campo(s) preenchido(s), ${s.cta.erros} erro(s)` : s.cta.cliques ? `clicou em “${CONV.cta}” ${s.cta.cliques} vez(es)` : `não clicou em “${CONV.cta}”`,
-      rolagem: `chegou a ${s.rolagem.max}% da página (agora em ${s.rolagem.atual}%); ${s.rolagem.inversoes_20s} inversões (sobe e desce) nos últimos 20 s`
-        + (s.rolagem.rapidas_20s ? `; rolou rápido demais ${s.rolagem.rapidas_20s} vez(es) nos últimos 20 s, sem abrir nada` : '') + (s.rolagem.subiu_rapido ? '; acabou de voltar rápido ao topo' : ''),
-      cliques: `${s.cliques.raiva} rajada(s) de cliques de raiva; ${s.cliques.mortos} clique(s) em coisas que não respondem`,
+      faq_opened: s.faq.length ? s.faq.map((id) => FAQ.itens.find((f) => f.id === id).pergunta) : 'none',
+      price: OFERTA.preco ? (s.preco.vezes ? `hovered over the price ${s.preco.vezes} time(s), ${s.preco.hover_s} s in total${s.preco.copiou ? '; copied the value' : ''}` : 'has not looked closely at the price yet') : 'the page does not show a price (“Talk to us”)',
+      final_action: s.cta.entrou ? `COMPLETED: ${CONV.concluida} (demo ${FORM} completed)` : s.cta.checkout_aberto ? `opened the ${FORM}: ${s.cta.campos} field(s) filled, ${s.cta.erros} error(s)` : s.cta.cliques ? `clicked “${CONV.cta}” ${s.cta.cliques} time(s)` : `did not click “${CONV.cta}”`,
+      scrolling: `reached ${s.rolagem.max}% of the page (now at ${s.rolagem.atual}%); ${s.rolagem.inversoes_20s} reversals (up and down) in the last 20 s`
+        + (s.rolagem.rapidas_20s ? `; scrolled too fast ${s.rolagem.rapidas_20s} time(s) in the last 20 s without opening anything` : '') + (s.rolagem.subiu_rapido ? '; just scrolled quickly back to the top' : ''),
+      clicks: `${s.cliques.raiva} angry click burst(s); ${s.cliques.mortos} click(s) on unresponsive things`,
       parado_sem_mexer_ha: `${s.ocioso_s} s`,
-      intencao_de_saida: s.saida.vezes ? `o mouse saiu pelo topo da janela ${s.saida.vezes} vez(es), a última há ${s.saida.ha_s ?? 0} s` : 'nenhuma',
-      ultimos_eventos: s.eventos.length ? s.eventos : 'nenhum',
+      intencao_de_saida: s.saida.vezes ? `the mouse left through the top of the window ${s.saida.vezes} time(s), the last one ${s.saida.ha_s ?? 0} s ago` : 'none',
+      recent_events: s.eventos.length ? s.eventos : 'none',
     },
-    o_que_a_pagina_ja_fez: {
-      acoes_ja_mostradas: s.guia.acoes.length ? s.guia.acoes : 'nenhuma',
-      segundos_desde_a_ultima_acao: s.guia.desde_s == null ? 'nenhuma ação ainda' : s.guia.desde_s,
-      ultima_secao_sugerida: s.guia.sugeriu ? `${nomeSec(s.guia.sugeriu)} (o visitante aceitou ${s.guia.aceitou} sugestão(ões) e ignorou ${s.guia.ignorou})` : 'nenhuma',
+    what_the_page_already_did: {
+      actions_already_shown: s.guia.acoes.length ? s.guia.acoes : 'none',
+      seconds_since_last_action: s.guia.desde_s == null ? 'no action yet' : s.guia.desde_s,
+      last_suggested_section: s.guia.sugeriu ? `${nomeSec(s.guia.sugeriu)} (the visitor accepted ${s.guia.aceitou} suggestion(s) and ignored ${s.guia.ignorou})` : 'none',
     },
   };
 }
@@ -202,7 +202,7 @@ app.get('/api/config', () => ({
 }));
 
 app.post('/api/decidir', async ({ body, jev }) => {
-  if (!body || !body.sinais || typeof body.sinais !== 'object') throw new HttpError(400, 'Resumo de comportamento ausente.');
+  if (!body || !body.sinais || typeof body.sinais !== 'object') throw new HttpError(400, 'Behavior summary is missing.');
   const s = limpar(body.sinais);
   const q = perguntas(s);
   const r = await jev({ state: montarEstado(s), questions: q });

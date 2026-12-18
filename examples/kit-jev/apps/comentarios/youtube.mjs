@@ -34,18 +34,18 @@ export class ErroYouTube extends Error {
 }
 
 const MOTIVOS = {
-  commentsDisabled: ['comentarios_desativados', 'Os comentários deste vídeo estão desativados.'],
-  videoNotFound: ['nao_encontrado', 'Não encontrei esse vídeo. Ele pode ser privado, ter sido removido ou o link está incompleto.'],
-  quotaExceeded: ['cota', 'A cota diária da API do YouTube acabou. Tente amanhã — ou clique num dos exemplos, que já estão prontos.'],
-  dailyLimitExceeded: ['cota', 'A cota diária da API do YouTube acabou. Tente amanhã — ou clique num dos exemplos, que já estão prontos.'],
+  commentsDisabled: ['comentarios_desativados', 'Comments are disabled for this video.'],
+  videoNotFound: ['nao_encontrado', 'Video not found. It may be private, removed, or the link is incomplete.'],
+  quotaExceeded: ['cota', 'The YouTube API daily quota is exhausted. Try again tomorrow — or click one of the ready-made examples.'],
+  dailyLimitExceeded: ['cota', 'The YouTube API daily quota is exhausted. Try again tomorrow — or click one of the ready-made examples.'],
   rateLimitExceeded: ['cota', 'O YouTube pediu uma pausa. Tente de novo em alguns segundos.'],
-  forbidden: ['proibido', 'O YouTube não permite ler os comentários deste vídeo.'],
-  processingFailure: ['yt_falhou', 'O YouTube não conseguiu entregar os comentários agora. Tente de novo em instantes.'],
+  forbidden: ['proibido', 'YouTube does not allow reading comments for this video.'],
+  processingFailure: ['yt_falhou', 'YouTube could not deliver the comments right now. Try again in a moment.'],
 };
 
 export function criarCliente(chave) {
   async function get(endpoint, params) {
-    if (!chave) throw new ErroYouTube('sem_chave', 'O servidor está sem a chave da API do YouTube. Os exemplos em cache continuam funcionando.');
+    if (!chave) throw new ErroYouTube('sem_chave', 'The server has no YouTube API key configured. Cached examples keep working.');
     const u = new URL(API + endpoint);
     for (const [k, v] of Object.entries(params)) if (v != null && v !== '') u.searchParams.set(k, v);
     u.searchParams.set('key', chave);
@@ -54,14 +54,14 @@ export function criarCliente(chave) {
       r = await fetch(u, { signal: AbortSignal.timeout(12000), headers: { Accept: 'application/json' } });
       j = await r.json();
     } catch {
-      throw new ErroYouTube('yt_indisponivel', 'Não consegui falar com o YouTube agora. Tente de novo em instantes.');
+      throw new ErroYouTube('yt_indisponivel', 'Could not reach YouTube right now. Try again in a moment.');
     }
     if (!r.ok) {
       const motivo = j?.error?.errors?.[0]?.reason || '';
       const m = MOTIVOS[motivo];
       if (m) throw new ErroYouTube(m[0], m[1]);
       if (r.status === 400 || r.status === 403) console.error('[comentarios] YouTube recusou:', r.status, motivo || j?.error?.message);
-      throw new ErroYouTube('yt_erro', `O YouTube recusou o pedido (código ${r.status}). Tente outro vídeo.`);
+      throw new ErroYouTube('yt_erro', `YouTube rejected the request (code ${r.status}). Try another video.`);
     }
     return j;
   }
@@ -83,7 +83,7 @@ export function criarCliente(chave) {
         const respostas = t.replies?.comments || [];
         out.push({
           id: t.id,
-          autor: String(s.authorDisplayName || 'anônimo').slice(0, 80),
+          autor: String(s.authorDisplayName || 'anonymous').slice(0, 80),
           texto: String(s.textOriginal ?? s.textDisplay ?? '').slice(0, 2000),
           likes: +s.likeCount || 0,
           respostas: +t.snippet.totalReplyCount || 0,
@@ -126,7 +126,7 @@ function duracaoSeg(iso) {
 function normalizarVideo(v) {
   return {
     id: v.id,
-    titulo: v.snippet?.title || '(sem título)',
+    titulo: v.snippet?.title || '(untitled)',
     canal: v.snippet?.channelTitle || '',
     canal_id: v.snippet?.channelId || '',
     publicado: v.snippet?.publishedAt || null,

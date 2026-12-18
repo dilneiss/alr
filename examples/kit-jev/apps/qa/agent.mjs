@@ -6,47 +6,47 @@ import path from 'node:path';
 
 // ---------------- vocabulário de ataque (critérios = política) ----------------
 export const VALORES = {
-  vazio: 'Deixar o campo vazio e enviar — revela contas com NaN, erros de servidor e falta de validação de obrigatório',
-  zero: 'Digitar 0 — quantidades ou valores zerados que não deveriam ser aceitos',
-  negativo: 'Digitar um número negativo como -3 — para achar totais, estoques ou preços negativos',
-  numero_enorme: 'Digitar um número gigante (99999999999) — estouro de limites e de formatação',
-  texto_muito_longo: 'Digitar um texto muito longo, com mais de 120 caracteres — estoura o layout e limites de tamanho',
-  caracteres_especiais: 'Digitar símbolos como ! @ # $ % * ( [ { — quebram código que monta regex, consultas ou expressões com o texto (cupons, códigos, filtros)',
-  emoji: 'Digitar emojis 🔥😂🎉 — problemas de codificação de caracteres',
-  sql_injection: "Digitar uma injeção de SQL (' OR '1'='1) — consultas ao banco mal protegidas",
-  script_xss: 'Digitar um script <script>alert(1)</script> — injeção de HTML/JavaScript (XSS)',
-  email_invalido: 'Digitar um e-mail incompleto como "a@" — para achar validação fraca de e-mail',
-  valor_normal: 'Digitar um valor válido e comum para o campo — controle, ou para conseguir avançar no fluxo',
+  vazio: 'Leave the field empty and submit — reveals NaN calculations, server errors and missing required validation',
+  zero: 'Type 0 — zero quantities or amounts that should not be accepted',
+  negativo: 'Type a negative number such as -3 — to find negative totals, stock or prices',
+  numero_enorme: 'Type a huge number (99999999999) — limit and formatting overflow',
+  texto_muito_longo: 'Type a very long text with more than 120 characters — overflows the layout and size limits',
+  caracteres_especiais: 'Type symbols such as ! @ # $ % * ( [ { — break code that builds regex, queries or expressions from the text (coupons, codes, filters)',
+  emoji: 'Type emojis 🔥😂🎉 — character encoding problems',
+  sql_injection: "Type a SQL injection (' OR '1'='1) — poorly protected database queries",
+  script_xss: 'Type a script <script>alert(1)</script> — HTML/JavaScript injection (XSS)',
+  email_invalido: 'Type an incomplete email such as "a@" — to find weak email validation',
+  valor_normal: 'Type a valid, common value for the field — control, or to move forward in the flow',
 };
 const AMOSTRA = {
   vazio: '', zero: '0', negativo: '-3', numero_enorme: '99999999999',
-  texto_muito_longo: 'Maria Aparecida da Conceição Buarque de Hollanda dos Santos Nascimento Albuquerque Junior Neto',
+  texto_muito_longo: 'Maria Aparecida da Conceicao Buarque de Hollanda dos Santos Nascimento Albuquerque Junior Neto',
   caracteres_especiais: '!@#$%*([{', emoji: '🔥😂🎉🐞', sql_injection: "' OR '1'='1",
   script_xss: '<script>alert(1)</script>', email_invalido: 'a@', valor_normal: null,
 };
-const NORMAIS = { cep: '01310-100', cupom: 'BEMVINDO10', email: 'cliente.teste@email.com', nome: 'Cliente de Teste', busca: 'fone', qtd: '2', outro: 'teste' };
+const NORMAIS = { cep: '01310-100', cupom: 'BEMVINDO10', email: 'cliente.teste@email.com', nome: 'Test Customer', busca: 'headphones', qtd: '2', outro: 'teste' };
 
 export const ESTRATEGIAS = {
-  explorar_novas_telas: 'Explorar telas ainda não visitadas (clicar em links e menus) para aumentar a cobertura do site',
-  atacar_formulario: 'Atacar um formulário desta tela preenchendo campos com entradas maliciosas ou inválidas e enviando',
-  testar_limites: 'Testar limites em campos numéricos: vazio, zero, negativo, números enormes',
-  repetir_acao_rapido: 'Repetir uma ação muito rápido (clique duplo num botão de confirmar/enviar) para achar duplicidade',
+  explorar_novas_telas: 'Explore pages not visited yet (click links and menus) to increase site coverage',
+  atacar_formulario: 'Attack a form on this page by filling fields with malicious or invalid input and submitting',
+  testar_limites: 'Test limits in numeric fields: empty, zero, negative, huge numbers',
+  repetir_acao_rapido: 'Repeat an action very fast (double click on a confirm/send button) to find duplicates',
 };
 const CATEGORIAS = {
-  crash_js: 'Erro de JavaScript não tratado no navegador (exceção, a página quebra)',
-  erro_servidor: 'Erro no servidor: resposta HTTP 500 ou similar',
-  calculo_errado: 'Cálculo ou valor errado exibido (total negativo, R$ NaN, preço impossível)',
-  validacao_fraca: 'Validação fraca: aceitou uma entrada que deveria ter recusado (e-mail inválido, quantidade absurda)',
-  layout_quebrado: 'Layout quebrado: texto vaza da caixa, rolagem horizontal, elementos sobrepostos',
-  link_quebrado: 'Link ou navegação quebrada: leva a uma página que não existe (404)',
-  duplicidade: 'Ação duplicada: a mesma operação foi registrada duas vezes (pedido em dobro)',
-  outro_problema: 'Outro tipo de problema de qualidade',
+  crash_js: 'Unhandled JavaScript error in the browser (exception, the page breaks)',
+  erro_servidor: 'Server error: HTTP 500 response or similar',
+  calculo_errado: 'Wrong calculation or value shown (negative total, R$ NaN, impossible price)',
+  validacao_fraca: 'Weak validation: accepted input that should have been rejected (invalid email, absurd quantity)',
+  layout_quebrado: 'Broken layout: text overflows the box, horizontal scrolling, overlapping elements',
+  link_quebrado: 'Broken link or navigation: leads to a page that does not exist (404)',
+  duplicidade: 'Duplicate action: the same operation was recorded twice (double order)',
+  outro_problema: 'Another kind of quality issue',
 };
 const SEVERIDADES = [
-  'Cosmético: incomoda mas não atrapalha a compra',
-  'Moderado: atrapalha ou confunde, mas há como contornar',
-  'Grave: impede uma tarefa importante ou mostra dado errado ao cliente',
-  'Crítico: perda de dinheiro, cobrança errada, pedido duplicado ou vazamento',
+  'Cosmetic: annoying but does not block the purchase',
+  'Moderate: gets in the way or confuses, but there is a workaround',
+  'Serious: blocks an important task or shows wrong data to the customer',
+  'Critical: money loss, wrong charge, duplicate order or data leak',
 ];
 
 // ---------------- oráculo de layout (rodado sob demanda na página) ----------------
@@ -76,12 +76,12 @@ function tipoElemento(tag, type) {
 }
 function categoriaCampo(nome) {
   const n = (nome || '').toLowerCase();
-  if (n.includes('cep')) return 'cep';
-  if (n.includes('cupom')) return 'cupom';
+  if (n.includes('cep') || n.includes('zip')) return 'cep';
+  if (n.includes('cupom') || n.includes('coupon')) return 'cupom';
   if (n.includes('mail') || n.includes('e-mail')) return 'email';
-  if (n.includes('nome')) return 'nome';
+  if (n.includes('nome') || n.includes('name')) return 'nome';
   if (n.includes('busca') || n.includes('buscar') || n.includes('search') || n === 'q') return 'busca';
-  if (n.includes('quantidade') || n.includes('qtd')) return 'qtd';
+  if (n.includes('quantidade') || n.includes('qtd') || n.includes('quantity')) return 'qtd';
   return 'outro';
 }
 
@@ -103,7 +103,7 @@ async function inventario(page) {
       const tag = el.tagName.toLowerCase();
       out.push({
         tag, type: (el.getAttribute('type') || '').toLowerCase(),
-        rotulo: rotulo(el) || '(sem rótulo)',
+        rotulo: rotulo(el) || '(no label)',
         placeholder: (el.getAttribute('placeholder') || '').slice(0, 40),
         name: (el.getAttribute('name') || '').slice(0, 40),
         id: (el.id || '').slice(0, 40),
@@ -200,7 +200,7 @@ export class QaRun {
         if (acao.tipo === 'clicar' || acao.tipo === 'clique_duplo') this.botaoInutil[acao.elemento] = rendeu ? 0 : (this.botaoInutil[acao.elemento] || 0) + 1;
         if (acao.tipo === 'preencher' && acao.cat) this.campoInutil[acao.cat] = rendeu ? 0 : (this.campoInutil[acao.cat] || 0) + 1;
 
-        this.historico.push(acao.resumo + (rendeu ? ' → achou bug!' : ''));
+        this.historico.push(acao.resumo + (rendeu ? ' → found bug!' : ''));
         if (this.historico.length > 12) this.historico.shift();
         this.emit('passo', { step: this.step, acao, achados: achadosPasso.length, placar: this.placar(), _jev: decisao.dbg });
         await this.shot(page, acao.resumo);
@@ -208,7 +208,7 @@ export class QaRun {
         if (this.gabaritoHit.size >= this.bugsGabarito.length) break; // achou tudo
         if (this.step >= 30 && this.step - this.ultimoBug >= 16) break; // estagnou: nada novo há 16 passos
         // detector de loop: últimas 6 ações todas "ir para o início" sem achar nada = beco sem saída
-        if (this.historico.length >= 6 && this.historico.slice(-6).every((h) => h.startsWith('Ir para a página inicial') && !h.includes('achou'))) break;
+        if (this.historico.length >= 6 && this.historico.slice(-6).every((h) => h.startsWith('Go to the home page') && !h.includes('achou'))) break;
         if (this.cost > 0.018) break; // teto de custo de segurança
       }
     } catch (e) {
@@ -251,34 +251,34 @@ export class QaRun {
       }
       let d = `${tipo} “${e.rotulo}”`;
       if (e.placeholder) d += ` (placeholder “${e.placeholder}”)`;
-      if (tipo === 'link' && e.href) { d += ` → ${e.href}${this.visitadas.has(e.href) ? ' [já visitado]' : ' [NOVO, nunca visitado]'}`; }
-      if (tipo === 'botao') { const n = this.cliquesBotao[e.rotulo] || 0; d += n ? ` [já clicado ${n}×]` : ' [nunca clicado]'; }
-      if (tipo === 'campo') { const t = this.jaTestado(cat); d += t.length ? ` [já testados: ${t.join(', ')}; teste um valor NOVO]` : ' [campo novo, nada testado]'; }
+      if (tipo === 'link' && e.href) { d += ` → ${e.href}${this.visitadas.has(e.href) ? ' [already visited]' : ' [NEW, never visited]'}`; }
+      if (tipo === 'botao') { const n = this.cliquesBotao[e.rotulo] || 0; d += n ? ` [already clicked ${n}×]` : ' [never clicked]'; }
+      if (tipo === 'campo') { const t = this.jaTestado(cat); d += t.length ? ` [already tested: ${t.join(', ')}; test a NEW value]` : ' [new field, nothing tested]'; }
       elementos[id] = { ...e, tipo, cat };
       criterios[id] = d;
       if (tipo === 'campo') idsCampo.push(id);
-      if (tipo === 'botao') criterios[id + '_x2'] = `clique DUPLO rápido no botão “${e.rotulo}” — para achar ação/pedido duplicado`;
+      if (tipo === 'botao') criterios[id + '_x2'] = `fast DOUBLE click on the button “${e.rotulo}” — to find a duplicate action/order`;
     });
     // enquanto houver um campo NESTA tela ainda não esgotado, não oferecemos "sair da página":
     // o testador termina de atacar o formulário atual antes de explorar outra tela.
     const campoLocalFresco = idsCampo.some((id) => this.jaTestado(elementos[id].cat).length < 5);
     if (!campoLocalFresco) {
-      criterios.voltar = 'Voltar para a página anterior do navegador';
-      criterios.ir_para_inicio = 'Ir para a página inicial da loja (/alvo/) e explorar outra tela';
+      criterios.voltar = 'Go back to the previous browser page';
+      criterios.ir_para_inicio = 'Go to the store home page (/alvo/) and explore another page';
     }
 
     const questions = {
-      proxima_acao: { type: 'choice', instructions: 'Você é um testador de QA adversarial: seu objetivo é QUEBRAR esta loja virtual e achar o próximo bug. Escolha a ação com mais chance de revelar um bug AINDA NÃO encontrado. Prefira campos e botões ainda não testados, links marcados como [NOVO], e o clique duplo em botões de confirmar/enviar. Evite repetir ações [já testadas] que não deram em nada.', criteria: criterios },
-      estrategia: { type: 'choice', instructions: 'Qual estratégia geral de ataque faz mais sentido agora, considerando o que já foi testado?', criteria: ESTRATEGIAS },
+      proxima_acao: { type: 'choice', instructions: 'You are an adversarial QA tester: your goal is to BREAK this online store and find the next bug. Choose the action most likely to reveal a bug NOT FOUND YET. Prefer untested fields and buttons, links marked [NEW], and double clicking confirm/send buttons. Avoid repeating [already tested] actions that found nothing.', criteria: criterios },
+      estrategia: { type: 'choice', instructions: 'Which general attack strategy makes the most sense now, considering what has already been tested?', criteria: ESTRATEGIAS },
     };
     for (const id of idsCampo) {
       const e = elementos[id];
       const t = this.jaTestado(e.cat);
-      questions['valor_' + id] = { type: 'choice', instructions: `Vai atacar o campo ${id} (“${e.rotulo}”, categoria ${e.cat}). Qual valor tem MAIS chance de expor um defeito — seja QUEBRANDO o site (erro, cálculo errado, layout estourado) OU revelando validação FRACA (o site aceitar algo que deveria recusar, como um e-mail malformado tipo "a@", uma quantidade zero/negativa)? Já testados neste tipo de campo: ${t.length ? t.join(', ') : 'nenhum'} — escolha um valor NOVO.`, criteria: VALORES };
+      questions['valor_' + id] = { type: 'choice', instructions: `You are attacking field ${id} (“${e.rotulo}”, category ${e.cat}). Which value is MOST likely to expose a defect — either BREAKING the site (error, wrong calculation, broken layout) OR revealing WEAK validation (the site accepts something it should reject, such as a malformed email like "a@" or a zero/negative quantity)? Already tested for this field type: ${t.length ? t.join(', ') : 'none'} — choose a NEW value.`, criteria: VALORES };
     }
 
     const state = {
-      tarefa: 'Teste adversarial automatizado da Loja Bugada, um e-commerce de demonstração. Ache o máximo de bugs.',
+      tarefa: 'Automated adversarial test of the Buggy Store, a demo e-commerce site. Find as many bugs as possible.',
       passo: this.step, de: this.maxSteps,
       pagina_atual: {
         url: new URL(page.url()).pathname,
@@ -326,10 +326,10 @@ export class QaRun {
     const acao = { tipo: '', resumo: '', elemento: '', valor: '', estrategia: d.estrategia, latency_ms: d.latency_ms, cost: d.cost, top: this.topProbs(d), url: new URL(page.url()).pathname };
     const escolha = d.escolha;
     try {
-      if (escolha === 'voltar') { acao.tipo = 'voltar'; acao.resumo = 'Voltar para a página anterior'; await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); this.marcaVisita(page); return acao; }
+      if (escolha === 'voltar') { acao.tipo = 'voltar'; acao.resumo = 'Go back to the previous page'; await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); this.marcaVisita(page); return acao; }
       const baseId = escolha.replace(/_x2$/, '');
       if (escolha === 'ir_para_inicio' || !d.elementos[baseId]) {
-        acao.tipo = 'navegar'; acao.resumo = 'Ir para a página inicial'; await page.goto(this.base + '/alvo/', { waitUntil: 'domcontentloaded' }); this.marcaVisita(page); return acao;
+        acao.tipo = 'navegar'; acao.resumo = 'Go to the home page'; await page.goto(this.base + '/alvo/', { waitUntil: 'domcontentloaded' }); this.marcaVisita(page); return acao;
       }
       const duplo = escolha.endsWith('_x2');
       const e = d.elementos[baseId];
@@ -337,7 +337,7 @@ export class QaRun {
       acao.elemento = e.rotulo;
 
       if (e.tipo === 'link') {
-        acao.tipo = 'clicar_link'; acao.resumo = `Clicar no link “${e.rotulo}”`;
+        acao.tipo = 'clicar_link'; acao.resumo = `Click the link “${e.rotulo}”`;
         await this.clicarIndice(page, idx);
         await this.settle(page, 380);
         this.marcaVisita(page);
@@ -349,7 +349,7 @@ export class QaRun {
         const texto = valorId === 'valor_normal' ? (NORMAIS[cat] || NORMAIS.outro) : AMOSTRA[valorId];
         this.registraTestado(cat, valorId);
         acao.tipo = 'preencher'; acao.valor = valorId; acao.valorTexto = texto; acao.cat = cat;
-        acao.resumo = `Preencher “${e.rotulo}” com ${this.rotuloValor(valorId)} e enviar`;
+        acao.resumo = `Fill “${e.rotulo}” with ${this.rotuloValor(valorId)} and submit`;
         await this.preencherEEnviar(page, idx, String(texto ?? ''));
         await this.settle(page, 380);
         this.marcaVisita(page);
@@ -357,14 +357,14 @@ export class QaRun {
       }
       // botão
       acao.tipo = duplo ? 'clique_duplo' : 'clicar';
-      acao.resumo = (duplo ? 'Clique DUPLO rápido em ' : 'Clicar em ') + `“${e.rotulo}”`;
+      acao.resumo = (duplo ? 'Fast DOUBLE click on ' : 'Click ') + `“${e.rotulo}”`;
       this.cliquesBotao[e.rotulo] = (this.cliquesBotao[e.rotulo] || 0) + (duplo ? 2 : 1);
       await this.clicarIndice(page, idx, duplo);
       await this.settle(page, 380);
       this.marcaVisita(page);
       return acao;
     } catch (e) {
-      acao.tipo = acao.tipo || 'erro'; acao.resumo = acao.resumo || 'Ação falhou: ' + clamp(e.message, 80);
+      acao.tipo = acao.tipo || 'erro'; acao.resumo = acao.resumo || 'Action failed: ' + clamp(e.message, 80);
       return acao;
     }
   }
@@ -416,18 +416,18 @@ export class QaRun {
       if (/favicon|net::ERR|Failed to load resource|ERR_/i.test(msg)) continue;
       const chave = msg.replace(/:\d+:\d+/g, '').slice(0, 70);
       if (jsVistos.has(chave)) continue; jsVistos.add(chave);
-      await add({ oraculo: 'erro_js', titulo: 'Erro de JavaScript não tratado', evidencia: clamp(msg, 300), assinatura: 'js:' + chave });
+      await add({ oraculo: 'erro_js', titulo: 'Unhandled JavaScript error', evidencia: clamp(msg, 300), assinatura: 'js:' + chave });
     }
     // 2) respostas HTTP com erro
     for (const r of novaRede) {
-      if (r.status >= 500) await add({ oraculo: 'http', titulo: `Servidor respondeu ${r.status} em ${r.path}`, evidencia: `${r.method} ${r.path} → HTTP ${r.status}`, assinatura: 'http5:' + r.path });
-      else if (r.status === 404 && r.nav) await add({ oraculo: 'http', titulo: 'Link levou a uma página inexistente (404)', evidencia: `${r.method} ${r.path} → HTTP 404`, assinatura: 'http404:' + r.path });
+      if (r.status >= 500) await add({ oraculo: 'http', titulo: `Server responded ${r.status} at ${r.path}`, evidencia: `${r.method} ${r.path} → HTTP ${r.status}`, assinatura: 'http5:' + r.path });
+      else if (r.status === 404 && r.nav) await add({ oraculo: 'http', titulo: 'Link led to a missing page (404)', evidencia: `${r.method} ${r.path} → HTTP 404`, assinatura: 'http404:' + r.path });
     }
     // 3) texto suspeito na tela (NaN / undefined / R$ negativo)
     const txt = await page.evaluate(() => (document.querySelector('#app')?.innerText || '')).catch(() => '');
     if (/R\$\s*NaN|\bNaN\b/.test(txt)) await add({ oraculo: 'texto', titulo: 'Valor “NaN” aparecendo na tela', evidencia: this.trecho(txt, /R\$\s*NaN|NaN/), assinatura: 'txt:nan:' + acao.url });
     if (/\bundefined\b/.test(txt)) await add({ oraculo: 'texto', titulo: 'Valor “undefined” aparecendo na tela', evidencia: this.trecho(txt, /undefined/), assinatura: 'txt:undef:' + acao.url });
-    if (/R\$\s*-\s*[\d.]/.test(txt) || /-\s*R\$\s*[\d.]/.test(txt)) await add({ oraculo: 'texto', titulo: 'Valor monetário negativo na tela', evidencia: this.trecho(txt, /R\$\s*-|-\s*R\$/), assinatura: 'txt:neg:' + acao.url });
+    if (/R\$\s*-\s*[\d.]/.test(txt) || /-\s*R\$\s*[\d.]/.test(txt)) await add({ oraculo: 'texto', titulo: 'Negative money value on screen', evidencia: this.trecho(txt, /R\$\s*-|-\s*R\$/), assinatura: 'txt:neg:' + acao.url });
     // 4) layout estourado
     if (overflow && (overflow.elemento || overflow.scroll_horizontal > 4)) {
       const ev = overflow.elemento ? `“${overflow.elemento.texto}” vaza ${overflow.elemento.excesso}px de ${overflow.elemento.alvo}` : `rolagem horizontal de ${overflow.scroll_horizontal}px`;
@@ -440,7 +440,7 @@ export class QaRun {
         const err = [...document.querySelectorAll('.lb-status.erro')].map((e) => e.textContent.trim()).filter(Boolean);
         return { ok: ok.join(' | ').slice(0, 160), err: err.join(' | ').slice(0, 160) };
       }).catch(() => ({ ok: '', err: '' }));
-      if (st.ok && !st.err) await add({ oraculo: 'aceitou_invalido', titulo: 'Entrada inválida foi aceita sem reclamar', evidencia: `Enviou “${clamp(acao.valorTexto, 40)}” no campo ${acao.cat} e o site respondeu: “${st.ok}”`, assinatura: 'aceitou:' + acao.cat + ':' + acao.valor });
+      if (st.ok && !st.err) await add({ oraculo: 'aceitou_invalido', titulo: 'Invalid input was accepted without complaint', evidencia: `Sent “${clamp(acao.valorTexto, 40)}” in field ${acao.cat} and the site replied: “${st.ok}”`, assinatura: 'aceitou:' + acao.cat + ':' + acao.valor });
     }
     // 6) pedido duplicado
     if (acao.tipo === 'clique_duplo' || acao.elemento === 'Finalizar pedido') {
@@ -457,7 +457,7 @@ export class QaRun {
     if (this.vistos.has(sintoma.assinatura)) return null;
     this.vistos.add(sintoma.assinatura);
     const questions = {
-      bug_real: { type: 'noul', instructions: 'Este sintoma observado durante um teste automatizado indica um BUG REAL do site (comportamento errado, não intencional)? Considere que erros de rede externos, avisos triviais ou o próprio teste não contam.', criteria: { true: 'É um defeito real que atrapalha o usuário ou mostra dado errado', false: 'Não é bug: ruído, aviso irrelevante ou comportamento esperado' } },
+      bug_real: { type: 'noul', instructions: 'Does this symptom observed during an automated test indicate a REAL BUG in the site (wrong, unintentional behavior)? External network errors, trivial warnings or the test itself do not count.', criteria: { true: 'É um defeito real que atrapalha o usuário ou mostra dado errado', false: 'Não é bug: ruído, aviso irrelevante ou comportamento esperado' } },
       severidade: { type: 'score', instructions: 'Qual a gravidade deste bug para uma loja virtual?', criteria: SEVERIDADES },
       categoria: { type: 'choice', instructions: 'Em que categoria este bug se encaixa melhor?', criteria: CATEGORIAS },
     };
@@ -508,9 +508,9 @@ export class QaRun {
   }
 
   topProbs(d) {
-    return Object.entries(d.probs || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => ({ id: k, label: (d.elementos[k.replace(/_x2$/, '')]?.rotulo || (k === 'voltar' ? 'voltar' : k === 'ir_para_inicio' ? 'ir ao início' : k)) + (k.endsWith('_x2') ? ' (duplo)' : ''), p: v }));
+    return Object.entries(d.probs || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => ({ id: k, label: (d.elementos[k.replace(/_x2$/, '')]?.rotulo || (k === 'voltar' ? 'back' : k === 'ir_para_inicio' ? 'go home' : k)) + (k.endsWith('_x2') ? ' (double)' : ''), p: v }));
   }
-  rotuloValor(v) { return { vazio: 'vazio', zero: 'zero', negativo: 'número negativo', numero_enorme: 'número gigante', texto_muito_longo: 'texto enorme', caracteres_especiais: 'caracteres especiais', emoji: 'emoji', sql_injection: 'injeção SQL', script_xss: 'script XSS', email_invalido: 'e-mail inválido', valor_normal: 'valor normal' }[v] || v; }
+  rotuloValor(v) { return { vazio: 'empty', zero: 'zero', negativo: 'negative number', numero_enorme: 'huge number', texto_muito_longo: 'very long text', caracteres_especiais: 'special characters', emoji: 'emoji', sql_injection: 'SQL injection', script_xss: 'XSS script', email_invalido: 'invalid email', valor_normal: 'normal value' }[v] || v; }
 
   placar() { return { encontrados: this.gabaritoHit.size, total: this.bugsGabarito.length, extras: this.achados.length - this.gabaritoHit.size, passos: this.step, custo: this.cost, jevCalls: this.jevCalls }; }
 

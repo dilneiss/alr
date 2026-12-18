@@ -13,10 +13,11 @@ const PASTA = { videos: path.join(DATA_DIR, 'videos'), analises: path.join(DATA_
 for (const p of Object.values(PASTA)) fs.mkdirSync(p, { recursive: true });
 
 const YT_CHAVE = carregarChave(DIR);
-if (!YT_CHAVE) console.warn('[comentarios] YOUTUBE_API_KEY ausente: só vídeos já em cache poderão ser analisados');
+if (!YT_CHAVE) console.warn('[comentarios] YOUTUBE_API_KEY is missing: only cached videos can be analyzed');
 const YT = criarCliente(YT_CHAVE);
 
-const TTL = 60 * 60 * 1000;             // cache de comentários e de análise por vídeo: 1 h
+const TTL = 60 * 60 * 1000;             // cache of comments and analysis per video: 1 h
+const cacheValido = (base) => Boolean(base) && (!YT_CHAVE || Date.now() - base.at <= TTL); // without a YouTube key, cached examples stay usable
 const LOTE = 20;                        // comentários por chamada (4 perguntas cada = 80 perguntas)
 const PARALELO = 6;                     // chamadas simultâneas por análise
 const MAX_ANALISES = 4;                 // análises novas rodando ao mesmo tempo no servidor (as demais esperam na fila)
@@ -89,6 +90,7 @@ function gravarJson(f, obj) { const tmp = `${f}.${process.pid}.${Date.now()}.tmp
 // limpeza: apaga caches com mais de 6 h
 setInterval(() => {
   const corte = Date.now() - 6 * 3600e3;
+  if (!YT_CHAVE) return;
   for (const p of [PASTA.videos, PASTA.analises, PASTA.thumbs]) {
     for (const f of fs.readdirSync(p)) { try { const st = fs.statSync(path.join(p, f)); if (st.mtimeMs < corte) fs.unlinkSync(path.join(p, f)); } catch {} }
   }
@@ -119,11 +121,11 @@ class Run {
 }
 let ativos = 0; const fila = [];
 const MAX_FILA = 40;                   // acima disso, pede para tentar de novo (memória e conexões limitadas)
-class Lotado extends Error { constructor() { super('O servidor está cheio de análises agora. Tente de novo em um minuto — os exemplos já prontos abrem na hora.'); this.code = 'lotado'; } }
+class Lotado extends Error { constructor() { super('The server is full of analyses right now. Try again in a minute — ready-made examples open instantly.'); this.code = 'lotado'; } }
 async function vaga(run) {
   if (ativos < MAX_ANALISES) { ativos++; return; }
   if (fila.length >= MAX_FILA) throw new Lotado();
-  run.emit({ ev: 'fila', posicao: fila.length + 1, message: 'Muita gente analisando agora — você está na fila, começa em instantes.' });
+  run.emit({ ev: 'fila', posicao: fila.length + 1, message: 'Many people are analyzing right now — you are in the queue, it starts in a moment.' });
   await new Promise((res) => fila.push(res));
 }
 function liberar() { if (fila.length) fila.shift()(); else ativos--; }
@@ -133,7 +135,7 @@ async function executar(run, id, jev) {
   try {
     if (run.abortado) return;
     let base = lerJson(arqVideo(id)), fonte = 'cache';
-    if (!base || Date.now() - base.at > TTL) {
+    if (!cacheValido(base)) {
       const t0 = performance.now();
       const video = await YT.video(id);
       run.emit({ ev: 'video', video });
@@ -151,7 +153,7 @@ async function executar(run, id, jev) {
     run.emit({ ev: 'plano', n: alvo.length, n_lotes: lotes.length, por_lote: LOTE, paralelo: PARALELO, perguntas_por_comentario: 4 });
     const t0 = performance.now();
     const itens = {}; const lats = [];
-    let custo = 0, perguntas = 0, falhas = 0, fatal = null;
+    let custo = 0, perguntas = 0, falhas = 0, fatal = null, provider = null;
     await pool(lotes.map((l, i) => ({ l, i })), PARALELO, async ({ l, i }) => {
       if (run.abortado || fatal) return;
       const ids = l.map((_, k) => 'c' + String(i * LOTE + k + 1).padStart(3, '0'));
@@ -159,7 +161,7 @@ async function executar(run, id, jev) {
       const state = { video: { titulo: base.video.titulo, canal: base.video.canal }, comentarios: Object.fromEntries(l.map((c, k) => [ids[k], limpar(c.texto)])) };
       try {
         const r = await jev({ state, questions });
-        custo += r.cost || 0; perguntas += Object.keys(questions).length; lats.push(r.latency_ms);
+        custo += r.cost || 0; perguntas += Object.keys(questions).length; lats.push(r.latency_ms); provider = provider || r.provider || null;
         const out = l.map((c, k) => itemDe(c.id, ids[k], r.answers));
         for (const it of out) itens[it.id] = it;
         run.emit({ ev: 'lote', i: i + 1, n_lotes: lotes.length, itens: out, latency_ms: r.latency_ms, cost: r.cost, chegou_ms: Math.round(performance.now() - t0), _jev: debugLegivel(r, ids, questions, `lote ${i + 1}/${lotes.length}`) });
@@ -175,28 +177,28 @@ async function executar(run, id, jev) {
     const resumo = { n: Object.keys(itens).length, n_lotes: lotes.length, total_ms: Math.round(performance.now() - t0), cost: custo, perguntas, falhas,
       lat_p50: lats[lats.length >> 1] || null, lat_max: lats.at(-1) || null, paralelo: PARALELO, yt_ms: fonte === 'youtube' ? base.yt_ms : null };
     if (!falhas && resumo.n) {
-      gravarJson(arqAnalise(id), { at: Date.now(), video_id: id, base_at: base.at, itens, resumo });
+      gravarJson(arqAnalise(id), { at: Date.now(), video_id: id, base_at: base.at, itens, resumo, provider: provider || 'ALR local' });
       const vals = Object.values(itens);
       stats.analises++; stats.comentarios += resumo.n; stats.leads += vals.filter((x) => x.compra >= 0.55).length; stats.perguntas += vals.filter((x) => x.resp >= 0.6).length;
       salvarStats();
     }
     run.emit({ ev: 'fim', ...resumo, cached: false });
   } catch (e) {
-    run.emit({ ev: 'erro', code: e.code || 'erro', message: e instanceof ErroYouTube ? e.message : (e.status === 429 || e.code === 'rate_limited' ? e.message : 'Algo deu errado ao analisar este vídeo. Tente de novo.') });
+    run.emit({ ev: 'erro', code: e.code || 'erro', message: e instanceof ErroYouTube ? e.message : (e.status === 429 || e.code === 'rate_limited' ? e.message : 'Something went wrong while analyzing this video. Try again.') });
     if (!(e instanceof ErroYouTube)) console.error('[comentarios]', e);
   } finally { liberar(); }
 }
 
 function eventosDoCache(id) {
   const an = lerJson(arqAnalise(id)), base = lerJson(arqVideo(id));
-  if (!an || !base || an.base_at !== base.at || Date.now() - an.at > TTL) return null;
+  if (!an || !base || an.base_at !== base.at || (YT_CHAVE && Date.now() - an.at > TTL)) return null;
   const idade_s = Math.round((Date.now() - an.at) / 1000);
   const alvo = base.comentarios.filter((c) => !c.do_canal && c.texto.trim());
   return [
     { ev: 'video', video: base.video },
     { ev: 'comentarios', comentarios: comentariosParaTela(base), n_alvo: alvo.length, do_canal: base.comentarios.filter((c) => c.do_canal).length, fonte: 'cache', yt_ms: base.yt_ms, idade_s: Math.round((Date.now() - base.at) / 1000) },
     { ev: 'plano', n: alvo.length, n_lotes: an.resumo.n_lotes, por_lote: LOTE, paralelo: PARALELO, perguntas_por_comentario: 4 },
-    { ev: 'cache', itens: Object.values(an.itens), idade_s },
+    { ev: 'cache', itens: Object.values(an.itens), idade_s, _jev: { n_questions: an.resumo.perguntas || 0, cost: an.resumo.cost || 0, latency_ms: an.resumo.lat_p50, provider: an.provider || 'ALR local', cached: true, label: 'cached analysis', request: null, response: null } },
     { ev: 'fim', ...an.resumo, cached: true, idade_s },
   ];
 }
@@ -214,7 +216,7 @@ async function exemplos() {
     const ups = await YT.uploads(UPLOADS_CANAL, 300);
     const recentes = ups.filter((v) => v.duracao_s > 180 && v.n_comentarios >= 60).sort((a, b) => b.n_comentarios - a.n_comentarios).slice(0, 3);
     const insp = await YT.video(VIDEO_INSPIRACAO);
-    const lista = [...recentes.map((v) => ({ ...v, selo: 'do seu canal' })), { ...insp, selo: 'o vídeo que apresentou o Jev' }];
+    const lista = [...recentes.map((v) => ({ ...v, selo: 'from your channel' })), { ...insp, selo: 'the video that introduced Jev' }];
     if (lista.length < 2) throw new Error('poucos exemplos');
     exemplosMem = { at: Date.now(), lista };
     gravarJson(f, exemplosMem);
@@ -229,13 +231,17 @@ async function exemplos() {
 // ---------------- rotas ----------------
 const app = createApp({ name: 'comentarios', publicDir: new URL('./public/', import.meta.url) });
 
-app.get('/api/exemplos', async () => ({ ok: true, exemplos: (await exemplos()).map((v) => ({ id: v.id, titulo: v.titulo, canal: v.canal, n_comentarios: v.n_comentarios, views: v.views, publicado: v.publicado, selo: v.selo })) }));
+app.get('/api/exemplos', async () => {
+  const lista = await exemplos();
+  const visiveis = YT_CHAVE ? lista : lista.filter((v) => lerJson(arqVideo(v.id)));
+  return { ok: true, exemplos: visiveis.map((v) => ({ id: v.id, titulo: v.titulo, canal: v.canal, n_comentarios: v.n_comentarios, views: v.views, publicado: v.publicado, selo: v.selo })) };
+});
 app.get('/api/stats', () => ({ ok: true, ...stats }));
 
 // miniatura via servidor (sem requisições da página para fora e com cache em disco)
 app.get('/api/thumb/:id', async ({ params, res }) => {
   const id = params.id;
-  if (!ID_OK.test(id)) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return void res.end('id inválido'); }
+  if (!ID_OK.test(id)) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return void res.end('invalid id'); }
   const f = path.join(PASTA.thumbs, id + '.jpg');
   let buf = null;
   try { buf = fs.readFileSync(f); } catch {}
@@ -263,7 +269,7 @@ app.post('/api/analisar', async ({ body, res, ip, jev }) => {
   const fim = () => { if (!res.writableEnded) res.end(); };
   const id = extrairId(body?.url);
   if (!id) {
-    send({ ev: 'erro', code: 'link_invalido', message: 'Não reconheci esse link. Cole o endereço de um vídeo do YouTube (youtube.com/watch?v=…, youtu.be/…, /shorts/…) ou só o ID de 11 caracteres.' });
+    send({ ev: 'erro', code: 'link_invalido', message: 'I could not recognize that link. Paste a YouTube video address (youtube.com/watch?v=…, youtu.be/…, /shorts/…) or just its 11-character ID.' });
     return void fim();
   }
   send({ ev: 'inicio', video_id: id });
@@ -274,13 +280,13 @@ app.post('/api/analisar', async ({ body, res, ip, jev }) => {
       if (cache) { for (const e of cache) send(e); return void fim(); }
     }
     if (!rateLimit(`comentarios:nova:${ip}`, 6, 4)) {
-      send({ ev: 'erro', code: 'rate_limited', message: 'Calma! Você já pediu várias análises novas agora há pouco. Espere um minuto — ou abra um dos exemplos, que já estão prontos.' });
+      send({ ev: 'erro', code: 'rate_limited', message: 'Easy! You have requested several new analyses just now. Wait a minute — or open one of the ready-made examples.' });
       return void fim();
     }
     run = new Run(id); runs.set(id, run);
     const r = run;
     executar(r, id, jev).finally(() => r.terminar());
-  } else send({ ev: 'compartilhada', message: 'Alguém já está analisando este vídeo agora: você está vendo a mesma análise.' });
+  } else send({ ev: 'compartilhada', message: 'Someone is already analyzing this video now: you are watching the same analysis.' });
   const sair = run.entrar((e) => (e === null ? fim() : send(e)));
   res.on('close', () => { if (!res.writableEnded) sair(); });
 }, { rate: 30 });

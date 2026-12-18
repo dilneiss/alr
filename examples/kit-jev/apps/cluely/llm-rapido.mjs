@@ -9,7 +9,7 @@
 // at ~12 tok/s instead of ~21 (still faster than reading). Short queue, no per-use cost.
 const BASE = (process.env.FAST_LLM_URL || 'http://127.0.0.1:8089/v1').replace(/\/$/, '');
 const MODEL = process.env.FAST_LLM_MODEL || 'qwen3-4b';
-const LABEL = process.env.FAST_LLM_LABEL || 'Qwen3-4B · llama.cpp no servidor';
+const LABEL = process.env.FAST_LLM_LABEL || 'Qwen3-4B · server llama.cpp';
 const MAX_FILA = +(process.env.FAST_LLM_MAX_QUEUE || 6);
 const PARALELO = Math.max(1, +(process.env.FAST_LLM_PARALLEL || 1));
 
@@ -88,7 +88,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
       cancelar() { cancelado = true; reject(erro('Replaced by a newer request.', 409, 'substituida')); },
       go: async () => {
         if (cancelado) return terminar();
-        if (signal && signal.aborted) { reject(erro('Cancelado.', 499, 'cancelado')); return terminar(); }
+        if (signal && signal.aborted) { reject(erro('Cancelled.', 499, 'cancelado')); return terminar(); }
         const ctrl = new AbortController();
         const kill = setTimeout(() => ctrl.abort(), 60000);
         const onAbort = () => ctrl.abort();
@@ -105,7 +105,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
             prontoCache = { at: 0, v: false };
             throw erro('The text model is unavailable right now (it may be restarting). Try again in a moment.', 503, 'llm_down');
           }
-          if (!r.ok || !r.body) throw erro(`O modelo de texto respondeu ${r.status}.`, 502, 'llm_error');
+          if (!r.ok || !r.body) throw erro(`The text model returned ${r.status}.`, 502, 'llm_error');
           const reader = r.body.getReader();
           const dec = new TextDecoder();
           let buf = '';
@@ -142,8 +142,8 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
           if (timings) { stats.prompt_n += timings.prompt_n || 0; stats.cache_n += timings.cache_n || 0; }
           resolve(out);
         } catch (e) {
-          if (ctrl.signal.aborted && signal && signal.aborted) reject(erro('Cancelado.', 499, 'cancelado'));
-          else if (ctrl.signal.aborted) reject(erro('O modelo de texto demorou demais para responder.', 504, 'llm_timeout'));
+          if (ctrl.signal.aborted && signal && signal.aborted) reject(erro('Cancelled.', 499, 'cancelado'));
+          else if (ctrl.signal.aborted) reject(erro('The text model took too long to answer.', 504, 'llm_timeout'));
           else reject(e.status ? e : erro('O modelo de texto falhou: ' + e.message, 502, 'llm_error'));
         } finally {
           clearTimeout(kill);
@@ -156,7 +156,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
     // cancelado enquanto ainda esperava na fila: sai da fila e avisa (sem isso a promessa ficaria pendurada)
     if (signal) signal.addEventListener('abort', () => {
       const i = fila.indexOf(item);
-      if (i >= 0) { fila.splice(i, 1); cancelado = true; reject(erro('Cancelado.', 499, 'cancelado')); }
+      if (i >= 0) { fila.splice(i, 1); cancelado = true; reject(erro('Cancelled.', 499, 'cancelado')); }
     }, { once: true });
     fila.push(item);
     proximo();

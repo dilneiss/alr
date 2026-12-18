@@ -21,11 +21,11 @@ const CATALOGO = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'catalogo.jso
 const POR_ID = new Map(CATALOGO.map((p) => [p.id, p]));
 
 const CATEGORIAS = {
-  casa: { label: 'Casa', emoji: '🏠' }, jardim: { label: 'Jardim', emoji: '🌱' }, cozinha: { label: 'Cozinha', emoji: '🍳' },
-  eletronicos: { label: 'Eletrônicos', emoji: '🔌' }, esporte: { label: 'Esporte', emoji: '🏃' }, camping: { label: 'Camping', emoji: '🏕️' },
-  moda: { label: 'Moda', emoji: '👕' }, beleza: { label: 'Beleza', emoji: '💄' }, pet: { label: 'Pet', emoji: '🐾' },
-  brinquedos: { label: 'Brinquedos', emoji: '🧸' }, livros: { label: 'Livros', emoji: '📚' }, papelaria: { label: 'Papelaria', emoji: '✏️' },
-  bem_estar: { label: 'Bem-estar', emoji: '🧘' }, varias: { label: 'Vários departamentos', emoji: '🛍️' },
+  casa: { label: 'Home', emoji: '🏠' }, jardim: { label: 'Garden', emoji: '🌱' }, cozinha: { label: 'Kitchen', emoji: '🍳' },
+  eletronicos: { label: 'Electronics', emoji: '🔌' }, esporte: { label: 'Sports', emoji: '🏃' }, camping: { label: 'Camping', emoji: '🏕️' },
+  moda: { label: 'Fashion', emoji: '👕' }, beleza: { label: 'Beauty', emoji: '💄' }, pet: { label: 'Pet', emoji: '🐾' },
+  brinquedos: { label: 'Toys', emoji: '🧸' }, livros: { label: 'Books', emoji: '📚' }, papelaria: { label: 'Stationery', emoji: '✏️' },
+  bem_estar: { label: 'Wellness', emoji: '🧘' }, varias: { label: 'Various departments', emoji: '🛍️' },
 };
 
 const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -41,57 +41,57 @@ for (let i = 0; intercalado.length < CATALOGO.length; i++) for (const d of deps)
 const LOTES = [];
 for (let i = 0; i < intercalado.length; i += LOTE) LOTES.push(intercalado.slice(i, i + LOTE));
 
-const linha = (p) => `${p.nome} — ${p.desc} | ${brl(p.preco)} | ${CATEGORIAS[p.categoria].label} | para: ${p.publico}`;
+const linha = (p) => `${p.nome} — ${p.desc} | ${brl(p.preco)} | ${CATEGORIAS[p.categoria].label} | for: ${p.publico}`;
 const RELEVANCIA = [
-  'Irrelevante: não tem relação com o que a pessoa pediu',
-  'Talvez: tem alguma relação, mas não resolve bem o pedido',
-  'Boa opção: atende bem ao pedido',
-  'Perfeito: exatamente o que a pessoa procura, para a pessoa e a situação certas',
+  'Irrelevant: unrelated to what the person asked for',
+  'Maybe: somewhat related, but does not fit the request well',
+  'Good option: fits the request well',
+  'Perfect: exactly what the person is looking for, for the right person and situation',
 ];
 const LOTE_QUESTIONS = LOTES.map((lote) => Object.fromEntries(lote.map((p) => [p.id, {
-  type: 'score', instructions: `Quão bem o produto ${p.id} atende ao pedido do cliente?`, criteria: RELEVANCIA,
+  type: 'score', instructions: `How well does product ${p.id} fit the customer request?`, criteria: RELEVANCIA,
 }])));
 const LOTE_PRODUTOS = LOTES.map((lote) => Object.fromEntries(lote.map((p) => [p.id, linha(p)])));
 
 // ---------- entendimento ----------
 const INTENCOES = {
-  presente: 'Vai comprar para dar de presente a outra pessoa',
-  uso_proprio: 'Quer algo para si mesmo, para a própria casa ou rotina, ou para resolver um problema seu',
-  reposicao: 'Precisa repor ou substituir algo que acabou, quebrou ou se perdeu',
-  pesquisa: 'Está só pesquisando ou comparando opções, sem necessidade definida',
+  presente: 'Buying a gift for someone else',
+  uso_proprio: 'Wants something for themselves, their home or routine, or to solve their own problem',
+  reposicao: 'Needs to replace something that ran out, broke or was lost',
+  pesquisa: 'Just browsing or comparing options, with no defined need',
 };
 const DEP_CRIT = {
-  casa: 'Casa: cama, mesa, banho, decoração e utilidades', jardim: 'Jardim, plantas, horta e jardinagem', cozinha: 'Cozinha, café e utensílios',
-  eletronicos: 'Eletrônicos: celular, computador, áudio e acessórios', esporte: 'Esporte, corrida, academia e treino em casa', camping: 'Camping, trilha e aventura ao ar livre',
-  moda: 'Moda: roupas, calçados, bolsas e acessórios', beleza: 'Beleza, perfumaria e cuidados pessoais', pet: 'Pet: cães e gatos', brinquedos: 'Brinquedos e jogos',
-  livros: 'Livros', papelaria: 'Papelaria e escritório', bem_estar: 'Bem-estar, sono e relaxamento', varias: 'Vários departamentos ou não dá para dizer',
+  casa: 'Home: bed, table, bath, decor and household items', jardim: 'Garden, plants, vegetable plots and gardening', cozinha: 'Kitchen, coffee and utensils',
+  eletronicos: 'Electronics: phone, computer, audio and accessories', esporte: 'Sports, running, gym and home workouts', camping: 'Camping, hiking and outdoor adventure',
+  moda: 'Fashion: clothes, shoes, bags and accessories', beleza: 'Beauty, fragrance and personal care', pet: 'Pet: dogs and cats', brinquedos: 'Toys and games',
+  livros: 'Books', papelaria: 'Stationery and office', bem_estar: 'Wellness, sleep and relaxation', varias: 'Various departments or unclear',
 };
 const PARA_QUEM = {
-  mae: 'Para a mãe', pai: 'Para o pai', avos: 'Para avó, avô ou pessoa idosa', parceiro: 'Para namorado(a), marido ou esposa', crianca: 'Para uma criança',
-  bebe: 'Para um bebê', adolescente: 'Para um adolescente', amigo: 'Para um amigo, amiga ou colega de trabalho', pet: 'Para um animal de estimação',
-  eu_mesmo: 'Para a própria pessoa que está buscando', familia: 'Para a família ou a casa toda', nao_informado: 'Não dá para saber para quem é',
+  mae: 'For mom', pai: 'For dad', avos: 'For a grandmother, grandfather or older person', parceiro: 'For a partner, husband or wife', crianca: 'For a child',
+  bebe: 'For a baby', adolescente: 'For a teenager', amigo: 'For a friend or coworker', pet: 'For a pet',
+  eu_mesmo: 'For the person searching', familia: 'For the family or whole household', nao_informado: 'Cannot tell who it is for',
 };
 const OCASIOES = {
-  aniversario: 'Aniversário', dia_das_maes: 'Dia das Mães', dia_dos_pais: 'Dia dos Pais', natal: 'Natal', amigo_secreto: 'Amigo secreto / amigo oculto',
-  dia_dos_namorados: 'Dia dos Namorados', dia_das_criancas: 'Dia das Crianças', viagem: 'Uma viagem, passeio ou acampamento', nenhuma: 'Nenhuma ocasião especial citada',
+  aniversario: 'Birthday', dia_das_maes: 'Mother\'s Day', dia_dos_pais: 'Father\'s Day', natal: 'Christmas', amigo_secreto: 'Secret Santa / gift exchange',
+  dia_dos_namorados: 'Valentine\'s Day', dia_das_criancas: 'Children\'s Day', viagem: 'A trip, outing or camping', nenhuma: 'No special occasion mentioned',
 };
 const ORCAMENTOS = {
-  sem_limite: 'Não fala de preço nem de orçamento', barato: 'Quer algo barato ou econômico, sem citar valor', ate_50: 'Até R$ 50', ate_100: 'Até R$ 100',
-  ate_150: 'Até R$ 150', ate_200: 'Até R$ 200', ate_300: 'Até R$ 300', ate_500: 'Até R$ 500', ate_1000: 'Até R$ 1.000', premium: 'Quer o melhor, top de linha, e o preço não importa',
+  sem_limite: 'Does not mention price or budget', barato: 'Wants something cheap or budget-friendly, without a value', ate_50: 'Up to R$ 50', ate_100: 'Up to R$ 100',
+  ate_150: 'Up to R$ 150', ate_200: 'Up to R$ 200', ate_300: 'Up to R$ 300', ate_500: 'Up to R$ 500', ate_1000: 'Up to R$ 1,000', premium: 'Wants the best, top of the line, price is no object',
 };
 const ENT_QUESTIONS = {
-  intencao: { type: 'choice', instructions: 'Qual é a intenção de quem fez esta busca na loja?', criteria: INTENCOES },
-  categoria: { type: 'choice', instructions: 'Qual departamento da loja combina melhor com o que a pessoa procura?', criteria: DEP_CRIT },
-  para_quem: { type: 'choice', instructions: 'Para quem é o produto que a pessoa procura?', criteria: PARA_QUEM },
-  ocasiao: { type: 'choice', instructions: 'Existe uma ocasião especial por trás da compra?', criteria: OCASIOES },
-  orcamento: { type: 'choice', instructions: 'A pessoa indicou quanto quer gastar? Escolha a faixa correspondente ao valor máximo citado.', criteria: ORCAMENTOS },
+  intencao: { type: 'choice', instructions: 'What is the intent of the person searching the store?', criteria: INTENCOES },
+  categoria: { type: 'choice', instructions: 'Which store department best matches what the person is looking for?', criteria: DEP_CRIT },
+  para_quem: { type: 'choice', instructions: 'Who is the product for?', criteria: PARA_QUEM },
+  ocasiao: { type: 'choice', instructions: 'Is there a special occasion behind the purchase?', criteria: OCASIOES },
+  orcamento: { type: 'choice', instructions: 'Did the person say how much they want to spend? Pick the range matching the maximum amount mentioned.', criteria: ORCAMENTOS },
 };
 const ROTULOS = {
-  intencao: { presente: ['🎁', 'Presente'], uso_proprio: ['🙋', 'Para uso próprio'], reposicao: ['🔁', 'Reposição'], pesquisa: ['🔎', 'Só pesquisando'] },
-  para_quem: { mae: ['👩', 'Para a mãe'], pai: ['👨', 'Para o pai'], avos: ['👵', 'Para os avós'], parceiro: ['💞', 'Para o par'], crianca: ['🧒', 'Para criança'], bebe: ['👶', 'Para bebê'],
-    adolescente: ['🧑', 'Para adolescente'], amigo: ['🤝', 'Para amigo(a)'], pet: ['🐾', 'Para o pet'], eu_mesmo: ['🙋', 'Para você'], familia: ['👨‍👩‍👧', 'Para a família'] },
-  ocasiao: { aniversario: ['🎂', 'Aniversário'], dia_das_maes: ['💐', 'Dia das Mães'], dia_dos_pais: ['👔', 'Dia dos Pais'], natal: ['🎄', 'Natal'], amigo_secreto: ['🤫', 'Amigo secreto'],
-    dia_dos_namorados: ['💘', 'Dia dos Namorados'], dia_das_criancas: ['🪁', 'Dia das Crianças'], viagem: ['🧳', 'Viagem / passeio'] },
+  intencao: { presente: ['🎁', 'Gift'], uso_proprio: ['🙋', 'Personal use'], reposicao: ['🔁', 'Replacement'], pesquisa: ['🔎', 'Just browsing'] },
+  para_quem: { mae: ['👩', 'For mom'], pai: ['👨', 'For dad'], avos: ['👵', 'For grandparents'], parceiro: ['💞', 'For a partner'], crianca: ['🧒', 'For a child'], bebe: ['👶', 'For a baby'],
+    adolescente: ['🧑', 'For a teenager'], amigo: ['🤝', 'For a friend'], pet: ['🐾', 'For a pet'], eu_mesmo: ['🙋', 'For you'], familia: ['👨‍👩‍👧', 'For the family'] },
+  ocasiao: { aniversario: ['🎂', 'Birthday'], dia_das_maes: ['💐', 'Mother\'s Day'], dia_dos_pais: ['👔', 'Father\'s Day'], natal: ['🎄', 'Christmas'], amigo_secreto: ['🤫', 'Secret Santa'],
+    dia_dos_namorados: ['💘', 'Valentine\'s Day'], dia_das_criancas: ['🪁', 'Children\'s Day'], viagem: ['🧳', 'Trip / outing'] },
 };
 const FAIXA_MAX = { ate_50: 50, ate_100: 100, ate_150: 150, ate_200: 200, ate_300: 300, ate_500: 500, ate_1000: 1000 };
 
@@ -103,14 +103,14 @@ function cacheGet(k) { const v = cache.get(k); if (!v) return null; if (Date.now
 function cacheSet(k, v) { cache.set(k, v); while (cache.size > 500) cache.delete(cache.keys().next().value); }
 
 const EXEMPLOS = [
-  { rotulo: '🌱 Mãe jardineira, até R$ 150', q: 'presente pra minha mãe que ama jardinagem até 150 reais' },
-  { rotulo: '🏕️ Acampar com criança no frio', q: 'acampar com criança no frio' },
-  { rotulo: '🐶 Cachorro destruidor', q: 'meu cachorro destrói todos os brinquedos' },
-  { rotulo: '😴 Insônia', q: 'tenho insônia e acordo com qualquer barulho' },
-  { rotulo: '🤫 Amigo secreto, até R$ 50', q: 'amigo secreto da firma até 50 reais' },
-  { rotulo: '🦖 Fã de dinossauro', q: 'presente pra criança de 5 anos que ama dinossauro' },
-  { rotulo: '🔌 Carregador quebrou', q: 'o carregador do meu celular quebrou' },
-  { rotulo: '☕ Em inglês', q: 'gift for a coffee lover' },
+  { rotulo: '🌱 Gardening mom, up to R$ 150', q: 'gift for my mom who loves gardening under 150 reais' },
+  { rotulo: '🏕️ Camping with a child in the cold', q: 'camping with a child in the cold' },
+  { rotulo: '🐶 Destructive dog', q: 'my dog destroys every toy' },
+  { rotulo: '😴 Insomnia', q: 'I have insomnia and wake up at any noise' },
+  { rotulo: '🤫 Secret Santa, up to R$ 50', q: 'office secret santa under 50 reais' },
+  { rotulo: '🦖 Dinosaur fan', q: 'gift for a 5-year-old who loves dinosaurs' },
+  { rotulo: '🔌 Charger broke', q: 'my phone charger broke' },
+  { rotulo: '☕ Coffee lover', q: 'gift for a coffee lover' },
 ];
 
 const app = createApp({ name: 'busca', publicDir: new URL('./public/', import.meta.url) });
@@ -134,18 +134,18 @@ function rotuloEntendimento(a, orc) {
   if (oc && ocasiao.p >= 0.5) out.push({ tipo: 'ocasiao', emoji: oc[0], label: oc[1], p: ocasiao.p });
   // orçamento: valor exato do texto (código) tem prioridade; senão a faixa escolhida pelo Jev
   let max = null, fonte = null, label = null;
-  if (orc) { max = orc.max; fonte = 'texto'; label = orc.exato ? `Até ${brl(orc.max).replace(',00', '')}` : `Uns ${brl(orc.aprox).replace(',00', '')}`; }
+  if (orc) { max = orc.max; fonte = 'texto'; label = orc.exato ? `Up to ${brl(orc.max).replace(',00', '')}` : `About ${brl(orc.aprox).replace(',00', '')}`; }
   else if (FAIXA_MAX[faixa.id] && faixa.p >= 0.6) { max = FAIXA_MAX[faixa.id]; fonte = 'jev'; label = ORCAMENTOS[faixa.id]; }
   if (label) out.push({ tipo: 'orcamento', emoji: '💰', label, p: faixa.p, fonte, faixa: faixa.id });
-  else if (faixa.id === 'barato' && faixa.p >= 0.6) out.push({ tipo: 'orcamento', emoji: '🪙', label: 'Econômico', p: faixa.p, fonte: 'jev', faixa: faixa.id });
-  else if (faixa.id === 'premium' && faixa.p >= 0.6) out.push({ tipo: 'orcamento', emoji: '💎', label: 'Top de linha', p: faixa.p, fonte: 'jev', faixa: faixa.id });
+  else if (faixa.id === 'barato' && faixa.p >= 0.6) out.push({ tipo: 'orcamento', emoji: '🪙', label: 'Budget-friendly', p: faixa.p, fonte: 'jev', faixa: faixa.id });
+  else if (faixa.id === 'premium' && faixa.p >= 0.6) out.push({ tipo: 'orcamento', emoji: '💎', label: 'Top of the line', p: faixa.p, fonte: 'jev', faixa: faixa.id });
   return { pilulas: out, orcamento_max: max, orcamento_fonte: fonte, bruto: { intencao, categoria, para_quem, ocasiao, orcamento: faixa } };
 }
 
 app.post('/api/buscar', async ({ body, jev }) => {
   const q = String(body.q ?? '').replace(/\s+/g, ' ').trim();
-  if (q.length < 2) throw new HttpError(400, 'Digite o que você procura (pelo menos 2 letras).', 'vazio');
-  if (q.length > 300) throw new HttpError(400, 'Busca longa demais: use até 300 caracteres.', 'longo');
+  if (q.length < 2) throw new HttpError(400, 'Type what you are looking for (at least 2 characters).', 'vazio');
+  if (q.length > 300) throw new HttpError(400, 'Search is too long: use at most 300 characters.', 'longo');
   const k = chave(q) || q;
   const hit = body.fresh ? null : cacheGet(k); // ?fresh=1 na página: mede de novo (custa o mesmo que uma busca nova)
   if (hit) {
@@ -157,7 +157,7 @@ app.post('/api/buscar', async ({ body, jev }) => {
   const gwCache = !body.fresh; // cache do gateway (30 min) como 2ª camada; ?fresh=1 mede sempre ao vivo
   const lotesP = LOTES.map((_, i) => jev({ state: { pedido_do_cliente: q, loja: 'Loja online brasileira; preços em reais.', produtos: LOTE_PRODUTOS[i] }, questions: LOTE_QUESTIONS[i], cache: gwCache })
     .then((r) => ({ r, i, ms: Math.round(performance.now() - t0) })));
-  const entP = jev({ state: { pedido_do_cliente: q, contexto: 'Busca digitada em uma loja online brasileira (preços em reais).' }, questions: ENT_QUESTIONS, cache: gwCache });
+  const entP = jev({ state: { pedido_do_cliente: q, contexto: 'Search typed in a Brazilian online store (prices in reais).' }, questions: ENT_QUESTIONS, cache: gwCache });
   // tolera falha parcial: se um lote cair (instabilidade do upstream), mostra o resto e avisa; se tudo cair, erro
   const res = await Promise.allSettled([entP, ...lotesP]);
   const wall = Math.round(performance.now() - t0);

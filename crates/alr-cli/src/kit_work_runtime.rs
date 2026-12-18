@@ -308,6 +308,9 @@ impl KitWorkRuntime {
         let work_dir = self.base_dir.join(id);
         std::fs::create_dir_all(&work_dir)
             .map_err(|error| format!("could not create the work data directory: {error}"))?;
+        if id == "comentarios" {
+            crate::kit_work_tests::ensure_comentarios_fixture(self, id)?;
+        }
         let log_path = work_dir.join("work.log");
         let log = std::fs::File::create(&log_path)
             .map_err(|error| format!("could not create the work log: {error}"))?;

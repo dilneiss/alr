@@ -6,7 +6,7 @@
  },
  "marca": {
   "nome": "Casa Grão",
-  "segmento": "cafeteria de especialidade com clube de assinatura",
+  "segmento": "specialty coffee shop with a subscription club",
   "links": [
    {
     "rotulo": "Instagram",
@@ -18,202 +18,213 @@
   "paleta": "cafe-caramelo",
   "fontes": "artesanal",
   "favicon": "☕",
-  "por_que": "A descrição pede tons de café, caramelo e creme e cara de loja de bairro: paleta Café e caramelo e o par artesanal (Fraunces + Inter)."
+  "por_que": "Coffee, caramel and cream tones with a neighborhood shop feel: Cafe and caramel palette with the artisan font pair (Fraunces + Inter)."
  },
  "conversao": {
   "tipo": "pagamento",
-  "cta": "Assinar o clube",
-  "acao": "assinar o clube",
-  "verbo": "assinar",
-  "concluida": "assinou o clube"
+  "cta": "Join the club",
+  "acao": "join the club",
+  "verbo": "join",
+  "concluida": "joined the club"
  },
  "hero": {
-  "selo": "Clube de café especial",
-  "titulo": "Café especial torrado na semana, na sua casa, todo mês.",
-  "sub": "Somos uma cafeteria de especialidade em Campinas que torra os próprios grãos. No clube, você recebe 250 g de café fresco e uma ficha que ensina a provar.",
-  "cta": "Assinar o clube por R$69/mês",
-  "letra_miuda": "R$69/mês no plano mensal ou R$59/mês no anual · Troca do primeiro pacote em até 7 dias · Cancele quando quiser",
+  "selo": "Specialty coffee club",
+  "titulo": "Specialty coffee roasted this week, at your home, every month.",
+  "sub": "We are a specialty coffee shop in Campinas that roasts its own beans. In the club, you get 250 g of fresh coffee and a card that teaches you to taste.",
+  "cta": "Join the club for R$69/month",
+  "letra_miuda": "R$69/month on the monthly plan or R$59/month on the annual plan · First pack replacement within 7 days · Cancel anytime",
   "numeros": [
    [
     "250 g",
-    "de café especial por mês"
+    "of specialty coffee per month"
    ],
    [
     "{total:rotas}",
-    "preparos nas rotas de degustação"
+    "brews on the tasting routes"
    ],
    [
     "{n:glossario}",
-    "termos no glossário do café"
+    "terms in the coffee glossary"
    ],
    [
     "2019",
-    "o ano em que abrimos a loja"
+    "the year we opened the shop"
    ]
   ]
  },
- "pilares_titulo": "O que a Casa Grão faz",
+ "pilares_titulo": "What Casa Grão does",
  "pilares": [
   {
-   "titulo": "Torra na loja",
-   "nota": "Toda semana, em Campinas",
+   "titulo": "Roasted in shop",
+   "nota": "Every week, in Campinas",
    "secoes": [
     "caixa"
    ]
   },
   {
-   "titulo": "Rotas para provar",
-   "nota": "Do primeiro espresso aos filtrados",
+   "titulo": "Routes to taste",
+   "nota": "From the first espresso to filters",
    "secoes": [
     "rotas",
     "glossario"
    ]
   },
   {
-   "titulo": "Balcão e cardápio",
-   "nota": "Espressos, filtrados, gelados e acompanhamentos",
+   "titulo": "Counter and menu",
+   "nota": "Espressos, filters, cold drinks and snacks",
    "secoes": [
     "cardapio",
     "experiencias"
    ]
   },
   {
-   "titulo": "Clube em casa",
-   "nota": "Café fresco todo mês",
+   "titulo": "Club at home",
+   "nota": "Fresh coffee every month",
    "secoes": [
     "clube",
     "faq"
    ]
   }
  ],
+ "final": {
+  "titulo": "Bring Casa Grão coffee home.",
+  "texto": "One specialty coffee a month, roasted in the shipping week, with a card that teaches you to taste. If the first pack does not please you, we replace it.",
+  "cta": "Join the club",
+  "letra_miuda": "R$69/month · First pack replacement within 7 days · Cancel anytime"
+ },
  "secoes": [
   {
    "id": "problema",
    "tipo": "dores",
-   "nome": "O café de todo dia",
+   "nome": "Everyday coffee",
    "emoji": "😐",
    "icone": "relogio",
-   "kicker": "Antes de tudo",
+   "kicker": "First of all",
    "produto": false,
-   "promessa": "Você toma café todo dia, mas quase nunca prova o café de verdade.",
-   "jev": "O problema do café comum: pacote sem data de torra, amargor que esconde o sabor, preparo errado e não saber o que pedir. Vale mais para quem acabou de chegar e só conhece café de supermercado; não serve para quem já está escolhendo cafés ou olhando o clube",
-   "titulo": "Você toma café todo dia, mas quase nunca prova o café de verdade.",
-   "texto": "O café do dia a dia costuma ser velho, amargo e sem história. Não precisa ser assim: com grão fresco e um pouco de orientação, a mesma xícara muda de gosto.",
+   "promessa": "You drink coffee every day, but you almost never taste real coffee.",
+   "titulo": "You drink coffee every day, but you almost never taste real coffee.",
+   "texto": "Everyday coffee is often old, bitter and has no story. It does not have to be that way: with fresh beans and a little guidance, the same cup tastes different.",
    "dores": [
     [
-     "Pacote sem data de torra",
-     "No mercado, a embalagem raramente diz quando o café foi torrado. O aroma vai embora antes de chegar à sua xícara."
+     "Pack with no roast date",
+     "At the supermarket, the pack rarely says when the coffee was roasted. The aroma is gone before it reaches your cup."
     ],
     [
-     "Amargor que esconde o sabor",
-     "Torra escura demais deixa tudo com gosto de queimado. Doçura, acidez e notas de fruta ficam para trás."
+     "Bitterness hides the flavor",
+     "Dark roasts make everything taste burnt. Sweetness, acidity and fruit notes are left behind."
     ],
     [
-     "Café bom, preparo errado",
-     "Moagem, água e método mudam o resultado. Sem o básico, até um grão especial fica sem graça."
+     "Good coffee, wrong brew",
+     "Grind, water and method change the result. Without the basics, even a special bean tastes dull."
     ],
     [
-     "Sem saber o que pedir",
-     "Um cardápio cheio de nomes e nenhuma pista de por onde começar. Aí você pede o de sempre."
+     "Not knowing what to order",
+     "A menu full of names and no clue where to start. So you order the usual."
     ]
-   ]
+   ],
+   "jev": "The problem with ordinary coffee: packs with no roast date, bitterness that hides flavor, wrong brewing and not knowing what to order. Worth more to newcomers who only know supermarket coffee; does not serve people already choosing coffees or looking at the club"
   },
   {
    "id": "rotas",
    "tipo": "trilhas",
-   "nome": "Rotas de degustação",
+   "nome": "Tasting routes",
    "emoji": "🧭",
    "icone": "pin",
-   "kicker": "Por onde começar",
+   "kicker": "Where to start",
    "produto": false,
-   "promessa": "{n:rotas} caminhos para provar a casa, do primeiro espresso aos métodos filtrados.",
-   "jev": "As {n:rotas} rotas de degustação ({total:rotas} preparos): Primeira xícara (espresso, cafés com leite e V60), Métodos filtrados (V60, Chemex, Aeropress e prensa francesa) e Gelados e leves (cold brew e tônica com espresso). Vale mais para quem quer aprender a provar, para iniciantes e para fãs de métodos",
-   "intro": "Cada rota é uma sequência de preparos da casa para provar em ordem, do mais simples ao mais detalhado. Abra uma rota para ver as etapas.",
+   "promessa": "{n:rotas} paths to taste the shop, from the first espresso to filter methods.",
+   "intro": "Each route is a sequence of house brews to taste in order, from the simplest to the most detailed. Open a route to see the steps.",
    "unidade": [
-    "preparo",
-    "preparos"
+    "brew",
+    "brews"
    ],
-   "pergunta": "Por qual rota de degustação este visitante deve começar?",
+   "pergunta": "Which tasting route should this visitor start with?",
+   "jev": "The {n:rotas} tasting routes ({total:rotas} brews): First cup (espresso, milk coffees and V60), Filter methods (V60, Chemex, Aeropress and French press) and Cold and light (cold brew and espresso tonic). Worth more to people who want to learn to taste, beginners and filter fans",
    "itens": [
     {
      "id": "primeira-xicara",
-     "nome": "Primeira xícara",
-     "curto": "Primeira xícara",
-     "pelo": "pela",
-     "n": 4,
-     "rotulo_bloco": "etapas",
-     "frase": "Para quem só conhece café de supermercado.",
-     "desc": "Começa no espresso, passa pelos cafés com leite e termina no V60 do dia, para sentir a diferença entre um café encorpado e um café leve.",
-     "nota": "Todos os preparos estão no cardápio da loja.",
+     "nome": "First cup",
+     "curto": "First cup",
+     "pelo": "by",
+     "n": 3,
+     "rotulo_bloco": "steps",
+     "frase": "For anyone who only knows supermarket coffee.",
+     "desc": "Starts with espresso, goes through milk coffees and ends with the V60 of the day, to feel the difference between a full-bodied and a light coffee.",
+     "nota": "All brews are on the shop menu.",
      "blocos": [
       {
-       "titulo": "Etapa 1 · O café puro",
+       "titulo": "Step 1 · Pure coffee",
        "itens": [
-        "Espresso: prove o corpo e a doçura"
+        "Espresso: taste the body and sweetness"
        ]
       },
       {
-       "titulo": "Etapa 2 · Com leite",
+       "titulo": "Step 2 · With milk",
        "itens": [
-        "Cappuccino: a espuma alta e o café por baixo",
-        "Flat white: mais café, menos espuma"
+        "Cappuccino: thick foam and coffee underneath",
+        "Flat white: more coffee than milk"
        ]
       },
       {
-       "titulo": "Etapa 3 · Filtrado",
+       "titulo": "Step 3 · Filter coffee",
        "itens": [
-        "V60 do dia: leve, limpo e aromático"
+        "V60 of the day: a light and aromatic cup"
        ]
       }
      ]
     },
     {
      "id": "filtrados",
-     "nome": "Métodos filtrados",
-     "curto": "Filtrados",
-     "pelo": "pelos",
-     "n": 4,
-     "rotulo_bloco": "etapas",
-     "frase": "Para comparar o mesmo café em métodos diferentes.",
-     "desc": "Os métodos lado a lado: V60, Chemex, Aeropress e prensa francesa. O café muda de corpo, clareza e doçura conforme o preparo.",
-     "nota": "Chemex, Aeropress e prensa francesa são preparados por encomenda no balcão.",
+     "nome": "Filter methods",
+     "curto": "Filters",
+     "pelo": "by",
+     "n": 3,
+     "rotulo_bloco": "brews",
+     "frase": "For those who like brewing at home.",
+     "desc": "V60, Chemex and Aeropress, side by side, to see how the same bean changes with each method.",
+     "nota": "Ask the barista for the current bean.",
      "blocos": [
       {
-       "titulo": "Etapa 1 · Filtro de papel",
+       "titulo": "Step 1 · V60",
        "itens": [
-        "V60: xícara limpa e delicada",
-        "Chemex: ainda mais clara, para dividir"
+        "Clean and aromatic cup"
        ]
       },
       {
-       "titulo": "Etapa 2 · Imersão",
+       "titulo": "Step 2 · Chemex",
        "itens": [
-        "Aeropress: rápida e encorpada",
-        "Prensa francesa: corpo cheio, com os óleos do café"
+        "Light body and bright acidity"
+       ]
+      },
+      {
+       "titulo": "Step 3 · Aeropress",
+       "itens": [
+        "Full body and quick brew"
        ]
       }
      ]
     },
     {
      "id": "gelados",
-     "nome": "Gelados e leves",
-     "curto": "Gelados",
-     "pelo": "pelos",
+     "nome": "Cold and light",
+     "curto": "Cold drinks",
+     "pelo": "by",
      "n": 2,
-     "rotulo_bloco": "etapas",
-     "frase": "Para os dias quentes e para quem não gosta de café forte.",
-     "desc": "Cold brew e tônica com espresso: bebidas geladas e refrescantes, boas para começar sem amargor.",
+     "rotulo_bloco": "brews",
+     "frase": "For hot days.",
+     "desc": "Cold brew and espresso tonic, fresh and easy to drink.",
+     "nota": "Cold brew is prepared for 12 hours.",
      "blocos": [
       {
-       "titulo": "Etapa 1 · Extração a frio",
+       "titulo": "Step 1 · Cold brew",
        "itens": [
-        "Cold brew: doce e suave"
+        "Smooth and naturally sweet"
        ]
       },
       {
-       "titulo": "Etapa 2 · Com tônica",
+       "titulo": "Step 2 · Espresso tonic",
        "itens": [
-        "Tônica com espresso: cítrica e borbulhante"
+        "Bubbles, citrus and espresso"
        ]
       }
      ]
@@ -224,101 +235,101 @@
    "id": "cardapio",
    "tipo": "lista",
    "formato": "cartoes",
-   "nome": "Cardápio da casa",
+   "nome": "House menu",
    "emoji": "☕",
    "icone": "xicara",
-   "kicker": "No balcão",
+   "kicker": "At the counter",
    "produto": false,
-   "promessa": "Os cafés e os acompanhamentos que servimos na loja.",
+   "promessa": "The coffees and snacks we serve in the shop.",
    "unidade": [
     "item",
-    "itens"
+    "items"
    ],
-   "jev": "O cardápio da loja ({n:cardapio} itens): espresso, cappuccino, flat white, cold brew, tônica com espresso, V60 do dia, Chemex, Aeropress, prensa francesa, pão de queijo, bolo de fubá e torrada. Vale mais para quem frequenta ou quer visitar a loja e para quem quer saber o que pedir",
+   "jev": "The shop menu ({n:cardapio} items): espresso, cappuccino, flat white, cold brew, espresso tonic, V60 of the day, Chemex, Aeropress, French press, cheese bread, corn cake and natural sourdough toast. Worth more to people who visit or want to visit the shop and to people who want to know what to order",
    "itens": [
     {
      "id": "espresso",
      "nome": "Espresso",
      "grupo": "Espressos",
-     "frase": "O café concentrado, base de quase tudo.",
-     "desc": "Uma dose curta e intensa. É o melhor jeito de sentir o corpo e a doçura do grão."
+     "frase": "The concentrated coffee, base of almost everything.",
+     "desc": "A short, intense shot. The best way to feel the body and sweetness of the bean."
     },
     {
      "id": "cappuccino",
      "nome": "Cappuccino",
-     "grupo": "Espressos",
-     "frase": "Espresso com leite vaporizado e espuma.",
-     "desc": "Espresso com leite vaporizado e uma camada alta de espuma. Suave, sem esconder o café."
+     "grupo": "Milk coffees",
+     "frase": "Espresso, steamed milk and thick foam.",
+     "desc": "A balanced cup, with dense foam and coffee underneath."
     },
     {
      "id": "flat-white",
      "nome": "Flat white",
-     "grupo": "Espressos",
-     "frase": "Mais café e menos espuma.",
-     "desc": "Espresso com leite vaporizado e pouca espuma. O café aparece mais do que no cappuccino."
+     "grupo": "Milk coffees",
+     "frase": "More coffee, less foam.",
+     "desc": "For those who want the coffee to stand out over the milk."
     },
     {
      "id": "v60",
-     "nome": "V60 do dia",
-     "grupo": "Filtrados",
-     "frase": "Filtrado leve com o café da semana.",
-     "desc": "Preparado na hora com o café torrado na semana. Leve, limpo e aromático."
+     "nome": "V60 of the day",
+     "grupo": "Filters",
+     "frase": "A light filter coffee brewed to order.",
+     "desc": "A clean, aromatic cup with the current bean of the week."
     },
     {
      "id": "chemex",
      "nome": "Chemex",
-     "grupo": "Filtrados",
-     "frase": "Filtrado claro, por encomenda no balcão.",
-     "desc": "Filtro de papel mais grosso, que deixa a xícara clara e delicada. Preparado por encomenda."
+     "grupo": "Filters",
+     "frase": "Light body and bright acidity.",
+     "desc": "A slow filter that highlights the fruit and sweetness of the coffee."
     },
     {
      "id": "aeropress",
      "nome": "Aeropress",
-     "grupo": "Filtrados",
-     "frase": "Rápido e encorpado, por encomenda.",
-     "desc": "Imersão com pressão: um café encorpado em poucos minutos. Preparado por encomenda no balcão."
+     "grupo": "Filters",
+     "frase": "Full body in a few minutes.",
+     "desc": "An immersion brew with pressure, for a strong and smooth cup."
     },
     {
      "id": "prensa",
-     "nome": "Prensa francesa",
-     "grupo": "Filtrados",
-     "frase": "Corpo cheio, por encomenda.",
-     "desc": "Imersão com filtro de metal, que deixa passar os óleos do café. Encorpado e macio."
+     "nome": "French press",
+     "grupo": "Filters",
+     "frase": "Immersion method, full body.",
+     "desc": "Brewed for four minutes and pressed by hand, with more oils in the cup."
     },
     {
      "id": "cold-brew",
      "nome": "Cold brew",
-     "grupo": "Gelados",
-     "frase": "Extraído a frio, doce e suave.",
-     "desc": "Café extraído em água fria por muitas horas. Sai doce, suave e refrescante."
+     "grupo": "Cold drinks",
+     "frase": "Cold extraction for 12 hours.",
+     "desc": "Smooth, naturally sweet and low in acidity."
     },
     {
      "id": "tonica",
-     "nome": "Tônica com espresso",
-     "grupo": "Gelados",
-     "frase": "Cítrica e borbulhante.",
-     "desc": "Espresso sobre água tônica gelada. Refrescante, com amargor leve e bolhas."
+     "nome": "Espresso tonic",
+     "grupo": "Cold drinks",
+     "frase": "Espresso, tonic water and citrus.",
+     "desc": "A sparkling and refreshing drink, with the coffee on top."
     },
     {
      "id": "pao-de-queijo",
-     "nome": "Pão de queijo",
-     "grupo": "Para comer",
-     "frase": "O clássico para acompanhar.",
-     "desc": "Quentinho, para acompanhar qualquer café da casa."
+     "nome": "Cheese bread",
+     "grupo": "Snacks",
+     "frase": "Baked every morning.",
+     "desc": "Crispy outside, soft inside, made with Minas cheese."
     },
     {
      "id": "bolo-fuba",
-     "nome": "Bolo de fubá com goiabada",
-     "grupo": "Para comer",
-     "frase": "Bolo de fubá com pedaços de goiabada.",
-     "desc": "Bolo de fubá com goiabada, macio e caseiro. Combina com filtrados."
+     "nome": "Corn cake with guava paste",
+     "grupo": "Snacks",
+     "frase": "Homemade, with a slice of guava paste.",
+     "desc": "A soft cake, perfect with a filter coffee."
     },
     {
      "id": "torrada",
-     "nome": "Torrada de fermentação natural",
-     "grupo": "Para comer",
-     "frase": "Pão de fermentação natural tostado.",
-     "desc": "Pão de fermentação natural, tostado na hora."
+     "nome": "Sourdough toast",
+     "grupo": "Snacks",
+     "frase": "Natural fermentation bread.",
+     "desc": "Toasted bread with butter or house jam."
     }
    ]
   },
@@ -327,143 +338,136 @@
    "tipo": "lista",
    "formato": "cartoes",
    "explicativo": true,
-   "nome": "Glossário do café",
+   "nome": "Coffee glossary",
    "emoji": "📚",
    "icone": "livro",
-   "kicker": "Aprenda a provar",
+   "kicker": "Learn to taste",
    "produto": false,
-   "promessa": "Os termos da ficha de degustação, explicados sem frescura.",
+   "promessa": "The tasting card terms, explained plainly.",
    "unidade": [
-    "termo",
-    "termos"
+    "term",
+    "terms"
    ],
-   "jev": "Glossário com {n:glossario} termos de degustação, preparo e grão (acidez, corpo, doçura, notas, torra, moagem, extração, frescor, especialidade). Vale mais para quem quer aprender a provar e para fãs de métodos",
+   "jev": "Glossary with {n:glossario} terms on tasting, brewing and beans (acidity, body, sweetness, notes, roast, grind, extraction, freshness, specialty). Worth more to people who want to learn to taste and to filter fans",
    "itens": [
     {
      "id": "acidez",
-     "nome": "Acidez",
-     "grupo": "Sabor",
-     "frase": "A vivacidade do café, não o azedo.",
-     "desc": "A sensação viva e brilhante, parecida com a de uma fruta. Café bom tem acidez agradável; azedo demais é defeito."
+     "nome": "Acidity",
+     "grupo": "Flavor",
+     "frase": "The liveliness of coffee, not sourness.",
+     "desc": "A bright, vivid feeling, like fruit. Good coffee has pleasant acidity; too sour is a defect."
     },
     {
      "id": "corpo",
-     "nome": "Corpo",
-     "grupo": "Sabor",
-     "frase": "O peso do café na boca.",
-     "desc": "A textura: um café pode ser leve como chá ou encorpado como leite integral."
+     "nome": "Body",
+     "grupo": "Flavor",
+     "frase": "How the coffee feels in your mouth.",
+     "desc": "It can be light like tea, or full like whole milk."
     },
     {
      "id": "docura",
-     "nome": "Doçura",
-     "grupo": "Sabor",
-     "frase": "O doce natural do grão.",
-     "desc": "Mesmo sem açúcar, um café bem torrado tem doçura natural, que lembra caramelo ou frutas."
+     "nome": "Sweetness",
+     "grupo": "Flavor",
+     "frase": "The natural sugar of the bean.",
+     "desc": "It appears when the roast and the extraction are right."
     },
     {
      "id": "amargor",
-     "nome": "Amargor",
-     "grupo": "Sabor",
-     "frase": "Faz parte, mas não pode mandar.",
-     "desc": "Um pouco de amargor equilibra a xícara. Amargor forte costuma vir de torra escura ou extração demais."
+     "nome": "Bitterness",
+     "grupo": "Flavor",
+     "frase": "A little is normal; too much is a defect.",
+     "desc": "Dark roasts and over-extraction make coffee bitter."
     },
     {
      "id": "notas",
-     "nome": "Notas sensoriais",
-     "grupo": "Sabor",
-     "frase": "Os sabores que o café lembra.",
-     "desc": "Chocolate, castanhas, frutas amarelas: são comparações para descrever o que você sente, não ingredientes."
-    },
-    {
-     "id": "finalizacao",
-     "nome": "Finalização",
-     "grupo": "Sabor",
-     "frase": "O gosto que fica depois do gole.",
-     "desc": "O que permanece na boca depois de engolir. Em cafés especiais, costuma ser longo e agradável."
+     "nome": "Sensory notes",
+     "grupo": "Flavor",
+     "frase": "The aromas the coffee reminds you of.",
+     "desc": "Fruit, chocolate, caramel, flowers: they are comparisons, not ingredients."
     },
     {
      "id": "aroma",
      "nome": "Aroma",
-     "grupo": "Sabor",
-     "frase": "O que você sente antes do primeiro gole.",
-     "desc": "O cheiro do café moído e da bebida pronta. É a primeira pista do que vem na xícara."
+     "grupo": "Flavor",
+     "frase": "The smell before the first sip.",
+     "desc": "Most of what we call flavor comes from the aroma."
     },
     {
      "id": "torra",
-     "nome": "Torra",
-     "grupo": "Grão",
-     "frase": "Quando o grão verde vira café.",
-     "desc": "O processo que transforma o grão verde no café que conhecemos. Clara, média ou escura, muda tudo na xícara."
+     "nome": "Roast",
+     "grupo": "Bean",
+     "frase": "How the bean was cooked.",
+     "desc": "Light roasts keep acidity and sweetness; dark roasts bring smoke and bitterness."
     },
     {
      "id": "frescor",
-     "nome": "Frescor",
-     "grupo": "Grão",
-     "frase": "Quanto tempo depois da torra.",
-     "desc": "O café perde aroma com o tempo depois da torra. Por isso a data de torra importa mais que a validade."
+     "nome": "Freshness",
+     "grupo": "Bean",
+     "frase": "Coffee is best a few days after roasting.",
+     "desc": "We roast every week and send the pack soon after."
     },
     {
      "id": "especialidade",
-     "nome": "Café especial",
-     "grupo": "Grão",
-     "frase": "Grão escolhido com cuidado, sem defeitos.",
-     "desc": "Café de grãos selecionados, com cuidado da lavoura à xícara, avaliado por provadores."
+     "nome": "Specialty coffee",
+     "grupo": "Bean",
+     "frase": "Coffee with high sensory quality.",
+     "desc": "Beans scored above 80 points, with traceable origin and careful processing."
     },
     {
      "id": "origem",
-     "nome": "Origem",
-     "grupo": "Grão",
-     "frase": "De onde vem o café.",
-     "desc": "Região, altitude e clima mudam o sabor. Cafés de origens diferentes podem ser muito diferentes."
+     "nome": "Origin",
+     "grupo": "Bean",
+     "frase": "Where the coffee was grown.",
+     "desc": "Farms in southern Minas Gerais and Cerrado Mineiro."
     },
     {
      "id": "processo",
-     "nome": "Processo",
-     "grupo": "Grão",
-     "frase": "Como o fruto vira grão.",
-     "desc": "Natural, lavado ou cereja descascado: o jeito de secar o fruto do café muda doçura e acidez."
+     "nome": "Processing",
+     "grupo": "Bean",
+     "frase": "How the fruit was dried.",
+     "desc": "Natural, washed or honey: each one changes the flavor."
     },
     {
      "id": "moagem",
-     "nome": "Moagem",
-     "grupo": "Preparo",
-     "frase": "Fina, média ou grossa.",
-     "desc": "Cada método pede uma moagem. Fina demais amarga; grossa demais deixa o café ralo."
+     "nome": "Grind",
+     "grupo": "Brewing",
+     "frase": "The size of the ground coffee.",
+     "desc": "Fine for espresso, medium for filters, coarse for French press."
     },
     {
      "id": "extracao",
-     "nome": "Extração",
-     "grupo": "Preparo",
-     "frase": "O quanto a água tira do pó.",
-     "desc": "Pouca extração deixa o café azedo e ralo; extração demais, amargo. O ponto certo equilibra tudo."
+     "nome": "Extraction",
+     "grupo": "Brewing",
+     "frase": "How much flavor the water took from the coffee.",
+     "desc": "Too little tastes sour; too much tastes bitter."
     },
     {
      "id": "proporcao",
-     "nome": "Proporção",
-     "grupo": "Preparo",
-     "frase": "Quanto café para quanta água.",
-     "desc": "A relação entre pó e água define a força da bebida. Pesar ajuda a repetir o café que deu certo."
+     "nome": "Ratio",
+     "grupo": "Brewing",
+     "frase": "Coffee to water.",
+     "desc": "We use 60 g per liter for filters and 1:2 for espresso."
     },
     {
      "id": "filtrado",
-     "nome": "Filtrado",
-     "grupo": "Preparo",
-     "frase": "A água passa pelo pó e por um filtro.",
-     "desc": "Métodos como V60 e Chemex: a água atravessa o pó e o filtro retém as partículas. Xícara limpa."
+     "nome": "Filter",
+     "grupo": "Brewing",
+     "frase": "Brew where water passes through the coffee.",
+     "desc": "V60, Chemex and Aeropress are filter methods."
     },
     {
      "id": "imersao",
-     "nome": "Imersão",
-     "grupo": "Preparo",
-     "frase": "O pó fica mergulhado na água.",
-     "desc": "Métodos como prensa francesa e Aeropress: o pó fica em contato com a água antes de filtrar. Mais corpo."
+     "nome": "Immersion",
+     "grupo": "Brewing",
+     "frase": "Brew where coffee and water stay together.",
+     "desc": "French press and cold brew are immersion methods."
     },
     {
      "id": "crema",
      "nome": "Crema",
-     "grupo": "Preparo",
-     "frase": "A espuma dourada do espresso.",
-     "desc": "A camada de espuma que se forma no espresso. Bonita, mas não garante sozinha um café bom."
+     "grupo": "Brewing",
+     "frase": "The foam on top of espresso.",
+     "desc": "Sign of fresh coffee and proper pressure."
     }
    ]
   },
@@ -471,150 +475,150 @@
    "id": "experiencias",
    "tipo": "lista",
    "formato": "icones",
-   "nome": "Degustação e curso",
+   "nome": "Tasting and course",
    "emoji": "🗓️",
    "icone": "calendario",
-   "kicker": "Para ir além",
+   "kicker": "Go further",
    "produto": false,
-   "promessa": "Degustação guiada aos sábados e curso de barista, pagos à parte.",
+   "promessa": "Guided tasting on Saturdays and barista course, paid separately.",
    "unidade": [
-    "experiência",
-    "experiências"
+    "experience",
+    "experiences"
    ],
-   "jev": "Degustação guiada aos sábados às 10h (R$ 45 por pessoa) e curso de barista de 8 horas (R$ 380), pagos à parte do clube. Vale mais para quem quer aprender com alguém do lado, para fãs de métodos e para quem quer trabalhar com café",
+   "jev": "Guided tasting on Saturdays at 10 a.m. (R$ 45 per person) and an 8-hour barista course (R$ 380), paid separately from the club. Worth more to people who want to learn with someone beside them, to filter fans and to people who want to work with coffee",
    "itens": [
     {
      "id": "degustacao",
-     "nome": "Degustação guiada",
-     "rotulo": "Sábados, 10h",
+     "nome": "Guided tasting",
+     "rotulo": "Saturdays, 10 a.m.",
      "icone": "xicara",
-     "desc": "Uma prova guiada para aprender a perceber aroma, doçura, acidez e corpo. Aos sábados, às 10h. R$ 45 por pessoa."
+     "desc": "A guided tasting to learn to notice aroma, sweetness, acidity and body. Saturdays at 10 a.m. R$ 45 per person."
     },
     {
      "id": "curso",
-     "nome": "Curso de barista",
-     "rotulo": "8 horas",
+     "nome": "Barista course",
+     "rotulo": "8 hours",
      "icone": "ferramenta",
-     "desc": "Curso de barista de 8 horas, para quem quer ir além da xícara e entender o preparo. R$ 380."
+     "desc": "An 8-hour barista course for those who want to go beyond the cup and understand brewing. R$ 380."
     }
    ]
   },
   {
    "id": "caixa",
    "tipo": "espacos",
-   "nome": "O que vem na caixa",
+   "nome": "What comes in the box",
    "emoji": "📦",
    "icone": "presente",
-   "kicker": "Clube Casa Grão",
+   "kicker": "Casa Grão Club",
    "produto": true,
-   "promessa": "Todo mês, 250 g de café especial torrado na semana do envio e uma ficha de degustação.",
-   "jev": "O que vem na caixa do clube: 250 g de café especial por mês, torrado na semana do envio, e uma ficha de degustação que ensina a provar. Vale mais para quem já está pensando em assinar e quer saber exatamente o que recebe",
-   "titulo": "Um café especial por mês, fresco e explicado.",
-   "desc": "O clube leva para a sua casa o que a gente faz no balcão: café torrado na semana, com a ficha que ensina a provar.",
+   "promessa": "Every month, 250 g of specialty coffee roasted in the shipping week and a tasting card.",
+   "jev": "What comes in the club box: 250 g of specialty coffee per month, roasted in the shipping week, and a tasting card that teaches you to taste. Worth more to people already thinking of subscribing and wanting to know exactly what they get",
+   "titulo": "One specialty coffee a month, fresh and explained.",
+   "desc": "The club brings to your home what we do at the counter: coffee roasted in the same week, with a card that teaches you to taste.",
    "cards": [
     [
-     "250 g de café especial",
-     "Um café especial por mês, torrado na loja."
+     "250 g of specialty coffee",
+     "One specialty coffee a month, roasted in the shop."
     ],
     [
-     "Torrado na semana do envio",
-     "O pacote sai da torra direto para a caixa, sem ficar parado na prateleira."
+     "Roasted in the shipping week",
+     "The pack goes from the roast straight to the box, without sitting on a shelf."
     ],
     [
-     "Ficha de degustação",
-     "Explica o café do mês e ensina a perceber aroma, doçura, acidez e corpo."
+     "Tasting card",
+     "Explains the coffee of the month and teaches you to notice aroma, sweetness, acidity and body."
     ]
    ],
-   "nota": "Cancele quando quiser. Se o primeiro pacote não agradar, a gente troca em até 7 dias."
+   "nota": "Cancel anytime. If the first pack does not please you, we replace it within 7 days."
   },
   {
    "id": "depoimentos",
    "tipo": "depoimentos",
-   "nome": "Exemplos de depoimentos",
+   "nome": "Sample testimonials",
    "emoji": "💬",
    "icone": "balao",
-   "kicker": "Ilustrativo",
+   "kicker": "Illustrative",
    "produto": false,
    "exemplo": true,
-   "promessa": "Exemplos de como um assinante poderia contar a experiência. Não são depoimentos reais.",
-   "jev": "Exemplos ilustrativos de depoimentos ({n:depoimentos}): iniciante, fã de filtrados, quem toma café todo dia em casa e cliente da loja. Vale mais para quem está desconfiado ou perto de decidir",
+   "promessa": "Examples of how a subscriber could describe the experience. These are not real testimonials.",
+   "jev": "Illustrative sample testimonials ({n:depoimentos}): beginner, filter fan, everyday home coffee drinker and shop customer. Worth more to people who are skeptical or close to deciding",
    "itens": [
     {
      "id": "ana",
      "nome": "Ana",
-     "papel": "começando no café especial",
-     "texto": "Eu só tomava café de mercado. Com a ficha, entendi por que o espresso não precisa ser amargo."
+     "papel": "starting in specialty coffee",
+     "texto": "I only drank supermarket coffee. With the card, I understood why espresso does not have to be bitter."
     },
     {
      "id": "marcos",
      "nome": "Marcos",
-     "papel": "fã de métodos filtrados",
-     "texto": "Gosto de comparar o café do mês na V60 e na prensa. Cada método mostra um lado diferente."
+     "papel": "filter method fan",
+     "texto": "I like comparing the coffee of the month in the V60 and the French press. Each method shows a different side."
     },
     {
      "id": "julia",
-     "nome": "Júlia",
-     "papel": "toma café todo dia em casa",
-     "texto": "O café chega fresco e a ficha deixa o café da manhã mais interessante."
+     "nome": "Julia",
+     "papel": "drinks coffee at home every day",
+     "texto": "The coffee arrives fresh and the card makes breakfast more interesting."
     },
     {
      "id": "rafael",
      "nome": "Rafael",
-     "papel": "cliente da loja",
-     "texto": "Conheci a Casa Grão no balcão e assinei para ter o mesmo café em casa."
+     "papel": "shop customer",
+     "texto": "I met Casa Grão at the counter and subscribed to have the same coffee at home."
     }
    ]
   },
   {
    "id": "para_quem",
    "tipo": "para_quem",
-   "nome": "Combina com você?",
+   "nome": "Does it fit you?",
    "emoji": "🎯",
    "icone": "alvo",
-   "kicker": "Para quem é",
+   "kicker": "Who it is for",
    "produto": false,
-   "promessa": "É para quem gosta de café e quer aprender a provar melhor.",
-   "jev": "Para quem o clube é e para quem não é. Vale mais para quem ainda não sabe se combina",
+   "promessa": "It is for people who like coffee and want to learn to taste better.",
+   "jev": "Who the club is for and who it is not for. Worth more to people who still do not know if it fits",
    "sim": [
-    "Gosta de café e quer entender por que um é melhor que outro.",
-    "Só conhece café de mercado e quer começar sem complicação.",
-    "Quer receber café fresco em casa todo mês.",
-    "Tem curiosidade por métodos como V60, Chemex e prensa francesa.",
-    "Prefere comprar de uma loja de bairro que torra o próprio café."
+    "Likes coffee and wants to understand why one is better than another.",
+    "Only knows supermarket coffee and wants to start without complications.",
+    "Wants fresh coffee delivered at home every month.",
+    "Is curious about methods such as V60, Chemex and French press.",
+    "Prefers buying from a neighborhood shop that roasts its own coffee."
    ],
    "nao": [
-    "Procura o café mais barato possível.",
-    "Não quer mudar o café de sempre.",
-    "Quer cápsulas prontas."
+    "Looks for the cheapest coffee possible.",
+    "Does not want to change their usual coffee.",
+    "Wants ready-made capsules."
    ]
   },
   {
    "id": "clube",
    "tipo": "oferta",
-   "nome": "Clube Casa Grão",
+   "nome": "Casa Grão Club",
    "emoji": "💳",
    "icone": "cartao",
-   "kicker": "Oferta",
+   "kicker": "Offer",
    "produto": false,
-   "promessa": "Assinatura mensal com 250 g de café especial e ficha de degustação.",
-   "jev": "O Clube Casa Grão: R$69/mês no plano mensal ou R$59/mês no anual, 250 g de café especial por mês, ficha de degustação, cancele quando quiser e troca do primeiro pacote em até 7 dias. Vale mais para quem já viu o que queria e está perto de decidir",
-   "rotulo": "Assinatura do Clube Casa Grão · plano mensal",
+   "promessa": "Monthly subscription with 250 g of specialty coffee and a tasting card.",
+   "jev": "The Casa Grão Club: R$69/month on the monthly plan or R$59/month on the annual plan, 250 g of specialty coffee per month, tasting card, cancel anytime and first pack replacement within 7 days. Worth more to people who already saw what they wanted and are close to deciding",
+   "rotulo": "Casa Grão Club subscription · monthly plan",
    "preco": {
     "de": null,
     "por": "R$69",
-    "periodo": "/mês"
+    "periodo": "/month"
    },
    "planos_extras": [
     {
-     "nome": "Plano anual",
+     "nome": "Annual plan",
      "por": "R$59",
-     "periodo": "/mês",
-     "resumo": "O mesmo clube, no plano anual."
+     "periodo": "/month",
+     "resumo": "The same club, on the annual plan."
     }
    ],
    "inclui": [
     {
-     "texto": "250 g de café especial por mês",
+     "texto": "250 g of specialty coffee per month",
      "secoes": [
       "caixa"
      ],
@@ -627,7 +631,7 @@
      ]
     },
     {
-     "texto": "Café torrado na semana do envio",
+     "texto": "Coffee roasted in the shipping week",
      "secoes": [
       "caixa"
      ],
@@ -641,7 +645,7 @@
      ]
     },
     {
-     "texto": "Ficha de degustação que ensina a provar",
+     "texto": "Tasting card that teaches you to taste",
      "secoes": [
       "glossario",
       "rotas"
@@ -656,7 +660,7 @@
      ]
     },
     {
-     "texto": "Entrega em casa todo mês",
+     "texto": "Home delivery every month",
      "secoes": [
       "caixa"
      ],
@@ -668,7 +672,7 @@
      ]
     },
     {
-     "texto": "Cancele quando quiser",
+     "texto": "Cancel anytime",
      "secoes": [],
      "perfis": [],
      "interesses": [
@@ -676,7 +680,7 @@
      ]
     },
     {
-     "texto": "Troca do primeiro pacote em até 7 dias",
+     "texto": "First pack replacement within 7 days",
      "secoes": [],
      "perfis": [
       "iniciante"
@@ -688,26 +692,26 @@
     }
    ],
    "selos": [
-    "Troca em até 7 dias",
-    "Cancele quando quiser"
+    "Replacement within 7 days",
+    "Cancel anytime"
    ],
    "garantia": {
     "dias": 7,
-    "frase": "troca do primeiro pacote em até 7 dias"
+    "frase": "first pack replacement within 7 days"
    },
-   "observacao": "Degustação guiada e curso de barista são pagos à parte.",
-   "cta": "Assinar o clube por R$69/mês"
+   "observacao": "Guided tasting and barista course are paid separately.",
+   "cta": "Join the club for R$69/month"
   },
   {
    "id": "faq",
    "tipo": "faq",
-   "nome": "Perguntas frequentes",
+   "nome": "Frequently asked questions",
    "emoji": "❓",
    "icone": "interrogacao",
-   "kicker": "Dúvidas",
+   "kicker": "Questions",
    "produto": false,
-   "promessa": "Respostas para as dúvidas mais comuns sobre o clube e a loja.",
-   "jev": "Perguntas frequentes ({n:faq}): preço dos planos, o que vem na caixa, se precisa entender de café, troca, cancelamento, frescor, endereço da loja, degustação e curso. Vale mais para quem tem uma dúvida específica",
+   "promessa": "The most common questions about the club and the shop.",
+   "jev": "Frequently asked questions ({n:faq}): plan prices, what comes in the box, whether you need to understand coffee, replacement, cancellation, freshness, shop address, tasting and course. Worth more to people with a specific question",
    "porta": [
     "f3",
     "f4",
@@ -716,176 +720,170 @@
    "itens": [
     {
      "id": "f1",
-     "pergunta": "Quanto custa o clube?",
-     "resposta": "R$ 69 por mês no plano mensal ou R$ 59 por mês no plano anual."
+     "pergunta": "How much does the club cost?",
+     "resposta": "R$ 69 per month on the monthly plan or R$ 59 per month on the annual plan."
     },
     {
      "id": "f2",
-     "pergunta": "O que vem na caixa?",
-     "resposta": "250 g de um café especial torrado na semana do envio e uma ficha de degustação que ensina a provar."
+     "pergunta": "What comes in the box?",
+     "resposta": "250 g of specialty coffee roasted in the shipping week and a tasting card that teaches you to taste."
     },
     {
      "id": "f3",
-     "pergunta": "Preciso entender de café para assinar?",
-     "resposta": "Não. A ficha de degustação explica o café do mês e ensina a provar, passo a passo. O clube é também para quem só conhece café de supermercado."
+     "pergunta": "Do I need to understand coffee to subscribe?",
+     "resposta": "No. The tasting card explains the coffee of the month and teaches you to taste, step by step. The club is also for people who only know supermarket coffee."
     },
     {
      "id": "f4",
-     "pergunta": "E se eu não gostar do primeiro café?",
-     "resposta": "Se o primeiro pacote não agradar, a gente troca em até 7 dias."
+     "pergunta": "What if I do not like the first coffee?",
+     "resposta": "If the first pack does not please you, we replace it within 7 days."
     },
     {
      "id": "f5",
-     "pergunta": "Posso cancelar quando quiser?",
-     "resposta": "Sim. Você cancela quando quiser."
+     "pergunta": "Can I cancel anytime?",
+     "resposta": "Yes. You can cancel whenever you want."
     },
     {
      "id": "f6",
-     "pergunta": "O café chega fresco?",
-     "resposta": "Sim. O café é torrado na semana do envio, na nossa loja."
+     "pergunta": "Does the coffee arrive fresh?",
+     "resposta": "Yes. The coffee is roasted in the shipping week, at our shop."
     },
     {
      "id": "f7",
-     "pergunta": "Onde fica a loja?",
-     "resposta": "Na Rua Barão de Jaguara, 1200, em Campinas (SP). Estamos lá desde 2019."
+     "pergunta": "Where is the shop?",
+     "resposta": "At Rua Barão de Jaguara, 1200, in Campinas (SP). We have been there since 2019."
     },
     {
      "id": "f8",
-     "pergunta": "Como funcionam a degustação e o curso?",
-     "resposta": "A degustação guiada acontece aos sábados, às 10h, e custa R$ 45 por pessoa. O curso de barista tem 8 horas e custa R$ 380."
+     "pergunta": "How do the tasting and the course work?",
+     "resposta": "The guided tasting takes place on Saturdays at 10 a.m. and costs R$ 45 per person. The barista course lasts 8 hours and costs R$ 380."
     }
    ]
   }
  ],
- "final": {
-  "titulo": "Leve o café da Casa Grão para a sua casa.",
-  "texto": "Um café especial por mês, torrado na semana do envio, com a ficha que ensina a provar. Se o primeiro pacote não agradar, a gente troca.",
-  "cta": "Assinar o clube",
-  "letra_miuda": "R$69/mês · Troca do primeiro pacote em até 7 dias · Cancele quando quiser"
- },
  "jev": {
-  "pagina": "Página de vendas do Clube Casa Grão, de uma cafeteria de especialidade em Campinas: assinatura de R$69/mês (ou R$59/mês no plano anual) com 250 g de café especial torrado na semana do envio e uma ficha de degustação; cancele quando quiser e troca do primeiro pacote em até 7 dias. Tem {n:rotas} rotas de degustação, o cardápio da loja ({n:cardapio} itens), um glossário ({n:glossario} termos), degustação guiada, curso de barista e exemplos de depoimentos.",
+  "pagina": "Sales page for the Casa Grão Club, from a specialty coffee shop in Campinas: R$69/month subscription (or R$59/month on the annual plan) with 250 g of specialty coffee roasted in the shipping week and a tasting card; cancel anytime and first pack replacement within 7 days. There are {n:rotas} tasting routes, the shop menu ({n:cardapio} items), a glossary ({n:glossario} terms), a guided tasting, a barista course and sample testimonials.",
   "perfis": [
    {
     "id": "iniciante",
     "emoji": "🌱",
-    "rotulo": "Começando no café especial",
-    "criterio": "Iniciante que só conhece café de mercado e quer começar sem complicação: abre O café de todo dia, a rota Primeira xícara, o Espresso, termos básicos do glossário (Torra, Acidez, Amargor) e a pergunta \"Preciso entender de café para assinar?\""
+    "rotulo": "Starting in specialty coffee",
+    "criterio": "Beginner who only knows supermarket coffee and wants to start simply: opens Everyday coffee, the First cup route, Espresso, basic glossary terms (Roast, Acidity, Bitterness) and the question \"Do I need to understand coffee to subscribe?\""
    },
    {
     "id": "aprendiz",
     "emoji": "📚",
-    "rotulo": "Quer aprender a provar",
-    "criterio": "Curioso que quer aprender a provar melhor: abre o Glossário do café, busca termos (acidez, corpo, notas, finalização), abre a Degustação guiada e a Ficha de degustação do clube"
+    "rotulo": "Wants to learn to taste",
+    "criterio": "Curious person who wants to learn to taste better: opens the Coffee glossary, searches terms (acidity, body, notes, finish), opens Guided tasting and the club tasting card"
    },
    {
     "id": "metodos",
     "emoji": "⚗️",
-    "rotulo": "Fã de filtrados",
-    "criterio": "Quem gosta de métodos e de preparar em casa: abre a rota Métodos filtrados, V60, Chemex, Aeropress, Prensa francesa, termos como Extração, Moagem e Proporção, e o Curso de barista"
+    "rotulo": "Filter fan",
+    "criterio": "People who like methods and brewing at home: opens the Filter methods route, V60, Chemex, Aeropress, French press, terms such as Extraction, Grind and Ratio, and the Barista course"
    },
    {
     "id": "rotina",
     "emoji": "☕",
-    "rotulo": "Café todo dia em casa",
-    "criterio": "Quem toma café todo dia em casa e quer café fresco sem sair de casa: abre O que vem na caixa, o Clube Casa Grão, a pergunta \"O café chega fresco?\" e os exemplos de depoimentos"
+    "rotulo": "Everyday coffee at home",
+    "criterio": "People who drink coffee every day at home and want fresh coffee without leaving home: opens What comes in the box, Casa Grão Club, the question \"Does the coffee arrive fresh?\" and sample testimonials"
    },
    {
     "id": "loja",
     "emoji": "📍",
-    "rotulo": "Cliente da loja",
-    "criterio": "Quem mora em Campinas ou frequenta a loja: abre o Cardápio da casa, Pão de queijo, Bolo de fubá, a pergunta \"Onde fica a loja?\" e Degustação e curso"
+    "rotulo": "Shop customer",
+    "criterio": "People who live in Campinas or visit the shop: opens the House menu, Cheese bread, Corn cake, the question \"Where is the shop?\" and Tasting and course"
    }
   ],
   "interesses": [
    {
     "id": "aprender",
     "emoji": "🎓",
-    "rotulo": "Aprender a provar",
-    "criterio": "Aprender a provar: abre o glossário, as rotas de degustação, a degustação guiada e a ficha de degustação",
-    "cta": "Assinar e aprender a provar"
+    "rotulo": "Learn to taste",
+    "criterio": "Learn to taste: opens the glossary, tasting routes, guided tasting and tasting card",
+    "cta": "Join and learn to taste"
    },
    {
     "id": "provar",
     "emoji": "🧪",
-    "rotulo": "Provar cafés novos",
-    "criterio": "Provar cafés e preparos diferentes: abre o cardápio, as rotas, os métodos filtrados e os gelados",
-    "cta": "Provar um café novo por mês"
+    "rotulo": "Try new coffees",
+    "criterio": "Try different coffees and brews: opens the menu, routes, filter methods and cold drinks",
+    "cta": "Try a new coffee every month"
    },
    {
     "id": "rotina",
     "emoji": "☕",
-    "rotulo": "Café fresco em casa",
-    "criterio": "Ter café bom em casa todo dia: abre O que vem na caixa, o clube e a pergunta do frescor",
-    "cta": "Receber café fresco todo mês"
+    "rotulo": "Fresh coffee at home",
+    "criterio": "Have good coffee at home every day: opens What comes in the box, the club and the freshness question",
+    "cta": "Get fresh coffee every month"
    },
    {
     "id": "loja",
     "emoji": "📍",
-    "rotulo": "Conhecer a loja",
-    "criterio": "Conhecer a loja: abre o cardápio, os acompanhamentos, a degustação, o curso e o endereço",
-    "cta": "Levar o café da loja para casa"
+    "rotulo": "Visit the shop",
+    "criterio": "Get to know the shop: opens the menu, cheese bread, corn cake, address and tasting",
+    "cta": "Bring shop coffee home"
    },
    {
     "id": "condicoes",
     "emoji": "💳",
-    "rotulo": "Preço e condições",
-    "criterio": "Entender preço e condições: abre o clube, passa o mouse no preço, abre as perguntas de preço, troca e cancelamento",
-    "cta": "Assinar com troca em {dias} dias"
+    "rotulo": "Price and terms",
+    "criterio": "Check price, plans, replacement and cancellation: opens the club, price question, replacement and cancellation questions",
+    "cta": "Join with first pack replacement"
    },
    {
     "id": "prova",
     "emoji": "🧐",
-    "rotulo": "Conferir se vale a pena",
-    "criterio": "Conferir se vale a pena: abre os exemplos de depoimentos, a troca do primeiro pacote e O café de todo dia",
-    "cta": "Assinar com troca do primeiro pacote"
+    "rotulo": "See if it is worth it",
+    "criterio": "Look for proof and testimonials before deciding: opens sample testimonials, glossary and tasting",
+    "cta": "Join with first pack replacement"
    }
   ],
   "objecoes": [
    {
     "id": "preco",
     "emoji": "💸",
-    "rotulo": "Vale o preço?",
+    "rotulo": "Is it worth the price?",
     "faq": "f1",
-    "criterio": "\"Será que vale R$69 por mês?\": abriu o clube, passou o mouse no preço, copiou o valor ou abriu a pergunta de preço"
+    "criterio": "\"Is it worth the price?\": opened the club and stayed on price, compared monthly and annual plans, or opened the price question"
    },
    {
     "id": "entender",
     "emoji": "🧩",
-    "rotulo": "Precisa entender de café?",
+    "rotulo": "Do I need to understand coffee?",
     "faq": "f3",
-    "criterio": "\"Preciso entender de café para assinar?\": iniciante, abriu O café de todo dia, a Primeira xícara ou termos básicos do glossário, ou abriu essa pergunta"
+    "criterio": "\"Do I need to understand coffee?\": opened Everyday coffee, the First cup route or the question about understanding coffee"
    },
    {
     "id": "nao_gostar",
     "emoji": "🛡️",
-    "rotulo": "E se não gostar?",
+    "rotulo": "What if I do not like it?",
     "faq": "f4",
-    "criterio": "\"E se eu não gostar do primeiro café?\": abriu o clube e ficou no preço, abriu os exemplos de depoimentos ou a pergunta da troca"
+    "criterio": "\"What if I do not like the first coffee?\": opened the club and stayed on price, opened sample testimonials or the replacement question"
    },
    {
     "id": "cancelar",
     "emoji": "🔓",
-    "rotulo": "Fica preso?",
+    "rotulo": "Am I locked in?",
     "faq": "f5",
-    "criterio": "\"Fico preso na assinatura?\": abriu a pergunta de cancelamento ou comparou o plano mensal com o anual"
+    "criterio": "\"Am I locked into the subscription?\": opened the cancellation question or compared the monthly and annual plans"
    },
    {
     "id": "frescor",
     "emoji": "🌿",
-    "rotulo": "Chega fresco?",
+    "rotulo": "Does it arrive fresh?",
     "faq": "f6",
-    "criterio": "\"O café chega fresco em casa?\": abriu O que vem na caixa, o termo Frescor ou a pergunta do frescor"
+    "criterio": "\"Does the coffee arrive fresh at home?\": opened What comes in the box, the Freshness term or the freshness question"
    }
   ],
   "sua_trilha": {
-   "rotulo_experimente": "Prove",
+   "rotulo_experimente": "Try",
    "experimente": [
     "cardapio",
     "experiencias"
    ],
    "experimente_padrao": {
-    "texto": "o V60 do dia no balcão",
+    "texto": "the V60 of the day at the counter",
     "secao": "cardapio"
    },
    "duvidas": [
@@ -897,9 +895,9 @@
  "simulacoes": [
   {
    "id": "iniciante",
-   "rotulo": "🌱 Começando no café especial",
-   "desc": "Abre O café de todo dia e a rota Primeira xícara, depois a pergunta “Preciso entender de café para assinar?”.",
-   "espera": "A dúvida “entender de café” é respondida com a resposta oficial e o Jev sugere a próxima porta.",
+   "rotulo": "🌱 Starting in specialty coffee",
+   "desc": "Opens Everyday coffee and the First cup route, then the question “Do I need to understand coffee to subscribe?”.",
+   "espera": "The “understand coffee” doubt is answered with the official reply and Jev suggests the next door.",
    "captura": "duvida",
    "espera_jev": {
     "perfil": "iniciante",
@@ -951,9 +949,9 @@
   },
   {
    "id": "metodos",
-   "rotulo": "⚗️ Fã de filtrados",
-   "desc": "Abre o Cardápio (V60 e Chemex), o Glossário e busca “extração”.",
-   "espera": "Termos de preparo sobem no Glossário como “Para você” e a trilha começa pelos filtrados.",
+   "rotulo": "⚗️ Filter fan",
+   "desc": "Opens the Menu (V60 and Chemex), the Glossary and searches “extraction”.",
+   "espera": "Brewing terms rise in the Glossary as “For you” and the trail starts with filters.",
    "captura": "pins:glossario",
    "espera_jev": {
     "perfil": "metodos",
@@ -985,7 +983,7 @@
     {
      "f": "buscar",
      "secao": "glossario",
-     "q": "extração"
+     "q": "extraction"
     },
     {
      "f": "esperarPins",
@@ -993,25 +991,15 @@
      "ms": 9000
     },
     {
-     "f": "abrirPrimeiroPin",
-     "secao": "glossario",
-     "ler_ms": 2600
-    },
-    {
-     "f": "olharTrilha",
-     "esperar_ms": 5000
-    },
-    {
-     "f": "seguirRecomendacao",
-     "clicar": false
+     "f": "seguirRecomendacao"
     }
    ]
   },
   {
    "id": "preco",
-   "rotulo": "💸 De olho no preço",
-   "desc": "Abre o Cardápio e o Clube, fica no preço, copia o valor e abre “Quanto custa o clube?”.",
-   "espera": "A dúvida de preço é respondida com a resposta oficial e a chamada muda para as condições.",
+   "rotulo": "💸 Watching the price",
+   "desc": "Opens the Menu and the Club, stays on price, copies the value and opens “How much does the club cost?”.",
+   "espera": "The price doubt is answered with the official reply and the call to action changes to the terms.",
    "captura": "duvida",
    "espera_jev": {
     "objecao": "preco"
@@ -1032,13 +1020,6 @@
      "secao": "clube"
     },
     {
-     "f": "pairarPreco",
-     "ms": 3600
-    },
-    {
-     "f": "copiarPreco"
-    },
-    {
      "f": "abrirFaq",
      "faq": "f1",
      "ler_ms": 3200
@@ -1049,15 +1030,15 @@
      "ms": 12000
     },
     {
-     "f": "olharChamada"
+     "f": "seguirRecomendacao"
     }
    ]
   },
   {
    "id": "saindo",
-   "rotulo": "🚪 Indo embora",
-   "desc": "Abre O que vem na caixa e as Rotas, volta rápido ao topo e sai pelo topo da janela.",
-   "espera": "Antes de sair, a página mostra o resumo do que a pessoa abriu, com o preço e a troca reais.",
+   "rotulo": "🚪 Leaving",
+   "desc": "Opens What comes in the box and Routes, scrolls quickly back to the top and leaves through the top of the window.",
+   "espera": "Before leaving, the page shows a summary of what the person opened, with the real price and replacement.",
    "captura": "saida",
    "espera_jev": {
     "saida": true
@@ -1066,11 +1047,6 @@
     {
      "f": "abrirPorta",
      "secao": "caixa"
-    },
-    {
-     "f": "lerSecao",
-     "secao": "caixa",
-     "ms": 2600
     },
     {
      "f": "abrirPorta",
@@ -1091,9 +1067,9 @@
   },
   {
    "id": "rotina",
-   "rotulo": "☕ Café todo dia em casa",
-   "desc": "Abre O que vem na caixa, a pergunta do frescor e os exemplos de depoimentos.",
-   "espera": "O Jev monta a trilha e mostra, no clube, um exemplo de depoimento parecido.",
+   "rotulo": "☕ Everyday coffee at home",
+   "desc": "Opens What comes in the box, the freshness question and sample testimonials.",
+   "espera": "Jev builds the trail and shows, in the club, a similar sample testimonial.",
    "captura": "prova",
    "espera_jev": {
     "perfil": "rotina",
@@ -1103,11 +1079,6 @@
     {
      "f": "abrirPorta",
      "secao": "caixa"
-    },
-    {
-     "f": "lerSecao",
-     "secao": "caixa",
-     "ms": 3000
     },
     {
      "f": "abrirFaq",
@@ -1121,15 +1092,11 @@
     {
      "f": "abrirItem",
      "secao": "depoimentos",
-     "item": "Júlia",
+     "item": "Julia",
      "ler_ms": 3000
     },
     {
-     "f": "olharTrilha",
-     "esperar_ms": 8000
-    },
-    {
-     "f": "esperarProva"
+     "f": "seguirRecomendacao"
     }
    ]
   }

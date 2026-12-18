@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TITULO__ · Loja Bugada</title>
+<title>__TITULO__ · Buggy Store</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐞</text></svg>">
 <link rel="stylesheet" href="/alvo/loja.css">
@@ -11,34 +11,34 @@
 <body data-pagina="__PAGINA__">
 <header class="lb-top">
   <div class="lb-top-in">
-    <a class="lb-logo" href="/alvo/"><span class="lb-logo-ic">🐞</span><span>Loja<b>Bugada</b></span></a>
-    <nav class="lb-nav" aria-label="Principal">
-      <a href="/alvo/">Ofertas</a>
-      <a href="/alvo/carrinho" id="navCarrinho">Carrinho</a>
-      <a href="/alvo/checkout">Finalizar compra</a>
+    <a class="lb-logo" href="/alvo/"><span class="lb-logo-ic">🐞</span><span>Buggy<b>Store</b></span></a>
+    <nav class="lb-nav" aria-label="Main">
+      <a href="/alvo/">Deals</a>
+      <a href="/alvo/carrinho" id="navCarrinho">Cart</a>
+      <a href="/alvo/checkout">Checkout</a>
     </nav>
     <form class="lb-busca" action="/alvo/busca" method="get" role="search" novalidate>
-      <input name="q" type="search" placeholder="Buscar produtos…" aria-label="Buscar produtos" autocomplete="off">
-      <button type="submit">Buscar</button>
+      <input name="q" type="search" placeholder="Search products…" aria-label="Search products" autocomplete="off">
+      <button type="submit">Search</button>
     </form>
   </div>
 </header>
-<div class="lb-faixa">🚚 Frete grátis acima de R$ 299 · Parcele em até 10× · Loja de demonstração com bugs plantados de propósito</div>
+<div class="lb-faixa">🚚 Free shipping over R$ 299 · Pay in up to 10× · Demo store with bugs planted on purpose</div>
 <main class="lb-main" id="app"></main>
 <footer class="lb-rodape">
   <form class="lb-news" id="formNews" novalidate>
-    <div class="lb-news-txt"><b>Receba ofertas por e-mail</b><span>Cupons exclusivos toda semana. Sem spam (quase).</span></div>
+    <div class="lb-news-txt"><b>Get deals by email</b><span>Exclusive coupons every week. No spam (almost).</span></div>
     <div class="lb-news-campos">
-      <label class="lb-sr" for="newsEmail">Seu e-mail</label>
-      <input id="newsEmail" type="email" placeholder="seu@email.com" autocomplete="off">
-      <button type="submit" class="lb-btn">Assinar</button>
+      <label class="lb-sr" for="newsEmail">Your email</label>
+      <input id="newsEmail" type="email" placeholder="you@email.com" autocomplete="off">
+      <button type="submit" class="lb-btn">Subscribe</button>
     </div>
     <p class="lb-status" id="newsStatus" role="status"></p>
   </form>
-  <p class="lb-copy">Loja Bugada · CNPJ 00.000.404/0001-00 · alvo de testes do QA Adversarial (Jev Apps)</p>
+  <p class="lb-copy">Buggy Store · CNPJ 00.000.404/0001-00 · test target for Adversarial QA (Jev Apps)</p>
 </footer>
 <script>window.LOJA = __DADOS__;</script>
 <script src="/alvo/loja.js"></script>
-<script src="/_jev/intencoes.js" defer data-contexto="Loja Bugada: loja virtual de demonstração com ofertas, página de produto, carrinho, cupom, frete e checkout"></script>
+<script src="/_jev/intencoes.js" defer data-contexto="Buggy Store: demo online store with deals, product page, cart, coupon, shipping and checkout"></script>
 </body>
 </html>

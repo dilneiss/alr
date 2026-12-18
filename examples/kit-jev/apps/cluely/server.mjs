@@ -21,8 +21,8 @@ const CONTEXTOS = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'contextos.j
 const ROTEIROS = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'roteiros.json'), 'utf8'));
 const IDS_ROTEIRO = new Set(ROTEIROS.map((r) => r.id));
 const TELAS = [
-  { id: 'email', titulo: 'E-mail de cliente', emoji: '📧', contexto: 'vendas' },
-  { id: 'whatsapp', titulo: 'Chat com cliente', emoji: '💬', contexto: 'atendimento' },
+  { id: 'email', titulo: 'Customer email', emoji: '📧', contexto: 'vendas' },
+  { id: 'whatsapp', titulo: 'Customer chat', emoji: '💬', contexto: 'atendimento' },
   { id: 'codigo', titulo: 'Code error', emoji: '🐞', contexto: 'livre' },
   { id: 'slide', titulo: 'Slide in the meeting', emoji: '📊', contexto: 'reuniao' },
 ];
@@ -164,7 +164,7 @@ async function escreverSSE(ch, { sid, substituivel = false, messages, max_tokens
     stats.escritas++; sujo = true;
   } catch (e) {
     if (e.code === 'cancelado') ch.send('llm-cancelado', { seq });
-    else ch.send('llm-erro', { seq, code: e.code || 'llm_error', mensagem: e.message || 'O modelo de texto falhou.' });
+    else ch.send('llm-erro', { seq, code: e.code || 'llm_error', mensagem: e.message || 'The text model failed.' });
   }
 }
 
@@ -193,7 +193,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const sid = String(body.sid || '');
   const S = sessao(sid);
   const bruta = limpa(body.fala, LIMITES.fala + 1);
-  if (bruta.length < LIMITES.falaMin) throw new HttpError(400, 'Fala vazia.');
+  if (bruta.length < LIMITES.falaMin) throw new HttpError(400, 'Empty utterance.');
   if (bruta.length > LIMITES.fala) throw new HttpError(400, `Utterance too long (maximum ${LIMITES.fala} characters).`);
   if (S.escutas++ >= LIMITES.escutaPorSessao) throw new HttpError(429, 'This tab reached the limit of analyzed utterances. Reload the page to start over.', 'limite_sessao');
   const revisao = !!body.revisao;
@@ -248,7 +248,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   S.jevEsperando = (S.jevEsperando || 0) + 1;
   try { r = await jevEmFila(S, () => { S.jevEsperando--; return jev({ state, questions, cache }); }); } catch (e) {
     if (espP) { anterior.ctrl.abort(); await espP; rascunhosDe(S).delete(fid); }
-    ch.send('erro', { seq, code: e.code || 'jev_error', status: e.status || 502, mensagem: e.message || 'Falha no Jev' });
+    ch.send('erro', { seq, code: e.code || 'jev_error', status: e.status || 502, mensagem: e.message || 'Jev failed' });
     ch.close(); return undefined;
   }
   const d = P.interpretarEscuta(r.answers, { canal, modoCob, parcial, fatos });
@@ -338,14 +338,14 @@ app.post('/api/tela', async ({ body, jev, ip }) => {
   let buf, exemplo = null;
   if (body.exemplo) {
     exemplo = TELAS.find((t) => t.id === body.exemplo);
-    if (!exemplo) throw new HttpError(400, 'Tela de exemplo desconhecida.');
+    if (!exemplo) throw new HttpError(400, 'Unknown example screen.');
     buf = TELA_BUF[exemplo.id];
   } else {
     const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.imagem || ''));
-    if (!m) throw new HttpError(400, 'Mande a captura como imagem PNG, JPEG ou WebP.');
+    if (!m) throw new HttpError(400, 'Send the capture as a PNG, JPEG or WebP image.');
     buf = Buffer.from(m[2], 'base64');
-    if (buf.length > LIMITES.imagemBytes) throw new HttpError(413, 'Captura grande demais. Compartilhe uma janela menor.');
-    if (buf.length < 800) throw new HttpError(400, 'Captura vazia.');
+    if (buf.length > LIMITES.imagemBytes) throw new HttpError(413, 'Capture is too large. Share a smaller window.');
+    if (buf.length < 800) throw new HttpError(400, 'Empty capture.');
   }
   const ctx = P.normalizarContexto(body.contexto, CONTEXTOS);
   const historico = P.normalizarHistorico(body.historico);
@@ -385,8 +385,8 @@ app.post('/api/escrever', async ({ body, jev, sse }) => {
   const seq = seqDe(body.seq);
   const pergunta = limpa(body.pergunta, LIMITES.pergunta + 1);
   if (DE_CONVERSA.has(tipo) && !historico.length) throw new HttpError(400, 'There is no conversation yet. Simulate a meeting, turn on the microphone or type an utterance.', 'sem_conversa');
-  if (tipo === 'tela' && !(S.tela && S.tela.hash === body.tela)) throw new HttpError(409, 'Leia a tela de novo: a leitura anterior expirou.', 'tela_expirada');
-  if (tipo === 'livre' && pergunta.length < 2) throw new HttpError(400, 'Digite uma pergunta.');
+  if (tipo === 'tela' && !(S.tela && S.tela.hash === body.tela)) throw new HttpError(409, 'Read the screen again: the previous read has expired.', 'tela_expirada');
+  if (tipo === 'livre' && pergunta.length < 2) throw new HttpError(400, 'Type a question.');
   if (pergunta.length > LIMITES.pergunta) throw new HttpError(400, `Question too long (maximum ${LIMITES.pergunta} characters).`);
   if (S.escritas++ >= LIMITES.escritasPorSessao) throw new HttpError(429, 'This tab reached the limit of text AI answers. Reload the page.', 'limite_sessao');
 
@@ -443,7 +443,7 @@ app.post('/api/escrever', async ({ body, jev, sse }) => {
     await escreverSSE(ch, { sid, seq, tipo: rotulo, signal: ctrl.signal, max_tokens, temperature: body.variar ? 0.85 : 0.4,
       messages: [sys, { role: 'user', content: user }], extra });
   } catch (e) {
-    ch.send('llm-erro', { seq, code: e.code || 'erro', mensagem: e.message || 'Falhou.' });
+    ch.send('llm-erro', { seq, code: e.code || 'erro', mensagem: e.message || 'Failed.' });
   }
   ch.send('fim', { seq });
   ch.close();

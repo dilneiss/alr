@@ -81,7 +81,7 @@
   const circulo = () => lapis(Math.random() < 0.5 ? 'circulo' : 'circulo2');
 
   // data da edição
-  const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  const hoje = new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     $('hoje').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
   $('cp-data').textContent = $('hoje').textContent;
 
@@ -211,6 +211,7 @@
       case 'cache':
         e.itens.forEach((it, k) => aplicarItem(my, it, Math.min(k * 3, 700)));
         my.lotes = my.plano ? my.plano.n_lotes : 0; my.cacheIdade = e.idade_s;
+        if (e._jev) JevKit.record(e._jev);
         progresso(my); agendar(my); break;
       case 'fim': finalizar(my, e); break;
       case 'erro':
@@ -382,7 +383,7 @@
       el('p', { class: 'olho-tx', text: c.texto }),
       el('footer', { class: 'olho-by' }, [
         el('span', { class: 'autor', text: c.autor }),
-        el('span', { text: plural(c.likes || 0, 'curtida', 'curtidas') }),
+        el('span', { text: plural(c.likes || 0, 'like', 'likes') }),
         c.publicado ? el('span', { text: tempo(c.publicado) }) : null,
         foco ? etiquetaFoco(c, foco, true) : el('span', { class: 'tg', text: `${TIPOS[it.tipo]} ${fmt.pct(it.tipo_p)}` }),
         el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'abrir no YouTube ↗' }),
@@ -632,12 +633,12 @@
     const linhas = [['autor', 'comentario', 'curtidas', 'respostas', 'canal_respondeu', 'tipo', 'prob_tipo', 'merece_resposta', 'intencao_compra', 'sentimento_0a4', 'sentimento', 'lead', 'sem_resposta', 'link', 'publicado_em']];
     for (const c of R.coms) {
       if (!c.it) continue;
-      linhas.push([c.autor, c.texto, c.likes, c.respostas, c.respondido_canal ? 'sim' : 'não', TIPOS[c.it.tipo], num(c.it.tipo_p), num(c.it.resp), num(c.it.compra), num(c.it.sent), SENT[sentN(c)], isLead(c) ? 'sim' : 'não', isPerg(c) ? 'sim' : 'não', linkComentario(R.id, c.id), c.publicado]);
+      linhas.push([c.autor, c.texto, c.likes, c.respostas, c.respondido_canal ? 'yes' : 'no', TIPOS[c.it.tipo], num(c.it.tipo_p), num(c.it.resp), num(c.it.compra), num(c.it.sent), SENT[sentN(c)], isLead(c) ? 'yes' : 'no', isPerg(c) ? 'yes' : 'no', linkComentario(R.id, c.id), c.publicado]);
     }
     const esc = (v) => { const s = String(v == null ? '' : v); return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = String.fromCharCode(0xfeff) + linhas.map((l) => l.map(esc).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = el('a', { href: url, download: `comentarios-${R.id}.csv` });
+    const a = el('a', { href: url, download: `comments-${R.id}.csv` });
     document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
     toast(`CSV downloaded with ${linhas.length - 1} comments.`, 'ok');
@@ -649,7 +650,7 @@
     const show = (cell) => {
       const c = R && R.byId.get(cell.dataset.id); if (!c) return;
       const it = c.it;
-      tip.innerHTML = `<b>${escapeHtml(c.autor)}</b> <span class="m">· ${plural(c.likes || 0, 'curtida', 'curtidas')}</span><div class="q">${escapeHtml(c.texto.slice(0, 220))}</div>` +
+      tip.innerHTML = `<b>${escapeHtml(c.autor)}</b> <span class="m">· ${plural(c.likes || 0, 'like', 'likes')}</span><div class="q">${escapeHtml(c.texto.slice(0, 220))}</div>` +
       (it ? `<div class="m">${escapeHtml(TIPOS[it.tipo])} ${fmt.pct(it.tipo_p)} · ${SENT[sentN(c)]} · reply needed ${fmt.pct(it.resp)} · purchase ${fmt.pct(it.compra)}</div>` : '<div class="m">in Jev’s queue</div>');
       tip.hidden = false;
       const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;

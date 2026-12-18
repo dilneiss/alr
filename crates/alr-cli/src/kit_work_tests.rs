@@ -1409,7 +1409,7 @@ async fn test_tron(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> 
     steps
 }
 
-fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> Result<(), String> {
+pub(crate) fn ensure_comentarios_fixture(runtime: &KitWorkRuntime, id: &str) -> Result<(), String> {
     let folder = runtime.work_data_dir(id).join("videos");
     std::fs::create_dir_all(&folder)
         .map_err(|error| format!("could not create the comments cache folder: {error}"))?;

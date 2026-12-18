@@ -31,7 +31,7 @@ export function porque(n = 2) {
   if (!f.length) return '';
   const verbo = (t) => t.split(' ')[0];
   const partes = f.map((t, i) => (i > 0 && verbo(t) === verbo(f[i - 1]) ? t.slice(verbo(t).length + 1) : t));
-  return 'porque você ' + (partes.length === 1 ? partes[0] : partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1]);
+  return 'because you ' + (partes.length === 1 ? partes[0] : partes.slice(0, -1).join(', ') + ' and ' + partes[partes.length - 1]);
 }
 
 function itemReg(secao, id) {
@@ -48,7 +48,7 @@ on('secao', ({ id, aberta, origem }) => {
   if (aberta) {
     if (!st.vezes) st.ordem = ++S.ordemAb;
     st.vezes++; st.aberta = true; st.abertaEm = now(); st.fechouRapido = false;
-    evento(`abriu ${nomeSecao(id)}${origem === 'jev' ? ' (sugestão do Jev)' : ''}`, true);
+    evento(`opened ${nomeSecao(id)}${origem === 'jev' ? ' (Jev suggestion)' : ''}`, true);
     feito(`abriu ${nomeSecao(id)}`);
   } else {
     st.aberta = false;
@@ -65,7 +65,7 @@ on('item', ({ secao, id, aberto, viaBusca }) => {
     e.aberto = true;
     if (!e.abriu) { e.abriu = true; e.acao = viaBusca ? 'buscou' : 'abriu'; }
     const tipo = SEC(secao).tipo;
-    const verbo = tipo === 'depoimentos' ? `abriu o depoimento de ${nome}` : tipo === 'trilhas' ? `abriu a trilha ${nome}` : `abriu ${nome}`;
+    const verbo = tipo === 'depoimentos' ? `opened the testimonial from ${nome}` : tipo === 'trilhas' ? `opened the ${nome} trail` : `opened ${nome}`;
     evento(verbo + (viaBusca ? ' (pela busca)' : ''), true);
     feito(tipo === 'depoimentos' ? `leu ${nome}` : `abriu ${nome}`);
   } else {
@@ -111,7 +111,7 @@ on('cta', ({ tipo, n }) => {
   const c = S.cta;
   const f = FORM(), conv = S.D.conversao;
   if (tipo === 'clique') { c.cliques++; evento(`clicou em “${conv.cta}”`, 'urgente'); }
-  else if (tipo === 'abriu') { c.checkout_aberto = true; evento(`abriu o ${f} (demonstração)`, true); }
+  else if (tipo === 'abriu') { c.checkout_aberto = true; evento(`opened the ${f} (demo)`, true); }
   else if (tipo === 'campos') { evento(`preencheu ${n} campo(s) do ${f}`); }
   else if (tipo === 'erro') { c.erros++; evento(`erro ao concluir o ${f}`, true); }
   else if (tipo === 'entrou') { c.entrou = true; evento(`${conv.concluida} (demonstração)`, 'urgente'); }
@@ -138,9 +138,9 @@ window.addEventListener('scroll', () => {
   R.hist.push([t, y, antes]);
   while (R.hist.length && t - R.hist[0][0] > 1500) R.hist.shift();
   const first = R.hist[0];
-  if (first && first[2] - y > 1100 && y < 450 && t - ro.subiuEm > 3000) { ro.subiuEm = t; evento('voltou rápido ao topo', true); }
+  if (first && first[2] - y > 1100 && y < 450 && t - ro.subiuEm > 3000) { ro.subiuEm = t; evento('scrolled quickly back to the top', true); }
   const ref = R.hist.find((h) => t - h[0] <= 500);
-  if (ref && y - ref[2] > Math.max(1100, window.innerHeight * 1.25) && t - ro.desceuEm > 2500) { ro.desceuEm = t; ro.rapidas.push(t); evento('rolou rápido demais para baixo', true); }
+  if (ref && y - ref[2] > Math.max(1100, window.innerHeight * 1.25) && t - ro.desceuEm > 2500) { ro.desceuEm = t; ro.rapidas.push(t); evento('scrolled too fast downward', true); }
   atividade();
 }, { passive: true });
 
@@ -158,7 +158,7 @@ document.addEventListener('click', (e) => {
   cliquesRec.push({ t, x, y });
   while (cliquesRec.length && t - cliquesRec[0].t > 1000) cliquesRec.shift();
   if (cliquesRec.filter((c) => Math.hypot(c.x - x, c.y - y) < 60).length >= 3 && t - raivaEm > 1200) { raivaEm = t; S.cliques.raiva++; evento('cliques de raiva (3 em menos de 1 s)', true); }
-  if (!tg.closest('a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"]')) { S.cliques.mortos++; evento('clicou em algo que não responde'); }
+  if (!tg.closest('a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"]')) { S.cliques.mortos++; evento('clicked on something unresponsive'); }
 }, true);
 
 document.addEventListener('copy', () => {
@@ -196,7 +196,7 @@ function fimPreco() {
   const dur = now() - H.precoEm;
   H.preco = null;
   if (dur >= PRECO_VEZ_MS) S.preco.vezes++;
-  if (dur >= PRECO_FORTE_MS) evento(`passou o mouse no preço (${Math.round(dur / 1000)} s)`, true);
+  if (dur >= PRECO_FORTE_MS) evento(`hovered over the price (${Math.round(dur / 1000)} s)`, true);
 }
 
 // ------------------------------------------------------------------ tique de 250 ms: onde a pessoa está, quanto leu, se parou
@@ -248,10 +248,10 @@ setInterval(() => {
   if (H.item && !H.itemMarcado && t - H.itemEm >= PASSOU_MS) {
     H.itemMarcado = true;
     const { secao, item: id } = H.item.dataset;
-    if (secao && id && !S.itens.some((x) => x.secao === secao && x.id === id)) { itemReg(secao, id); evento(`passou o mouse em ${nomeIt(secao, id)}`); }
+    if (secao && id && !S.itens.some((x) => x.secao === secao && x.id === id)) { itemReg(secao, id); evento(`hovered over ${nomeIt(secao, id)}`); }
   }
   // parado
-  if (!S.ocioso && t - S.ultimaAtividade >= OCIOSO_MS) { S.ocioso = true; evento('parado há 12 s', true); }
+  if (!S.ocioso && t - S.ultimaAtividade >= OCIOSO_MS) { S.ocioso = true; evento('idle for 12 s', true); }
   emit('tique', { dt });
 }, 250);
 

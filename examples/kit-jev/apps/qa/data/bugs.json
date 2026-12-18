@@ -1,15 +1,15 @@
 {
-  "alvo": "Loja Bugada (/alvo/)",
-  "observacao": "Gabarito dos 9 bugs plantados. Serve só para medir o placar: o agente não lê este arquivo. Um bug conta como encontrado quando um oráculo automático gera um achado que casa com um dos 'sinais' abaixo E a triagem do Jev diz que é bug real (bug_real >= 0,5).",
+  "alvo": "Buggy Store (/alvo/)",
+  "observacao": "Ground truth for the 9 planted bugs. Used only to measure the score: the agent does not read this file. A bug counts as found when an automatic oracle produces a finding that matches one of the 'signals' below AND Jev triage says it is a real bug (bug_real >= 0.5).",
   "bugs": [
     {
       "id": "qtd_negativa",
-      "titulo": "Quantidade negativa aceita",
-      "curto": "Qtd. negativa",
+      "titulo": "Negative quantity accepted",
+      "curto": "Negative qty",
       "icone": "➖",
-      "onde": "Produto → carrinho",
-      "descricao": "O campo Quantidade aceita 0 e números negativos: o subtotal e o total do carrinho ficam negativos (ex.: R$ -599,70).",
-      "como_reproduzir": "Abra um produto, digite -3 em Quantidade e clique em Adicionar ao carrinho.",
+      "onde": "Product → cart",
+      "descricao": "The Quantity field accepts 0 and negative numbers: the subtotal and cart total become negative (e.g.: R$ -599,70).",
+      "como_reproduzir": "Open a product, type -3 in Quantity and click Add to cart.",
       "categoria_esperada": "calculo_errado",
       "sinais": [
         { "oraculo": "texto", "padrao": "valor_negativo" },
@@ -18,12 +18,12 @@
     },
     {
       "id": "cupom_regex",
-      "titulo": "Cupom com caracteres especiais derruba o JavaScript",
-      "curto": "Cupom quebra o JS",
+      "titulo": "Coupon with special characters crashes JavaScript",
+      "curto": "Coupon breaks JS",
       "icone": "🎟️",
-      "onde": "Carrinho",
-      "descricao": "O código do cupom é colado dentro de uma expressão regular sem escape: símbolos como ( [ * lançam SyntaxError não tratado.",
-      "como_reproduzir": "No carrinho, digite !@#$%*([{ no cupom e clique em Aplicar.",
+      "onde": "Cart",
+      "descricao": "The coupon code is pasted into a regular expression without escaping: symbols like ( [ * throw an unhandled SyntaxError.",
+      "como_reproduzir": "In the cart, type !@#$%*([{ in the coupon and click Apply.",
       "categoria_esperada": "crash_js",
       "sinais": [
         { "oraculo": "erro_js", "contem": "Invalid regular expression" },
@@ -32,12 +32,12 @@
     },
     {
       "id": "busca_500",
-      "titulo": "Busca vazia devolve erro 500",
-      "curto": "Busca vazia → 500",
+      "titulo": "Empty search returns error 500",
+      "curto": "Empty search → 500",
       "icone": "🔎",
-      "onde": "Busca (topo de todas as páginas)",
-      "descricao": "A API de busca chama toLowerCase() num termo inexistente e responde HTTP 500 quando a busca é enviada vazia.",
-      "como_reproduzir": "Clique em Buscar sem digitar nada.",
+      "onde": "Search (top of every page)",
+      "descricao": "The search API calls toLowerCase() on an undefined term and responds HTTP 500 when the search is sent empty.",
+      "como_reproduzir": "Click Search without typing anything.",
       "categoria_esperada": "erro_servidor",
       "sinais": [
         { "oraculo": "http", "metodo": "GET", "caminho": "/alvo/api/busca", "status": 500 }
@@ -45,12 +45,12 @@
     },
     {
       "id": "nome_longo",
-      "titulo": "Nome longo estoura a etiqueta de entrega",
-      "curto": "Nome longo estoura",
+      "titulo": "Long name overflows the shipping label",
+      "curto": "Long name overflows",
       "icone": "📐",
       "onde": "Checkout",
-      "descricao": "A etiqueta de entrega usa white-space: nowrap sem limite: um nome comprido vaza da caixa e cria rolagem horizontal.",
-      "como_reproduzir": "No checkout, digite um nome com mais de 60 caracteres.",
+      "descricao": "The shipping label uses white-space: nowrap with no limit: a long name overflows the box and creates horizontal scrolling.",
+      "como_reproduzir": "At checkout, type a name longer than 60 characters.",
       "categoria_esperada": "layout_quebrado",
       "sinais": [
         { "oraculo": "layout", "pagina": "/alvo/checkout" }
@@ -58,12 +58,12 @@
     },
     {
       "id": "email_fraco",
-      "titulo": "Newsletter aceita “a@” como e-mail",
-      "curto": "E-mail “a@” aceito",
+      "titulo": "Newsletter accepts “a@” as an email",
+      "curto": "Email “a@” accepted",
       "icone": "📧",
-      "onde": "Newsletter (rodapé)",
-      "descricao": "A validação só confere se existe um @: “a@” recebe “Inscrição confirmada”.",
-      "como_reproduzir": "No rodapé, digite a@ e clique em Assinar.",
+      "onde": "Newsletter (footer)",
+      "descricao": "Validation only checks for an @: “a@” gets “Subscription confirmed”.",
+      "como_reproduzir": "In the footer, type a@ and click Subscribe.",
       "categoria_esperada": "validacao_fraca",
       "sinais": [
         { "oraculo": "aceitou_invalido", "campo": "mail", "valores": ["email_invalido"] }
@@ -71,12 +71,12 @@
     },
     {
       "id": "qtd_vazia_nan",
-      "titulo": "Quantidade vazia mostra “R$ NaN”",
+      "titulo": "Empty quantity shows “R$ NaN”",
       "curto": "R$ NaN",
       "icone": "🧮",
-      "onde": "Produto → carrinho",
-      "descricao": "Com o campo Quantidade vazio, parseInt('') vira NaN e o subtotal aparece como “R$ NaN”.",
-      "como_reproduzir": "Abra um produto e apague a quantidade.",
+      "onde": "Product → cart",
+      "descricao": "With the Quantity field empty, parseInt('') becomes NaN and the subtotal shows as “R$ NaN”.",
+      "como_reproduzir": "Open a product and clear the quantity.",
       "categoria_esperada": "calculo_errado",
       "sinais": [
         { "oraculo": "texto", "padrao": "NaN" }
@@ -84,12 +84,12 @@
     },
     {
       "id": "link_404",
-      "titulo": "Link da vitrine leva a uma página 404",
+      "titulo": "Showcase link leads to a 404 page",
       "curto": "Link 404",
       "icone": "🔗",
-      "onde": "Vitrine (página inicial)",
-      "descricao": "O card da Cadeira Gamer Pro aponta para /alvo/produto/cadeira-gamer-pro, mas o produto se chama cadeira-gamer.",
-      "como_reproduzir": "Na página inicial, clique na Cadeira Gamer Pro.",
+      "onde": "Showcase (home page)",
+      "descricao": "The Pro Gaming Chair card points to /alvo/produto/cadeira-gamer-pro, but the product slug is cadeira-gamer.",
+      "como_reproduzir": "On the home page, click Pro Gaming Chair.",
       "categoria_esperada": "link_quebrado",
       "sinais": [
         { "oraculo": "http", "status": 404, "caminho": "/alvo/produto/", "navegacao": true }
@@ -97,12 +97,12 @@
     },
     {
       "id": "frete_excecao",
-      "titulo": "“Calcular frete” lança exceção com CEP inválido",
-      "curto": "Frete lança exceção",
+      "titulo": "“Calculate shipping” throws with an invalid ZIP",
+      "curto": "Shipping throws",
       "icone": "🚚",
-      "onde": "Carrinho",
-      "descricao": "calcularFrete() usa o resultado de match() sem conferir se é null: qualquer CEP fora do padrão gera TypeError.",
-      "como_reproduzir": "No carrinho, clique em Calcular frete com o CEP vazio ou com letras.",
+      "onde": "Cart",
+      "descricao": "calcularFrete() uses the match() result without checking for null: any ZIP outside the pattern throws a TypeError.",
+      "como_reproduzir": "In the cart, click Calculate shipping with the ZIP empty or containing letters.",
       "categoria_esperada": "crash_js",
       "sinais": [
         { "oraculo": "erro_js", "contem": "calcularFrete" },
@@ -111,12 +111,12 @@
     },
     {
       "id": "pedido_duplicado",
-      "titulo": "Clique duplo em “Finalizar pedido” cria 2 pedidos",
-      "curto": "Pedido em dobro",
+      "titulo": "Double click on “Place order” creates 2 orders",
+      "curto": "Duplicate order",
       "icone": "👯",
       "onde": "Checkout",
-      "descricao": "O botão não é desativado durante o envio e a API não tem chave de idempotência: dois cliques rápidos geram dois pedidos cobrados.",
-      "como_reproduzir": "No checkout, dê um clique duplo em Finalizar pedido.",
+      "descricao": "The button is not disabled during submit and the API has no idempotency key: two fast clicks create two charged orders.",
+      "como_reproduzir": "At checkout, double click Place order.",
       "categoria_esperada": "duplicidade",
       "sinais": [
         { "oraculo": "duplicado", "caminho": "/alvo/api/pedidos" }

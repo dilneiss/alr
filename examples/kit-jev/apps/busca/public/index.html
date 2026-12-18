@@ -29,7 +29,7 @@
         <label class="field-label" for="q">What are you looking for?</label>
         <form class="searchbar" id="form" role="search" autocomplete="off">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg>
-          <input id="q" type="search" maxlength="300" placeholder="Ex.: presente pra minha mãe que ama jardinagem até 150 reais" aria-label="What are you looking for?" enterkeyhint="search">
+          <input id="q" type="search" maxlength="300" placeholder="e.g. gift for my mom who loves gardening under 150 reais" aria-label="What are you looking for?" enterkeyhint="search">
           <span class="st" id="st" hidden><span class="jev-spinner"></span> scoring 120 products…</span>
           <button class="jev-btn jev-btn--primary" id="go" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg><span>Search</span></button>
         </form>
@@ -41,7 +41,7 @@
         <div class="understood" id="understood" aria-live="polite">
           <span class="lbl">Jev understood</span>
           <span class="pill blank"><span class="k">Intent</span><i class="lead"></i></span>
-          <span class="pill blank"><span class="k">Departamento</span><i class="lead"></i></span>
+          <span class="pill blank"><span class="k">Department</span><i class="lead"></i></span>
           <span class="pill blank"><span class="k">Recipient</span><i class="lead"></i></span>
           <span class="pill blank"><span class="k">Budget</span><i class="lead"></i></span>
           <span class="hint">Choose an example or describe what you want.</span>
@@ -67,7 +67,7 @@
       <p class="cat-note">Each square is a product. Jev scores them all with every search.</p>
     </section>
 
-    <nav class="mtabs" id="mtabs" aria-label="Alternar resultados">
+    <nav class="mtabs" id="mtabs" aria-label="Switch results">
       <button type="button" data-tab="jev" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9l-6-8z"/><circle cx="8.5" cy="12" r="1.6"/></svg>With Jev</button>
       <button type="button" data-tab="kw" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l5 12M4.6 14h6.8"/><path d="M15 12.5c.5-1.3 1.6-2 3-2 1.9 0 3 1.1 3 3V18m0-3.6c-.8-.5-1.7-.7-2.7-.7-1.8 0-3 .9-3 2.2 0 1.2 1 2.1 2.4 2.1 1.5 0 2.7-.9 3.3-2.1"/></svg>Keyword</button>
       <button type="button" data-tab="cat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Catalog</button>
@@ -88,7 +88,7 @@
       <div class="placeholder" id="kwph">
         <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="7" y="17" width="42" height="30" rx="4"/><path d="M13 17v-6h30v6M19 11V6h18v5"/><path d="M15 27h26M15 34h18M15 41h22" class="thin"/></svg>
         <span class="ttl">Searches for the words you typed</span>
-        <span class="ph-t">in product names, descriptions, and categories (with simple synonyms, such as “cachorro” = “cão”). Fast, but it does not understand what you meant.</span>
+        <span class="ph-t">in product names, descriptions, and categories (with simple synonyms, such as “dog” = “puppy”). Fast, but it does not understand what you meant.</span>
       </div>
     </section>
 

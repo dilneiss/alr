@@ -124,7 +124,7 @@
       tip.innerHTML = `<span class="tip-sku">${escapeHtml(sku(p))} · ${escapeHtml(depLabel(p))}</span><b class="tip-nm">${escapeHtml(p.emoji + ' ' + p.nome)}</b><span class="tp">${escapeHtml(brl(p.preco))}</span>`;
       if (sc) {
         const lv = nivel(sc[0]);
-        const tj = el('span', { class: 'tj' }, [etiqueta(lv, NIVEIS[lv], 'mtag', false), el('span', { class: 'tp', text: `nota ${fmt.num(sc[0], 2)} de 3` })]);
+        const tj = el('span', { class: 'tj' }, [etiqueta(lv, NIVEIS[lv], 'mtag', false), el('span', { class: 'tp', text: `score ${fmt.num(sc[0], 2)} of 3` })]);
         tip.append(tj);
         if (acima) tip.append(el('span', { class: 'acima', text: 'over budget' }));
       }
@@ -182,7 +182,7 @@
     kwState = { q, results };
     ph.hidden = true; cnt.hidden = false;
     cnt.className = 'jev-badge' + (results.length ? '' : ' low');
-    cnt.textContent = results.length === 1 ? '1 resultado' : `${fmt.int(results.length)} resultados`;
+    cnt.textContent = results.length === 1 ? '1 result' : `${fmt.int(results.length)} results`;
     list.innerHTML = '';
     if (!results.length) {
       list.append(el('li', { class: 'none', html: ICON_NADA + '<span>' + (terms.length ? `No products contain <b>${escapeHtml(terms.map((t) => t.raw).join(', '))}</b>. The regular search has no results.` : 'Only generic words — the regular search has nothing to look for.') + '</span>' }));
@@ -196,7 +196,7 @@
       let verdict = null;
       if (sc) {
         verdict = etiqueta(lv, (lv >= 2 ? '✓ ' : lv === 1 ? '~ ' : '✕ ') + 'Jev: ' + NIVEIS[lv].toLowerCase(), 'mtag kwv ' + (lv >= 2 ? 'ok' : lv === 1 ? 'meh' : 'bad'));
-        verdict.title = `Nota do Jev: ${fmt.num(sc[0], 2)} de 3`;
+        verdict.title = `Jev score: ${fmt.num(sc[0], 2)} of 3`;
       }
       list.append(el('li', { class: 'res', 'data-id': r.id, style: { animationDelay: i * 25 + 'ms' } }, [
         thumb(p, i + 1),
@@ -305,9 +305,9 @@
             el('span', { class: 'kwpos', html: pos ? `regular search: #${pos}` : 'regular search: <b>not listed</b>' }),
           ]),
         ]),
-        el('div', { class: 'rel', title: `Nota ${fmt.num(sc[0], 2)} de 3 · irrelevante ${fmt.pct(sc[1])} · talvez ${fmt.pct(sc[2])} · boa ${fmt.pct(sc[3])} · perfeito ${fmt.pct(sc[4])}` }, [
+        el('div', { class: 'rel', title: `Score ${fmt.num(sc[0], 2)} of 3 · irrelevant ${fmt.pct(sc[1])} · maybe ${fmt.pct(sc[2])} · good ${fmt.pct(sc[3])} · perfect ${fmt.pct(sc[4])}` }, [
           tag,
-          el('span', { class: 'rel-foot' }, [el('span', { class: 'p', text: `${fmt.pct(pLv)} · nota ${fmt.num(sc[0], 1)}` })]),
+          el('span', { class: 'rel-foot' }, [el('span', { class: 'p', text: `${fmt.pct(pLv)} · score ${fmt.num(sc[0], 1)}` })]),
         ]),
       ]));
     });
@@ -322,23 +322,23 @@
 
     // o recibo: velocidade e custo
     const sp = $('speed');
-    const lotes = r.lotes.map((l) => `lote ${l.i}: ${l.n} em ${fmt.ms(l.latency_ms)}`).join(' · ');
+    const lotes = r.lotes.map((l) => `batch ${l.i}: ${l.n} in ${fmt.ms(l.latency_ms)}`).join(' · ');
     if (r.cached) {
-      sp.innerHTML = '<span class="rc-head">Recibo do Jev <em>cache</em></span>' +
-        `<span class="rc-total"><span><b>${r.n_produtos}</b> produtos · resultado em cache</span></span>` +
-        (r.metricas_originais !== false ? `<span class="rc-line"><span>na 1ª busca</span><i></i><b>${fmt.ms(r.latency_ms)} · ${fmt.usd(r.cost)}</b></span>` : '') +
-        `<span class="rc-line"><span>agora</span><i></i><b>${fmt.ms(r._client_ms)} · US$ 0</b></span>`;
+      sp.innerHTML = '<span class="rc-head">Jev receipt <em>cache</em></span>' +
+        `<span class="rc-total"><span><b>${r.n_produtos}</b> products · cached result</span></span>` +
+        (r.metricas_originais !== false ? `<span class="rc-line"><span>on first search</span><i></i><b>${fmt.ms(r.latency_ms)} · ${fmt.usd(r.cost)}</b></span>` : '') +
+        `<span class="rc-line"><span>now</span><i></i><b>${fmt.ms(r._client_ms)} · US$ 0</b></span>`;
     } else {
       const perM = (r.cost || 0) * 1e6;
-      sp.innerHTML = '<span class="rc-head">Recibo do Jev</span>' +
-        `<span class="rc-total"><span><b>${r.n_produtos}</b> produtos avaliados em</span><b class="big">${fmt.ms(r.latency_ms)}</b></span>` +
-        `<span class="rc-line rc-calls" title="${escapeHtml(lotes)}"><span>${r.n_chamadas} chamadas em paralelo · ${r.n_perguntas} perguntas</span></span>` +
-        `<span class="rc-line"><span>custo</span><i></i><b>${fmt.usd(r.cost)}</b></span>` +
-        (perM ? `<span class="rc-line"><span>1 milhão de buscas ≈</span><i></i><b>US$ ${fmt.int(perM)}</b></span>` : '');
+      sp.innerHTML = '<span class="rc-head">Jev receipt</span>' +
+        `<span class="rc-total"><span><b>${r.n_produtos}</b> products scored in</span><b class="big">${fmt.ms(r.latency_ms)}</b></span>` +
+        `<span class="rc-line rc-calls" title="${escapeHtml(lotes)}"><span>${r.n_chamadas} parallel calls · ${r.n_perguntas} questions</span></span>` +
+        `<span class="rc-line"><span>cost</span><i></i><b>${fmt.usd(r.cost)}</b></span>` +
+        (perM ? `<span class="rc-line"><span>1 million searches ≈</span><i></i><b>US$ ${fmt.int(perM)}</b></span>` : '');
     }
     sp.classList.remove('printed'); void sp.offsetWidth; sp.classList.add('printed');
-    const cs = $('catstate'); cs.className = 'jev-badge good'; cs.textContent = r.cached ? 'avaliado (cache)' : `avaliado em ${fmt.ms(r.latency_ms)}`;
-    if (r.parcial) { cs.className = 'jev-badge mid'; cs.textContent = `${r.n_produtos} de 120 avaliados`; toast(`O Jev não respondeu a tempo para ${r.parcial.produtos_sem_nota} produtos — mostrando os outros ${r.n_produtos}.`, 'err'); }
+    const cs = $('catstate'); cs.className = 'jev-badge good'; cs.textContent = r.cached ? 'scored (cache)' : `scored in ${fmt.ms(r.latency_ms)}`;
+    if (r.parcial) { cs.className = 'jev-badge mid'; cs.textContent = `${r.n_produtos} of 120 scored`; toast(`Jev did not answer in time for ${r.parcial.produtos_sem_nota} products — showing the other ${r.n_produtos}.`, 'err'); }
     ringBell();
 
     // coluna da palavra-chave ganha o veredito do Jev se for a mesma frase
@@ -350,7 +350,7 @@
     lastJev = null; lastJevKey = ''; seq++; inflight = ''; setBusy(false);
     $('jevlist').innerHTML = ''; $('jevph').hidden = false; $('jevnone').hidden = true; $('jevcount').hidden = true; $('overbudget').hidden = true;
     $('understood').innerHTML = UNDERSTOOD0;
-    const cs = $('catstate'); cs.className = 'jev-badge violet'; cs.textContent = 'aguardando busca';
+    const cs = $('catstate'); cs.className = 'jev-badge violet'; cs.textContent = 'waiting for a search';
     const sp = $('speed'); sp.classList.remove('printed'); sp.innerHTML = speedEmpty;
     resetMosaic();
   }

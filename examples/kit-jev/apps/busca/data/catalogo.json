@@ -2,1081 +2,1081 @@
  {
   "id": "p001",
   "emoji": "🌱",
-  "nome": "Kit de ferramentas de jardinagem (5 peças)",
-  "desc": "Pá, ancinho, garfo, transplantador e tesoura de poda com cabos emborrachados e bolsa de lona.",
+  "nome": "Gardening tool kit (5 pieces)",
+  "desc": "Shovel, rake, fork, transplanter and pruning shears with rubberized handles and a canvas bag.",
   "preco": 129.9,
   "categoria": "jardim",
-  "publico": "quem cuida de plantas"
+  "publico": "plant lovers"
  },
  {
   "id": "p002",
   "emoji": "🧤",
-  "nome": "Luvas de jardinagem com garras",
-  "desc": "Protegem as mãos dos espinhos e ajudam a cavar a terra sem ferramenta. Tamanho único.",
+  "nome": "Gardening gloves with claws",
+  "desc": "Protect hands from thorns and help dig soil without tools. One size fits all.",
   "preco": 39.9,
   "categoria": "jardim",
-  "publico": "quem cuida de plantas"
+  "publico": "plant lovers"
  },
  {
   "id": "p003",
   "emoji": "🪴",
-  "nome": "Vaso autoirrigável 30 cm",
-  "desc": "Reservatório de água que mantém a planta hidratada por até 10 dias.",
+  "nome": "Self-watering pot 30 cm",
+  "desc": "Water reservoir keeps the plant hydrated for up to 10 days.",
   "preco": 59.9,
   "categoria": "jardim",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p004",
   "emoji": "🌿",
-  "nome": "Horta vertical de parede com 12 bolsos",
-  "desc": "Feltro resistente para cultivar temperos e flores na varanda ou na parede da cozinha.",
+  "nome": "Vertical wall garden with 12 pockets",
+  "desc": "Durable felt for growing herbs and flowers on a balcony or kitchen wall.",
   "preco": 89.9,
   "categoria": "jardim",
-  "publico": "quem mora em apartamento"
+  "publico": "apartment dwellers"
  },
  {
   "id": "p005",
   "emoji": "🌰",
-  "nome": "Kit de sementes de ervas aromáticas",
-  "desc": "Manjericão, alecrim, salsinha, cebolinha e hortelã, com guia de plantio passo a passo.",
+  "nome": "Herb seed kit",
+  "desc": "Basil, rosemary, parsley, chives and mint, with a step-by-step planting guide.",
   "preco": 34.9,
   "categoria": "jardim",
-  "publico": "iniciantes em horta"
+  "publico": "beginner gardeners"
  },
  {
   "id": "p006",
   "emoji": "🚿",
-  "nome": "Regador de metal 5 L estilo vintage",
-  "desc": "Bico removível de chuveirinho e acabamento verde-oliva; bonito até para decorar.",
+  "nome": "Vintage metal watering can 5 L",
+  "desc": "Removable rose spout and olive-green finish; pretty enough to display.",
   "preco": 119.9,
   "categoria": "jardim",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p007",
   "emoji": "🌸",
-  "nome": "Orquídea phalaenopsis em vaso de cerâmica",
-  "desc": "Planta natural com duas hastes floridas, pronta para presentear.",
+  "nome": "Phalaenopsis orchid in ceramic pot",
+  "desc": "Live plant with two flowering stems, ready to gift.",
   "preco": 139.9,
   "categoria": "jardim",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p008",
   "emoji": "🌵",
-  "nome": "Terrário de vidro com suculentas",
-  "desc": "Mini jardim montado com pedras e quatro suculentas; quase não precisa de cuidado.",
+  "nome": "Glass terrarium with succulents",
+  "desc": "Mini garden with stones and four succulents; almost no care needed.",
   "preco": 149,
   "categoria": "jardim",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p009",
   "emoji": "🪱",
-  "nome": "Húmus de minhoca 5 kg",
-  "desc": "Adubo orgânico que fortalece hortas, vasos e canteiros.",
+  "nome": "Worm castings 5 kg",
+  "desc": "Organic fertilizer that strengthens herb gardens, pots and beds.",
   "preco": 29.9,
   "categoria": "jardim",
-  "publico": "quem cuida de plantas"
+  "publico": "plant lovers"
  },
  {
   "id": "p010",
   "emoji": "💦",
-  "nome": "Mangueira expansível 15 m com esguicho",
-  "desc": "Leve, não dobra e tem 7 tipos de jato.",
+  "nome": "Expandable hose 15 m with nozzle",
+  "desc": "Light, kink-free, with 7 spray patterns.",
   "preco": 99.9,
   "categoria": "jardim",
-  "publico": "quem tem quintal"
+  "publico": "people with a yard"
  },
  {
   "id": "p011",
   "emoji": "🌾",
-  "nome": "Cortador de grama elétrico 1.200 W",
-  "desc": "Corte ajustável em 5 alturas e cesto coletor de 30 litros.",
+  "nome": "Electric lawn mower 1,200 W",
+  "desc": "Adjustable cut at 5 heights and a 30-liter collection basket.",
   "preco": 689,
   "categoria": "jardim",
-  "publico": "quem tem quintal grande"
+  "publico": "people with a large yard"
  },
  {
   "id": "p012",
   "emoji": "🪑",
-  "nome": "Banco jardineiro dobrável com bolsa",
-  "desc": "Banquinho que vira apoio para ajoelhar, com bolsa lateral para as ferramentas.",
+  "nome": "Folding garden kneeler with pouch",
+  "desc": "Bench that converts to a kneeling pad, with a side tool pouch.",
   "preco": 219,
   "categoria": "jardim",
-  "publico": "quem cuida de plantas"
+  "publico": "plant lovers"
  },
  {
   "id": "p013",
   "emoji": "⛺",
-  "nome": "Barraca iglu para 4 pessoas",
-  "desc": "Impermeável (coluna d'água de 2.000 mm), com sobreteto; monta em 10 minutos.",
+  "nome": "Igloo tent for 4 people",
+  "desc": "Waterproof (2,000 mm hydrostatic head), with flysheet; sets up in 10 minutes.",
   "preco": 399,
   "categoria": "camping",
-  "publico": "família"
+  "publico": "family"
  },
  {
   "id": "p014",
   "emoji": "🛌",
-  "nome": "Saco de dormir infantil térmico",
-  "desc": "Conforto até 0 °C, para crianças de até 1,40 m, com capuz e forro de fleece.",
+  "nome": "Thermal kids sleeping bag",
+  "desc": "Comfort down to 0 °C, for children up to 1.40 m, with hood and fleece lining.",
   "preco": 189.9,
   "categoria": "camping",
-  "publico": "crianças"
+  "publico": "children"
  },
  {
   "id": "p015",
   "emoji": "🏔️",
-  "nome": "Saco de dormir adulto formato múmia",
-  "desc": "Conforto até -5 °C, enchimento de fibra oca e bolsa de compressão.",
+  "nome": "Adult mummy sleeping bag",
+  "desc": "Comfort down to -5 °C, hollow-fiber fill and compression sack.",
   "preco": 279.9,
   "categoria": "camping",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p016",
   "emoji": "🧊",
-  "nome": "Isolante térmico aluminizado",
-  "desc": "Colchonete que bloqueia o frio que sobe do chão da barraca.",
+  "nome": "Aluminized thermal mat",
+  "desc": "Sleeping pad that blocks cold rising from the tent floor.",
   "preco": 69.9,
   "categoria": "camping",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p017",
   "emoji": "🔦",
-  "nome": "Lanterna de cabeça LED recarregável",
-  "desc": "300 lúmens, luz vermelha para a noite e bateria para 12 horas.",
+  "nome": "Rechargeable LED headlamp",
+  "desc": "300 lumens, red night light and a 12-hour battery.",
   "preco": 59.9,
   "categoria": "camping",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p018",
   "emoji": "🏮",
-  "nome": "Lampião LED de camping com power bank",
-  "desc": "Ilumina a barraca inteira e ainda carrega o celular.",
+  "nome": "LED camping lantern with power bank",
+  "desc": "Lights the whole tent and also charges your phone.",
   "preco": 99.9,
   "categoria": "camping",
-  "publico": "família"
+  "publico": "family"
  },
  {
   "id": "p019",
   "emoji": "🔥",
-  "nome": "Fogareiro portátil a gás",
-  "desc": "Compacto, com acendedor automático e estojo de transporte.",
+  "nome": "Portable gas stove",
+  "desc": "Compact, with auto igniter and carrying case.",
   "preco": 149.9,
   "categoria": "camping",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p020",
   "emoji": "🏕️",
-  "nome": "Cadeira de camping dobrável",
-  "desc": "Aguenta 120 kg, tem porta-copo e fecha em uma bolsa.",
+  "nome": "Folding camping chair",
+  "desc": "Holds up to 120 kg, has a cup holder and folds into a bag.",
   "preco": 129.9,
   "categoria": "camping",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p021",
   "emoji": "🍳",
-  "nome": "Kit de panelas de camping (4 peças)",
-  "desc": "Alumínio leve; as peças encaixam uma dentro da outra.",
+  "nome": "Camping cookware kit (4 pieces)",
+  "desc": "Light aluminum; pieces nest inside each other.",
   "preco": 139.9,
   "categoria": "camping",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p022",
   "emoji": "🔪",
-  "nome": "Canivete multifunção 11 funções",
-  "desc": "Lâmina, abridor, tesoura e chave de fenda em aço inox.",
+  "nome": "11-function pocket knife",
+  "desc": "Blade, bottle opener, scissors and screwdriver in stainless steel.",
   "preco": 89.9,
   "categoria": "camping",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p023",
   "emoji": "🧥",
-  "nome": "Jaqueta corta-vento infantil impermeável",
-  "desc": "Com capuz e forro de fleece para dias frios e chuvosos. De 4 a 12 anos.",
+  "nome": "Kids waterproof windbreaker",
+  "desc": "With hood and fleece lining for cold, rainy days. Ages 4 to 12.",
   "preco": 159.9,
   "categoria": "moda",
-  "publico": "crianças"
+  "publico": "children"
  },
  {
   "id": "p024",
   "emoji": "🧣",
-  "nome": "Kit gorro, luvas e cachecol infantil",
-  "desc": "Tricô macio com forro térmico, de 3 a 10 anos.",
+  "nome": "Kids hat, gloves and scarf set",
+  "desc": "Soft knit with thermal lining, ages 3 to 10.",
   "preco": 59.9,
   "categoria": "moda",
-  "publico": "crianças"
+  "publico": "children"
  },
  {
   "id": "p025",
   "emoji": "🧦",
-  "nome": "Meias térmicas (3 pares)",
-  "desc": "Lã com poliamida; mantêm os pés quentes no inverno.",
+  "nome": "Thermal socks (3 pairs)",
+  "desc": "Wool with polyamide; keeps feet warm in winter.",
   "preco": 49.9,
   "categoria": "moda",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p026",
   "emoji": "🦺",
-  "nome": "Jaqueta puffer masculina",
-  "desc": "Leve, impermeável e dobrável dentro da própria bolsa.",
+  "nome": "Men's puffer jacket",
+  "desc": "Light, waterproof and packs into its own bag.",
   "preco": 299.9,
   "categoria": "moda",
-  "publico": "homens"
+  "publico": "men"
  },
  {
   "id": "p027",
   "emoji": "👜",
-  "nome": "Bolsa transversal de couro feminina",
-  "desc": "Couro legítimo e alça regulável; cabe celular, carteira e chaves.",
+  "nome": "Women's leather crossbody bag",
+  "desc": "Genuine leather and adjustable strap; fits phone, wallet and keys.",
   "preco": 219.9,
   "categoria": "moda",
-  "publico": "mulheres"
+  "publico": "women"
  },
  {
   "id": "p028",
   "emoji": "👚",
-  "nome": "Pijama de algodão feminino",
-  "desc": "Manga longa, tecido macio e respirável.",
+  "nome": "Women's cotton pajamas",
+  "desc": "Long sleeves, soft and breathable fabric.",
   "preco": 119.9,
   "categoria": "moda",
-  "publico": "mulheres"
+  "publico": "women"
  },
  {
   "id": "p029",
   "emoji": "🥿",
-  "nome": "Pantufa de pelúcia",
-  "desc": "Solado antiderrapante, quentinha para o inverno.",
+  "nome": "Plush slippers",
+  "desc": "Non-slip sole, warm for winter.",
   "preco": 59.9,
   "categoria": "moda",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p030",
   "emoji": "⌚",
-  "nome": "Relógio analógico clássico masculino",
-  "desc": "Pulseira de couro e resistência à água.",
+  "nome": "Classic men's analog watch",
+  "desc": "Leather strap and water resistance.",
   "preco": 259.9,
   "categoria": "moda",
-  "publico": "homens"
+  "publico": "men"
  },
  {
   "id": "p031",
   "emoji": "👕",
-  "nome": "Camiseta dry-fit de corrida",
-  "desc": "Tecido leve que seca rápido, com proteção UV.",
+  "nome": "Dry-fit running T-shirt",
+  "desc": "Light quick-dry fabric with UV protection.",
   "preco": 59.9,
   "categoria": "moda",
-  "publico": "quem corre"
+  "publico": "runners"
  },
  {
   "id": "p032",
   "emoji": "👟",
-  "nome": "Tênis de corrida com amortecimento",
-  "desc": "Leve e confortável, indicado para quem está começando a correr.",
+  "nome": "Cushioned running shoes",
+  "desc": "Light and comfortable, ideal for new runners.",
   "preco": 349.9,
   "categoria": "esporte",
-  "publico": "iniciantes"
+  "publico": "beginners"
  },
  {
   "id": "p033",
   "emoji": "🥤",
-  "nome": "Garrafa squeeze 750 ml",
-  "desc": "Livre de BPA, com trava contra vazamento.",
+  "nome": "Water bottle 750 ml",
+  "desc": "BPA-free, with leak-proof lock.",
   "preco": 29.9,
   "categoria": "esporte",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p034",
   "emoji": "🧘",
-  "nome": "Tapete de yoga antiderrapante 6 mm",
-  "desc": "Com alça de transporte; para yoga, pilates e alongamento.",
+  "nome": "Non-slip yoga mat 6 mm",
+  "desc": "With carrying strap; for yoga, pilates and stretching.",
   "preco": 99.9,
   "categoria": "esporte",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p035",
   "emoji": "💪",
-  "nome": "Kit elásticos de resistência (5 níveis)",
-  "desc": "Treino funcional em casa, com guia de exercícios.",
+  "nome": "Resistance band kit (5 levels)",
+  "desc": "Home functional training, with an exercise guide.",
   "preco": 59.9,
   "categoria": "esporte",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p036",
   "emoji": "🏋️",
-  "nome": "Par de halteres emborrachados 3 kg",
-  "desc": "Pegada confortável para treinar em casa.",
+  "nome": "Pair of rubberized dumbbells 3 kg",
+  "desc": "Comfortable grip for home workouts.",
   "preco": 119.9,
   "categoria": "esporte",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p037",
   "emoji": "⚽",
-  "nome": "Bola de futebol de campo tamanho 5",
-  "desc": "Costurada à mão, para jogos no gramado.",
+  "nome": "Size 5 soccer ball",
+  "desc": "Hand-stitched, for grass games.",
   "preco": 149.9,
   "categoria": "esporte",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p038",
   "emoji": "🏃",
-  "nome": "Pochete de corrida para celular",
-  "desc": "Elástica, não balança e tem saída para fone de ouvido.",
+  "nome": "Running belt for phone",
+  "desc": "Elastic, does not bounce, with a headphone cable opening.",
   "preco": 49.9,
   "categoria": "esporte",
-  "publico": "quem corre"
+  "publico": "runners"
  },
  {
   "id": "p039",
   "emoji": "🌀",
-  "nome": "Rolo de liberação miofascial",
-  "desc": "Alivia a dor muscular depois do treino.",
+  "nome": "Foam muscle roller",
+  "desc": "Relieves muscle soreness after workouts.",
   "preco": 79.9,
   "categoria": "esporte",
-  "publico": "quem treina"
+  "publico": "people who train"
  },
  {
   "id": "p040",
   "emoji": "🔌",
-  "nome": "Carregador turbo USB-C 30 W",
-  "desc": "Carrega o celular de 0 a 50% em 25 minutos; compatível com Android e iPhone.",
+  "nome": "30 W USB-C turbo charger",
+  "desc": "Charges a phone from 0 to 50% in 25 minutes; works with Android and iPhone.",
   "preco": 89.9,
   "categoria": "eletronicos",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p041",
   "emoji": "🔗",
-  "nome": "Cabo USB-C trançado 2 m",
-  "desc": "Reforçado e compatível com carga rápida.",
+  "nome": "Braided USB-C cable 2 m",
+  "desc": "Reinforced and compatible with fast charging.",
   "preco": 39.9,
   "categoria": "eletronicos",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p042",
   "emoji": "🔋",
-  "nome": "Power bank 20.000 mAh",
-  "desc": "Carrega o celular até 4 vezes; duas saídas USB.",
+  "nome": "Power bank 20,000 mAh",
+  "desc": "Charges a phone up to 4 times; two USB outputs.",
   "preco": 149.9,
   "categoria": "eletronicos",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p043",
   "emoji": "🎧",
-  "nome": "Fone Bluetooth com cancelamento de ruído",
-  "desc": "Até 30 horas de bateria; ideal para viagens e para se concentrar.",
+  "nome": "Noise-cancelling Bluetooth headphones",
+  "desc": "Up to 30 hours of battery; ideal for travel and focus.",
   "preco": 499,
   "categoria": "eletronicos",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p044",
   "emoji": "🔊",
-  "nome": "Caixa de som Bluetooth à prova d'água",
-  "desc": "Som potente para piscina, praia e trilha.",
+  "nome": "Waterproof Bluetooth speaker",
+  "desc": "Powerful sound for the pool, beach and trails.",
   "preco": 229.9,
   "categoria": "eletronicos",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p045",
   "emoji": "⏱️",
-  "nome": "Smartwatch com GPS e monitor cardíaco",
-  "desc": "Mede ritmo, distância, sono e batimentos.",
+  "nome": "Smartwatch with GPS and heart rate",
+  "desc": "Tracks pace, distance, sleep and heart rate.",
   "preco": 699,
   "categoria": "eletronicos",
-  "publico": "quem treina"
+  "publico": "people who train"
  },
  {
   "id": "p046",
   "emoji": "💓",
-  "nome": "Pulseira fitness",
-  "desc": "Conta passos e calorias e monitora o sono; bateria de 14 dias.",
+  "nome": "Fitness band",
+  "desc": "Counts steps and calories and tracks sleep; 14-day battery.",
   "preco": 199.9,
   "categoria": "eletronicos",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p047",
   "emoji": "🖱️",
-  "nome": "Mouse vertical ergonômico sem fio",
-  "desc": "Reduz a tensão no punho em longas jornadas no computador.",
+  "nome": "Wireless ergonomic vertical mouse",
+  "desc": "Reduces wrist strain during long computer sessions.",
   "preco": 119.9,
   "categoria": "eletronicos",
-  "publico": "quem trabalha no computador"
+  "publico": "desk workers"
  },
  {
   "id": "p048",
   "emoji": "💻",
-  "nome": "Suporte ergonômico para notebook",
-  "desc": "Alumínio com 6 alturas; deixa a tela na altura dos olhos.",
+  "nome": "Ergonomic laptop stand",
+  "desc": "Aluminum with 6 heights; brings the screen to eye level.",
   "preco": 79.9,
   "categoria": "eletronicos",
-  "publico": "quem trabalha no computador"
+  "publico": "desk workers"
  },
  {
   "id": "p049",
   "emoji": "📖",
-  "nome": "Leitor de livros digitais 6 polegadas",
-  "desc": "Tela sem reflexo, luz ajustável e bateria que dura semanas.",
+  "nome": "6-inch e-reader",
+  "desc": "Glare-free screen, adjustable light and a battery that lasts weeks.",
   "preco": 549,
   "categoria": "eletronicos",
-  "publico": "quem gosta de ler"
+  "publico": "book lovers"
  },
  {
   "id": "p050",
   "emoji": "🍟",
-  "nome": "Air fryer digital 4 L",
-  "desc": "Frita sem óleo, com 8 programas prontos.",
+  "nome": "4 L digital air fryer",
+  "desc": "Oil-free frying with 8 preset programs.",
   "preco": 399,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p051",
   "emoji": "☕",
-  "nome": "Cafeteira italiana (moka) 6 xícaras",
-  "desc": "Alumínio, para café forte feito no fogão.",
+  "nome": "Italian coffee maker (moka) 6 cups",
+  "desc": "Aluminum, for strong stovetop coffee.",
   "preco": 119.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p052",
   "emoji": "⚙️",
-  "nome": "Moedor de café manual",
-  "desc": "Mó de cerâmica com ajuste de moagem, do espresso à prensa francesa.",
+  "nome": "Manual coffee grinder",
+  "desc": "Ceramic burr with grind adjustment, from espresso to French press.",
   "preco": 149.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p053",
   "emoji": "🫖",
-  "nome": "Prensa francesa 600 ml",
-  "desc": "Vidro borossilicato e filtro de aço inox.",
+  "nome": "French press 600 ml",
+  "desc": "Borosilicate glass and stainless steel filter.",
   "preco": 89.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p054",
   "emoji": "🫘",
-  "nome": "Café especial em grãos 250 g",
-  "desc": "Torra média com notas de chocolate e caramelo, do sul de Minas.",
+  "nome": "Specialty whole-bean coffee 250 g",
+  "desc": "Medium roast with chocolate and caramel notes, from southern Minas Gerais.",
   "preco": 54.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p055",
   "emoji": "🧋",
-  "nome": "Caneca térmica 450 ml com tampa",
-  "desc": "Mantém a bebida quente por 6 horas e cabe no porta-copo do carro.",
+  "nome": "Insulated mug 450 ml with lid",
+  "desc": "Keeps drinks hot for 6 hours and fits car cup holders.",
   "preco": 69.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p056",
   "emoji": "🥗",
-  "nome": "Kit 5 marmitas de vidro com tampa",
-  "desc": "Vão ao micro-ondas e ao freezer; para levar comida de casa.",
+  "nome": "5-piece glass meal prep set with lids",
+  "desc": "Microwave and freezer safe; for bringing food from home.",
   "preco": 99.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p057",
   "emoji": "🥄",
-  "nome": "Mixer de mão 3 em 1",
-  "desc": "Mixer, batedor e miniprocessador para sopas, vitaminas e molhos.",
+  "nome": "3-in-1 hand blender",
+  "desc": "Blender, whisk and mini chopper for soups, smoothies and sauces.",
   "preco": 179.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p058",
   "emoji": "🔪",
-  "nome": "Jogo de facas de chef (5 peças)",
-  "desc": "Aço inox com suporte de madeira.",
+  "nome": "Chef knife set (5 pieces)",
+  "desc": "Stainless steel with a wooden block.",
   "preco": 189.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p059",
   "emoji": "🍹",
-  "nome": "Liquidificador portátil USB",
-  "desc": "Faz vitaminas e shakes em 30 segundos; recarregável.",
+  "nome": "Portable USB blender",
+  "desc": "Makes smoothies and shakes in 30 seconds; rechargeable.",
   "preco": 99.9,
   "categoria": "cozinha",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p060",
   "emoji": "🧉",
-  "nome": "Garrafa térmica de aço inox 1 L",
-  "desc": "Mantém bebidas quentes por 12 horas e geladas por 24 horas.",
+  "nome": "Stainless steel thermos 1 L",
+  "desc": "Keeps drinks hot for 12 hours and cold for 24 hours.",
   "preco": 119.9,
   "categoria": "cozinha",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p061",
   "emoji": "😴",
-  "nome": "Máscara de dormir 3D blackout",
-  "desc": "Bloqueia toda a luz sem apertar os olhos.",
+  "nome": "3D blackout sleep mask",
+  "desc": "Blocks all light without pressing on your eyes.",
   "preco": 39.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p062",
   "emoji": "🌫️",
-  "nome": "Difusor de aromas + óleo de lavanda",
-  "desc": "Difusor ultrassônico com luz ambiente e desligamento automático.",
+  "nome": "Aroma diffuser + lavender oil",
+  "desc": "Ultrasonic diffuser with ambient light and auto shut-off.",
   "preco": 119.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p063",
   "emoji": "📻",
-  "nome": "Aparelho de ruído branco",
-  "desc": "20 sons relaxantes e timer; abafa os barulhos da rua.",
+  "nome": "White noise machine",
+  "desc": "20 relaxing sounds and a timer; masks street noise.",
   "preco": 159.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p064",
   "emoji": "🍵",
-  "nome": "Chá calmante (30 sachês)",
-  "desc": "Camomila, melissa e maracujá, sem cafeína.",
+  "nome": "Calming tea (30 sachets)",
+  "desc": "Chamomile, lemon balm and passionflower, caffeine-free.",
   "preco": 24.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p065",
   "emoji": "🦶",
-  "nome": "Escalda-pés com sais relaxantes",
-  "desc": "Bacia com massageador e sais de lavanda.",
+  "nome": "Foot bath with relaxing salts",
+  "desc": "Bowl with massager and lavender salts.",
   "preco": 69.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p066",
   "emoji": "💆",
-  "nome": "Massageador elétrico de pescoço e ombros",
-  "desc": "Aquecimento e 3 intensidades.",
+  "nome": "Electric neck and shoulder massager",
+  "desc": "Heat and 3 intensity levels.",
   "preco": 199.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p067",
   "emoji": "👂",
-  "nome": "Protetor auricular de silicone",
-  "desc": "Moldável; reduz o som de ronco e de vizinhos.",
+  "nome": "Silicone earplugs",
+  "desc": "Moldable; reduces snoring and neighbor noise.",
   "preco": 29.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p068",
   "emoji": "🌅",
-  "nome": "Luminária despertador nascer do sol",
-  "desc": "Acorda você com luz gradual e sons da natureza.",
+  "nome": "Sunrise alarm lamp",
+  "desc": "Wakes you with gradual light and nature sounds.",
   "preco": 229.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p069",
   "emoji": "🌙",
-  "nome": "Cobertor pesado 7 kg",
-  "desc": "Distribui peso pelo corpo e ajuda a relaxar.",
+  "nome": "Weighted blanket 7 kg",
+  "desc": "Spreads weight across the body and helps you relax.",
   "preco": 349,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p070",
   "emoji": "🕯️",
-  "nome": "Vela aromática de soja lavanda",
-  "desc": "40 horas de queima em pote de vidro reutilizável.",
+  "nome": "Lavender soy candle",
+  "desc": "40 hours of burn time in a reusable glass jar.",
   "preco": 49.9,
   "categoria": "bem_estar",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p071",
   "emoji": "🛏️",
-  "nome": "Jogo de lençol 400 fios queen",
-  "desc": "Algodão egípcio, 4 peças.",
+  "nome": "400-thread-count queen sheet set",
+  "desc": "Egyptian cotton, 4 pieces.",
   "preco": 229.9,
   "categoria": "casa",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p072",
   "emoji": "🛋️",
-  "nome": "Manta de fleece 1,50 × 2,00 m",
-  "desc": "Macia e quentinha, para o sofá ou a cama.",
+  "nome": "Fleece throw 1.50 × 2.00 m",
+  "desc": "Soft and warm, for the sofa or bed.",
   "preco": 89.9,
   "categoria": "casa",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p073",
   "emoji": "💡",
-  "nome": "Luminária de mesa LED com carregador sem fio",
-  "desc": "3 tons de luz e base que carrega o celular.",
+  "nome": "LED desk lamp with wireless charger",
+  "desc": "3 light tones and a base that charges your phone.",
   "preco": 139.9,
   "categoria": "casa",
-  "publico": "quem trabalha em casa"
+  "publico": "home workers"
  },
  {
   "id": "p074",
   "emoji": "🤖",
-  "nome": "Aspirador robô com mapeamento",
-  "desc": "Limpa sozinho e volta para a base; controle pelo app.",
+  "nome": "Robot vacuum with mapping",
+  "desc": "Cleans by itself and returns to the base; app control.",
   "preco": 1299,
   "categoria": "casa",
-  "publico": "família"
+  "publico": "family"
  },
  {
   "id": "p075",
   "emoji": "💧",
-  "nome": "Umidificador de ar 3 L",
-  "desc": "Silencioso, funciona até 12 horas; ideal para o quarto.",
+  "nome": "3 L air humidifier",
+  "desc": "Quiet, runs up to 12 hours; ideal for the bedroom.",
   "preco": 149.9,
   "categoria": "casa",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p076",
   "emoji": "🖼️",
-  "nome": "Porta-retrato digital Wi-Fi 10 polegadas",
-  "desc": "Recebe fotos da família direto pelo aplicativo.",
+  "nome": "10-inch Wi-Fi digital photo frame",
+  "desc": "Receives family photos straight from the app.",
   "preco": 399,
   "categoria": "casa",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p077",
   "emoji": "☁️",
-  "nome": "Travesseiro de espuma viscoelástica",
-  "desc": "Molda-se ao pescoço e alivia tensões.",
+  "nome": "Memory foam pillow",
+  "desc": "Molds to the neck and relieves tension.",
   "preco": 149.9,
   "categoria": "casa",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p078",
   "emoji": "🧰",
-  "nome": "Kit de ferramentas para casa (110 peças)",
-  "desc": "Martelo, chaves, alicate e trena em maleta.",
+  "nome": "Home tool kit (110 pieces)",
+  "desc": "Hammer, wrenches, pliers and tape measure in a case.",
   "preco": 199.9,
   "categoria": "casa",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p079",
   "emoji": "🧴",
-  "nome": "Kit skincare facial",
-  "desc": "Sabonete, hidratante e protetor solar para a rotina diária.",
+  "nome": "Facial skincare kit",
+  "desc": "Cleanser, moisturizer and sunscreen for the daily routine.",
   "preco": 159.9,
   "categoria": "beleza",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p080",
   "emoji": "🌺",
-  "nome": "Perfume floral feminino 100 ml",
-  "desc": "Notas de jasmim, peônia e baunilha.",
+  "nome": "Women's floral perfume 100 ml",
+  "desc": "Notes of jasmine, peony and vanilla.",
   "preco": 289.9,
   "categoria": "beleza",
-  "publico": "mulheres"
+  "publico": "women"
  },
  {
   "id": "p081",
   "emoji": "🧼",
-  "nome": "Kit 4 sabonetes artesanais",
-  "desc": "Glicerina vegetal e óleos essenciais, em embalagem para presente.",
+  "nome": "Set of 4 artisan soaps",
+  "desc": "Vegetable glycerin and essential oils, in gift packaging.",
   "preco": 39.9,
   "categoria": "beleza",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p082",
   "emoji": "💄",
-  "nome": "Kit 12 pincéis de maquiagem",
-  "desc": "Cerdas sintéticas macias, com estojo.",
+  "nome": "12-piece makeup brush kit",
+  "desc": "Soft synthetic bristles, with a case.",
   "preco": 69.9,
   "categoria": "beleza",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p083",
   "emoji": "🪒",
-  "nome": "Barbeador elétrico recarregável",
-  "desc": "Lâminas flutuantes; uso seco ou molhado.",
+  "nome": "Rechargeable electric shaver",
+  "desc": "Floating blades; dry or wet use.",
   "preco": 189.9,
   "categoria": "beleza",
-  "publico": "homens"
+  "publico": "men"
  },
  {
   "id": "p084",
   "emoji": "🫙",
-  "nome": "Óleo de massagem relaxante 200 ml",
-  "desc": "Com lavanda e óleo de amêndoas.",
+  "nome": "Relaxing massage oil 200 ml",
+  "desc": "With lavender and almond oil.",
   "preco": 44.9,
   "categoria": "beleza",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p085",
   "emoji": "☀️",
-  "nome": "Protetor solar FPS 50 (200 ml)",
-  "desc": "Toque seco, resistente à água.",
+  "nome": "SPF 50 sunscreen (200 ml)",
+  "desc": "Dry touch, water resistant.",
   "preco": 59.9,
   "categoria": "beleza",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p086",
   "emoji": "🦴",
-  "nome": "Mordedor de nylon ultrarresistente",
-  "desc": "Para cães que destroem tudo: sabor bacon e não solta pedaços.",
+  "nome": "Ultra-tough nylon chew toy",
+  "desc": "For dogs that destroy everything: bacon flavor and no loose pieces.",
   "preco": 54.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p087",
   "emoji": "🎾",
-  "nome": "Bola maciça de borracha natural",
-  "desc": "Praticamente indestrutível; quica de forma imprevisível.",
+  "nome": "Solid natural rubber ball",
+  "desc": "Practically indestructible; bounces unpredictably.",
   "preco": 39.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p088",
   "emoji": "🍖",
-  "nome": "Brinquedo recheável de borracha",
-  "desc": "Coloque petiscos dentro: resistente e mantém o cão entretido por horas.",
+  "nome": "Stuffable rubber toy",
+  "desc": "Put treats inside: durable and keeps dogs busy for hours.",
   "preco": 69.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p089",
   "emoji": "🥏",
-  "nome": "Disco de borracha flexível para cães",
-  "desc": "Frisbee macio para os dentes e resistente a mordidas.",
+  "nome": "Flexible rubber disc for dogs",
+  "desc": "Soft frisbee for teeth, resistant to biting.",
   "preco": 34.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p090",
   "emoji": "🪢",
-  "nome": "Corda de algodão para cabo de guerra",
-  "desc": "Nós trançados que ajudam a limpar os dentes.",
+  "nome": "Cotton tug rope",
+  "desc": "Braided knots that help clean teeth.",
   "preco": 29.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p091",
   "emoji": "🐥",
-  "nome": "Pelúcia com apito para cães",
-  "desc": "Macia e com apito dentro.",
+  "nome": "Plush toy with squeaker for dogs",
+  "desc": "Soft, with a squeaker inside.",
   "preco": 24.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p092",
   "emoji": "🐕",
-  "nome": "Coleira peitoral anti-puxão",
-  "desc": "Acolchoada, com faixa refletiva.",
+  "nome": "No-pull padded harness",
+  "desc": "Padded, with a reflective strip.",
   "preco": 79.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p093",
   "emoji": "🐶",
-  "nome": "Cama ortopédica para cães",
-  "desc": "Espuma de alta densidade e capa lavável.",
+  "nome": "Orthopedic dog bed",
+  "desc": "High-density foam and washable cover.",
   "preco": 189.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p094",
   "emoji": "🐈",
-  "nome": "Arranhador para gatos com torre",
-  "desc": "Três andares e brinquedo pendurado.",
+  "nome": "Cat scratching tower",
+  "desc": "Three levels and a hanging toy.",
   "preco": 159.9,
   "categoria": "pet",
-  "publico": "gatos"
+  "publico": "cats"
  },
  {
   "id": "p095",
   "emoji": "⛲",
-  "nome": "Fonte de água para gatos",
-  "desc": "Água corrente filtrada que estimula o gato a beber mais.",
+  "nome": "Cat water fountain",
+  "desc": "Filtered running water encourages cats to drink more.",
   "preco": 129.9,
   "categoria": "pet",
-  "publico": "gatos"
+  "publico": "cats"
  },
  {
   "id": "p096",
   "emoji": "🥣",
-  "nome": "Comedouro lento antiengasgo",
-  "desc": "Labirinto que faz o cão comer devagar.",
+  "nome": "Slow feeder anti-gulp bowl",
+  "desc": "Maze that makes dogs eat slowly.",
   "preco": 44.9,
   "categoria": "pet",
-  "publico": "cães"
+  "publico": "dogs"
  },
  {
   "id": "p097",
   "emoji": "🦖",
-  "nome": "Dinossauro T-Rex articulado com som",
-  "desc": "Ruge e mexe a boca; 30 cm.",
+  "nome": "Articulated T-Rex dinosaur with sound",
+  "desc": "Roars and moves its mouth; 30 cm.",
   "preco": 89.9,
   "categoria": "brinquedos",
-  "publico": "crianças de 3 a 8 anos"
+  "publico": "children ages 3 to 8"
  },
  {
   "id": "p098",
   "emoji": "🦕",
-  "nome": "Kit escavação de fósseis de dinossauro",
-  "desc": "Bloco de gesso com 6 fósseis e ferramentas de paleontólogo.",
+  "nome": "Dinosaur fossil excavation kit",
+  "desc": "Plaster block with 6 fossils and paleontologist tools.",
   "preco": 69.9,
   "categoria": "brinquedos",
-  "publico": "crianças a partir de 5 anos"
+  "publico": "children ages 5+"
  },
  {
   "id": "p099",
   "emoji": "🧱",
-  "nome": "Blocos de montar (500 peças)",
-  "desc": "Estimulam a criatividade; compatíveis com as principais marcas.",
+  "nome": "Building blocks (500 pieces)",
+  "desc": "Encourages creativity; compatible with major brands.",
   "preco": 149.9,
   "categoria": "brinquedos",
-  "publico": "crianças a partir de 6 anos"
+  "publico": "children ages 6+"
  },
  {
   "id": "p100",
   "emoji": "🧩",
-  "nome": "Quebra-cabeça 1.000 peças",
-  "desc": "Paisagem de montanha, para adultos.",
+  "nome": "1000-piece jigsaw puzzle",
+  "desc": "Mountain landscape, for adults.",
   "preco": 59.9,
   "categoria": "brinquedos",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p101",
   "emoji": "🎲",
-  "nome": "Jogo de tabuleiro cooperativo",
-  "desc": "Todos jogam juntos contra o tabuleiro; de 2 a 5 jogadores.",
+  "nome": "Cooperative board game",
+  "desc": "Everyone plays together against the board; 2 to 5 players.",
   "preco": 129.9,
   "categoria": "brinquedos",
-  "publico": "família, a partir de 8 anos"
+  "publico": "family, ages 8+"
  },
  {
   "id": "p102",
   "emoji": "🐻",
-  "nome": "Urso de pelúcia 40 cm",
-  "desc": "Antialérgico e super macio.",
+  "nome": "Plush teddy bear 40 cm",
+  "desc": "Hypoallergenic and super soft.",
   "preco": 79.9,
   "categoria": "brinquedos",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p103",
   "emoji": "🚙",
-  "nome": "Carrinho de controle remoto 4x4",
-  "desc": "Anda na terra e na grama; bateria recarregável.",
+  "nome": "4x4 remote-control car",
+  "desc": "Drives on dirt and grass; rechargeable battery.",
   "preco": 199.9,
   "categoria": "brinquedos",
-  "publico": "crianças a partir de 6 anos"
+  "publico": "children ages 6+"
  },
  {
   "id": "p104",
   "emoji": "🃏",
-  "nome": "Jogo de cartas de cores e números",
-  "desc": "Clássico para toda a família, com 108 cartas.",
+  "nome": "Color and number card game",
+  "desc": "Classic for the whole family, with 108 cards.",
   "preco": 29.9,
   "categoria": "brinquedos",
-  "publico": "família"
+  "publico": "family"
  },
  {
   "id": "p105",
   "emoji": "🎪",
-  "nome": "Cabana infantil de brincar",
-  "desc": "Barraca de tecido para montar no quarto ou na sala.",
+  "nome": "Kids play teepee",
+  "desc": "Fabric tent to set up in the bedroom or living room.",
   "preco": 139.9,
   "categoria": "brinquedos",
-  "publico": "crianças"
+  "publico": "children"
  },
  {
   "id": "p106",
   "emoji": "🌟",
-  "nome": "Luminária projetor de estrelas",
-  "desc": "Projeta um céu estrelado no teto na hora de dormir.",
+  "nome": "Star projector lamp",
+  "desc": "Projects a starry sky on the ceiling at bedtime.",
   "preco": 79.9,
   "categoria": "brinquedos",
-  "publico": "crianças"
+  "publico": "children"
  },
  {
   "id": "p107",
   "emoji": "📗",
-  "nome": "Livro \"Horta em Casa: guia para iniciantes\"",
-  "desc": "Como plantar temperos, hortaliças e flores em pequenos espaços.",
+  "nome": "Book \"Home Garden: A Beginner's Guide\"",
+  "desc": "How to grow herbs, vegetables and flowers in small spaces.",
   "preco": 64.9,
   "categoria": "livros",
-  "publico": "iniciantes em horta"
+  "publico": "beginner gardeners"
  },
  {
   "id": "p108",
   "emoji": "📘",
-  "nome": "Livro \"O Poder do Hábito\"",
-  "desc": "Best-seller sobre como criar e mudar hábitos.",
+  "nome": "Book \"The Power of Habit\"",
+  "desc": "Bestseller on how to build and change habits.",
   "preco": 54.9,
   "categoria": "livros",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p109",
   "emoji": "📚",
-  "nome": "Enciclopédia ilustrada dos dinossauros",
-  "desc": "Mais de 100 espécies com ilustrações e curiosidades.",
+  "nome": "Illustrated dinosaur encyclopedia",
+  "desc": "More than 100 species with illustrations and facts.",
   "preco": 79.9,
   "categoria": "livros",
-  "publico": "crianças a partir de 5 anos"
+  "publico": "children ages 5+"
  },
  {
   "id": "p110",
   "emoji": "📙",
-  "nome": "Livro \"Cozinha Saudável em 30 Minutos\"",
-  "desc": "80 receitas rápidas, nutritivas e fáceis.",
+  "nome": "Book \"Healthy Cooking in 30 Minutes\"",
+  "desc": "80 quick, nutritious and easy recipes.",
   "preco": 69.9,
   "categoria": "livros",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p111",
   "emoji": "📕",
-  "nome": "Livro \"Corrida para Iniciantes\"",
-  "desc": "Plano de 8 semanas para sair do sofá e correr 5 km.",
+  "nome": "Book \"Running for Beginners\"",
+  "desc": "An 8-week plan to get off the couch and run 5 km.",
   "preco": 49.9,
   "categoria": "livros",
-  "publico": "iniciantes"
+  "publico": "beginners"
  },
  {
   "id": "p112",
   "emoji": "🗺️",
-  "nome": "Guia de trilhas e acampamento em família",
-  "desc": "Roteiros, checklists e dicas para acampar com crianças.",
+  "nome": "Family hiking and camping guide",
+  "desc": "Routes, checklists and tips for camping with children.",
   "preco": 59.9,
   "categoria": "livros",
-  "publico": "família"
+  "publico": "family"
  },
  {
   "id": "p113",
   "emoji": "🎨",
-  "nome": "Livro de colorir antiestresse",
-  "desc": "60 mandalas e paisagens para desacelerar.",
+  "nome": "Anti-stress coloring book",
+  "desc": "60 mandalas and landscapes to slow down.",
   "preco": 34.9,
   "categoria": "livros",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p114",
   "emoji": "📔",
-  "nome": "Livro \"Sono Profundo\"",
-  "desc": "Hábitos e técnicas para dormir melhor.",
+  "nome": "Book \"Deep Sleep\"",
+  "desc": "Habits and techniques for sleeping better.",
   "preco": 44.9,
   "categoria": "livros",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p115",
   "emoji": "📓",
-  "nome": "Caderno inteligente de discos",
-  "desc": "Folhas removíveis e reposicionáveis; capa dura.",
+  "nome": "Smart discbound notebook",
+  "desc": "Removable, repositionable pages; hard cover.",
   "preco": 119.9,
   "categoria": "papelaria",
-  "publico": "estudantes"
+  "publico": "students"
  },
  {
   "id": "p116",
   "emoji": "📅",
-  "nome": "Planner 2027 capa dura",
-  "desc": "Visão semanal e mensal, metas e hábitos.",
+  "nome": "Hardcover 2027 planner",
+  "desc": "Weekly and monthly view, goals and habits.",
   "preco": 69.9,
   "categoria": "papelaria",
-  "publico": "adultos"
+  "publico": "adults"
  },
  {
   "id": "p117",
   "emoji": "🖍️",
-  "nome": "Kit 24 canetas coloridas",
-  "desc": "Ponta fina, ideais para anotações e bullet journal.",
+  "nome": "24 colored pens kit",
+  "desc": "Fine tip, ideal for notes and bullet journaling.",
   "preco": 39.9,
   "categoria": "papelaria",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p118",
   "emoji": "📌",
-  "nome": "Quadro de cortiça com post-its",
-  "desc": "Quadro 40 × 60 cm, alfinetes e blocos adesivos.",
+  "nome": "Cork board with sticky notes",
+  "desc": "40 × 60 cm board, pins and sticky pads.",
   "preco": 49.9,
   "categoria": "papelaria",
-  "publico": "quem trabalha em casa"
+  "publico": "home workers"
  },
  {
   "id": "p119",
   "emoji": "📱",
-  "nome": "Suporte de celular de mesa",
-  "desc": "Ajustável e dobrável, em alumínio.",
+  "nome": "Desk phone stand",
+  "desc": "Adjustable and foldable, in aluminum.",
   "preco": 24.9,
   "categoria": "papelaria",
-  "publico": "todas as idades"
+  "publico": "all ages"
  },
  {
   "id": "p120",
   "emoji": "🗂️",
-  "nome": "Agenda de couro personalizada",
-  "desc": "Gravação do nome na capa.",
+  "nome": "Personalized leather planner",
+  "desc": "Name embossed on the cover.",
   "preco": 89.9,
   "categoria": "papelaria",
-  "publico": "adultos"
+  "publico": "adults"
  }
 ]

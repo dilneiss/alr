@@ -105,7 +105,7 @@ export const OFERTA = () => S.POR_ID[S.TIPO.oferta];
 export const FAQ = () => S.POR_ID[S.TIPO.faq];
 export const faqItem = (fid) => FAQ().itens.find((f) => f.id === fid);
 export const PRECO = () => OFERTA().preco;                                       // null = "Fale com a gente"
-export const precoTxt = () => { const p = PRECO(); return p ? `${p.a_partir ? 'a partir de ' : ''}${p.por}${p.periodo}` : ''; };  // "R$69/mês" ou "a partir de R$3.500"
+export const precoTxt = () => { const p = PRECO(); return p ? `${p.a_partir ? 'from ' : ''}${p.por}${p.periodo}` : ''; };  // "R$69/mês" ou "a partir de R$3.500"
 export const comPreco = (txt) => (PRECO() && FORM() === 'pagamento' ? `${txt} · ${precoTxt()}` : txt);  // "Assinar o clube · R$69/mês"; no contato, só o texto
 export const FORM = () => (S.D.conversao.tipo === 'pagamento' ? 'pagamento' : 'contato');
 

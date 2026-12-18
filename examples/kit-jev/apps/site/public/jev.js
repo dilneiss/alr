@@ -1,6 +1,6 @@
 // jev.js — a camada do Jev. Pergunta ao Jev (POST /api/decidir) no ritmo certo e aplica cada resposta em duas camadas:
 //  • contínua (não interrompe): porta recomendada + chip "Próximo para você", portas fechadas que se reorganizam,
-//    "Para você" dentro da lista aberta, "Your path", chamada sob medida, inclusos que combinam, Lente do Jev;
+//    "Para você" dentro da lista aberta, "Your path", chamada sob medida, inclusos que combinam, Jev lens;
 //  • de ação (interrompe pouco): guiar, destacar item, responder a dúvida, montar a trilha, mostrar depoimento,
 //    convidar e segurar a exit — no max. 1 a cada 10 s, sem repetir em 25 s, nunca com o pagamento/contato aberto.
 import {
@@ -97,26 +97,26 @@ function aplicar(r, s) {
   emit('decisao', reg);
 }
 
-// ------------------------------------------------------------------ Lente do Jev (painel fixo e recolhível)
+// ------------------------------------------------------------------ Jev lens (painel fixo e recolhível)
 function montarLente() {
   $('#lente').innerHTML = String(html`<div class="lente-cab">
-      <span class="lente-marca"><span class="jev-marca">${ICON('brilho')} Lente do Jev</span></span>
+      <span class="lente-marca"><span class="jev-marca">${ICON('brilho')} Jev lens</span></span>
       <span class="lente-st" id="lenteSt" data-st="espera"><i></i><span>waiting for you</span></span>
-      <button type="button" class="lente-rec" id="lenteRec" aria-expanded="true" aria-controls="lenteCorpo" title="Recolher a lente">${ICON('chev', 'chev')}</button>
+      <button type="button" class="lente-rec" id="lenteRec" aria-expanded="true" aria-controls="lenteCorpo" title="Collapse the lens">${ICON('chev', 'chev')}</button>
     </div>
     <div class="lente-corpo" id="lenteCorpo">
-      <p class="lente-vazio" id="lenteVazio">Abra o que te interessa. A cada abertura, o Jev lê o sinal e monta esta página para você.</p>
+      <p class="lente-vazio" id="lenteVazio">Open what interests you. With every opening, Jev reads the signal and builds this page for you.</p>
       <dl class="lente-dl">
-        <div><dt>Perfil</dt><dd><span id="lvPerfil">—</span><b id="lpPerfil"></b></dd></div>
-        <div><dt>Quer</dt><dd><span id="lvInteresse">—</span><b id="lpInteresse"></b></dd></div>
-        <div><dt>Dúvida</dt><dd><span id="lvObjecao">—</span><b id="lpObjecao"></b></dd></div>
-        <div class="lente-entrar"><dt>Chance de ${S.D.conversao.verbo}</dt><dd><span class="barra"><i id="lbEntrar"></i></span><b id="lvEntrar">—</b></dd></div>
+        <div><dt>Profile</dt><dd><span id="lvPerfil">—</span><b id="lpPerfil"></b></dd></div>
+        <div><dt>Wants</dt><dd><span id="lvInteresse">—</span><b id="lpInteresse"></b></dd></div>
+        <div><dt>Doubt</dt><dd><span id="lvObjecao">—</span><b id="lpObjecao"></b></dd></div>
+        <div class="lente-entrar"><dt>Chance to ${S.D.conversao.verbo}</dt><dd><span class="barra"><i id="lbEntrar"></i></span><b id="lvEntrar">—</b></dd></div>
       </dl>
       <div class="lente-sinal" id="lenteSinal" aria-live="polite"></div>
-      <div class="lente-rodape"><span id="lvLat">— ms</span><span id="lvDec">0 decisões</span></div>
+      <div class="lente-rodape"><span id="lvLat">— ms</span><span id="lvDec">0 decisions</span></div>
       <div class="lente-bts">
-        <button type="button" class="bt-lente" id="btRaiox">${ICON('raiox')} Raio-X completo</button>
-        <button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Simular visitante</button>
+        <button type="button" class="bt-lente" id="btRaiox">${ICON('raiox')} Full X-ray</button>
+        <button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Simulate visitor</button>
       </div>
     </div>`);
   $('#lenteRec').addEventListener('click', () => {
@@ -132,7 +132,7 @@ let sinalTm;
 on('evento', ({ txt, forte }) => {
   const e = $('#lenteSinal');
   if (!e || !forte) return;
-  e.innerHTML = String(html`<span class="ls-mais">+ sinal</span> ${txt}`);
+  e.innerHTML = String(html`<span class="ls-mais">+ signal</span> ${txt}`);
   e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
   clearTimeout(sinalTm); sinalTm = setTimeout(() => e.classList.remove('on'), 4200);
 });
@@ -151,7 +151,7 @@ function lente(r) {
   $('#lvEntrar').textContent = pct(r.prob_entrar);
   $('#lvLat').textContent = `last decision ${J().fmt.ms(r.latency_ms)}`;
   $('#lvDec').textContent = `${J().fmt.int(L.perguntas)} decisions in ${L.chamadas} ${L.chamadas === 1 ? 'call' : 'calls'}`;
-  lenteStatus(`lido em ${J().fmt.ms(r.latency_ms)}`, 'ok');
+  lenteStatus(`read in ${J().fmt.ms(r.latency_ms)}`, 'ok');
   const [e, t] = LAB('perfis', r.perfil.escolha);
   const pill = $('#docaJev b');
   if (pill) pill.textContent = `${e} ${t} ${pct(r.perfil.p)}`;
@@ -159,7 +159,7 @@ function lente(r) {
 
 // ------------------------------------------------------------------ mapa da página (espelha a ordem real das portas)
 function montarMapa() {
-  $('#mapa').innerHTML = String(html`<div class="mapa-cab"><span class="kicker">${ICON('mapa')} Sua página</span><span class="mapa-nota" id="mapaNota">${S.SECOES.length} portas · ordem original</span></div>
+  $('#mapa').innerHTML = String(html`<div class="mapa-cab"><span class="kicker">${ICON('mapa')} Your page</span><span class="mapa-nota" id="mapaNota">${S.SECOES.length} doors · original order</span></div>
     <ol class="mapa-lista" id="mapaLista">${S.SECOES.map((id) => html`<li class="mapa-it" data-m="${id}"><button type="button" data-ir="${id}">${ICONE_SEC(id)}<span>${nomeSecao(id)}</span><em class="mapa-tag"></em></button></li>`)}</ol>`);
 }
 function atualizarMapa(animar) {
@@ -175,7 +175,7 @@ function atualizarMapa(animar) {
     li.classList.toggle('subiu', sec.classList.contains('subiu'));
     li.classList.toggle('atual', S.secaoAtual === id);
     const tag = li.querySelector('.mapa-tag');
-    const txt = REC && REC.id === id ? 'para você' : st.aberta ? 'aberta' : st.vezes ? 'vista' : sec.classList.contains('subiu') ? 'subiu' : '';
+    const txt = REC && REC.id === id ? 'for you' : st.aberta ? 'open' : st.vezes ? 'seen' : sec.classList.contains('subiu') ? 'moved up' : '';
     if (tag.textContent !== txt) tag.textContent = txt;
   }
 }
@@ -193,7 +193,7 @@ function duvida(r) {
   if (!DUV.logadas.has(fid)) {
     DUV.logadas.add(fid);
     const f = faqItem(fid);
-    adaptou('duvida', `Current question: ${emo} “${f.pergunta}” (${pct(ob.p)}), com a resposta oficial à mão`, { faq: fid, objecao: ob.escolha, p: ob.p });
+    adaptou('duvida', `Current question: ${emo} “${f.pergunta}” (${pct(ob.p)}), with the official reply at hand`, { faq: fid, objecao: ob.escolha, p: ob.p });
   }
 }
 function marcarFaq() {
@@ -235,8 +235,8 @@ on('secao', ({ id, aberta }) => { if (id === S.TIPO.faq && aberta) setTimeout(ma
 function cartaoObjecao(fid, p, rot, porAcao) {
   const f = faqItem(fid);
   if (!f) return false;
-  cartao('objecao', html`<span class="cartao-kicker">${ICON('brilho')} Jev · dúvida do momento ${pct(p)}</span>
-    <p class="cartao-pre">Talvez você esteja pensando:</p>
+  cartao('objecao', html`<span class="cartao-kicker">${ICON('brilho')} Jev · current doubt ${pct(p)}</span>
+    <p class="cartao-pre">Perhaps you are thinking:</p>
     <p class="cartao-tit">“${f.pergunta}”</p>
     <p class="cartao-resp">${f.resposta}</p>
     <span class="cartao-fonte">Resposta oficial · Perguntas frequentes</span>
@@ -276,7 +276,7 @@ function seloDe(sec, tipo) {
   const s = sec.querySelector('.porta-selo');
   if (!tipo) { s.hidden = true; s.innerHTML = ''; return; }
   const txt = tipo === 'rec'
-    ? html`${ICON('brilho')}<b>Para você</b><span>${REC.motivo || 'based on what you opened'}</span><i>${pct(REC.p)}</i>`
+    ? html`${ICON('brilho')}<b>For you</b><span>${REC.motivo || 'based on what you opened'}</span><i>${pct(REC.p)}</i>`
     : tipo === 'aceitou' ? html`${ICON('ok')}<b>You opened Jev’s suggestion</b>`
       : html`${ICON('cima')}<b>Moved up for you</b><span>in the new page order</span>`;
   const novo = String(txt);
@@ -331,7 +331,7 @@ function atualizarChip(forcar) {
   }
   if (CHIP.modo === 'guiar' && now() > CHIP.ate) CHIP.modo = 'normal';
   const conteudo = REC ? String(html`${CHIP.modo === 'guiar' ? html`<span class="chip-frase">${ICON('brilho')} Based on what you opened, this looks right for you</span>` : ''}
-    <span class="chip-linha"><span class="chip-rot">Próximo para você:</span>${ICONE_SEC(REC.id)}<b>${nomeSecao(REC.id)}</b>${ICON(baixo ? 'baixo' : 'cima', 'chip-seta')}${CHIP.modo === 'guiar' ? html`<span class="chip-abrir">Abrir</span>` : ''}</span>`) : '';
+    <span class="chip-linha"><span class="chip-rot">Next for you:</span>${ICONE_SEC(REC.id)}<b>${nomeSecao(REC.id)}</b>${ICON(baixo ? 'baixo' : 'cima', 'chip-seta')}${CHIP.modo === 'guiar' ? html`<span class="chip-abrir">Abrir</span>` : ''}</span>`) : '';
   if (REC) { chip.dataset.ir = REC.id; if (chip.dataset.html !== conteudo) { chip.innerHTML = conteudo; chip.dataset.html = conteudo; } }
   chip.classList.toggle('guiar', CHIP.modo === 'guiar');
   if (mostrar !== CHIP.visivel || forcar) {
@@ -369,7 +369,7 @@ function reorganizar(r) {
   for (const id of subiram) { const p = $('#s-' + id); p.classList.add('subiu'); if (!p.classList.contains('rec')) seloDe(p, 'subiu'); }
   ultimaReorg = now();
   atualizarMapa(true);
-  $('#mapaNota').textContent = 'reorganizada para você';
+  $('#mapaNota').textContent = 'reorganized for you';
   const nomes = subiram.map((id) => `${emojiSecao(id)} ${nomeSecao(id)}`);
   aviso(html`${ICON('reorg')}<span><b>The page has been rearranged for you.</b> ${nomes.length ? html`${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : ''}</span>${ICON('baixo')}`);
   adaptou('reorg', nomes.length ? `The page was rearranged: ${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : 'The page was rearranged: nova ordem das portas fechadas', { ordem: [...cont.children].map((p) => p.dataset.sec) });
@@ -398,8 +398,8 @@ function pinsDaLista(r) {
   S.pins[d.secao] = pins;
   const Lz = lista(d.secao);
   if (Lz) Lz.setPins(pins, porque());
-  if (antes !== pins.map((x) => x.id).join()) adaptou('pins', `“Para você” em ${nomeSecao(d.secao)}: ${pins.map((x) => `${nomeItem(d.secao, x.id)} (${pct(x.p)})`).join(', ')}`, { secao: d.secao, ids: pins.map((x) => x.id), p: pins[0].p });
-  else if (pins[0] && pins[0].p > (S.pinsMax[d.secao] || 0) + 0.15) adaptou('pins', `“Para você” em ${nomeSecao(d.secao)}: ${pins.map((x) => `${nomeItem(d.secao, x.id)} (${pct(x.p)})`).join(', ')}`, { secao: d.secao, ids: pins.map((x) => x.id), p: pins[0].p });
+  if (antes !== pins.map((x) => x.id).join()) adaptou('pins', `“For you” in ${nomeSecao(d.secao)}: ${pins.map((x) => `${nomeItem(d.secao, x.id)} (${pct(x.p)})`).join(', ')}`, { secao: d.secao, ids: pins.map((x) => x.id), p: pins[0].p });
+  else if (pins[0] && pins[0].p > (S.pinsMax[d.secao] || 0) + 0.15) adaptou('pins', `“For you” in ${nomeSecao(d.secao)}: ${pins.map((x) => `${nomeItem(d.secao, x.id)} (${pct(x.p)})`).join(', ')}`, { secao: d.secao, ids: pins.map((x) => x.id), p: pins[0].p });
   S.pinsMax[d.secao] = Math.max(S.pinsMax[d.secao] || 0, pins[0] ? pins[0].p : 0);
 }
 
@@ -542,15 +542,15 @@ const POL = { minP: 0.5, intervalo: 10000, repetir: 25000, saida: 60000 };
 const AT = { ultima: -1e9, por: {}, saida: -1e9 };
 function politicaAcao(r) {
   const a = r.acao.escolha, p = r.acao.p;
-  if (!a || a === 'nenhuma') return 'não interromper';
+  if (!a || a === 'nenhuma') return 'do not interrupt';
   if (p < POL.minP) return `${a} com ${pct(p)}: abaixo de 50%, segurou`;
-  if (S.cta.checkout_aberto || $('#checkout').open) return `${a}: ${FORM()} aberto, não interrompe`;
+  if (S.cta.checkout_aberto || $('#checkout').open) return `${a}: ${FORM()} open, does not interrupt`;
   if ($('#dlgSaida').open) return `${a}: exit warning is open`;
   const t = now();
   if (a === 'segurar_saida') {
-    if (t - AT.saida < POL.saida) return 'segurar_saida: já mostrado há menos de 60 s';
+    if (t - AT.saida < POL.saida) return 'segurar_saida: already shown less than 60 s ago';
   } else {
-    if (t - AT.ultima < POL.intervalo) return `${a}: menos de 10 s desde a última ação`;
+    if (t - AT.ultima < POL.intervalo) return `${a}: less than 10 s since the last action`;
     if (t - (AT.por[a] || -1e9) < POL.repetir) return `${a}: repetido em menos de 25 s`;
   }
   const feito = (ACOES[a] || (() => false))(r);
@@ -603,7 +603,7 @@ const ACOES = {
       const chip = $('#chipProx');
       if (!RM() && chip && !chip.hidden) chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 700, easing: EASE, iterations: 2 });
     }
-    adaptou('acao:guiar', `Guiou até ${emojiSecao(id)} ${nomeSecao(id)}: “Based on what you opened, this looks right for you”`, { secao: id });
+    adaptou('acao:guiar', `Guided to ${emojiSecao(id)} ${nomeSecao(id)}: “Based on what you opened, this looks right for you”`, { secao: id });
     return true;
   },
   destacar_item() {
@@ -618,7 +618,7 @@ const ACOES = {
       card.appendChild(b);
       setTimeout(() => { b.remove(); card.classList.remove('pulso-jev'); }, 6500);
     } else {
-      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} Para você em ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>At the top of the list, ${pct(pins[0].p)} chance of being what you are looking for.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">Ver ${nome}</button>`, 10000);
+      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} For you in ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>At the top of the list, ${pct(pins[0].p)} chance of being what you are looking for.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">Ver ${nome}</button>`, 10000);
     }
     adaptou('acao:destacar_item', `Destacou ${nome} em ${nomeSecao(secao)} (${pct(pins[0].p)})`, { secao, id: pins[0].id });
     return true;
@@ -630,7 +630,7 @@ const ACOES = {
     if (!f) return false;
     const [emo, rot] = LAB('objecoes', ob.escolha);
     cartaoObjecao(f.id, ob.p, rot, true);
-    adaptou('acao:responder_objecao', `Respondeu a dúvida ${emo} “${f.pergunta}” com a resposta oficial`, { faq: f.id, objecao: ob.escolha });
+    adaptou('acao:responder_objecao', `Answered the doubt ${emo} “${f.pergunta}” with the official reply`, { faq: f.id, objecao: ob.escolha });
     return true;
   },
   montar_trilha(r) {
@@ -690,7 +690,7 @@ const ACOES = {
   },
 };
 
-// a batuta: uma linha de luz sai da Lente do Jev (ou do pé da tela) e aponta para o botão Abrir da porta
+// a batuta: uma linha de luz sai da Jev lens (ou do pé da tela) e aponta para o botão Abrir da porta
 function batuta(alvo) {
   if (!alvo || RM()) return;
   const svg = $('#batuta');
@@ -719,14 +719,14 @@ document.addEventListener('click', (e) => {
   if (ob) {
     const sim = ob.dataset.objecao === 'sim';
     if (sim) S.guia.aceitou++; else { S.guia.ignorou++; limparDuvida(); }
-    evento(sim ? `confirmou a dúvida: ${ob.dataset.rot}` : `a dúvida não era: ${ob.dataset.rot}`, true);
+    evento(sim ? `confirmed the doubt: ${ob.dataset.rot}` : `the doubt was not: ${ob.dataset.rot}`, true);
     const c = $('#cartao');
     c.querySelector('.cartao-bts').innerHTML = String(html`<span class="cartao-ok">${ICON('ok')} ${sim ? 'Noted. Jev will use this in future suggestions.' : 'Got it. Jev won’t push this again.'}</span>`);
     CART.ate = now() + 2600;
-    adaptou('resposta', sim ? `Você confirmou a dúvida: ${ob.dataset.rot}` : `Você disse que a dúvida não era: ${ob.dataset.rot}`);
+    adaptou('resposta', sim ? `You confirmed the doubt: ${ob.dataset.rot}` : `You said the doubt was not: ${ob.dataset.rot}`);
     return;
   }
-  if (t.closest('[data-fecha-saida]')) { $('#dlgSaida').close(); evento('continuou vendo a página', true); return; }
+  if (t.closest('[data-fecha-saida]')) { $('#dlgSaida').close(); evento('continued viewing the page', true); return; }
   if (t.closest('[data-abrir-folha]')) { fecharCartao(); folha(true); return; }
   if (t.closest('#dlgSaida [data-cta]')) { $('#dlgSaida').close(); }
   if (t.closest('.trilho [data-ir], .trilho [data-cta]') && celular()) folha(false);
@@ -745,7 +745,7 @@ function folha(abrir) {
 $('#folha').addEventListener('click', () => folha(false));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#trilho').classList.contains('aberto')) folha(false); if (!$('#raiox').hidden) fecharRaiox(); } });
 
-// ------------------------------------------------------------------ Raio-X completo (gaveta)
+// ------------------------------------------------------------------ Full X-ray (gaveta)
 function abrirRaiox() {
   const rx = $('#raiox');
   rx.hidden = false; $('#raioxFundo').hidden = false;
@@ -753,7 +753,7 @@ function abrirRaiox() {
   renderRaiox(true);
   if (!RM()) rx.animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE });
   rx.querySelector('.rx-x').focus({ preventScroll: true });
-  evento('abriu o Raio-X do Jev');
+  evento('opened the Jev X-ray');
 }
 function fecharRaiox() { $('#raiox').hidden = true; $('#raioxFundo').hidden = true; document.body.classList.remove('rx-aberto'); const b = $('#btRaiox'); if (b) b.focus({ preventScroll: true }); }
 $('#raioxFundo').addEventListener('click', fecharRaiox);
@@ -799,8 +799,8 @@ function renderRaiox(ja) {
         <div><dt>Events</dt><dd>${s.eventos.slice(-6).join(' · ')}</dd></div>
       </dl><details class="rx-json"><summary>View the exact JSON</summary><pre>${JSON.stringify(s, null, 1)}</pre></details>` : html`<p class="rx-nota">—</p>`}</section>
   </div>
-  <footer class="rx-pe"><span>${L.chamadas} chamadas · ${J().fmt.int(L.perguntas)} decisões · ${J().fmt.usd(L.custo)}</span><span class="rx-sp"></span>
-    <button type="button" class="jev-btn jev-btn--sm" data-inspetor>Chamadas brutas</button><button type="button" class="jev-btn jev-btn--sm" data-nova-visita>↺ Nova visita</button></footer>`);
+  <footer class="rx-pe"><span>${L.chamadas} calls · ${J().fmt.int(L.perguntas)} decisions · ${J().fmt.usd(L.custo)}</span><span class="rx-sp"></span>
+    <button type="button" class="jev-btn jev-btn--sm" data-inspetor>Raw calls</button><button type="button" class="jev-btn jev-btn--sm" data-nova-visita>↺ New visit</button></footer>`);
   rx.querySelector('.rx-x').addEventListener('click', fecharRaiox);
   rx.querySelector('[data-inspetor]').addEventListener('click', () => J().inspector.open());
 }

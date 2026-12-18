@@ -421,7 +421,9 @@ try {
 
     await evaluate(`(() => {
         const area = document.getElementById('kjev-test-state');
-        area.value = '{"contexto":{"empresa":"Edited in Playground"}}';
+        const state = JSON.parse(area.value);
+        state.edited_in_playground = true;
+        area.value = JSON.stringify(state);
         return true;
     })()`);
     const caixaStatus = await runCase();

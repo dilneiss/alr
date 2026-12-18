@@ -54,7 +54,7 @@ app.get('/api/stats', () => ({ ok: true, ...stats }));
 app.post('/api/analisar', async ({ body, jev, ip }) => {
   const fala = String((body && body.fala) || '').replace(/\s+/g, ' ').trim();
   if (fala.length < LIMITES.falaMin) throw new HttpError(400, 'Escreva uma fala do cliente (pelo menos algumas letras).');
-  if (fala.length > LIMITES.fala) throw new HttpError(400, `Fala longa demais (máximo ${LIMITES.fala} caracteres).`);
+  if (fala.length > LIMITES.fala) throw new HttpError(400, `Line is too long (maximum ${LIMITES.fala} characters).`);
   const historico = normalizarHistorico(body.historico);
   const parcial = !!body.parcial;
   const simulacao = IDS_ROTEIRO.has(String(body.roteiro || ''));

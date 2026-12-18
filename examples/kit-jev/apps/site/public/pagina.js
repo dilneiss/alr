@@ -49,22 +49,22 @@ const PORTA = {   // por tipo: o número (ou null, ou 'preco') e a prévia da po
   depoimentos: (s) => {
     const n = s.itens.length, nomes = s.itens.slice(0, 3).map((x) => x.nome);
     return {
-      num: [n, s.exemplo ? (n === 1 ? 'exemplo' : 'exemplos') : (n === 1 ? 'depoimento' : 'depoimentos')],
+      num: [n, s.exemplo ? (n === 1 ? 'example' : 'examples') : (n === 1 ? 'testimonial' : 'testimonials')],
       previa: html`<span class="avatares" aria-hidden="true">${s.itens.map((x) => html`<span class="av">${x.nome[0]}</span>`)}</span><span class="pv-nomes">${n > 3 ? `${nomes.join(', ')} e mais ${n - 3}` : nomes.join(', ')}</span>`,
     };
   },
   equipe: (s) => ({ num: s.numeros && s.numeros.length ? s.numeros[0] : null, previa: html`${s.pessoas.map((p) => html`<span class="pv-chip">${p.nome}${p.selo ? html` <i>${p.selo}</i>` : ''}</span>`)}` }),
-  para_quem: (s) => ({ num: null, previa: html`<span class="pv-sim">${ICON('ok')} ${s.sim.length} ${s.sim.length === 1 ? 'sinal' : 'sinais'} de que é para você</span>${s.nao.length ? html`<span class="pv-nao">${ICON('nao')} ${s.nao.length} de que não é</span>` : ''}` }),
+  para_quem: (s) => ({ num: null, previa: html`<span class="pv-sim">${ICON('ok')} ${s.sim.length} ${s.sim.length === 1 ? 'signal' : 'signals'} that it is for you</span>${s.nao.length ? html`<span class="pv-nao">${ICON('nao')} ${s.nao.length} that it is not</span>` : ''}` }),
   oferta: (s) => (s.preco
-    ? { num: 'preco', previa: html`<span class="pv-preco" data-preco>${s.preco.a_partir ? 'A partir de ' : s.preco.de ? html`De <s>${s.preco.de}</s> por ` : ''}<b>${s.preco.por}${s.preco.periodo}</b></span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }
-    : { num: null, previa: html`<span class="pv-chip pv-chip--forte">Fale com a gente</span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }),
+    ? { num: 'preco', previa: html`<span class="pv-preco" data-preco>${s.preco.a_partir ? 'From ' : s.preco.de ? html`Was <s>${s.preco.de}</s> now ` : ''}<b>${s.preco.por}${s.preco.periodo}</b></span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }
+    : { num: null, previa: html`<span class="pv-chip pv-chip--forte">Talk to us</span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }),
   faq: (s) => ({ num: [s.itens.length, 'perguntas'], previa: chips(s.porta.map((id) => (s.itens.find((f) => f.id === id) || s.itens[0]).pergunta), 3, s.itens.length) }),
 };
 
 function portaHTML(s) {
   const id = s.id, P = PORTA[s.tipo](s);
   let num = '';
-  if (P.num === 'preco') num = html`<span class="porta-num porta-num--preco" data-preco>${s.preco.a_partir ? html`<i>a partir de</i>` : ''}<b>${s.preco.por}</b><small>${s.preco.periodo}</small></span>`;
+  if (P.num === 'preco') num = html`<span class="porta-num porta-num--preco" data-preco>${s.preco.a_partir ? html`<i>from</i>` : ''}<b>${s.preco.por}</b><small>${s.preco.periodo}</small></span>`;
   else if (P.num) { const [n, u] = P.num; const nv = preencher(n); num = html`<span class="porta-num${String(nv).length > 5 ? ' porta-num--longo' : ''}"><b>${nv}</b><small>${u}</small></span>`; }
   return html`<section class="porta" id="s-${id}" data-sec="${id}" data-tipo="${s.tipo}">
     <span class="porta-luz" aria-hidden="true"></span>
@@ -78,7 +78,7 @@ function portaHTML(s) {
         <span class="porta-previa">${P.previa}</span>
       </span>
       ${num}
-      <span class="porta-acao"><span class="porta-acao-txt">Abrir</span>${ICON('chev', 'chev')}</span>
+      <span class="porta-acao"><span class="porta-acao-txt">Oprir</span>${ICON('chev', 'chev')}</span>
     </button>
     <div class="porta-corpo" id="c-${id}" role="region" aria-labelledby="b-${id}" hidden></div>
   </section>`;
@@ -95,12 +95,12 @@ function renderTopo() {
       <div class="hero-ctas"><button class="bt-cta bt-cta--grande" type="button" data-cta="topo">${h.cta}</button></div>
       <p class="hero-miuda" data-preco>${h.letra_miuda}</p>
     </div>
-    <aside class="hero-como" aria-label="Como esta página funciona">
-      <span class="hc-marca"><span class="jev-marca">⚡ Jev</span> Como esta página funciona</span>
+    <aside class="hero-como" aria-label="How this page works">
+      <span class="hc-marca"><span class="jev-marca">⚡ Jev</span> How this page works</span>
       <ol class="hc-passos">
-        <li><b>Tudo começa fechado.</b> São ${S.SECOES.length} portas, cada uma com um botão para abrir.</li>
-        <li><b>Abra o que te interessa.</b> Cada porta, item ou pergunta que você abre é um sinal.</li>
-        <li><b>O Jev monta o resto para você.</b> Recomenda a próxima porta, traz para o topo das listas o que combina com você e monta a sua trilha, sempre dizendo por quê.</li>
+        <li><b>Everything starts closed.</b> There are ${S.SECOES.length} doors, each with a button to open.</li>
+        <li><b>Open what interests you.</b> Every door, item or question you open is a signal.</li>
+        <li><b>Jev builds the rest for you.</b> It recommends the next door, brings matching items to the top of lists and builds your trail, always saying why.</li>
       </ol>
     </aside>
   </div>
@@ -117,10 +117,10 @@ function renderTopo() {
 
   $('#portasCab').innerHTML = String(html`<div>
       <span class="kicker">Explore ${d.marca.nome}</span>
-      <h2 class="portas-tit">Abra o que te interessa</h2>
-      <p class="portas-sub">${S.SECOES.length} seções fechadas. Cada uma tem um botão para abrir e itens que também se abrem. O Jev lê o que você abre e reorganiza o resto para você.</p>
+      <h2 class="portas-tit">Open what interests you</h2>
+      <p class="portas-sub">${S.SECOES.length} closed sections. Each one has a button to open and items that also open. Jev reads what you open and rearranges the rest for you.</p>
     </div>
-    <span class="portas-conta" aria-live="polite"><b id="nAbertas">0</b> de ${S.SECOES.length} abertas</span>`);
+    <span class="portas-conta" aria-live="polite"><b id="nAbertas">0</b> of ${S.SECOES.length} open</span>`);
 
   $('#portas').innerHTML = d.secoes.map((s) => String(portaHTML(s))).join('');
 
@@ -156,7 +156,7 @@ const CONTEUDO = {
     return html`<div class="conversa">
       <div data-cascata><h3 class="sec-h">${s.titulo}</h3><p class="sec-p">${s.desc}</p>
         <ul class="checks">${s.itens.map((x) => html`<li>${ICON('ok')}<span>${x}</span></li>`)}</ul></div>
-      <div class="conversa-ex" data-cascata aria-label="Exemplo de conversa"><span class="kicker">Exemplo de conversa</span>
+      <div class="conversa-ex" data-cascata aria-label="Sample conversation"><span class="kicker">Sample conversation</span>
         ${s.exemplo.map(([quem, txt, hora]) => html`<div class="msg msg--${quem}" data-cascata><span class="msg-quem">${s.rotulos[quem]}</span><p>${txt}</p>${hora ? html`<span class="msg-hora">${hora}</span>` : ''}</div>`)}
       </div>
     </div>`;
@@ -177,8 +177,8 @@ const CONTEUDO = {
   },
   para_quem(s) {
     return html`<div class="pq${s.nao.length ? '' : ' pq--so-sim'}">
-      <div class="pq-col pq-sim" data-cascata><h4>É para você se…</h4><ul>${s.sim.map((x) => html`<li>${ICON('ok')}<span>${x}</span></li>`)}</ul></div>
-      ${s.nao.length ? html`<div class="pq-col pq-nao" data-cascata><h4>Não é para você se…</h4><ul>${s.nao.map((x) => html`<li>${ICON('nao')}<span>${x}</span></li>`)}</ul></div>` : ''}
+      <div class="pq-col pq-sim" data-cascata><h4>It is for you if…</h4><ul>${s.sim.map((x) => html`<li>${ICON('ok')}<span>${x}</span></li>`)}</ul></div>
+      ${s.nao.length ? html`<div class="pq-col pq-nao" data-cascata><h4>It is not for you if…</h4><ul>${s.nao.map((x) => html`<li>${ICON('nao')}<span>${x}</span></li>`)}</ul></div>` : ''}
     </div>`;
   },
   oferta(s) {
@@ -187,7 +187,7 @@ const CONTEUDO = {
       <div class="oferta-card" data-cascata>
         <span class="oferta-rot">${s.rotulo}</span>
         ${p ? html`<div class="oferta-preco" data-preco>${p.a_partir ? html`<span class="oferta-de">A partir de</span>` : p.de ? html`<span class="oferta-de">De <s>${p.de}</s> por</span>` : ''}<span class="oferta-por"><b>${p.por}</b><small>${p.periodo}</small></span></div>`
-    : html`<div class="oferta-preco oferta-preco--contato"><span class="oferta-por"><b>Fale com a gente</b></span></div>`}
+    : html`<div class="oferta-preco oferta-preco--contato"><span class="oferta-por"><b>Talk to us</b></span></div>`}
         ${s.planos_extras && s.planos_extras.length ? html`<ul class="oferta-planos">${s.planos_extras.map((x) => html`<li data-preco><span><b>${x.nome}</b><i>${x.resumo}</i></span><em>${x.por}${x.periodo}</em></li>`)}</ul>` : ''}
         ${s.selos.length ? html`<div class="selos">${s.selos.map((x, i) => html`<span class="selo-s">${ICON(['escudo', 'cadeado', 'ok'][i] || 'ok')}${x}</span>`)}</div>` : ''}
         <button class="bt-cta bt-cta--grande" type="button" data-cta="oferta">${s.cta}</button>
@@ -195,8 +195,8 @@ const CONTEUDO = {
         <div class="oferta-prova" hidden></div>
       </div>
       <div class="oferta-inclui" data-cascata>
-        <div class="inclui-cab"><span class="kicker">O que está incluso</span><span class="inclui-jev" hidden></span></div>
-        <ul class="inclui-lista">${s.inclui.map((x, i) => html`<li class="inc" data-i="${i}">${ICON('ok')}<span>${x.texto}</span><em class="inc-selo" hidden>combina com você</em></li>`)}</ul>
+        <div class="inclui-cab"><span class="kicker">What is included</span><span class="inclui-jev" hidden></span></div>
+        <ul class="inclui-lista">${s.inclui.map((x, i) => html`<li class="inc" data-i="${i}">${ICON('ok')}<span>${x.texto}</span><em class="inc-selo" hidden>matches you</em></li>`)}</ul>
       </div>
     </div>`;
   },
@@ -239,25 +239,25 @@ function trilhaHTML(s, t, i) {
 const LISTA = {};
 function listaHTML(s) {
   const busca = temBusca(s), abas = temAbas(s), total = s.itens.length;
-  const rotulo = `Buscar em ${total} ${unid(s.unidade || ['item', 'itens'], total)}`;
+  const rotulo = `Search in ${total} ${unid(s.unidade || ['item', 'itens'], total)}`;
   const grade = s.tipo === 'depoimentos' ? 'depoimentos' : s.formato;
   return html`<div class="lista" data-lista="${s.id}">
     ${busca ? html`<div class="lista-barra">
       <label class="busca">${ICON('busca')}<span class="sr">${rotulo}</span><input type="search" class="busca-in" placeholder="${rotulo}…" autocomplete="off" spellcheck="false" data-busca="${s.id}"></label>
-      <div class="filtros" role="group" aria-label="Filtrar">
-        <button type="button" class="filtro on" data-filtro="todos" aria-pressed="true">Todos</button>
-        <button type="button" class="filtro filtro--jev" data-filtro="pv" aria-pressed="false" disabled>${ICON('brilho')} Para você</button>
-        <button type="button" class="filtro" data-filtro="abertos" aria-pressed="false" disabled>Abertos por você</button>
+      <div class="filtros" role="group" aria-label="Filter">
+        <button type="button" class="filtro on" data-filtro="todos" aria-pressed="true">All</button>
+        <button type="button" class="filtro filtro--jev" data-filtro="pv" aria-pressed="false" disabled>${ICON('brilho')} For you</button>
+        <button type="button" class="filtro" data-filtro="abertos" aria-pressed="false" disabled>Opened by you</button>
       </div>
     </div>` : ''}
-    ${abas ? html`<div class="abas" role="tablist" aria-label="Grupos de ${s.nome}">
-      <button type="button" role="tab" class="aba on" data-aba="" aria-selected="true">Todos <i>${total}</i></button>
+    ${abas ? html`<div class="abas" role="tablist" aria-label="${s.nome} groups">
+      <button type="button" role="tab" class="aba on" data-aba="" aria-selected="true">All <i>${total}</i></button>
       ${grupos(s).map((m) => html`<button type="button" role="tab" class="aba" data-aba="${m.nome}" aria-selected="false">${m.nome} <i>${m.n}</i></button>`)}
     </div>` : ''}
     <div class="lista-jev" hidden></div>
     <div class="lista-info" aria-live="polite"></div>
     <div class="grade grade--${grade}"></div>
-    <div class="lista-vazia" hidden><p>Nada encontrado.</p><button type="button" class="bt-link" data-limpar="${s.id}">Limpar a busca</button></div>
+    <div class="lista-vazia" hidden><p>Nothing found.</p><button type="button" class="bt-link" data-limpar="${s.id}">Clear search</button></div>
     <button type="button" class="bt-mais" hidden></button>
   </div>`;
 }
@@ -271,7 +271,7 @@ function cardHTML(secao, x) {
       <button class="item-bt" type="button" id="ib-${secao}-${id}" aria-expanded="false" aria-controls="d-${secao}-${id}">
         <span class="item-ico">${ICON(x.icone || 'brilho')}</span>
         <span class="item-kicker">${x.rotulo}</span><span class="item-nome">${x.nome}</span>
-        <span class="item-abrir">${ICON('mais', 'mais')}<span>Ver detalhes</span></span>
+        <span class="item-abrir">${ICON('mais', 'mais')}<span>See details</span></span>
       </button>
       <div class="item-det" id="d-${secao}-${id}" role="region" aria-labelledby="ib-${secao}-${id}" hidden><p>${x.desc}</p>${selo}</div>
     </article>`;
@@ -293,7 +293,7 @@ function cardHTML(secao, x) {
       <span class="item-nome">${x.nome}</span>
       <span class="item-frase">${frase}</span>
       ${temAbas(s) ? html`<span class="item-mod">${x.grupo}</span>` : ''}
-      <span class="item-abrir">${ICON('mais', 'mais')}<span>${s.formato === 'largos' ? 'Ler a descrição' : 'Ver detalhes'}</span></span>
+      <span class="item-abrir">${ICON('mais', 'mais')}<span>${s.formato === 'largos' ? 'Read description' : 'See details'}</span></span>
     </button>
     <div class="item-det" id="d-${secao}-${id}" role="region" aria-labelledby="ib-${secao}-${id}" hidden><p>${x.desc}</p>${selo}</div>
   </article>`;
@@ -370,7 +370,7 @@ class Lista {
       const on = pmap.has(id);
       c.classList.toggle('pv', on);
       const s = c.querySelector('.item-selo');
-      if (s) { s.hidden = !on; if (on) s.innerHTML = String(html`${ICON('brilho')}<span>${depo ? 'Parecido com você' : 'Para você'}</span><b>${pct(pmap.get(id))}</b>`); }
+      if (s) { s.hidden = !on; if (on) s.innerHTML = String(html`${ICON('brilho')}<span>${depo ? 'Similar to you' : 'For you'}</span><b>${pct(pmap.get(id))}</b>`); }
     }
     reordenar(this.grade, els, animar && !RM());
     if (this.info) this.info.textContent = this.q ? `${total} ${total === 1 ? 'resultado' : 'resultados'} para “${this.q}”` : this.porPag === Infinity ? '' : `Mostrando ${vis.length} de ${total}`;
@@ -408,8 +408,8 @@ class Lista {
     const n = this.pins.length;
     const motivo = this.motivo ? html`, <em>${this.motivo}</em>` : '';
     this.jev.innerHTML = String(vis
-      ? html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>${vis === 1 ? 'Coloquei no topo o que mais combina' : `Coloquei no topo os ${vis} que mais combinam`} com você${motivo}.</span>`
-      : html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>Separei ${n === 1 ? '1 item' : `${n} itens`} para você nesta lista${motivo}.</span>${this.raiz.querySelector('[data-filtro="pv"]') ? html`<button type="button" class="bt-link" data-filtro="pv">Ver ${n === 1 ? 'o item' : `os ${n}`}</button>` : ''}`);
+      ? html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>${vis === 1 ? 'I put what matches best at the top' : `I put the ${vis} best matches at the top`} com você${motivo}.</span>`
+      : html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>I set aside ${n === 1 ? '1 item' : `${n} items`} for you in this list${motivo}.</span>${this.raiz.querySelector('[data-filtro="pv"]') ? html`<button type="button" class="bt-link" data-filtro="pv">Ser ${n === 1 ? 'o item' : `os ${n}`}</button>` : ''}`);
   }
   // nunca mexe na lista se a pessoa está com o mouse/foco nela e o topo da lista não está na tela
   podeMover() {
@@ -578,7 +578,7 @@ export function ordenarInclui(indices, motivo) {
   const ordem = [...top, ...base.filter((x) => !top.includes(x))];
   for (const li of base) { const on = top.includes(li); li.classList.toggle('combina', on); li.querySelector('.inc-selo').hidden = !on; }
   const cab = $(`#c-${S.TIPO.oferta} .inclui-jev`);
-  if (cab) { cab.hidden = !top.length; cab.innerHTML = String(html`${ICON('brilho')} ${top.length} ${top.length === 1 ? 'item combina' : 'itens combinam'} com você${motivo ? html` · <em>${motivo}</em>` : ''}`); }
+  if (cab) { cab.hidden = !top.length; cab.innerHTML = String(html`${ICON('brilho')} ${top.length} ${top.length === 1 ? 'item matches' : 'items match'} you${motivo ? html` · <em>${motivo}</em>` : ''}`); }
   const r = ul.getBoundingClientRect();
   const pode = r.top > topoUtil() - 60 && r.top < window.innerHeight && !ul.matches(':hover');
   return reordenar(ul, ordem, pode);
@@ -590,21 +590,21 @@ function montarCheckout() {
   const dlg = $('#checkout');
   dlg.innerHTML = String(html`<div class="dlg-in">
     <header class="dlg-cab"><div><span class="kicker">${d.marca.nome}</span><h2 id="ckTitulo">${conv.cta}</h2></div><button type="button" class="dlg-x" data-fecha-ck aria-label="Fechar">${ICON('x')}</button></header>
-    <p class="ck-demo">${ICON('cadeado')}<span><b>${pag ? 'demonstração — nenhuma cobrança' : 'demonstração — nada é enviado'}</b>. Nada do que você digitar sai do seu navegador.</span></p>
+    <p class="ck-demo">${ICON('cadeado')}<span><b>${pag ? 'demo — no charge' : 'demo — nothing is sent'}</b>. Nothing you type leaves your browser.</span></p>
     <div class="ck-grid">
       <form class="ck-form" id="ckForm" novalidate autocomplete="off">
         <label class="campo"><span>Nome</span><input name="nome" type="text" minlength="2" required autocomplete="off" placeholder="Seu nome"></label>
         <label class="campo"><span>E-mail</span><input name="email" type="email" required autocomplete="off" placeholder="voce@email.com"></label>
-        ${pag ? html`<fieldset class="ck-forma"><legend>Forma de pagamento (demonstração)</legend>
-          <label><input type="radio" name="forma" value="cartao" checked><span>Cartão</span></label>
+        ${pag ? html`<fieldset class="ck-forma"><legend>Payment method (demo)</legend>
+          <label><input type="radio" name="forma" value="cartao" checked><span>Card</span></label>
           <label><input type="radio" name="forma" value="pix"><span>Pix</span></label>
-        </fieldset>` : html`<label class="campo"><span>O que você procura? (opcional)</span><textarea name="mensagem" rows="3" autocomplete="off" placeholder="Conte em poucas palavras"></textarea></label>`}
+        </fieldset>` : html`<label class="campo"><span>What are you looking for? (optional)</span><textarea name="mensagem" rows="3" autocomplete="off" placeholder="Tell us in a few words"></textarea></label>`}
         <p class="ck-err" id="ckErr" role="alert"></p>
-        <button type="submit" class="bt-cta bt-cta--grande ck-pagar">${pag ? `Concluir (demonstração) · ${p.por}${p.periodo}` : 'Enviar (demonstração)'}</button>
+        <button type="submit" class="bt-cta bt-cta--grande ck-pagar">${pag ? `Complete (demo) · ${p.por}${p.periodo}` : 'Send (demo)'}</button>
       </form>
       <aside class="ck-resumo">
         <span class="ck-rot">${v.rotulo}</span>
-        ${p ? html`<div class="ck-preco" data-preco>${p.a_partir ? html`<span>A partir de</span>` : p.de ? html`<span>De <s>${p.de}</s> por</span>` : ''}<b>${p.por}</b><small>${p.periodo}</small></div>` : html`<div class="ck-preco"><b class="ck-preco--contato">Fale com a gente</b></div>`}
+        ${p ? html`<div class="ck-preco" data-preco>${p.a_partir ? html`<span>A partir de</span>` : p.de ? html`<span>De <s>${p.de}</s> por</span>` : ''}<b>${p.por}</b><small>${p.periodo}</small></div>` : html`<div class="ck-preco"><b class="ck-preco--contato">Talk to us</b></div>`}
         ${v.selos.length ? html`<ul class="ck-selos">${v.selos.slice(0, 2).map((x, i) => html`<li>${ICON(i ? 'ok' : 'escudo')} ${x}</li>`)}</ul>` : ''}
         <div class="ck-abriu" id="ckAbriu" hidden></div>
       </aside>
@@ -612,9 +612,9 @@ function montarCheckout() {
   </div>
   <div class="ck-ok" id="ckOk" hidden>
     <span class="ck-ok-ico">${ICON('ok')}</span>
-    <h2>Você ${conv.concluida} (demonstração)</h2>
-    <p>${pag ? 'Nenhuma cobrança foi feita e nenhum dado saiu do seu navegador. Na página real, este passo leva ao pagamento.' : 'Nenhum dado saiu do seu navegador. Na página real, este passo envia o seu contato para a equipe.'}</p>
-    <button type="button" class="bt-cta" data-fecha-ck>Continuar vendo a página</button>
+    <h2>You ${conv.concluida} (demo)</h2>
+    <p>${pag ? 'No charge was made and no data left your browser. On a real page, this step leads to payment.' : 'No data left your browser. On a real page, this step sends your contact to the team.'}</p>
+    <button type="button" class="bt-cta" data-fecha-ck>Continue viewing the page</button>
   </div>`);
   const form = $('#ckForm');
   const nomesCampos = pag ? ['nome', 'email'] : ['nome', 'email', 'mensagem'];
@@ -625,8 +625,8 @@ function montarCheckout() {
     e.preventDefault();
     const nome = form.elements.nome.value.trim(), email = form.elements.email.value.trim();
     const erros = [];
-    if (nome.length < 2) erros.push(['nome', 'Escreva seu nome.']);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.push(['email', 'Confira o e-mail.']);
+    if (nome.length < 2) erros.push(['nome', 'Enter your name.']);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.push(['email', 'Check the email.']);
     for (const n of ['nome', 'email']) form.elements[n].setAttribute('aria-invalid', String(erros.some((x) => x[0] === n)));
     if (erros.length) { $('#ckErr').textContent = erros.map((x) => x[1]).join(' '); emit('cta', { tipo: 'erro', campos: erros.map((x) => x[0]) }); return; }
     $('#ckErr').textContent = '';
@@ -658,7 +658,7 @@ export function abrirCheckout(origem) {
   const { secs, itens } = abriuResumo();
   const box = $('#ckAbriu');
   box.hidden = !secs.length && !itens.length;
-  box.innerHTML = String(html`<span class="kicker">Tudo o que você abriu está incluso</span><div class="chips-linha">${secs.map((id) => html`<span class="chip-s">${ICONE_SEC(id)}${nomeSecao(id)}</span>`)}${itens.map((n) => html`<span class="chip-s chip-s--it">${n}</span>`)}</div>`);
+  box.innerHTML = String(html`<span class="kicker">Everything you opened is included</span><div class="chips-linha">${secs.map((id) => html`<span class="chip-s">${ICONE_SEC(id)}${nomeSecao(id)}</span>`)}${itens.map((n) => html`<span class="chip-s chip-s--it">${n}</span>`)}</div>`);
   S.cta.checkout_aberto = true;
   emit('cta', { tipo: 'abriu', origem });
   dlg.showModal();

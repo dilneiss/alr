@@ -110,4 +110,4 @@ app.get('/api/stream', ({ sse }) => {
 app.get('/api/ultimo', () => ({ ok: true, relatorio: ultimo }));
 
 app.start(PORT);
-console.log(`[qa] Loja Bugada em ${BASE}/alvo/ · painel em ${BASE}/ · ${BUGS.length} bugs plantados`);
+console.log(`[qa] Buggy Store at ${BASE}/alvo/ · panel at ${BASE}/ · ${BUGS.length} planted bugs`);

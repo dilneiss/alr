@@ -156,24 +156,24 @@ function achaItem(secao, prefixo) {
 async function abrirItem(secao, prefixo, t, lerMs = 3000) {
   const art = achaItem(secao, prefixo);
   if (!art) return false;
-  passo(`abre ${prefixo}`);
+  passo(`opens ${prefixo}`);
   const bt = art.querySelector('.item-bt');
   if (bt.getAttribute('aria-expanded') !== 'true') await clicar(bt, t, 600);
   await esperar(250, t);
-  passo(`lê ${prefixo}`);
+  passo(`reads ${prefixo}`);
   await ler(art, lerMs, t);
   return true;
 }
 async function abrirBloco(trilha, idx, t, lerMs = 2500) {
   const li = $(`.bloco[data-trilha="${trilha}"][data-bloco="${idx}"]`);
   if (!li) return;
-  passo(`abre ${li.querySelector('.bloco-tit').textContent}`);
+  passo(`opens ${li.querySelector('.bloco-tit').textContent}`);
   await clicar(li.querySelector('.bloco-bt'), t, 560);
   await esperar(300, t);
   await ler(li, lerMs, t);
 }
 async function buscar(secao, q, t) {
-  passo(`busca “${q}” em ${nomeSecao(secao)}`);
+  passo(`searches “${q}” in ${nomeSecao(secao)}`);
   const inp = $(`#c-${secao} .busca-in`);
   await digitar(inp, q, t, 105);
   await esperar(700, t);
@@ -182,14 +182,14 @@ async function buscar(secao, q, t) {
 async function abrirFaq(fid, t, lerMs = 2800) {
   if (!S.sec[S.TIPO.faq].aberta) await abrirPorta(S.TIPO.faq, t);
   const it = $('#f-' + fid);
-  passo(`abre “${it.querySelector('.faq-bt span').textContent}”`);
+  passo(`opens “${it.querySelector('.faq-bt span').textContent}”`);
   await clicar(it.querySelector('.faq-bt'), t, 620);
   await esperar(300, t);
   await ler(it, lerMs, t);
 }
 const temPin = (secao, prefixo) => (S.pins[secao] || []).some((p) => nomeItem(secao, p.id).startsWith(prefixo));
 async function mostrarPins(secao, t) {
-  passo('o Jev trouxe para o topo o que combina');
+  passo('Jev brought the best matches to the top');
   const card = $(`#c-${secao} .item.pv, #c-${secao} .trilha.pv`);
   if (!card) return;
   await rolarAte(card, t, 0.3);
@@ -205,21 +205,21 @@ async function seguirRecomendacao(t, clicarChip = true) {
   const chip = $('#chipProx');
   await esperarAte(() => !chip.hidden || fracaoVisivel($('#s-' + recAtual())) > 0.3, 2500, t);
   if (!chip.hidden) {
-    passo(`o Jev sugere: ${nomeSecao(recAtual())}`);
+    passo(`Jev suggests: ${nomeSecao(recAtual())}`);
     const r = chip.getBoundingClientRect();
     await mover(r.left + r.width * 0.5, r.top + r.height * 0.5, 800, t);
     await esperar(1700, t);
-    if (clicarChip) { passo('segue a sugestão do Jev'); clicarEm(G.x, G.y); await esperar(2200, t); }
+    if (clicarChip) { passo('follows Jev suggestion'); clicarEm(G.x, G.y); await esperar(2200, t); }
     return true;
   }
   const sec = $('#s-' + recAtual());
-  passo(`o Jev sugere: ${nomeSecao(recAtual())}`);
+  passo(`Jev suggests: ${nomeSecao(recAtual())}`);
   await rolarAte(sec, t, 0.22);
   const s = sec.querySelector('.porta-selo');
   const r = (s && !s.hidden ? s : sec).getBoundingClientRect();
   await mover(r.left + Math.min(r.width, 260) / 2, r.top + r.height / 2, 800, t);
   await esperar(1800, t);
-  if (clicarChip) { passo('segue a sugestão do Jev'); await clicar(sec.querySelector('.porta-acao'), t); await esperar(1800, t); }
+  if (clicarChip) { passo('follows Jev suggestion'); await clicar(sec.querySelector('.porta-acao'), t); await esperar(1800, t); }
   return true;
 }
 // mostra a pergunta que o Jev marcou como "Dúvida do momento" (ou o chip, se ela estiver fora da tela)
@@ -227,7 +227,7 @@ async function mostrarDuvida(fid, t) {
   const it = $('#f-' + fid);
   const b = it && it.querySelector('.faq-jev');
   if (b) {
-    passo('o Jev marcou a dúvida do momento');
+    passo('Jev marked the current doubt');
     await rolarAte(it, t, 0.3);
     const r = b.getBoundingClientRect();
     await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t);
@@ -237,7 +237,7 @@ async function mostrarDuvida(fid, t) {
   const chip = $('#chipDuvida');
   const pergunta = (faqItem(fid) || {}).pergunta || '';
   if (chip && !chip.hidden && chip.textContent.includes(pergunta)) {
-    passo('o Jev oferece a resposta oficial');
+    passo('Jev offers the official reply');
     const r = chip.getBoundingClientRect();
     await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t);
     await esperar(1200, t);
@@ -263,7 +263,7 @@ async function confirmarCartao(tipo, t) {
   if (c.hidden || c.dataset.tipo !== tipo) return false;
   const b = c.querySelector('[data-objecao="sim"]');
   const r = (b || c).getBoundingClientRect();
-  passo(tipo === 'objecao' ? 'o Jev respondeu a dúvida' : 'o Jev mostrou alguém parecido');
+  passo(tipo === 'objecao' ? 'Jev answered the doubt' : 'Jev showed someone similar');
   await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t);
   await esperar(2400, t);
   if (b) { clicarEm(G.x, G.y); await esperar(1600, t); }
@@ -282,17 +282,17 @@ async function abrirTrilha(id, t, lerMs = 2600) {
 }
 async function esperarProva(t) {
   const of = S.TIPO.oferta;
-  passo('o Jev monta a página para você…');
+  passo('Jev builds the page for you…');
   await esperarAte(() => recAtual() === of, 6000, t);
   if (recAtual() === of) await seguirRecomendacao(t);
   else await abrirPorta(of, t);
   const prova = $(`#c-${of} .oferta-prova`);
   if (prova && S.sec[of].aberta) {
     await esperarAte(() => !prova.hidden, 6000, t);
-    if (!prova.hidden) { passo('alguém parecido com você'); await rolarAte(prova, t, 0.4); const r = prova.getBoundingClientRect(); await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t); await esperar(2600, t); }
+    if (!prova.hidden) { passo('someone similar to you'); await rolarAte(prova, t, 0.4); const r = prova.getBoundingClientRect(); await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t); await esperar(2600, t); }
   }
   await esperarAte(() => !$('#cartao').hidden && ['prova', 'convite'].includes($('#cartao').dataset.tipo), 7000, t);
-  if (!$('#cartao').hidden) { const r = $('#cartao').getBoundingClientRect(); passo('o Jev mostrou algo feito para você'); await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t); await esperar(2600, t); }
+  if (!$('#cartao').hidden) { const r = $('#cartao').getBoundingClientRect(); passo('Jev showed something made for you'); await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t); await esperar(2600, t); }
 }
 async function sairComAviso(t) {
   passo('vai embora pelo topo da janela');
@@ -301,7 +301,7 @@ async function sairComAviso(t) {
   if (!ok) { G.el.classList.remove('fora'); await mover(window.innerWidth * 0.5, 200, 500, t); await esperar(2200, t); await sairPeloTopo(t); ok = await esperarAte(() => $('#dlgSaida').open, 7000, t); }
   G.el.classList.remove('fora');
   if (ok) {
-    passo('a página segura a saída com o resumo');
+    passo('the page holds the exit with a summary');
     const h = $('#saidaTitulo').getBoundingClientRect();
     await mover(h.left + h.width * 0.5, h.top + h.height * 0.6, 900, t);
     await esperar(3200, t);
@@ -312,39 +312,39 @@ async function sairComAviso(t) {
 }
 const PASSO = {
   abrirPorta: (p, t) => abrirPorta(p.secao, t),
-  async lerSecao(p, t) { passo(`lê ${nomeSecao(p.secao)}`); await ler($('#c-' + p.secao), p.ms || 2600, t); },
+  async lerSecao(p, t) { passo(`reads ${nomeSecao(p.secao)}`); await ler($('#c-' + p.secao), p.ms || 2600, t); },
   abrirItem: (p, t) => abrirItem(p.secao, p.item, t, p.ler_ms || 3000),
   abrirTrilha: (p, t) => abrirTrilha(p.trilha, t, p.ler_ms || 2600),
   abrirBloco: (p, t) => abrirBloco(p.trilha, p.bloco, t, p.ler_ms || 2500),
   buscar: (p, t) => buscar(p.secao, p.q, t),
   async esperarPins(p, t) {
-    passo('o Jev lê o que você procura…');
+    passo('Jev reads what you are looking for…');
     await esperarAte(() => (p.item ? temPin(p.secao, p.item) : (S.pins[p.secao] || []).length > 0), p.ms || 9000, t);
     await mostrarPins(p.secao, t);
   },
   async abrirPrimeiroPin(p, t) { const pin = (S.pins[p.secao] || [])[0]; if (pin) await abrirItem(p.secao, nomeItem(p.secao, pin.id), t, p.ler_ms || 2600); },
   abrirFaq: (p, t) => abrirFaq(p.faq, t, p.ler_ms || 2800),
   async esperarDuvida(p, t) {
-    passo('o Jev lê a dúvida…');
+    passo('Jev reads the doubt…');
     await esperarAte(() => ($('#f-' + p.faq) || document.body).classList.contains('jev-duvida') || (!$('#cartao').hidden && $('#cartao').dataset.tipo === 'objecao'), p.ms || 9000, t);
     if (!(await confirmarCartao('objecao', t))) { await mostrarDuvida(p.faq, t); await confirmarCartao('objecao', t); }
   },
-  async esperarRecomendacao(p, t) { passo('o Jev procura o próximo passo…'); await esperarAte(() => recAtual() === p.secao, p.ms || 9000, t); },
+  async esperarRecomendacao(p, t) { passo('Jev looks for the next step…'); await esperarAte(() => recAtual() === p.secao, p.ms || 9000, t); },
   seguirRecomendacao: (p, t) => seguirRecomendacao(t, p.clicar !== false),
   async olharTrilha(p, t) { if (p.esperar_ms) await esperarAte(() => trilhaMontada(), p.esperar_ms, t); await olharTrilha(t); },
   async pairarPreco(p, t) {
     const of = S.TIPO.oferta;
     if (!S.sec[of].aberta) await abrirPorta(of, t);
-    passo('fica olhando o preço');
+    passo('keeps looking at the price');
     await pairar($(`#c-${of} .oferta-preco`), p.ms || 3600, t);
   },
   async copiarPreco(p, t) { passo('copia o valor'); copiar($(`#c-${S.TIPO.oferta} .oferta-por`)); await esperar(900, t); },
   async olharChamada(p, t) {
-    passo('a chamada mudou para você');
+    passo('the call to action changed for you');
     const cta = $$('.cta-jev').find((b) => b.getClientRects().length);
     if (cta) { const r = cta.getBoundingClientRect(); await mover(r.left + r.width / 2, r.top + r.height / 2, 900, t); await esperar(2000, t); }
   },
-  async voltarAoTopo(p, t) { passo('volta rápido ao topo'); await rolar(0, t, 6); await esperar(500, t); },
+  async voltarAoTopo(p, t) { passo('scrolls quickly back to the top'); await rolar(0, t, 6); await esperar(500, t); },
   sairPeloTopo: (p, t) => sairComAviso(t),
   esperarProva: (p, t) => esperarProva(t),
 };
@@ -357,8 +357,8 @@ function carregarSims() {
 // ------------------------------------------------------------------ menu, HUD, resumo
 function montarMenu() {
   const m = $('#simMenu');
-  m.innerHTML = String(html`<div class="sm-cab"><span class="kicker">${ICON('play')} Simular visitante</span><button type="button" class="sm-x" data-fecha-sims aria-label="Fechar">${ICON('x')}</button></div>
-    <p class="sm-nota">Um cursor fantasma faz cliques, rolagem e digitação de verdade. O Jev não sabe que é simulação: o que muda na página é a adaptação real.</p>
+  m.innerHTML = String(html`<div class="sm-cab"><span class="kicker">${ICON('play')} Simular visitante</span><button type="button" class="sm-x" data-fecha-sims aria-label="Close">${ICON('x')}</button></div>
+    <p class="sm-nota">A ghost cursor makes real clicks, scrolling and typing. Jev does not know it is a simulation: what changes on the page is the real adaptation.</p>
     <div class="sm-lista">${Object.entries(SIMS).map(([id, s]) => html`<button type="button" class="sm-it" data-sim="${id}"><b>${s.rotulo}</b><span>${s.desc}</span><i>${s.espera}</i></button>`)}</div>
     <div class="sm-pe"><button type="button" class="bt-link" data-nova-visita>↺ Nova visita (fecha tudo e zera o Jev)</button></div>`);
 }
@@ -366,7 +366,7 @@ function abrirMenu() { const m = $('#simMenu'); m.hidden = false; if (!RM()) m.a
 function fecharMenu() { $('#simMenu').hidden = true; }
 function hud(sim) {
   const h = $('#simHud');
-  h.innerHTML = String(html`<span class="sim-dot"></span><b>${sim.rotulo}</b><span class="sim-passo" id="simPasso">começando…</span><button type="button" class="sim-parar" data-parar-sim>${ICON('stop')} Parar</button>`);
+  h.innerHTML = String(html`<span class="sim-dot"></span><b>${sim.rotulo}</b><span class="sim-passo" id="simPasso">starting…</span><button type="button" class="sim-parar" data-parar-sim>${ICON('stop')} Parar</button>`);
   passoTxt = $('#simPasso');
   h.hidden = false;
 }
@@ -389,12 +389,12 @@ function resumo(id, visita) {
   if (aceitou) esc.set('aceitou', aceitou);
   const linhas = [...esc.values()].sort((a, b) => a.t - b.t).slice(-9);
   const box = $('#simResumo');
-  box.innerHTML = String(html`<div class="sr-cab"><span class="kicker">${ICON('brilho')} Simulação concluída</span><button type="button" class="sm-x" data-fecha-resumo aria-label="Fechar">${ICON('x')}</button></div>
+  box.innerHTML = String(html`<div class="sr-cab"><span class="kicker">${ICON('brilho')} Simulation complete</span><button type="button" class="sm-x" data-fecha-resumo aria-label="Close">${ICON('x')}</button></div>
     <h3 id="simResumoTit">${sim.rotulo}</h3>
-    ${ult ? html`<p class="sr-leu">O Jev leu: <b>${lab('perfis', ult.perfil)} ${pct(ult.p_perfil)}</b> · quer <b>${lab('interesses', ult.interesse)}</b> · dúvida <b>${lab('objecoes', ult.objecao)}</b></p>` : ''}
-    <span class="sr-sub">O que a página mudou para este visitante (${linhas.length}):</span>
-    <ol class="sr-lista">${linhas.length ? linhas.map((a) => html`<li><span class="sr-t">${a.t} s</span><span>${a.txt}</span></li>`) : html`<li>nenhuma adaptação (o Jev não viu motivo)</li>`}</ol>
-    <div class="sr-bts"><button type="button" class="bt-lente" data-abrir-raiox>${ICON('raiox')} Raio-X</button><button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Outra simulação</button><button type="button" class="bt-lente" data-nova-visita>↺ Nova visita</button></div>`);
+    ${ult ? html`<p class="sr-leu">Jev read: <b>${lab('perfis', ult.perfil)} ${pct(ult.p_perfil)}</b> · wants <b>${lab('interesses', ult.interesse)}</b> · doubt <b>${lab('objecoes', ult.objecao)}</b></p>` : ''}
+    <span class="sr-sub">What the page changed for this visitor (${linhas.length}):</span>
+    <ol class="sr-lista">${linhas.length ? linhas.map((a) => html`<li><span class="sr-t">${a.t} s</span><span>${a.txt}</span></li>`) : html`<li>no adaptation (Jev saw no reason)</li>`}</ol>
+    <div class="sr-bts"><button type="button" class="bt-lente" data-abrir-raiox>${ICON('raiox')} Raio-X</button><button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Another simulation</button><button type="button" class="bt-lente" data-nova-visita>↺ Nova visita</button></div>`);
   box.hidden = false;
   if (!RM()) box.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
   window.jevUx.ultimoResumo = { sim: id, visita, linhas: linhas.map((a) => ({ tipo: a.tipo, txt: a.txt })) };
@@ -423,7 +423,7 @@ export async function rodarSim(id) {
     await esperar(1200, t);
     if (t === tok) resumo(id, visita);
   } catch (e) {
-    if (!(e instanceof Cancelado)) { passo('a simulação parou por um erro'); window.jevUx.simErro = String(e && e.stack || e); }
+    if (!(e instanceof Cancelado)) { passo('the simulation stopped due to an error'); window.jevUx.simErro = String(e && e.stack || e); }
   } finally {
     if (t === tok) {
       S.simulando = null;

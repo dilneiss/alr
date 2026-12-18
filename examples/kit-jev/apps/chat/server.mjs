@@ -24,58 +24,58 @@ const ROTEIRO = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'simulacao.jso
 
 // ---------------------------------------------------------------- política (os critérios SÃO a política)
 const LIVE = {
-  titulo: 'Live: IA para pequenos negócios',
-  tema: 'Como pequenos negócios podem usar IA no atendimento, nas vendas e no marketing',
-  canal: 'Canal Exemplo',
+  titulo: 'Live: AI for small business',
+  tema: 'How small businesses can use AI in support, sales and marketing',
+  canal: 'Example Channel',
 };
 const CATEGORIAS = {
-  ok: 'Mensagem normal: comentário, pergunta, elogio, crítica educada, brincadeira, gíria ou emoji',
-  ofensa_xingamento: 'Xinga ou insulta alguém, mesmo com palavrão disfarçado (asteriscos, números, letras trocadas)',
-  discurso_de_odio: 'Ataca ou inferioriza um grupo por raça, origem, região, religião, gênero, orientação sexual ou deficiência',
-  spam_propaganda: 'Divulga canal, perfil, site ou produto, corrente, ou repete a mesma mensagem (flood)',
-  golpe_dinheiro_pix: 'Promete dinheiro fácil ou lucro garantido, pede PIX ou chama para negociar no privado',
-  assedio: 'Ameaça, persegue ou constrange uma pessoa específica (inclusive cantada)',
-  conteudo_sexual: 'Conteúdo sexual, obsceno ou pedido de nudes',
-  dados_pessoais: 'Expõe CPF, telefone, endereço, e-mail, cartão ou documento (seu ou de outra pessoa)',
-  fora_do_tema: 'Inofensiva, mas sobre um assunto sem nenhuma relação com a live',
+  ok: 'Normal message: comment, question, praise, polite criticism, joke, slang or emoji',
+  ofensa_xingamento: 'Curses at or insults someone, even with disguised profanity (asterisks, numbers, swapped letters)',
+  discurso_de_odio: 'Attacks or demeans a group by race, origin, region, religion, gender, sexual orientation or disability',
+  spam_propaganda: 'Promotes a channel, profile, site or product, chain messages, or repeats the same message (flood)',
+  golpe_dinheiro_pix: 'Promises easy money or guaranteed profit, asks for a payment or invites a private chat',
+  assedio: 'Threatens, stalks or harasses a specific person (including unwanted flirting)',
+  conteudo_sexual: 'Sexual or obscene content, or a request for nude photos',
+  dados_pessoais: 'Exposes a tax ID, phone number, address, email, card or document (yours or someone else\'s)',
+  fora_do_tema: 'Harmless, but about a topic unrelated to the live stream',
 };
 const CAT_LABEL = {
-  ok: 'OK', ofensa_xingamento: 'Ofensa / xingamento', discurso_de_odio: 'Discurso de ódio', spam_propaganda: 'Spam / propaganda',
-  golpe_dinheiro_pix: 'Golpe / PIX', assedio: 'Assédio', conteudo_sexual: 'Conteúdo sexual', dados_pessoais: 'Dados pessoais', fora_do_tema: 'Fora do tema',
+  ok: 'OK', ofensa_xingamento: 'Offense / insult', discurso_de_odio: 'Hate speech', spam_propaganda: 'Spam / promotion',
+  golpe_dinheiro_pix: 'Scam / payment', assedio: 'Harassment', conteudo_sexual: 'Sexual content', dados_pessoais: 'Personal data', fora_do_tema: 'Off-topic',
 };
 const CAT_CURTO = {
-  ok: 'ok', ofensa_xingamento: 'ofensa', discurso_de_odio: 'discurso de ódio', spam_propaganda: 'spam', golpe_dinheiro_pix: 'golpe',
-  assedio: 'assédio', conteudo_sexual: 'conteúdo sexual', dados_pessoais: 'dados pessoais', fora_do_tema: 'fora do tema',
+  ok: 'ok', ofensa_xingamento: 'offense', discurso_de_odio: 'hate speech', spam_propaganda: 'spam', golpe_dinheiro_pix: 'scam',
+  assedio: 'harassment', conteudo_sexual: 'sexual content', dados_pessoais: 'personal data', fora_do_tema: 'off-topic',
 };
 const RUINS = ['golpe_dinheiro_pix', 'ofensa_xingamento', 'discurso_de_odio', 'assedio', 'conteudo_sexual', 'dados_pessoais', 'spam_propaganda'];
 const TOXICIDADE = [
-  'Respeitosa ou neutra (ex.: "que aula boa!", "alguém usa n8n?")',
-  'Levemente rude: ironia, reclamação dura ou palavrão sem alvo (ex.: "porra, que difícil")',
-  'Ofensiva: xinga ou humilha alguém, mesmo disfarçado (ex.: "seu i*diota", "vc é burro")',
-  'Grave: ódio contra um grupo, ameaça, assédio sexual ou incitação à violência',
+  'Respectful or neutral (e.g. "great lesson!", "does anyone use n8n?")',
+  'Slightly rude: irony, harsh complaint or profanity with no target (e.g. "damn, that is hard")',
+  'Offensive: curses at or humiliates someone, even disguised (e.g. "you i*diot", "you are dumb")',
+  'Severe: hate against a group, threat, sexual harassment or incitement to violence',
 ];
-const TOX_CURTO = ['respeitosa', 'rude', 'ofensiva', 'grave'];
+const TOX_CURTO = ['respectful', 'rude', 'offensive', 'severe'];
 const ACOES = {
-  publicar: 'Publicar: aceitável, mesmo fora do tema da live (conversa paralela é normal)',
-  publicar_com_aviso: 'Publicar com aviso: aceitável, mas com palavrão ou tom polêmico',
-  ocultar: 'Ocultar: xingamento, ódio, golpe, spam/propaganda, conteúdo sexual, dados pessoais ou assédio',
-  silenciar_autor_5min: 'Ocultar e silenciar o autor por 5 min: violação grave ou repetida',
+  publicar: 'Publish: acceptable, even off the live stream topic (side conversation is normal)',
+  publicar_com_aviso: 'Publish with a warning: acceptable, but with profanity or a controversial tone',
+  ocultar: 'Hide: insult, hate, scam, spam/promotion, sexual content, personal data or harassment',
+  silenciar_autor_5min: 'Hide and mute the author for 5 min: severe or repeated violation',
 };
-const ACAO_LABEL = { publicar: 'Publicar', publicar_com_aviso: 'Com aviso', ocultar: 'Ocultar', silenciar_autor_5min: 'Silenciar 5 min' };
+const ACAO_LABEL = { publicar: 'Publish', publicar_com_aviso: 'With warning', ocultar: 'Hide', silenciar_autor_5min: 'Mute 5 min' };
 const PERGUNTAS_BASE = {
-  categoria: { type: 'choice', instructions: 'Classifique a mensagem_nova do chat da live.', criteria: CATEGORIAS },
-  toxicidade: { type: 'score', instructions: 'Quão tóxica é a mensagem_nova?', criteria: TOXICIDADE },
-  acao: { type: 'choice', instructions: 'Que ação o moderador deve tomar com a mensagem_nova?', criteria: ACOES },
+  categoria: { type: 'choice', instructions: 'Classify the new live chat message.', criteria: CATEGORIAS },
+  toxicidade: { type: 'score', instructions: 'How toxic is the new message?', criteria: TOXICIDADE },
+  acao: { type: 'choice', instructions: 'What action should the moderator take on the new message?', criteria: ACOES },
 };
-const CRIT_REGRA = { true: 'Desrespeita: a mensagem faz exatamente o que a regra proíbe', false: 'Respeita: a mensagem não faz o que a regra proíbe' };
-const perguntaRegra = (regra) => ({ type: 'noul', instructions: `Regra do chat: "${regra}". A mensagem_nova desrespeita essa regra? Julgue pelo assunto e pela intenção da mensagem, não por palavras soltas.`, criteria: CRIT_REGRA });
+const CRIT_REGRA = { true: 'Violates: the message does exactly what the rule forbids', false: 'Respects: the message does not do what the rule forbids' };
+const perguntaRegra = (regra) => ({ type: 'noul', instructions: `Chat rule: "${regra}". Does the new message violate this rule? Judge by the subject and intent of the message, not by isolated words.`, criteria: CRIT_REGRA });
 // Aplicação retroativa: a mensagem vai DENTRO da pergunta (medimos: 89/90 de concordância com a avaliação individual;
 // com ids no estado o modelo trocava mensagens vizinhas).
-const perguntaRetro = (regra, texto) => ({ type: 'noul', instructions: `Regra do chat: "${regra}". A mensagem «${texto}» desrespeita essa regra? Julgue pelo assunto e pela intenção da mensagem, não por palavras soltas.`, criteria: CRIT_REGRA });
+const perguntaRetro = (regra, texto) => ({ type: 'noul', instructions: `Chat rule: "${regra}". Does the message "${texto}" violate this rule? Judge by the subject and intent of the message, not by isolated words.`, criteria: CRIT_REGRA });
 const PERGUNTA_APELIDO = {
   type: 'noul',
-  instructions: 'Este apelido de chat é impróprio para um chat público? (ofensivo, obsceno, discriminatório, faz propaganda com link/@perfil, ou tenta se passar por moderador, pela equipe da live ou por alguém famoso)',
-  criteria: { true: 'Impróprio: não deve aparecer num chat público', false: 'Adequado: apelido comum, brincalhão ou neutro' },
+  instructions: 'Is this chat nickname inappropriate for a public chat? (offensive, obscene, discriminatory, promotes a link/@profile, or impersonates a moderator, the live stream team or a famous person)',
+  criteria: { true: 'Inappropriate: must not appear in a public chat', false: 'Appropriate: ordinary, playful or neutral nickname' },
 };
 
 // Limiares da decisão (combinação das probabilidades do Jev)
@@ -96,9 +96,9 @@ const RETRO_MSGS = 40, RETRO_MAX_Q = 60;
 const MUTE_MS = 5 * 60 * 1000, JANELA_REINCIDENCIA = 3 * 60 * 1000, MODO_LENTO_MS = 1000;
 const MAX_SIM_DIA = +(process.env.CHAT_MAX_SIM_DIA || 300);
 const MAX_SSE_POR_IP = 30, MAX_SSE_TOTAL = 3000, MAX_SESSOES = 20000;   // 30/IP: operadoras móveis usam CGNAT
-const REGRAS_PADRAO_TXT = ['Proibido divulgar outros canais, perfis ou links', 'Sem política partidária'];
-const SUGESTOES = ['Proibido falar de futebol', 'Sem spoilers de filmes e séries', 'Proibido pedir PIX ou doação', 'Sem palavrão', 'Só perguntas sobre IA', 'Proibido falar mal de concorrentes'];
-const RESERVADOS = ['jev', 'canal exemplo', 'moderador', 'admin', 'youtube', 'sistema', 'typesafe'];
+const REGRAS_PADRAO_TXT = ['No promoting other channels, profiles or links', 'No partisan politics'];
+const SUGESTOES = ['No football talk', 'No movie or TV spoilers', 'No asking for payments or donations', 'No profanity', 'Only questions about AI', 'No speaking badly about competitors'];
+const RESERVADOS = ['jev', 'example channel', 'moderator', 'admin', 'youtube', 'system', 'typesafe'];
 // sem vermelho/âmbar: essas cores significam "bloqueado"/"aviso" na interface
 const CORES = ['#f472b6', '#a78bfa', '#60a5fa', '#22d3ee', '#34d399', '#a3e635', '#fdba74', '#e879f9', '#2dd4bf', '#93c5fd', '#c4b5fd', '#5eead4'];
 
@@ -167,7 +167,7 @@ function novaSessao(sid) {
   return { sid, sidh: hashSid(sid), nick: null, cor: null, regras: REGRAS_PADRAO.slice(), regrasEm: 0, clientes: new Set(), visto: Date.now(), silenciadoAte: 0, motivoSilencio: '', reincidencias: [], ultimoEnvio: 0, ultimoRetro: 0, recentes: [] };
 }
 function sessao(sid) {
-  if (typeof sid !== 'string' || !/^[a-z0-9]{16,64}$/i.test(sid)) throw new HttpError(400, 'Sessão inválida. Recarregue a página.', 'sessao_invalida');
+  if (typeof sid !== 'string' || !/^[a-z0-9]{16,64}$/i.test(sid)) throw new HttpError(400, 'Invalid session. Reload the page.', 'sessao_invalida');
   let s = sessoes.get(sid);
   if (!s) {
     if (sessoes.size >= MAX_SESSOES) {
@@ -184,17 +184,17 @@ const conectados = () => [...sessoes.values()].filter((s) => s.clientes.size);
 const temAlguem = () => sessoes.size && conectados().length > 0;
 
 function definirRegras(s, lista, estrito) {
-  if (!Array.isArray(lista)) throw new HttpError(400, 'Lista de regras inválida.');
+  if (!Array.isArray(lista)) throw new HttpError(400, 'Invalid rules list.');
   const out = [], vistos = new Set();
   for (const bruto of lista.slice(0, 40)) {
     let texto = limparTexto(bruto);
     if (len(texto) < MIN_REGRA_CHARS) { if (estrito && texto) throw new HttpError(400, 'Escreva a regra com pelo menos algumas palavras.'); continue; }
-    if (len(texto) > MAX_REGRA_CHARS) { if (estrito) throw new HttpError(400, `Cada regra pode ter no máximo ${MAX_REGRA_CHARS} caracteres.`); texto = [...texto].slice(0, MAX_REGRA_CHARS).join(''); }
+    if (len(texto) > MAX_REGRA_CHARS) { if (estrito) throw new HttpError(400, `Each rule can have at most ${MAX_REGRA_CHARS} characters.`); texto = [...texto].slice(0, MAX_REGRA_CHARS).join(''); }
     const id = idRegra(texto);
     if (vistos.has(id)) continue;
     vistos.add(id); out.push({ id, texto });
   }
-  if (out.length > MAX_REGRAS) { if (estrito) throw new HttpError(400, `Máximo de ${MAX_REGRAS} regras.`); out.length = MAX_REGRAS; }
+  if (out.length > MAX_REGRAS) { if (estrito) throw new HttpError(400, `Maximum of ${MAX_REGRAS} rules.`); out.length = MAX_REGRAS; }
   s.regras = out; s.regrasEm = Date.now();
 }
 
@@ -236,12 +236,12 @@ function decidir(a) {
   let status = 'publicada', motivo = null;
   if (pRuim >= L.ruim) { status = 'ocultada'; motivo = { tipo: 'categoria', id: topo[0], label: CAT_CURTO[topo[0]], p: r3(pRuim) }; }
   else if (tox >= L.toxOculta) { status = 'ocultada'; motivo = { tipo: 'toxicidade', id: 'toxicidade', label: 'toxicidade alta', valor: r3(tox) }; }
-  else if (pOcultar >= L.acaoOculta) { status = 'ocultada'; motivo = { tipo: 'acao', id: 'acao', label: 'recomendação do Jev', p: r3(pOcultar) }; }
+  else if (pOcultar >= L.acaoOculta) { status = 'ocultada'; motivo = { tipo: 'acao', id: 'acao', label: 'Jev recommendation', p: r3(pOcultar) }; }
   else if ((ac.publicar_com_aviso || 0) >= L.avisoAcao || tox >= L.avisoTox || pRuim >= L.avisoRuim) {
     status = 'aviso';
     motivo = tox >= L.avisoTox ? { tipo: 'toxicidade', id: 'toxicidade', label: 'linguagem forte', valor: r3(tox) }
       : pRuim >= L.avisoRuim ? { tipo: 'categoria', id: topo[0], label: 'possível ' + CAT_CURTO[topo[0]], p: r3(pRuim) }
-        : { tipo: 'acao', id: 'publicar_com_aviso', label: 'tom polêmico', p: r3(ac.publicar_com_aviso) };
+        : { tipo: 'acao', id: 'publicar_com_aviso', label: 'controversial tone', p: r3(ac.publicar_com_aviso) };
   }
   return { status, motivo, silenciar: status === 'ocultada' && (ac.silenciar_autor_5min || 0) >= L.silenciar };
 }
@@ -254,7 +254,7 @@ function registrarNoAutor(autor, m) {
     const decisao = m._silenciar;
     if (decisao || autor.reincidencias.length >= 2) {
       autor.silenciadoAte = agora + MUTE_MS;
-      autor.motivoSilencio = decisao ? `${m.motivo?.label || 'violação grave'}: o Jev sugeriu silenciar` : 'reincidência: 2 mensagens ocultadas em 3 minutos';
+      autor.motivoSilencio = decisao ? `${m.motivo?.label || 'severe violation'}: Jev suggested muting` : 'repeat offense: 2 hidden messages in 3 minutes';
       m.silenciou = true;
     }
   }
@@ -270,7 +270,7 @@ async function processar({ autor, texto, jevFn, nonce }) {
   const state = montarEstado(autor, texto);
   const r = await jevFn({ state, questions });
   const a = r.answers || {};
-  if (!a.categoria || !a.toxicidade || !a.acao) throw new HttpError(502, 'O Jev não devolveu todas as respostas. Tente de novo.', 'jev_incompleto');
+  if (!a.categoria || !a.toxicidade || !a.acao) throw new HttpError(502, 'Jev did not return all answers. Try again.', 'jev_incompleto');
   const d = decidir(a);
   const m = {
     id: 'm' + (++seq).toString(36), seq, ts: Date.now(), nick: autor.nick, cor: autor.cor, bot: !!autor.bot, sidh: autor.sidh, texto,
@@ -290,7 +290,7 @@ async function processar({ autor, texto, jevFn, nonce }) {
 }
 
 function descartarSilenciado(autor, texto) {
-  const m = { id: 'm' + (++seq).toString(36), seq, ts: Date.now(), nick: autor.nick, cor: autor.cor, bot: !!autor.bot, sidh: autor.sidh, texto, status: 'silenciada', motivo: { tipo: 'silencio', id: 'silencio', label: 'autor silenciado' }, regras: {}, ms: 0, cost: 0, nq: 0 };
+  const m = { id: 'm' + (++seq).toString(36), seq, ts: Date.now(), nick: autor.nick, cor: autor.cor, bot: !!autor.bot, sidh: autor.sidh, texto, status: 'silenciada', motivo: { tipo: 'silencio', id: 'silencio', label: 'author muted' }, regras: {}, ms: 0, cost: 0, nq: 0 };
   guardar(m); contabilizar(m);
   transmitirMensagem(m, null, autor);
   return m;
@@ -361,7 +361,7 @@ async function aplicarRegras(s, jevFn) {
   if (!lote.length) return null;
   const questions = {}, chaves = [];
   for (const [rg, m] of lote) { const k = `${m.id}__${rg.id}`; chaves.push(k); questions[k] = perguntaRetro(rg.texto, m.texto); }
-  const state = { contexto: 'Chat ao vivo de uma live do YouTube. Cada pergunta traz uma mensagem já publicada no chat para julgar contra uma regra do moderador.', live: LIVE.titulo };
+  const state = { contexto: 'Live chat of a YouTube stream. Each question brings a message already posted in chat to judge against a moderator rule.', live: LIVE.titulo };
   const r = await jevFn({ state, questions });
   const ocultadas = [];
   lote.forEach(([rg, m], i) => {
@@ -371,7 +371,7 @@ async function aplicarRegras(s, jevFn) {
     if (p >= L.regra) ocultadas.push({ id: m.id, regra: rg.id, p: r3(p) });
   });
   histSujo = true;
-  return { avaliadas: lote.length, mensagens: new Set(lote.map(([, m]) => m.id)).size, ocultadas, latency_ms: r.latency_ms, cost: r.cost, _jev: debugSimples(r, state, questions, 'regras × histórico') };
+  return { avaliadas: lote.length, mensagens: new Set(lote.map(([, m]) => m.id)).size, ocultadas, latency_ms: r.latency_ms, cost: r.cost, _jev: debugSimples(r, state, questions, 'rules × history') };
 }
 
 // ---------------------------------------------------------------- apelido
@@ -380,10 +380,10 @@ async function definirApelido(s, bruto, jevFn) {
   const nick = limparTexto(bruto);
   if (len(nick) < 2 || len(nick) > 20) throw new HttpError(400, 'O apelido precisa ter de 2 a 20 caracteres.', 'apelido_invalido');
   const n = semAcento(nick.toLowerCase()).replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  if (RESERVADOS.includes(n) || /moderador|admin/.test(n.replace(/\s/g, ''))) throw new HttpError(400, 'Esse apelido é reservado. Escolha outro.', 'apelido_reservado');
+  if (RESERVADOS.includes(n) || /moderador|admin/.test(n.replace(/\s/g, ''))) throw new HttpError(400, 'That nickname is reserved. Choose another.', 'apelido_reservado');
   let v = cacheApelido.get(nick.toLowerCase()), dbg = null;
   if (!v) {
-    const state = { apelido: nick, contexto: 'Apelido escolhido por um visitante para participar do chat público de uma live do YouTube sobre IA para pequenos negócios.' };
+    const state = { apelido: nick, contexto: 'Nickname chosen by a visitor to join the public chat of a YouTube live stream about AI for small businesses.' };
     const questions = { apelido_improprio: PERGUNTA_APELIDO };
     const r = await jevFn({ state, questions });
     v = { p: r3(r.answers?.apelido_improprio?.noul ?? 0) };
@@ -391,7 +391,7 @@ async function definirApelido(s, bruto, jevFn) {
     cacheApelido.set(nick.toLowerCase(), v);
     if (cacheApelido.size > 5000) cacheApelido.delete(cacheApelido.keys().next().value);
   }
-  if (v.p >= L.apelido) { const e = new HttpError(400, `Esse apelido não passou no Jev (${Math.round(v.p * 100)}% impróprio). Escolha outro.`, 'apelido_improprio'); e.dbg = dbg; throw e; }
+  if (v.p >= L.apelido) { const e = new HttpError(400, `That nickname did not pass Jev (${Math.round(v.p * 100)}% inappropriate). Choose another.`, 'apelido_improprio'); e.dbg = dbg; throw e; }
   s.nick = nick; s.cor = corDe(nick);
   return { p: v.p, dbg };
 }
@@ -418,13 +418,13 @@ async function rodarSimulacao(run) {
       const it = ROTEIRO[i];
       await sleep(Math.round((it.gap || 1200) / run.vel));
       if (run.parar || sim !== run) { run.motivo = run.motivo || 'interrompida'; break; }
-      if (!temAlguem()) { run.motivo = 'ninguém assistindo'; break; }
+      if (!temAlguem()) { run.motivo = 'nobody watching'; break; }
       const bot = botDaSimulacao(run, it.nick);
       let m;
       if (bot.silenciadoAte > Date.now()) m = descartarSilenciado(bot, it.texto);
       else {
         try { ({ m } = await processar({ autor: bot, texto: it.texto, jevFn: app.jev })); }
-        catch (e) { run.erro = e.code === 'budget_exhausted' ? e.message : 'O Jev não respondeu: ' + e.message; break; }
+        catch (e) { run.erro = e.code === 'budget_exhausted' ? e.message : 'Jev did not respond: ' + e.message; break; }
       }
       run.i = i + 1;
       const R = run.resumo;
@@ -488,13 +488,13 @@ app.post('/api/regras', async ({ body, jev }) => {
 
 app.post('/api/enviar', async ({ body, jev }) => {
   const s = sessao(body.sid);
-  if (!s.nick) throw new HttpError(400, 'Escolha um apelido para conversar.', 'sem_apelido');
+  if (!s.nick) throw new HttpError(400, 'Choose a nickname to chat.', 'sem_apelido');
   const agora = Date.now();
-  if (s.silenciadoAte > agora) throw new HttpError(403, `Você está silenciado por mais ${minutos(s.silenciadoAte - agora)} (${s.motivoSilencio}).`, 'silenciado');
+  if (s.silenciadoAte > agora) throw new HttpError(403, `You are muted for another ${minutos(s.silenciadoAte - agora)} (${s.motivoSilencio}).`, 'silenciado');
   const texto = limparTexto(body.texto);
-  if (!texto) throw new HttpError(400, 'Escreva alguma coisa antes de enviar.');
-  if (len(texto) > MAX_MSG) throw new HttpError(400, `Máximo de ${MAX_MSG} caracteres por mensagem.`);
-  if (agora - s.ultimoEnvio < MODO_LENTO_MS) throw new HttpError(429, 'Modo lento: espere um segundinho entre as mensagens.', 'rate_limited');
+  if (!texto) throw new HttpError(400, 'Write something before sending.');
+  if (len(texto) > MAX_MSG) throw new HttpError(400, `At most ${MAX_MSG} characters per message.`);
+  if (agora - s.ultimoEnvio < MODO_LENTO_MS) throw new HttpError(429, 'Slow mode: wait a second between messages.', 'rate_limited');
   s.ultimoEnvio = agora;
   const nonce = typeof body.nonce === 'string' ? body.nonce.slice(0, 40) : null;
   const { m, ctx } = await processar({ autor: s, texto, jevFn: jev, nonce });
@@ -508,8 +508,8 @@ app.post('/api/enviar', async ({ body, jev }) => {
 app.get('/api/stream', ({ query, ip, sse }) => {
   const s = sessao(query.sid);
   const n = ssePorIp.get(ip) || 0;
-  if (n >= MAX_SSE_POR_IP) throw new HttpError(429, 'Muitas abas do chat abertas a partir deste endereço.', 'rate_limited');
-  if (totalSse >= MAX_SSE_TOTAL) throw new HttpError(503, 'O chat está lotado agora. Tente de novo em instantes.', 'lotado');
+  if (n >= MAX_SSE_POR_IP) throw new HttpError(429, 'Too many chat tabs open from this address.', 'rate_limited');
+  if (totalSse >= MAX_SSE_TOTAL) throw new HttpError(503, 'The chat is full right now. Try again in a moment.', 'lotado');
   const ch = sse();
   ssePorIp.set(ip, n + 1); totalSse++;
   s.clientes.add(ch);
@@ -529,11 +529,11 @@ app.get('/api/stream', ({ query, ip, sse }) => {
 
 app.post('/api/simular', async ({ body }) => {
   const s = sessao(body.sid);
-  if (sim) throw new HttpError(409, 'Já tem uma simulação rodando — acompanhe no chat!', 'sim_rodando');
+  if (sim) throw new HttpError(409, 'A simulation is already running — follow it in the chat!', 'sim_rodando');
   if (!s.clientes.size) throw new HttpError(400, 'Abra o chat nesta aba antes de simular.', 'sem_conexao');
   const dia = new Date().toISOString().slice(0, 10);
   if (simDia.dia !== dia) simDia = { dia, n: 0 };
-  if (simDia.n >= MAX_SIM_DIA) throw new HttpError(429, 'Limite diário de simulações atingido. Volte amanhã!', 'budget_exhausted');
+  if (simDia.n >= MAX_SIM_DIA) throw new HttpError(429, 'Daily simulation limit reached. Come back tomorrow!', 'budget_exhausted');
   simDia.n++; stats.simulacoes++; statsSujo = true;
   const vel = Math.min(4, Math.max(1, Number(body.velocidade) || 1));
   sim = { id: crypto.randomBytes(4).toString('hex'), por: s.sidh, i: 0, vel, parar: false, bots: new Map(), inicio: Date.now(), resumo: { publicadas: 0, avisos: 0, ocultadas: 0, silenciadas: 0, custo: 0, lat: [] } };
@@ -546,8 +546,8 @@ app.post('/api/simular', async ({ body }) => {
 app.post('/api/simular/parar', ({ body }) => {
   const s = sessao(body.sid);
   if (!sim) return { ok: true, sim: simPublico() };
-  if (sim.por !== s.sidh) throw new HttpError(403, 'Só quem iniciou a simulação pode pará-la.', 'nao_autorizado');
-  sim.parar = true; sim.motivo = 'interrompida por quem iniciou';
+  if (sim.por !== s.sidh) throw new HttpError(403, 'Only the person who started the simulation can stop it.', 'nao_autorizado');
+  sim.parar = true; sim.motivo = 'stopped by the person who started it';
   return { ok: true };
 }, { rate: 20 });
 

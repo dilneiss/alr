@@ -638,7 +638,7 @@
   mic.replaceChildren(ico(MIC.on ? 'rec' : 'mic'), el('span', { text: MIC.on ? 'Listening… stop' : 'Microphone' }));
     mic.classList.toggle('unsupported', !SR);
     $('rec').classList.toggle('on', (SIM.on && !SIM.paused) || MIC.on);
-  $('fala').placeholder = S.who === 'cliente' ? 'Portuguese customer example: “tá caro demais pra mim agora”' : 'Salesperson line (added to the transcript)';
+  $('fala').placeholder = S.who === 'cliente' ? 'Customer line example: “that is too expensive for me right now”' : 'Salesperson line (added to the transcript)';
   $('prompt').textContent = S.who === 'cliente' ? 'Customer' : 'Salesperson';
   $('send').textContent = S.who === 'cliente' ? 'Analyze' : 'Add';
   }

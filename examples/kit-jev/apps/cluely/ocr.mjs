@@ -12,7 +12,7 @@ const espera = [];
 
 function vez() {
   if (ativos < MAX_PARALELO) { ativos++; return Promise.resolve(); }
-  if (espera.length >= 12) return Promise.reject(Object.assign(new Error('Muitas telas sendo lidas agora. Tente de novo em alguns segundos.'), { status: 429, code: 'ocr_busy' }));
+  if (espera.length >= 12) return Promise.reject(Object.assign(new Error('Too many screens are being read right now. Try again in a few seconds.'), { status: 429, code: 'ocr_busy' }));
   return new Promise((r) => espera.push(r));
 }
 function liberar() { const n = espera.shift(); if (n) n(); else ativos--; }
@@ -22,7 +22,7 @@ function rodar(args, entrada, timeoutMs) {
     // 1 thread per process was faster than OpenMP on the VPS (1.6 s × 2.4 s on a 1440×900 screen)
     const p = spawn(BIN, args, { env: { ...process.env, OMP_THREAD_LIMIT: '1' } });
     const out = [], err = [];
-    const kill = setTimeout(() => { p.kill('SIGKILL'); reject(Object.assign(new Error('A leitura da tela demorou demais.'), { status: 504, code: 'ocr_timeout' })); }, timeoutMs);
+    const kill = setTimeout(() => { p.kill('SIGKILL'); reject(Object.assign(new Error('Screen reading took too long.'), { status: 504, code: 'ocr_timeout' })); }, timeoutMs);
     p.stdout.on('data', (c) => out.push(c));
     p.stderr.on('data', (c) => err.push(c));
     p.on('error', (e) => { clearTimeout(kill); reject(Object.assign(new Error('OCR unavailable on the server: ' + e.message), { status: 503, code: 'ocr_down' })); });

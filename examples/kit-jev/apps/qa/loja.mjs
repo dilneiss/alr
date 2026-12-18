@@ -66,7 +66,7 @@ export function montarLoja(app, dir) {
   // pedidos por sessão do navegador (memória limitada)
   const pedidos = new Map(); // sid -> [{ id, nome, email, total, hora, at }]
   let proximo = 1001;
-  const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const hora = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' });
   setInterval(() => {
     const corte = Date.now() - 3600_000;
     for (const [k, v] of pedidos) if (!v.length || v[v.length - 1].at < corte) pedidos.delete(k);
@@ -81,10 +81,10 @@ export function montarLoja(app, dir) {
     const sid = String(body.sid || '').slice(0, 40) || 'anonimo';
     const nome = String(body.nome || '').trim();
     const email = String(body.email || '').trim();
-    if (!nome) return json(res, 400, { ok: false, erro: 'Informe o nome completo.' });
-    if (nome.length > 300) return json(res, 400, { ok: false, erro: 'Nome longo demais (máximo 300 caracteres).' });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { ok: false, erro: 'E-mail inválido.' });
-    if (!Array.isArray(body.itens) || !body.itens.length) return json(res, 400, { ok: false, erro: 'Seu carrinho está vazio.' });
+    if (!nome) return json(res, 400, { ok: false, erro: 'Enter your full name.' });
+    if (nome.length > 300) return json(res, 400, { ok: false, erro: 'Name is too long (maximum 300 characters).' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { ok: false, erro: 'Invalid email.' });
+    if (!Array.isArray(body.itens) || !body.itens.length) return json(res, 400, { ok: false, erro: 'Your cart is empty.' });
     // BUG PLANTADO (pedido_duplicado): sem chave de idempotência — dois envios iguais viram dois pedidos.
     const pedido = { id: proximo++, nome: nome.slice(0, 120), email, total: Number(body.total) || 0, hora: hora(), at: Date.now() };
     if (!pedidos.has(sid) && pedidos.size >= 2000) pedidos.delete(pedidos.keys().next().value);
@@ -97,7 +97,7 @@ export function montarLoja(app, dir) {
 
   // qualquer outro endereço dentro da loja → página 404 de verdade
   app.get(/^\/alvo\/.+$/, ({ res, url }) => {
-    if (url.pathname.startsWith('/alvo/api/')) throw new HttpError(404, 'Rota da API não encontrada', 'not_found');
+    if (url.pathname.startsWith('/alvo/api/')) throw new HttpError(404, 'API route not found', 'not_found');
     return pagina(res, '404', 404);
   });
 

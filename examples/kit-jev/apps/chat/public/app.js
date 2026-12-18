@@ -135,7 +135,7 @@
     const k = kindOf(m); const h = lensHit(m);
     setTimeout(() => {
       n.style.maxHeight = n.offsetHeight + 'px';
-      n.dataset.reason = k === 'rule' && h ? `ocultada pela sua regra “${curto(h.rule.texto, 34)}” · ${fmt.pct(h.p)}` : `ocultada: ${motivoTxt(m)}`;
+      n.dataset.reason = k === 'rule' && h ? `hidden by your rule “${curto(h.rule.texto, 34)}” · ${fmt.pct(h.p)}` : `hidden: ${motivoTxt(m)}`;
       n.classList.add('vanish', k === 'rule' ? 'v-rule' : 'v-bad');
       setTimeout(() => { n.classList.add('gone'); setTimeout(() => { n.remove(); if (S.stick) scrollChat(true); updateEmpty(); }, 500); }, 1700);
     }, delay);
@@ -160,7 +160,7 @@
     const n = el('div', { class: 'cm pending mine', 'data-nonce': nonce }, [
       avatar(S.nick, S.cor),
       el('div', { class: 'cm-body' }, [
-        el('span', { class: 'cm-nick', style: { color: S.cor }, text: S.nick }), el('span', { class: 'cm-tag me', text: 'você' }),
+        el('span', { class: 'cm-nick', style: { color: S.cor }, text: S.nick }), el('span', { class: 'cm-tag me', text: 'you' }),
         el('span', { class: 'cm-text', text: texto }),
         el('span', { class: 'cm-meta', text: 'Jev is reviewing…' }),
       ]),
@@ -388,7 +388,7 @@
     retro.hidden = false; retro.className = 'retro busy';
     retro.textContent = 'Jev is applying the rules to recent messages…';
     try {
-      const r = await api('/api/regras', { sid, regras: lista }, { label: 'regras × histórico' });
+      const r = await api('/api/regras', { sid, regras: lista }, { label: 'rules × history' });
       const antes = new Set(S.rules.map((x) => x.id));
       S.rules = r.regras;
       store.set('rules', S.rules.map((x) => x.texto));
@@ -418,7 +418,7 @@
     else box.innerHTML = '<span>Rules updated.</span>';
   }
   function showPreview(rule) {
-    const q = { [rule.id]: { type: 'noul', instructions: `Regra do chat: "${rule.texto}". A mensagem_nova desrespeita essa regra? Julgue pelo assunto e pela intenção da mensagem, não por palavras soltas.`, criteria: { true: 'Desrespeita: a mensagem faz exatamente o que a regra proíbe', false: 'Respeita: a mensagem não faz o que a regra proíbe' } } };
+    const q = { [rule.id]: { type: 'noul', instructions: `Chat rule: "${rule.texto}". Does the new message violate this rule? Judge by the subject and intent of the message, not by isolated words.`, criteria: { true: 'Violates: the message does exactly what the rule forbids', false: 'Respects: the message does not do what the rule forbids' } } };
     const html = escapeHtml(JSON.stringify(q, null, 2))
       .replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
       .replace(/(:\s*)(&quot;(?:[^&]|&(?!quot;))*?&quot;)/g, '$1<span class="s">$2</span>');
@@ -437,7 +437,7 @@
     if ([...apelido].length < 2) { toast('Choose a nickname with at least 2 characters.'); return; }
     $('joinBtn').disabled = true;
     try {
-      const r = await api('/api/entrar', { sid, apelido }, { label: 'apelido' });
+      const r = await api('/api/entrar', { sid, apelido }, { label: 'nickname' });
       setNick(r.apelido, r.cor); store.set('nick', r.apelido);
       toast(`Welcome, ${r.apelido}! Jev approved your nickname.`, 'ok');
       setTimeout(() => $('msgInput').focus(), 50);
@@ -461,7 +461,7 @@
     addPending(nonce, texto);
     S.inflight++;
     try {
-      const r = await api('/api/enviar', { sid, texto, nonce }, { label: 'sua mensagem' });
+      const r = await api('/api/enviar', { sid, texto, nonce }, { label: 'your message' });
       if (r.stats) S.stats = r.stats;
       upsert(r.msg);
       if (r.silenciado_ate) setMuted(r.silenciado_ate, r.motivo_silencio);
@@ -506,7 +506,7 @@
     if (sim && sim.rodando) {
       const mine = sim.por === S.eu;
       btn.classList.add('running'); btn.disabled = !mine;
-      lbl.textContent = mine ? `Parar simulação · ${sim.enviadas}/${sim.total}` : `Simulação · ${sim.enviadas}/${sim.total}`;
+      lbl.textContent = mine ? `Stop simulation · ${sim.enviadas}/${sim.total}` : `Simulation · ${sim.enviadas}/${sim.total}`;
       clearTimeout(simDoneTimer);
       bar.hidden = false; bar.classList.remove('done', 'err');
       $('simFill').style.setProperty('--f', (sim.enviadas / sim.total).toFixed(4));
@@ -552,7 +552,7 @@
   }
   async function syncSession() {
     try {
-      const r = await api('/api/sessao', { sid, apelido: store.get('nick', null), regras: store.get('rules', null) }, { silent: true, label: 'sessão' });
+      const r = await api('/api/sessao', { sid, apelido: store.get('nick', null), regras: store.get('rules', null) }, { silent: true, label: 'session' });
       applySession(r);
       relens(!!(r.retro && r.retro.ocultadas && r.retro.ocultadas.length));
       return r;
