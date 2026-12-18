@@ -1006,13 +1006,13 @@ def main() -> None:
                     expect(status == 404 and "unknown" in str(model_test.get("reason", "")),
                            f"model app work test must be rejected: {status} {model_test}")
                     status, qa_report = client.post("kit/work/qa/test", {})
-                    expect(status == 200 and qa_report.get("status") == "unavailable"
-                           and qa_report.get("ok") is False and qa_report.get("alr_called") is False
-                           and "Playwright" in str(qa_report.get("reason", "")),
-                           f"qa work test must be unavailable: {status} {qa_report}")
+                    expect(status == 200 and qa_report.get("status") == "ok"
+                           and qa_report.get("ok") is True and qa_report.get("alr_called") is True
+                           and qa_report.get("provider") == "ALR local",
+                           f"qa work test must pass through ALR: {status} {qa_report}")
                     status, qa_state = client.get("kit/work/qa/status")
                     expect(status == 200 and qa_state.get("running") is False,
-                           f"qa work test must not start an app: {qa_state}")
+                           f"qa work test must stop the app after testing: {qa_state}")
 
                     # A work that is already running stays running after its test.
                     status, started = client.post("kit/work/carro/start", {})
