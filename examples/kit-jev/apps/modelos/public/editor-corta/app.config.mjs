@@ -45,7 +45,7 @@ export default {
   ordem: 0.6,
   resumo: 'Record while you speak. Made a mistake and started over, or said "cut that"? The mistake is already gone, and at the end you hear the edited take.',
   descricao: 'You press REC and talk. On every sentence that closes, Jev decides in ~0.3 s whether it stays or leaves (hesitation, off-camera talk, half sentence, repetition) and whether it is a new attempt at the previous one. What is an order from you the code obeys without asking: "cut that", "delete that part", "forget what I said", "start again" remove what you just said, even said in the same breath; and when you restart the same sentence, only the last attempt stays. The timeline shows the cuts right away and, when you stop, the edited version is ready to listen to and download as .wav. To adapt, replace the cut rules with those of your format: podcast, class, narration.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#14b8a6', acento2: '#f43f5e' },
   palco: {

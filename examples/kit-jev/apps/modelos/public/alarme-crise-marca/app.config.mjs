@@ -33,7 +33,7 @@ export default {
   ordem: 34,
   resumo: 'Every mention of the brand on social media, review sites and the news becomes a crisis, a heads-up, routine or praise — and the alarm rings for what needs an answer today.',
   descricao: 'Jev reads every mention captured by monitoring and decides its severity, reach, and whether the brand needs to respond today. A keyword cannot tell "the Vórtex air fryer caught fire" from "the polar vortex arrived"; Jev can, and uncertain cases go to a person.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#d7263d', acento2: '#f59e0b' },
 

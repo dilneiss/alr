@@ -53,8 +53,8 @@ export default {
   categoria: 'atendimento',
   ordem: 18,
   resumo: 'It takes a pizza order in conversation: understands "2 large pepperoni without onion", asks for what is missing and closes the right bill.',
-  descricao: 'On every message Jev picks, only among what exists in the menu, the flavour, the size, the drink, the note and the intent. The quantity comes from a simple rule in code ("2", "duas", "uma") and so does the bill: Jev never adds up, nor invents a flavour or a price.',
-  marcas: ['imediato', 'lista fechada'],
+  descricao: 'On every message Jev picks, only among what exists in the menu, the flavour, the size, the drink, the note and the intent. The quantity comes from a simple rule in code ("2", "two", "one") and so does the bill: Jev never adds up, nor invents a flavour or a price.',
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#e63946', acento2: '#2a9d8f' },
 
@@ -129,7 +129,7 @@ export default {
     },
     analisar: ['cliente'],
     voce: 'cliente',
-    placeholder: 'Order as a customer (e.g.: "quero uma margherita média e 2 latinhas")',
+    placeholder: 'Order as a customer (e.g., "I want a medium margherita and 2 cans")',
     abertura: 'Jev understands flavour, size, drink and note; whoever counts and adds up is the code, with the menu prices.',
     tituloAnalise: 'Jev read every customer message',
     // the order is built by CODE in estado.pedido; Jev only picked the menu options

@@ -43,7 +43,7 @@ export default {
   ordem: 40,
   resumo: 'Every raw bank line goes to the right category, with "is it every month?" and "is it tax deductible?", and at the end you see how much you pay in subscriptions.',
   descricao: '"PAG*RANGOJA DELIVERY", "DM*TELAPLAY" and "DARF 0190" mean nothing to a text rule. Jev reads each entry and picks a category from a closed list, flags what repeats every month and what can be deducted on the income tax return; the totals come from the code. The community categorized 34 months of statements in 20 seconds.',
-  marcas: ['volume', 'lista fechada'],
+  marcas: ['volume', 'closed list'],
   motor: 'fluxo',
   tema: { acento: '#12a679', acento2: '#fcd34d' },
   origem: 'community: 34 months of accounting categorized in 20 s',

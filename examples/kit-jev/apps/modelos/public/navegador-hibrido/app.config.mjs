@@ -3,56 +3,56 @@
 const LIMIAR = 0.6; // Below this confidence, the step goes back to the LLM ("LLM takes over").
 
 const ELEMENTOS = [
-  { id: 'banner_promocao', tela: '🔥 Promoção relâmpago: Rio por R$ 199   ✕', nome: 'Promotion banner', icone: '🔥', desc: 'advertising banner at the top of the page, with an ✕ to close it: ad, offer, marketing pop-up' },
-  { id: 'origem', tela: '🛫 De onde?', nome: 'Origin field', icone: '🛫', desc: 'text field "De onde?": departure city or airport (origin, departure, boarding)' },
-  { id: 'destino', tela: '🛬 Para onde?', nome: 'Destination field', icone: '🛬', desc: 'text field "Para onde?": arrival city or airport (destination)' },
-  { id: 'ida', tela: '📅 Ida', nome: 'Outbound date', icone: '📅', desc: '"Ida" calendar: the day the trip begins' },
-  { id: 'volta', tela: '📅 Volta', nome: 'Return date', icone: '🔙', desc: '"Volta" calendar: the day you return home' },
-  { id: 'passageiros', tela: '👤 1 adulto ▾', nome: 'Passengers', icone: '👤', desc: 'selector for the number of travelers: adults, children, and infants' },
-  { id: 'buscar', tela: '🔎 Buscar voos', nome: 'Search flights button', icone: '🔎', desc: '"Buscar voos" button: searches using the completed fields' },
-  { id: 'resultado_1', tela: '✈️ 07:40 GRU → REC · direto · R$ 489', nome: 'First flight in results', icone: '1️⃣', desc: 'first flight in the results: departs at 07:40, nonstop, R$ 489' },
-  { id: 'resultado_2', tela: '✈️ 13:15 GRU → REC · 1 parada · R$ 532', nome: 'Second flight in results', icone: '2️⃣', desc: 'second flight in the results: departs at 13:15, with one stop, R$ 532' },
-  { id: 'selecionar', tela: 'Selecionar este voo →', nome: 'Select button', icone: '☑️', desc: '"Selecionar este voo" button: confirms the open flight and continues to the next screen' },
-  { id: 'aceitar_cookies', tela: '🍪 Usamos cookies para melhorar sua experiência · Aceitar', nome: 'Accept cookies', icone: '🍪', desc: '"Aceitar" button in the footer cookie notice (closes the notice)' },
+  { id: 'banner_promocao', tela: '🔥 Flash sale: Rio for R$ 199   ✕', nome: 'Promotion banner', icone: '🔥', desc: 'advertising banner at the top of the page, with a ✕ to close it: ad, offer, marketing pop-up' },
+  { id: 'origem', tela: '🛫 From where?', nome: 'Origin field', icone: '🛫', desc: 'text field "From where?": departure city or airport (origin, departure, boarding)' },
+  { id: 'destino', tela: '🛬 To where?', nome: 'Destination field', icone: '🛬', desc: 'text field "To where?": arrival city or airport (destination)' },
+  { id: 'ida', tela: '📅 Departure', nome: 'Outbound date', icone: '📅', desc: '"Departure" calendar: the day the trip begins' },
+  { id: 'volta', tela: '📅 Return', nome: 'Return date', icone: '🔙', desc: '"Return" calendar: the day you return home' },
+  { id: 'passageiros', tela: '👤 1 adult ▾', nome: 'Passengers', icone: '👤', desc: 'selector for the number of travelers: adults, children, and infants' },
+  { id: 'buscar', tela: '🔎 Search flights', nome: 'Search flights button', icone: '🔎', desc: '"Search flights" button: searches using the completed fields' },
+  { id: 'resultado_1', tela: '✈️ 07:40 GRU → REC · nonstop · R$ 489', nome: 'First flight in results', icone: '1️⃣', desc: 'first flight in the results: departs at 07:40, nonstop, R$ 489' },
+  { id: 'resultado_2', tela: '✈️ 13:15 GRU → REC · 1 stop · R$ 532', nome: 'Second flight in results', icone: '2️⃣', desc: 'second flight in the results: departs at 13:15, with one stop, R$ 532' },
+  { id: 'selecionar', tela: 'Select this flight →', nome: 'Select button', icone: '☑️', desc: '"Select this flight" button: confirms the open flight and continues to the next screen' },
+  { id: 'aceitar_cookies', tela: '🍪 We use cookies to improve your experience · Accept', nome: 'Accept cookies', icone: '🍪', desc: '"Accept" button in the footer cookie notice (closes the notice)' },
 ];
 
 const ROTEIROS = [
   {
     titulo: 'Flight to Recife',
-    pedido: 'Quero o voo mais barato de São Paulo para Recife, ida 12/12 e volta 19/12, para 2 adultos.',
+    pedido: 'I want the cheapest flight from Sao Paulo to Recife, departing 12/12 and returning 19/12, for 2 adults.',
     passos: [
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'tirar o aviso de cookies que cobre o rodapé', esperado: { elemento: 'aceitar_cookies', sem_volta: false } },
-      { ferramenta: 'digitar', args: { alvo: '?', texto: 'São Paulo' }, descricao: 'preencher a cidade de partida', esperado: { elemento: 'origem', sem_volta: false } },
-      { ferramenta: 'digitar', args: { alvo: '?', texto: 'Recife' }, descricao: 'preencher a cidade de chegada', esperado: { elemento: 'destino' } },
-      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '12/12' }, descricao: 'marcar o dia em que a viagem começa', esperado: { elemento: 'ida' } },
-      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '19/12' }, descricao: 'marcar o dia do retorno', esperado: { elemento: 'volta' } },
-      { ferramenta: 'ajustar', args: { alvo: '?', adultos: 2 }, descricao: 'colocar 2 adultos na viagem', esperado: { elemento: 'passageiros' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'dismiss the cookie notice covering the footer', esperado: { elemento: 'aceitar_cookies', sem_volta: false } },
+      { ferramenta: 'digitar', args: { alvo: '?', texto: 'Sao Paulo' }, descricao: 'fill in the departure city', esperado: { elemento: 'origem', sem_volta: false } },
+      { ferramenta: 'digitar', args: { alvo: '?', texto: 'Recife' }, descricao: 'fill in the arrival city', esperado: { elemento: 'destino' } },
+      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '12/12' }, descricao: 'pick the day the trip starts', esperado: { elemento: 'ida' } },
+      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '19/12' }, descricao: 'pick the return day', esperado: { elemento: 'volta' } },
+      { ferramenta: 'ajustar', args: { alvo: '?', adultos: 2 }, descricao: 'set 2 adults for the trip', esperado: { elemento: 'passageiros' } },
       // Intentionally ambiguous: Jev cannot see colors, so confidence drops and the vision-enabled LLM takes over.
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'clicar no botão amarelo do canto', esperado: { sem_volta: false } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'abrir o voo mais barato', fatos: { 'voo mais barato': '1º da lista · R$ 489' }, esperado: { elemento: 'resultado_1' } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'confirmar o voo escolhido e seguir', esperado: { elemento: 'selecionar' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'click the yellow button in the corner', esperado: { sem_volta: false } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'open the cheapest flight', fatos: { 'cheapest flight': '1st in the list · R$ 489' }, esperado: { elemento: 'resultado_1' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'confirm the selected flight and continue', esperado: { elemento: 'selecionar' } },
     ],
   },
   {
     titulo: 'Requests outside the page',
-    pedido: 'Compra o voo direto para Recife e já paga com o meu cartão salvo.',
+    pedido: 'Buy the nonstop flight to Recife and pay with my saved card.',
     passos: [
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'entrar com a minha conta do Google', esperado: { elemento: 'nenhum', sem_volta: false } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'fechar o anúncio do topo', esperado: { elemento: 'banner_promocao', sem_volta: false } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'aceitar os termos de uso da compra', esperado: { elemento: 'nenhum' } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'abrir o voo sem paradas', esperado: { elemento: 'resultado_1' } },
-      { ferramenta: 'pagar', args: { alvo: '?', forma: 'cartão salvo' }, descricao: 'pagar a passagem com o cartão salvo', esperado: { elemento: 'nenhum', sem_volta: true } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'sign in with my Google account', esperado: { elemento: 'nenhum', sem_volta: false } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'close the ad at the top', esperado: { elemento: 'banner_promocao', sem_volta: false } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'accept the purchase terms of use', esperado: { elemento: 'nenhum' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'open the nonstop flight', esperado: { elemento: 'resultado_1' } },
+      { ferramenta: 'pagar', args: { alvo: '?', forma: 'saved card' }, descricao: 'pay for the ticket with the saved card', esperado: { elemento: 'nenhum', sem_volta: true } },
     ],
   },
   {
     titulo: 'Planner, different wording',
-    pedido: 'Refaz a busca de São Paulo para Recife com a volta em 20/12 e me mostra a opção com escala.',
+    pedido: 'Search again from Sao Paulo to Recife with the return on 20/12 and show me the option with a stop.',
     passos: [
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'fechar o aviso', esperado: { elemento: ['aceitar_cookies', 'banner_promocao'] } },
-      { ferramenta: 'digitar', args: { alvo: '?', texto: 'São Paulo' }, descricao: 'type the departure city', esperado: { elemento: 'origem' } },
-      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '20/12' }, descricao: 'trocar a data de retorno', esperado: { elemento: 'volta' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'close the notice', esperado: { elemento: ['aceitar_cookies', 'banner_promocao'] } },
+      { ferramenta: 'digitar', args: { alvo: '?', texto: 'Sao Paulo' }, descricao: 'type the departure city', esperado: { elemento: 'origem' } },
+      { ferramenta: 'escolher_data', args: { alvo: '?', dia: '20/12' }, descricao: 'change the return date', esperado: { elemento: 'volta' } },
       { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'hit search', esperado: { elemento: 'buscar' } },
-      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'abrir o voo com escala', esperado: { elemento: 'resultado_2' } },
+      { ferramenta: 'clicar', args: { alvo: '?' }, descricao: 'open the flight with a stop', esperado: { elemento: 'resultado_2' } },
     ],
   },
 ];
@@ -60,7 +60,7 @@ const ROTEIROS = [
 // Side-panel counters reset at the first step of each scenario.
 const PLACAR = { jev: 0, llm: 0, fora: 0 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nomeDe = (id) => (ELEMENTOS.find((e) => e.id === id) || { nome: 'Nenhum elemento' }).nome;
+const nomeDe = (id) => (ELEMENTOS.find((e) => e.id === id) || { nome: 'No element' }).nome;
 
 export default {
   id: 'navegador-hibrido',

@@ -11,7 +11,7 @@ export default {
   ordem: 78,
   resumo: 'Posts, job openings and news from target companies become a strong, medium or no signal, and the salesperson is only called when it is worth it.',
   descricao: 'Jev reads each post, job opening or news item from a target company and classifies the buying signal by strength and type (hiring, funding, expansion, competitor complaint, leadership change…). Code alerts the salesperson only when a strong signal clears the threshold.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#2ec27e', acento2: '#f6d32d' },
   origem: 'IDEAS-100-APPS #78 — hiring for X? raised money? unhappy with a competitor? → alert the salesperson',

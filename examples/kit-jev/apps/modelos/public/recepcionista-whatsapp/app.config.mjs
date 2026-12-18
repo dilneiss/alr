@@ -63,12 +63,12 @@ export default {
 
   conversa: {
     skin: 'whatsapp',
-    titulo: 'Clínica Sorriso Pleno',
+    titulo: 'Sorriso Pleno Clinic',
     subtitulo: 'online · automated service by Jev',
     avatar: '🦷',
     participantes: {
       paciente: { nome: 'Patient', avatar: '🙂', lado: 'esq' },
-      bot: { nome: 'Clínica Sorriso Pleno', avatar: '🦷', lado: 'dir' },
+      bot: { nome: 'Sorriso Pleno Clinic', avatar: '🦷', lado: 'dir' },
     },
     analisar: ['paciente'],
     voce: 'paciente',

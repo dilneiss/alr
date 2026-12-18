@@ -37,7 +37,7 @@ export default {
   ordem: 3,
   resumo: 'Paste an email signature, a WhatsApp order or a business card, and every line lands in the right field of the form.',
   descricao: 'The pasted text becomes one question per line, all in the same call: Jev points at the field for each one (or "ignore") and the value comes from the text itself, with nothing rewritten. A closed list of fields, a response in under a second, for whatever format the person pastes.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'aovivo',
   tema: { acento: '#a3e635', acento2: '#2dd4bf' },
   origem: 'community: CSV column mapping (Vercel) and "forms that vanish" (a16z)',

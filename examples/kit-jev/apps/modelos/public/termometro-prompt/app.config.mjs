@@ -35,7 +35,7 @@ export default {
   ordem: 6,
   resumo: 'While you write a prompt, it lights up what is already there (role, context, format, example...) and gives a ready tip for what is missing.',
   descricao: 'On every typing pause Jev answers 8 questions in a single call: 7 yes-or-no about the ingredients of a good prompt and one quality score. It rewrites nothing: it only points out what is missing, and the tips are ready-made texts from the app.',
-  marcas: ['imediato'],
+  marcas: ['instant'],
   motor: 'aovivo',
   tema: { acento: '#fb7185', acento2: '#fbbf24' },
 

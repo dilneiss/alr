@@ -63,7 +63,7 @@ export default {
   agente: {
     modo: 'roteador',
     veredito: 'ferramenta',
-    titulo: 'Internal assistant · Estúdio Lumiar',
+    titulo: 'Internal assistant · Lumiar Studio',
     subtitulo: 'Jev selects the tool before the LLM reads its definition',
     rotuloPedido: 'Team request',
     placeholder: 'Enter a request (e.g. “Am I free tomorrow afternoon?”) to see which tool goes to the LLM…',

@@ -116,7 +116,7 @@ export default {
   ordem: 0.8,
   resumo: 'Present without clicking: the right slide appears when you talk about it, and each bullet lights up when you mention it.',
   descricao: 'You present by talking and, on every pause, a single call decides in ~0.35 s which slide you are talking about, which bullets you already covered (they light up with a highlighter) and whether you asked for "next", "go back one" or "go to slide 5". The slide only changes above 70% confidence (measured: real jumps come with 97–100%; a joke, "let me see" and loose chat fall into "keep") and the choice comes from a closed list: it never goes to a slide that does not exist. To adapt, paste your deck in markdown (# title and - bullet) or replace the DECKS at the top of app.config.mjs.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#6366f1', acento2: '#22d3ee' },
   palco: {

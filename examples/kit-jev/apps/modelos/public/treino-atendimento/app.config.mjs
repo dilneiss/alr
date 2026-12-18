@@ -47,7 +47,7 @@ export default {
   ordem: 71,
   resumo: 'The trainee handles an angry customer and, at every reply, sees the empathy, the policy and how the customer would react.',
   descricao: 'On every trainee line Jev scores the empathy, checks whether it solved the problem and followed the policy, and chooses, from a closed list, how the customer reacts. The reaction becomes the next customer line (ready-made text of ours): you can practise by typing, with no script.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#7b61ff', acento2: '#3ddc97' },
   origem: 'IDEAS-100-APPS #71 — Jev scores every reply and chooses the next customer reaction',
@@ -92,7 +92,7 @@ export default {
 
   conversa: {
     skin: 'chat-site',
-    titulo: 'Casa Prática chat',
+    titulo: 'Pratica Home chat',
     subtitulo: 'practice with a simulated customer · Jev chooses the reaction',
     avatar: '🎧',
     participantes: {
@@ -104,7 +104,7 @@ export default {
     respondeComo: 'cliente',
     ritmo: 2,
     placeholder: 'Reply as the agent (for example: "I am sorry, Fernanda. I will check your order now.")',
-    abertura: '🎓 Practice: you handle Fernanda, a Casa Prática customer, angry about a delay. Jev scores each of your replies and chooses how she reacts.',
+    abertura: '🎓 Practice: you handle Fernanda, a Pratica Home customer, angry about a delay. Jev scores each of your replies and chooses how she reacts.',
     tituloPlacar: 'Practice scoreboard',
     // the customer replies with the reaction Jev chose; the coach comments when something failed
     responder(resp, fala, ctx, estado) {

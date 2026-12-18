@@ -8,7 +8,7 @@ export default {
   ordem: 19,
   resumo: 'Before every action of your AI agent, Jev decides in 0.4 s: run it, ask for confirmation or block it.',
   descricao: 'Agents fail in expensive ways: a refund with the wrong amount, an email to the whole customer base. Here every proposed action goes through Jev, which reads the policy written in plain language and the customer request. Change the policy on screen and watch the decisions change.',
-  marcas: ['imediato', 'limiar'],
+  marcas: ['instant', 'threshold'],
   motor: 'agente',
   tema: { acento: '#22c55e', acento2: '#0ea5e9' },
 

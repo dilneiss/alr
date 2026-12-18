@@ -53,7 +53,7 @@ export default {
   ordem: 62,
   resumo: 'The voice agent waits while you think, keeps going when you say "uh-huh", and stops the moment you say "hold on".',
   descricao: 'Each speech segment goes to Jev, which decides in about 0.3 seconds whether the person has finished and what kind of sound it was: acknowledgment, interruption, question, thinking pause, or end of sentence. That is what separates an agent that talks over customers from one that has a conversation.',
-  marcas: ['imediato', 'limiar'],
+  marcas: ['instant', 'threshold'],
   motor: 'conversa',
   tema: { acento: '#c084fc', acento2: '#f0abfc' },
 

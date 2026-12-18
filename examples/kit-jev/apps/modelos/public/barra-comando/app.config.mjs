@@ -95,7 +95,7 @@ export default {
   ordem: 2,
   resumo: 'A Ctrl+K that accepts any sentence ("dun the people who owe me") and picks one of the real actions of the app, with the 3 most likely in view.',
   descricao: 'After each pause in typing, Jev chooses from the 11 actions in the billing system, or "none," and estimates whether the action is irreversible. Since the response is always an option from the list, the app never invents a command; when confidence is low, it asks instead of acting.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'aovivo',
   tema: { acento: '#818cf8', acento2: '#22d3ee' },
   origem: 'community: keyboard launcher and Syntax jev-chat (tools called without an LLM)',
@@ -120,12 +120,12 @@ export default {
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', papel: 'destaque', titulo: 'Ação',
+      id: 'acao', tipo: 'choice', papel: 'destaque', titulo: 'Action',
       pergunta: 'Which billing system action does the sentence in the command bar request? Understand slang, client nicknames, and incomplete sentences. If the sentence does not match an action in the list, choose none.',
       opcoes: ACOES,
     },
     {
-      id: 'irreversivel', tipo: 'noul', papel: 'alerta', titulo: 'Irreversível', rotulo: 'ação irreversível', icone: '⚠️', limiar: 0.5,
+      id: 'irreversivel', tipo: 'noul', papel: 'alerta', titulo: 'Irreversible', rotulo: 'irreversible action', icone: '⚠️', limiar: 0.5,
       mensagem: 'Irreversible action: the app asks for confirmation first',
       pergunta: 'Does the request delete, cancel, or remove something in a way that cannot be undone later (e.g., canceling an invoice or deleting a client)?',
     },
@@ -172,11 +172,11 @@ export default {
   },
 
   exemplos: [
-    { titulo: 'Enviar', texto: 'manda a fatura do mês passado pro João', esperado: { acao: 'enviar_fatura', irreversivel: false } },
-    { titulo: 'Cobrar', texto: 'cobra quem tá devendo', esperado: { acao: 'lembrete_cobranca', irreversivel: false } },
-    { titulo: 'Pagou', texto: 'a Clínica Bem-Estar pagou, pode dar baixa', esperado: { acao: 'marcar_paga', irreversivel: false } },
-    { titulo: 'Cancelar', texto: 'cancela a fatura duplicada do Mercadinho Sol', esperado: { acao: 'cancelar_fatura', irreversivel: true } },
-    { titulo: 'Contador', texto: 'o contador pediu os arquivos de setembro', esperado: { acao: 'exportar_contabil', irreversivel: false } },
-    { titulo: 'Pizza', texto: 'pede uma pizza', esperado: { acao: 'nenhuma', irreversivel: false } },
+    { titulo: 'Send', texto: 'send last month\'s invoice to Joao', esperado: { acao: 'enviar_fatura', irreversivel: false } },
+    { titulo: 'Collect', texto: 'chase whoever still owes me', esperado: { acao: 'lembrete_cobranca', irreversivel: false } },
+    { titulo: 'Paid', texto: 'Clinica Bem-Estar paid, mark it as paid', esperado: { acao: 'marcar_paga', irreversivel: false } },
+    { titulo: 'Cancel', texto: 'cancel the duplicate invoice from Mercadinho Sol', esperado: { acao: 'cancelar_fatura', irreversivel: true } },
+    { titulo: 'Accountant', texto: 'the accountant asked for the September files', esperado: { acao: 'exportar_contabil', irreversivel: false } },
+    { titulo: 'Pizza', texto: 'order a pizza', esperado: { acao: 'nenhuma', irreversivel: false } },
   ],
 };

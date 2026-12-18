@@ -28,7 +28,7 @@ export default {
   ordem: 27,
   resumo: 'Paste competitor ads and see which angle everyone uses, which nobody uses, and what hook opens each one.',
   descricao: 'Jev reads every ad and decides the sales angle (the lane), the hook type of the first sentence and the aggressiveness level. With dozens of ads per minute, the final summary shows the saturated angle and the forgotten one, which is where your brand can come in.',
-  marcas: ['volume', 'lista fechada', 'limiar'],
+  marcas: ['volume', 'closed list', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#c026d3', acento2: '#f472b6' },
 

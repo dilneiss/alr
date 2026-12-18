@@ -317,7 +317,7 @@ export default {
   ordem: 0.3,
   resumo: 'Speak to 40 virtual people and watch each one react live: who laughs, who yawns, who is won over.',
   descricao: 'Every sentence you speak goes in a single call: Jev judges the reaction of each person in the audience from their profile (laugh, get excited, doubt, get lost, get annoyed…), the sentence type and the hook, in ~0.4 s and ~US$ 0.0006. It is a whole audience on every sentence, and the closed list of reactions guarantees that every face always has a valid expression. To adapt, replace the profiles with your audience: students, interview panel, customers.',
-  marcas: ['imediato', 'volume', 'lista fechada'],
+  marcas: ['instant', 'volume', 'closed list'],
   motor: 'palco',
   tema: { acento: '#e11d48', acento2: '#fbbf24' },
   palco: {

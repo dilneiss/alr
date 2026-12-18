@@ -31,7 +31,7 @@ export default {
   ordem: 63,
   resumo: 'The mic stays on: it runs what you ask of the computer and ignores what you say to your family or on the phone.',
   descricao: 'On every transcribed sentence, Jev decides whether it was said TO the computer and which action from a closed list it asks for. "Tell Carla I will be late" becomes a message; "you can send the proposal to my email", said during a call, is ignored. When in doubt, the assistant asks first.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'aovivo',
   tema: { acento: '#e879f9', acento2: '#818cf8' },
   origem: 'Jev Voice (the Mac voice assistant) and jev-voice-browser',

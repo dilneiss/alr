@@ -43,7 +43,7 @@ export default {
   ordem: 23,
   resumo: 'Before an employee sends text to ChatGPT, Jev flags customer data, passwords, health details or secrets, and the code masks what it can.',
   descricao: 'At each typing pause, Jev rereads the text and answers seven questions at once: six checks and a verdict (send, mask, or do not send). Code replaces CPF numbers, email addresses, keys, and card numbers with markers; Jev catches what the patterns miss, such as a customer name, surgery, or product margin.',
-  marcas: ['imediato', 'limiar'],
+  marcas: ['instant', 'threshold'],
   motor: 'aovivo',
   tema: { acento: '#2dd4bf', acento2: '#a3e635' },
 

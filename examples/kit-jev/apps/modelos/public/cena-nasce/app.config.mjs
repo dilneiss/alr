@@ -530,12 +530,12 @@ export default {
   ordem: 0.4,
   resumo: 'Tell a story out loud and it turns into a cartoon in front of you: the setting, the characters and the weather change as you speak.',
   descricao: 'On every pause in your speech, a single call to Jev decides the place, the time of day, the weather, the mood of the scene, who is on stage, what they do and their facial expression. The catalog gathers 1,350 characters, animals, houses and objects, with 100 new characters, 100 animals, 100 houses, 100 actions and 100 expressions. Combat equips weapons, shows impact and reaction; houses open in an interior view. Local decisions keep unmentioned choices free. Adapt by replacing the catalog: characters from your children book, the setting of a class or the products of a shop window.',
-  marcas: ['imediato', 'volume', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'volume', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#38bdf8', acento2: '#a3e635' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'press the microphone and tell a story the way you would to a child: say where it happens, who shows up and what each one does. In the middle, change everything ("de repente começou a nevar!", "e chegou um dragão comilão") and watch the scene follow.',
+    comoTestar: 'press the microphone and tell a story the way you would to a child: say where it happens, who shows up and what each one does. In the middle, change everything ("suddenly it started snowing!", "and a hungry dragon arrived") and watch the scene follow.',
   },
   catalogo: CATALOGO,
   // the 100+ public domain stories: what Jev uses to know which tale is being told

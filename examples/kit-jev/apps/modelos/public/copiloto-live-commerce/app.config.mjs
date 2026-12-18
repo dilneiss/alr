@@ -1,12 +1,12 @@
 // Live Shopping Copilot — reads each live chat comment, identifies intent and product, and alerts the host.
 // To adapt: replace the products (name, price, sizes), payment terms, and sample chat scripts.
 const PRODUTOS = [
-  { id: 'vestido_floral', nome: 'Vestido Floral Midi', preco: 'R$ 189,90', tamanhos: 'do P ao GG', curto: 'P ao GG', icone: '👗' },
-  { id: 'blusa_linho', nome: 'Blusa de Linho Off-White', preco: 'R$ 129,90', tamanhos: 'do P ao G', curto: 'P ao G', icone: '👚' },
-  { id: 'calca_pantalona', nome: 'Calça Pantalona Preta', preco: 'R$ 159,90', tamanhos: 'do 36 ao 46', curto: '36 ao 46', icone: '👖' },
-  { id: 'jaqueta_jeans', nome: 'Jaqueta Jeans Oversized', preco: 'R$ 219,90', tamanhos: 'tamanho único, veste do 38 ao 44', curto: 'tamanho único', icone: '🧥' },
-  { id: 'bolsa_palha', nome: 'Bolsa de Palha Média', preco: 'R$ 99,90', tamanhos: '32 × 24 cm, cabe celular, carteira e garrafinha', curto: '32 × 24 cm', icone: '👜' },
-  { id: 'sandalia_tiras', nome: 'Sandália de Tiras Caramelo', preco: 'R$ 139,90', tamanhos: 'do 34 ao 39', curto: '34 ao 39', icone: '👡' },
+  { id: 'vestido_floral', nome: 'Floral Midi Dress', preco: 'R$ 189,90', tamanhos: 'XS to XXL', curto: 'XS–XXL', icone: '👗' },
+  { id: 'blusa_linho', nome: 'Off-White Linen Blouse', preco: 'R$ 129,90', tamanhos: 'XS to L', curto: 'XS–L', icone: '👚' },
+  { id: 'calca_pantalona', nome: 'Black Wide-Leg Pants', preco: 'R$ 159,90', tamanhos: '36 to 46', curto: '36–46', icone: '👖' },
+  { id: 'jaqueta_jeans', nome: 'Oversized Denim Jacket', preco: 'R$ 219,90', tamanhos: 'one size, fits 38 to 44', curto: 'one size', icone: '🧥' },
+  { id: 'bolsa_palha', nome: 'Medium Straw Bag', preco: 'R$ 99,90', tamanhos: '32 × 24 cm, fits phone, wallet and water bottle', curto: '32 × 24 cm', icone: '👜' },
+  { id: 'sandalia_tiras', nome: 'Caramel Strappy Sandals', preco: 'R$ 139,90', tamanhos: '34 to 39', curto: '34–39', icone: '👡' },
 ];
 
 const PARTICIPANTES = {
@@ -31,14 +31,14 @@ export default {
   ordem: 38,
   resumo: 'It reads every live chat comment, understands "I want that one in M" and shows the right product on screen, with the line ready for the host.',
   descricao: 'During a live sale, chat moves too quickly for the host to read every comment. For each message, Jev identifies its intent (purchase, size question, price question, compliment, or spam) and which of the six products it refers to, even when someone says "that one" or "the previous one." The product card appears over the video, with ready-to-use replies based on the store’s price list.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#ff4f9a', acento2: '#ffb020' },
 
   contexto: {
-    loja: 'Loja Lírio — moda feminina (fictícia); live de quinta à noite com a apresentadora Bia',
+    loja: 'Lirio Store — women\'s fashion (fictional); Thursday night live sale with host Bia',
     produtos: PRODUTOS.map((p) => `${p.nome}: ${p.preco}, ${p.tamanhos}`),
-    pagamento: 'até 3× sem juros no cartão, Pix com 5% de desconto e frete grátis acima de R$ 299',
+    pagamento: 'up to 3 interest-free card installments, 5% off with Pix, and free shipping over R$ 299',
   },
 
   decisoes: [
@@ -66,7 +66,7 @@ export default {
 
   conversa: {
     skin: 'live',
-    titulo: 'Lírio Store Live Sale',
+    titulo: 'Lirio Store Live Sale',
     subtitulo: 'LIVE · 1,284 watching · Jev copilot on',
     avatar: '👗',
     participantes: PARTICIPANTES,
@@ -83,7 +83,7 @@ export default {
     responder(resp, fala) {
       const i = resp.intencao && resp.intencao.choice;
       const p = produtoDe(resp);
-      const quem = (PARTICIPANTES[fala.quem] || {}).nome || 'alguém';
+      const quem = (PARTICIPANTES[fala.quem] || {}).nome || 'someone';
       if (i === 'spam') return sistema('🚫 Spam comment hidden from chat.');
       if (i === 'duvida_preco') return sistema(p ? `💲 Suggested reply for Bia: ${p.nome} costs ${p.preco}; up to 3 interest-free installments, or 5% off with Pix.` : '💲 Suggested reply for Bia: up to 3 interest-free installments, 5% off with Pix, and free shipping over R$ 299.');
       if (!p) return null;

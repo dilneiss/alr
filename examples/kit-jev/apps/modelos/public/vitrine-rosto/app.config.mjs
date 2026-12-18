@@ -88,7 +88,7 @@ export default {
   ordem: 0.1,
   resumo: 'A store that reads from the camera when you like something, when you find it pricey and when you lose interest, and changes the display on the spot.',
   descricao: 'The camera measures 8 facial signals in the browser (smile, frown, gaze, distance…) and code turns the numbers into words. Every 1.5 s Jev reads those words and the mouse position to decide what you feel, which module the display shows and whether it should interrupt: 3 decisions in about 0.3 s from a closed list. An LLM would be too slow and expensive per visitor, per second. To adapt, replace the product, modules and rules in app.config.mjs.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#ff6b35', acento2: '#ffb703', modo: 'claro' },
   palco: {

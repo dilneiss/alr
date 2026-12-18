@@ -8,7 +8,7 @@ export default {
   ordem: 16,
   resumo: 'It reads your conversations and separates what you promised, what was promised to you, and the "I will check" nobody will remember.',
   descricao: 'Jev checks every message: is there a commitment? Who promised what to whom? Is it firm or just a "if I can"? Is there a deadline? It can read hundreds of messages for pennies, so no "I will send it tomorrow" gets lost, and anything ambiguous is left for you to review.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#b45309', acento2: '#38bdf8' },
 
@@ -30,7 +30,7 @@ export default {
       ],
     },
     {
-      id: 'tem_prazo', tipo: 'noul', titulo: 'Tem prazo', rotulo: 'tem prazo', icone: '📅', tom: 'acento', limiar: 0.5,
+      id: 'tem_prazo', tipo: 'noul', titulo: 'Has deadline', rotulo: 'has deadline', icone: '📅', tom: 'acento', limiar: 0.5,
       pergunta: 'Does someone make a commitment in this message AND does it say when it is due (date, day of the week, "tomorrow", "by Friday", "this week", or a time)? If no one commits, the answer is no.',
     },
   ],

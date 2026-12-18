@@ -21,7 +21,7 @@ export default {
   ordem: 58,
   resumo: 'Paste the PR diff: every team rule becomes a yes-or-no question, and Jev answers them all together in under a second.',
   descricao: 'Lint already handles style; the hard part is the common-sense rules of the team: use the logger, no key left in the code, migration with a note, screen text translated. Here every rule is a question to Jev about the diff, all in a single call, and the verdict points out which rules the PR broke.',
-  marcas: ['volume', 'lista fechada'],
+  marcas: ['volume', 'closed list'],
   motor: 'aovivo',
   tema: { acento: '#c879f2', acento2: '#60a5fa' },
   origem: 'community: "Jev Code Check" (YouTube), 370 rules in under 2 s',

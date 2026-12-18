@@ -8,7 +8,7 @@ export default {
   ordem: 5,
   resumo: 'While you write, Jev warns you: a harsh tone, a missing attachment, confidential information going to the wrong list.',
   descricao: 'On every typing pause Jev re-reads the whole email and answers 6 questions at once, in under half a second. No assistant writing for you: it only points out what can become a problem before the click on "Send".',
-  marcas: ['imediato', 'limiar'],
+  marcas: ['instant', 'threshold'],
   motor: 'aovivo',
   tema: { acento: '#38bdf8', acento2: '#818cf8' },
 

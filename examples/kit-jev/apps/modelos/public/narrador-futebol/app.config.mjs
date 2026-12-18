@@ -141,7 +141,7 @@ export default {
   tema: { acento: '#22c55e', acento2: '#facc15' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'press the microphone and call it like on TV: "Rola a bola! Unidos da Vila com a bola, lá vai ele pela esquerda, bateu cruzado… GOOOL!". Then shout "não, não, impedimento!" and watch the score go back.',
+    comoTestar: 'press the microphone and call it like on TV: "Here we go! Unidos da Vila has the ball, he runs down the left, crosses it… GOAL!". Then shout "no, no, offside!" and watch the score go back.',
   },
   pares: PARES,
   lances: LANCES,

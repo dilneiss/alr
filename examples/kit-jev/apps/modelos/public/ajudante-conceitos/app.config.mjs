@@ -27,7 +27,7 @@ export default {
   ordem: 66,
   resumo: 'In class or in a meeting, when someone drops a term like "RAG" or "churn", a card explaining it shows up right away.',
   descricao: 'After each turn, Jev identifies a glossary term (or none) and decides whether it is new to the class. If someone has already explained it, the card does not appear. Explanations come from your glossary, never from Jev, so nothing is made up.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#eab308', acento2: '#38bdf8' },
   origem: 'Jev Voice (live lesson concept cards)',

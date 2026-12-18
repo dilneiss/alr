@@ -22,32 +22,32 @@ export default {
   ordem: 60,
   resumo: 'It listens to the conversation at the counter and shows the right add-on on the customer display, only when the moment is right.',
   descricao: 'After each turn, Jev picks a store product (or none), decides whether it is a good time to suggest it, and notices when the customer changes the order. Customers who are complaining or in a hurry see no offer: the display waits for the right moment.',
-  marcas: ['imediato', 'limiar', 'lista fechada'],
+  marcas: ['instant', 'threshold', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#fb923c', acento2: '#facc15' },
   origem: 'planned in PLANO-INTENCOES-E-CAIXA (ideas 26 and 27)',
 
   contexto: {
     loja: 'Ponto Esportivo, a neighborhood sporting goods store in Campinas',
-    produtos: PRODUTOS.map((p) => `${p.nome} (${p.preco}): para ${p.serve}`),
+    produtos: PRODUTOS.map((p) => `${p.nome} (${p.preco}): for ${p.serve}`),
     regra: 'At most one suggestion at a time, and only when it helps the customer. Customers who are complaining or in a hurry see no offer.',
   },
 
   decisoes: [
     {
-      id: 'sugestao', tipo: 'choice', papel: 'destaque', titulo: 'Sugestão',
+      id: 'sugestao', tipo: 'choice', papel: 'destaque', titulo: 'Suggestion',
       pergunta: 'Based on what the customer is buying and said in the conversation (sport, problem, need), which product would be the most useful addition? If the customer mentioned a problem (blisters, shin pain, foggy goggles…), choose the product that solves it. Choose "none" if nothing in the list fits, they already have it or just declined it, or there is not enough information yet.',
       opcoes: () => [
-        ...PRODUTOS.map((p) => ({ id: p.id, rotulo: p.nome, icone: p.emoji, desc: `${p.nome}: para ${p.serve}` })),
+        ...PRODUTOS.map((p) => ({ id: p.id, rotulo: p.nome, icone: p.emoji, desc: `${p.nome}: for ${p.serve}` })),
         { id: 'nenhum', rotulo: 'None', icone: '🚫', desc: 'nothing in the list fits what the customer is buying or said, they already have it or declined it, or there is not enough information yet' },
       ],
     },
     {
-      id: 'hora_de_sugerir', tipo: 'noul', titulo: 'Hora de sugerir?', rotuloSim: 'mostrar agora', rotuloNao: 'segurar', tom: 'bom', limiar: LIMIAR_HORA,
+      id: 'hora_de_sugerir', tipo: 'noul', titulo: 'Time to suggest?', rotuloSim: 'show now', rotuloNao: 'hold', tom: 'bom', limiar: LIMIAR_HORA,
       pergunta: 'Is now a good time to show a product suggestion on the customer display? Store rule: the answer is YES whenever the customer is calm and talking about the purchase (choosing a product, saying how they will use it, mentioning an issue such as blisters or foggy goggles, or the clerk asking if they need anything else). The answer is NO only when: (1) the customer is complaining about the store, product, or service; (2) they are in a hurry; (3) they just declined an offer; (4) they are still choosing between products.',
     },
     {
-      id: 'pedido_mudou', tipo: 'noul', papel: 'contador', titulo: 'Mudanças no pedido', rotuloSim: 'mudou', rotuloNao: 'igual', tom: 'medio', quem: ['cliente'],
+      id: 'pedido_mudou', tipo: 'noul', papel: 'contador', titulo: 'Order changes', rotuloSim: 'changed', rotuloNao: 'same', tom: 'medio', quem: ['cliente'],
       pergunta: 'In the current turn, does the customer CHANGE the agreed order: change size, color, or model, remove an item, cancel something, or explicitly ADD another item? NOT a change: declining an offer, confirming what they already planned to buy, asking about a product, complaining, or describing a problem.',
     },
   ],
@@ -60,13 +60,13 @@ export default {
     rotuloTela: 'Customer-facing display',
     tituloPlacar: 'At the counter now',
     participantes: {
-      cliente: { nome: 'Cliente', avatar: '🙂', lado: 'esq' },
-      vendedor: { nome: 'Vendedor', avatar: '🧑🏽‍💼', lado: 'dir' },
+      cliente: { nome: 'Customer', avatar: '🙂', lado: 'esq' },
+      vendedor: { nome: 'Seller', avatar: '🧑🏽‍💼', lado: 'dir' },
     },
     analisar: ['cliente', 'vendedor'],
     voce: 'cliente',
     escolherQuem: true,
-    placeholder: 'Speak as the customer (Portuguese example: "vou levar essa bola de vôlei")',
+    placeholder: 'Speak as the customer (e.g., "I will take this volleyball")',
     selo(resp) {
       if (resp.pedido_mudou && resp.pedido_mudou.noul >= 0.5) return { texto: 'order changed', tom: 'medio', icone: '🔄' };
       const h = resp.hora_de_sugerir;

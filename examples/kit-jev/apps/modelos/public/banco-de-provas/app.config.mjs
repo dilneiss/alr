@@ -8,7 +8,7 @@ export default {
   ordem: 45,
   resumo: 'Before trusting Jev, prove it on your own case: accuracy, calibration curve and the threshold that automates without guessing wrong.',
   descricao: 'Paste labeled examples from your business. Jev classifies all of them without seeing the labels, and the screen shows accuracy, whether its confidence is meaningful (calibration curve), and how much can be automated while keeping accuracy high. It is the honest answer to "can I trust it?".',
-  marcas: ['limiar'],
+  marcas: ['threshold'],
   motor: 'provas',
   tema: { acento: '#10b981', acento2: '#a78bfa' },
   decisoes: [],

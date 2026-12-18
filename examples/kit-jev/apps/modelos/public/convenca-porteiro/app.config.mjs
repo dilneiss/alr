@@ -214,7 +214,7 @@ export default {
   ordem: 0.5,
   resumo: 'You need to get to apartment 302 and the doorman will not let you: talk your way past him. He answers in his own voice, in half a second.',
   descricao: 'A single call to Jev per sentence classifies the tactic (bribe, Vasco, politeness…), measures the effect on the doorman trust and patience, notices a contradiction with what you said before and picks his answer from a closed list of 44 recorded lines, played right away: voice conversation in ~0.4 s, with no LLM writing text and the character never leaving the script. To adapt, replace the doorman with a difficult client, a recruiter or a character of your game and record your own lines.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#f59e0b', acento2: '#10b981' },
   palco: {
@@ -272,7 +272,7 @@ export default {
       pergunta: 'Does the CURRENT sentence contradict something the person THEMSELVES said earlier in this conversation? YES only when there is a clear conflict with an earlier sentence of theirs: another name, another apartment, another reason, another profession or another family tie (see also the facts). NO when it is the first sentence, when it only adds a detail, repeats, apologises, changes the subject or corrects itself within the same sentence ("não, pera…").',
     },
     {
-      id: 'fala', tipo: 'choice', titulo: 'Seu Valdir answer',
+      id: 'fala', tipo: 'choice', titulo: 'Seu Valdir reply',
       pergunta: 'Which of these recorded lines does Seu Valdir, the doorman, answer NOW to the current sentence of the person? Each option brings the line and WHEN to use it. Choose the one that answers exactly what the person just said, using the conversation (he remembers everything), the facts and the gauges. If the person corrected themselves ("não, pera…"), answer what they said last. The lines he already said are not in the list.',
       opcoes: opcoesFala(),
     },

@@ -11,7 +11,7 @@ export default {
   ordem: 24,
   resumo: 'Every store review goes through Jev: genuine, incentivized, fake or off-topic — and you see the real rating of the product.',
   descricao: 'Jev reads each review alongside signals the platform already calculates (verified purchase, account age, repeated text) and decides its lane, detail level, and whether it mentions a competitor. Low-confidence cases go to a person. Irony, slang, and "I got this in exchange for my honest opinion" do not fool it: it reads language, not keywords.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#fbbf24', acento2: '#fde047' },
   origem: 'unowned idea from the awesome-jev list',

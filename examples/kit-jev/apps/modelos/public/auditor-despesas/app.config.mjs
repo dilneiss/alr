@@ -38,7 +38,7 @@ export default {
   ordem: 42,
   resumo: 'Every reimbursement request is approved, sent to the manager or refused by company policy, with the weak justification and the wrong category in plain sight.',
   descricao: 'The code applies spending limits and provides "over the limit: yes/no" and "receipt: yes/no" signals. Jev assesses what requires language understanding: whether an expense is personal, whether the business justification is clear, and its actual category. The code compares that category with the one claimed. Uncertain requests are never approved automatically.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo', // i18n-exempt: stable engine registry key
   tema: { acento: '#0ea5e9', acento2: '#f97316' },
 

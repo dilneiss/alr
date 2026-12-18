@@ -9,7 +9,7 @@ export default {
   ordem: 43,
   resumo: 'It merges duplicate records across two lists, even with nicknames, typos and a different email address.',
   descricao: '"Zé Carlos Lima" and "José C. de Lima" are the same person? Text rules cannot settle it. Jev compares every candidate pair and returns the probability that they are the same person; green rows link the ones it should merge, and anything in doubt is not merged on its own.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'pares',
   tema: { acento: '#14b8a6', acento2: '#60a5fa' },
 

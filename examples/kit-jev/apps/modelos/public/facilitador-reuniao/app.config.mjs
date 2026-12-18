@@ -21,7 +21,7 @@ export default {
   ordem: 64,
   resumo: 'It listens to the meeting, writes down decisions and tasks as they happen, asks for an owner and pulls the group back when the talk drifts off the agenda.',
   descricao: 'Jev classifies each statement from a closed list and checks whether tasks have owners. Meeting notes build themselves as the conversation happens: decisions are recorded, unassigned tasks get an immediate follow-up, and off-topic comments are redirected to the agenda.',
-  marcas: ['imediato', 'volume', 'lista fechada'],
+  marcas: ['instant', 'volume', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#84cc16', acento2: '#22d3ee' },
 

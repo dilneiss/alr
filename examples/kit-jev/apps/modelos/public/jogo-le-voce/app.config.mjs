@@ -107,7 +107,7 @@ export default {
   ordem: 0.9,
   resumo: 'A ship shooter that notices whether you are bored, challenged or frustrated, and changes the next wave on the spot.',
   descricao: 'You fly a neon ship and, every 4 seconds, the code puts the way you play into words (hits taken, dodges by a hair, time without damage, whether you dropped the controls) and Jev decides in ~0.3 s how you are, which of the 7 waves comes next, whether you get a shield and the intensity: play badly and the game helps, play well and the boss arrives. Closed list of waves and a threshold on the help: the game never breaks nor waits for the answer. To adapt, replace the measures and the waves with the levels of your game, the questions of your quiz or the sets of your training.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#a855f7', acento2: '#22d3ee' },
   palco: {

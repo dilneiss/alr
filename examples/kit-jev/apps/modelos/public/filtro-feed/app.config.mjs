@@ -8,7 +8,7 @@ export default {
   ordem: 7,
   resumo: 'As you scroll, Jev hides what you do not want to see — politics, spoilers, AI clickbait — and tells you why.',
   descricao: 'You write your rules in plain language. Jev reads each post the moment it appears and decides whether to show or hide it, with the reason. Running at cents per thousand posts, you can filter the whole feed, not a sample.',
-  marcas: ['imediato', 'volume'],
+  marcas: ['instant', 'volume'],
   motor: 'fluxo',
   tema: { acento: '#f472b6', acento2: '#a78bfa' },
 

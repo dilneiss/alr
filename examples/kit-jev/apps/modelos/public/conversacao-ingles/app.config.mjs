@@ -31,7 +31,7 @@ export default {
   ordem: 72,
   resumo: 'The student chats in English and, at every turn, sees the estimated level, the main mistake and the next question at the right level.',
   descricao: 'On every turn Jev estimates the level (A1 to C1), picks the most important mistake from a closed list and checks whether the student answered the question. The app uses that to choose the next question from a bank arranged by level, or to repeat the same one in a simpler way. English is the language where Jev is strongest.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#d62839', acento2: '#3a6ea5' },
   origem: 'IDEIAS-100-APPS #72 — the level, the typical mistake and the next question from the script',

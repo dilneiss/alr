@@ -8,7 +8,7 @@ export default {
   ordem: 35,
   resumo: 'It crosses what each attendee wants with what the others offer and suggests the introductions with a real chance of business.',
   descricao: '"I need compostable packaging" and "I sell garden compost" share similar words but have no business fit; "refrigerated shipping" and "dairy products with expensive shipping" share no words but are a great match. Jev judges each pair by meaning, explains the reason (customer, supplier, partnership, or mentorship), and only pairs above 70% become introductions.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'pares',
   tema: { acento: '#b83dba', acento2: '#818cf8' },
 

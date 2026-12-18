@@ -19,7 +19,7 @@ export default {
   ordem: 51,
   resumo: 'Every incoming question is compared with the ones already answered: if a stored answer fits as it is, it goes out right away without calling the LLM.',
   descricao: 'Embeddings find "similar" questions, and that is where a cache goes wrong: "deadline to request a refund" and "how long does the refund take" are neighbors and need different answers. Jev decides whether the stored answer answers the new question completely; when in doubt, the question goes to the LLM.',
-  marcas: ['imediato', 'limiar'],
+  marcas: ['instant', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#2c7a8c', acento2: '#7fd1b9' },
   origem: 'our probe: 6 of 6 pairs correct (paraphrases and traps)',

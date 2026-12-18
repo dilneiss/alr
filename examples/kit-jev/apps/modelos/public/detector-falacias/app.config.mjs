@@ -23,7 +23,7 @@ export default {
   ordem: 65,
   resumo: 'In a live debate, every statement gets the name of the fallacy it commits (or none) and a score for how strong the argument is.',
   descricao: 'Jev chooses from a closed list of nine fallacies (plus "no fallacy") and scores each argument on a four-level scale. Because it selects only from the list, it cannot invent a fallacy label; claims backed by real evidence can score as strong arguments.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#f43f5e', acento2: '#a855f7' },
   origem: 'Jev Voice (live debate fallacy detector)',
@@ -65,7 +65,7 @@ export default {
     analisar: ['marina', 'otavio'],
     voce: 'marina',
     escolherQuem: true,
-    placeholder: 'Make an argument as Marina or Otávio (e.g., "everyone uses it, so it must be good")',
+    placeholder: 'Make an argument as Marina or Otavio (e.g., "everyone uses it, so it must be good")',
     tituloPlacar: 'Current debate',
     selo(resp) {
       const a = resp.falacia;

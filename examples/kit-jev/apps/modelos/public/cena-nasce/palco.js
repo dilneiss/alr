@@ -2349,7 +2349,7 @@ export async function montar(api) {
   function desenharChips(r = {}, mudou = {}) {
     const p = (k) => { const a = r[k]; return a && a.probabilities ? Math.max(...Object.values(a.probabilities)) : null; };
     const lugar = cena.lugar ? LUG[cena.lugar] : null;
-    marcarChip('lugar', lugar ? lugar.icone : '📖', lugar ? lugar.nome : 'Sem lugar ainda', mudou.lugar ? p('cenario') : null, mudou.lugar);
+    marcarChip('lugar', lugar ? lugar.icone : '📖', lugar ? lugar.nome : 'No place yet', mudou.lugar ? p('cenario') : null, mudou.lugar);
     marcarChip('hora', HOR[cena.hora].icone, HOR[cena.hora].nome, mudou.hora ? p('hora') : null, mudou.hora);
     marcarChip('clima', CLI[cena.clima].icone, CLI[cena.clima].nome, mudou.clima ? p('clima') : null, mudou.clima);
     marcarChip('humor', HUM[cena.humor].icone, HUM[cena.humor].nome, mudou.humor ? p('humor') : null, mudou.humor);

@@ -36,7 +36,7 @@ export default {
   ordem: 14,
   resumo: 'It reads every meeting invite against your rules and decides: accept, propose another time, delegate, ask for an agenda or decline.',
   descricao: 'Code checks the calendar and detects scheduling conflicts; Jev reads the sender, agenda and written rules to choose what to do. Low-confidence invitations are left for you, and you can change the rules by editing text.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#9333ea', acento2: '#fbbf24' },
 

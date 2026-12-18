@@ -19,7 +19,7 @@ export default {
   ordem: 69,
   resumo: 'Every open answer is checked point by point against the answer key: complete, partial or incomplete, and the teacher only reviews the uncertain ones.',
   descricao: 'For each student response, Jev checks whether each key answer point is present and assigns a level. Code totals the points and compares them with the grade; low confidence or a disagreement sends the response to the teacher for review.',
-  marcas: ['volume', 'limiar'],
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#12b886', acento2: '#ffd43b' },
   origem: 'IDEAS-100-APPS #69 — written or spoken: was each key answer point covered?',
