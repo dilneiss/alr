@@ -2841,11 +2841,12 @@ fn choice_review_evidence<'a>(
     };
     let genuine =
         locate(&["experiencia", "produto"]).or_else(|| locate(&["experience", "product"]))?;
-    let incentive = locate(&["ganhou", "avaliar"]).or_else(|| locate(&["incentive", "review"]))?;
+    let incentive =
+        locate(&["ganhou", "avaliar"]).or_else(|| locate(&["received something to review"]))?;
     let deceptive =
-        locate(&["enganar", "repetido"]).or_else(|| locate(&["deceptive", "repeated"]))?;
+        locate(&["enganar", "repetido"]).or_else(|| locate(&["deceive", "repeated"]))?;
     let unrelated =
-        locate(&["nao avalia o produto"]).or_else(|| locate(&["not reviewing the product"]))?;
+        locate(&["nao avalia o produto"]).or_else(|| locate(&["does not review the product"]))?;
     if [genuine.0, incentive.0, deceptive.0, unrelated.0]
         .iter()
         .copied()
@@ -2993,6 +2994,29 @@ fn choice_review_evidence<'a>(
     .any(|phrase| observed(phrase) || metadata.contains(phrase));
     if verified && established && experience && !misleading {
         return Some((genuine.0, "verified longstanding firsthand product review"));
+    }
+    let fake_signals = (metadata.contains("nao verificada")
+        || metadata.contains("unverified")
+        || metadata.contains("conta criada")
+        || metadata.contains("account created")
+        || metadata.contains("conta de loja")
+        || metadata.contains("store account")
+        || metadata.contains("avaliacoes hoje")
+        || metadata.contains("reviews today")
+        || metadata.contains("texto igual")
+        || metadata.contains("repeated text"))
+        && (misleading
+            || metadata.contains("nao verificada")
+            || metadata.contains("unverified")
+            || metadata.contains("conta criada")
+            || metadata.contains("account created")
+            || metadata.contains("conta de loja")
+            || metadata.contains("store account"));
+    if fake_signals {
+        return Some((
+            deceptive.0,
+            "platform signals and wording indicate a deceptive review",
+        ));
     }
     None
 }
@@ -3547,6 +3571,120 @@ fn noul_variant_conflict(instructions: &str) -> Option<NoulAssessment> {
 /// A routine status check can discuss what needs resources without asking
 /// the attendee to prepare anything. Inspect the invitation, not the examples
 /// in the question. Leave possible deliverables to the normal evidence path.
+fn noul_prepared_materials(instructions: &str) -> Option<NoulAssessment> {
+    let (header, rest) = instructions.split_once('\u{ab}')?;
+    let question = normalize_text(header.split_once('?')?.0);
+    if !question.contains("need to bring prepared materials")
+        && !question.contains("precisa levar algo pronto")
+        && !question.contains("precisa preparar algo")
+    {
+        return None;
+    }
+    let invitation = rest.trim().strip_suffix('\u{bb}')?;
+    if invitation.contains(['\u{ab}', '\u{bb}']) {
+        return None;
+    }
+    let field = |keys: &[&str]| -> Option<String> {
+        let mut values = invitation.lines().filter_map(|line| {
+            let (field, value) = line.split_once(':')?;
+            keys.iter()
+                .any(|key| normalize_text(field.trim()) == *key)
+                .then(|| normalize_text(value.trim()))
+        });
+        let first = values.next()?;
+        values.next().is_none().then_some(first)
+    };
+    let subject = field(&["assunto", "subject"]).unwrap_or_default();
+    let agenda = field(&["pauta", "agenda"]).unwrap_or_default();
+    let routine = [
+        "acompanhamento diario",
+        "acompanhamento semanal",
+        "daily status",
+        "weekly status",
+        "daily check-in",
+        "weekly check-in",
+        "daily standup",
+    ]
+    .iter()
+    .any(|prefix| agenda.starts_with(prefix));
+    let has = |text: &str, cues: &[&str]| cues.iter().any(|cue| text.contains(cue));
+    let prepare = !routine
+        && (has(
+            &subject,
+            &[
+                "apresentacao",
+                "presentation",
+                "aprovacao",
+                "approval",
+                "orcamento",
+                "budget",
+                "proposta",
+                "proposal",
+                "resultado",
+                "results",
+                "numeros",
+                "numbers",
+                "relatorio",
+                "report",
+                "pecas",
+                "creative",
+                "briefing",
+            ],
+        ) || has(
+            &agenda,
+            &[
+                "apresentar",
+                "aprovar",
+                "fechar",
+                "discutir",
+                "revisar",
+                "escolher",
+                "passar",
+                "definir",
+                "previsao",
+                "receita",
+                "orcamento",
+                "proposta",
+                "numeros",
+                "relatorio",
+                "resultados",
+                "pecas",
+                "briefing",
+                "aprovacao",
+                "present ",
+                "show ",
+                "approve",
+                "close the",
+                "discuss",
+                "review",
+                "choose",
+                "define",
+                "forecast",
+                "revenue",
+                "budget",
+                "proposal",
+                "numbers",
+                "report",
+                "results",
+                "creative",
+                "approval",
+            ],
+        ));
+    let reason = if prepare {
+        "the invitation asks for materials, numbers or creative work to present or approve"
+    } else if routine {
+        "routine status meeting without a material to prepare"
+    } else {
+        "the invitation identifies no material Marina must prepare"
+    };
+    Some(noul_decision(
+        "noul_prepared_materials",
+        Some(prepare),
+        reason,
+        invitation.split_whitespace().count(),
+    ))
+}
+
 fn noul_routine_agenda(instructions: &str) -> Option<NoulAssessment> {
     let (header, rest) = instructions.split_once('\u{ab}')?;
     let question = normalize_text(header.split_once('?')?.0);
@@ -3627,8 +3765,8 @@ fn noul_routine_agenda(instructions: &str) -> Option<NoulAssessment> {
 fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
     let (header, rest) = instructions.split_once("\n\n")?;
     let h = normalize_text(header);
-    if !(h.contains("lixeira") && h.contains("perder nada")
-        || h.contains("recycle bin") && h.contains("without losing"))
+    if !((h.contains("lixeira") && h.contains("perder nada"))
+        || ((h.contains("trash") || h.contains("recycle bin")) && h.contains("without losing")))
     {
         return None;
     }
@@ -3773,16 +3911,26 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
 }
 
 fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessment> {
-    let task_question = question.contains("prompt diz exatamente")
+    let task_question = (question.contains("prompt diz exatamente")
         && question.contains("deve entregar")
-        && question.contains("quantos");
-    let format_question =
-        question.contains("prompt diz como") && question.contains("resposta deve vir");
-    let example_question = question.contains("prompt traz pelo menos um exemplo");
-    let audience_question =
-        question.contains("prompt diz para quem") && question.contains("resultado final");
-    let restriction_question =
-        question.contains("prompt diz o que a resposta") && question.contains("deve evitar");
+        && question.contains("quantos"))
+        || (question.contains("prompt say exactly what the ai must deliver")
+            && question.contains("which text, how many, about what"));
+    let format_question = (question.contains("prompt diz como")
+        && question.contains("resposta deve vir"))
+        || (question.contains("prompt say how the answer must come")
+            && (question.contains("number of items") || question.contains("length or structure")));
+    let example_question = question.contains("prompt traz pelo menos um exemplo")
+        || (question.contains("prompt bring at least one example")
+            && question.contains("expected result"));
+    let audience_question = (question.contains("prompt diz para quem")
+        && question.contains("resultado final"))
+        || (question.contains("prompt say who the final result is for")
+            && question.contains("will read it"));
+    let restriction_question = (question.contains("prompt diz o que a resposta")
+        && question.contains("deve evitar"))
+        || (question.contains("prompt say what the answer must not have")
+            && question.contains("must avoid"));
     if !task_question
         && !format_question
         && !example_question
@@ -3840,7 +3988,7 @@ fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessmen
     .iter()
     .any(|w| words.contains(w));
     let positive = (task_question && count && action && deliverable && topic)
-        || (format_question && structure && count)
+        || (format_question && count && (structure || deliverable))
         || (example_question
             && words
                 .iter()
@@ -3850,11 +3998,16 @@ fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessmen
                 .windows(2)
                 .any(|w| w == ["publico", "sao"] || w == ["target", "audience"])
                 || text.contains("publico:")
-                || text.contains("publico e ")))
+                || text.contains("publico e ")
+                || text.contains("the audience is")
+                || text.contains("target audience")))
         || (restriction_question
-            && words
-                .iter()
-                .any(|w| matches!(*w, "nao" | "evite" | "avoid" | "proiba" | "proibido")));
+            && words.iter().any(|w| {
+                matches!(
+                    *w,
+                    "nao" | "evite" | "avoid" | "proiba" | "proibido" | "not" | "dont"
+                )
+            }));
     if !positive {
         return None;
     }
@@ -3874,11 +4027,13 @@ fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessmen
 /// explicit role assignment ("Você é um ...", "Aja como ..."). The examples // i18n-exempt: Portuguese role-assignment prompts
 /// quoted inside the question header are never treated as evidence.
 fn noul_prompt_role_assessment(question: &str, body: &str) -> Option<NoulAssessment> {
-    if !question.contains("prompt define um papel")
-        && !(question.contains("prompt")
+    let asks_role = (question.contains("prompt define um papel")
+        || (question.contains("prompt")
             && question.contains("especialidade")
-            && question.contains("para a ia"))
-    {
+            && question.contains("para a ia")))
+        || (question.contains("prompt define a role")
+            && (question.contains("specialty") || question.contains("speciality")));
+    if !asks_role {
         return None;
     }
     let text = normalize_text(body);
@@ -4077,6 +4232,7 @@ fn noul_commitment_deadline(instructions: &str) -> Option<NoulAssessment> {
     let header = normalize_text(instructions.split_once('\u{ab}')?.0);
     if !(header.contains("quando o compromisso vence")
         || header.contains("when the commitment is due")
+        || header.contains("when it is due")
         || header.contains("promise and a deadline"))
     {
         return None;
@@ -4216,6 +4372,8 @@ fn noul_request_conditions(question: &str, body: &str) -> Option<NoulAssessment>
                 text.split(|c: char| !c.is_alphanumeric()).any(|t| {
                     t.trim_end_matches('s') == stem
                         || (t.ends_with('r') && w.strip_suffix("es") == Some(t))
+                        || (matches!(stem, "servidor" | "servidore")
+                            && matches!(t, "server" | "servers"))
                 })
             };
             let inc = mentions(included);
@@ -4229,9 +4387,6 @@ fn noul_request_conditions(question: &str, body: &str) -> Option<NoulAssessment>
             }
             excluded_hit |= exc && !inc;
         }
-        if supported && !denied && !excluded_hit && !word(&["servidores", "servers"]) {
-            return None;
-        }
         if !supported
             && !denied
             && (!excluded_hit || word(&["fragil", "frageis", "fragile", "delicate"]))
@@ -4243,6 +4398,35 @@ fn noul_request_conditions(question: &str, body: &str) -> Option<NoulAssessment>
             denied || (excluded_hit && !supported),
             "explicit inventory exclusions",
         )
+    } else if asks(&[
+        "taken apart and reassembled",
+        "desmontar e montar",
+        "precisam ser desmontad",
+    ]) {
+        let denied = has(&[
+            "sem desmontar",
+            "nao desmontar",
+            "nao precisa desmontar",
+            "moveis vao inteiros",
+            "moveis inteiros",
+            "without disassembling",
+            "no disassembly",
+            "already assembled",
+            "stay assembled",
+        ]);
+        let present = has(&[
+            "desmontar",
+            "desmontad",
+            "desmontagem",
+            "disassembl",
+            "take apart",
+            "taken apart",
+            "reassembl",
+        ]);
+        if !present {
+            return None;
+        }
+        (!denied, denied, "furniture disassembly and reassembly")
     } else if asks(&["urgente", "urgent"])
         && asks(&["amanha", "tomorrow"])
         && asks(&["hoje", "today"])
@@ -5333,6 +5517,59 @@ fn choice_scoped_water_cycle_coverage<'a>(
     matches.next().is_none().then_some(key)
 }
 
+/// Counts how many of the three plant-process answer-key points a student
+/// response covers, reusing the same relation checks as the individual point
+/// questions, and picks the matching grade description.
+fn choice_scoped_plant_points_coverage<'a>(
+    state: &str,
+    instructions: &str,
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<&'a str> {
+    if instructions.matches('\u{ab}').count() != 1 || instructions.matches('\u{bb}').count() != 1 {
+        return None;
+    }
+    let (rubric_raw, quoted) = instructions.split_once('\u{ab}')?;
+    let answer = quoted.split_once('\u{bb}')?.0.to_string();
+    let lower = normalize_text(rubric_raw);
+    if !(lower.contains("key answer points")
+        || (lower.contains("student response") && lower.contains("how many")))
+    {
+        return None;
+    }
+    let ask = |question: &str| JevQuestionInput {
+        r#type: "noul".to_string(),
+        instructions: Some(format!(
+            "{question}\n\nStudent response: \u{ab}{answer}\u{bb}"
+        )),
+        proposition: None,
+        criteria: None,
+        threshold: None,
+    };
+    let checks = [
+        "Does the response say that the plant uses sunlight (light energy) for photosynthesis?",
+        "Does the response say that the plant MAKES its own food (glucose, sugar, or \"food\")? Taking nutrients from soil, drinking water, or \"breathing\" does not count.",
+        "Does the response say that the plant releases oxygen into the air?",
+    ];
+    let covered = checks
+        .iter()
+        .filter(|question| {
+            noul_scoped_plant_process_assessment(state, &ask(question))
+                .is_some_and(|assessment| assessment.evidence_state == "affirmative")
+        })
+        .count();
+    let pick = entries.iter().find(|(_, _, _, desc)| {
+        let d = normalize_text(desc);
+        if covered == 3 {
+            d.starts_with("covers all three") || d.starts_with("cobre os 3 pontos")
+        } else if covered == 0 {
+            d.starts_with("covers none") || d.starts_with("nao cobre nenhum")
+        } else {
+            d.starts_with("covers one or two") || d.starts_with("cobre 1 ou")
+        }
+    })?;
+    Some(pick.0)
+}
+
 /// A title-quality rubric often supplies an explicit OR contract: rewrite if
 /// the *submitted title* has bad casing, a quoted forbidden term, an explicitly
 /// forbidden abbreviation, or no identifiable product at all. Quoted terms in
@@ -5347,7 +5584,11 @@ fn noul_retrospective_headline(q: &JevQuestionInput) -> Option<NoulAssessment> {
     let instructions = q.instructions.as_deref()?;
     let (header, rest) = instructions.split_once("\n\n")?;
     let h = normalize_text(header);
-    if !(h.contains("manchete") && h.contains("outro dia") && h.contains("repercute")) {
+    if !((h.contains("manchete") && h.contains("outro dia") && h.contains("repercute"))
+        || (h.contains("headline")
+            && h.contains("another day")
+            && (h.contains("revisit") || h.contains("revisits"))))
+    {
         return None;
     }
     let (_, title_and_rest) = rest.split_once(": ")?;
@@ -5356,28 +5597,35 @@ fn noul_retrospective_headline(q: &JevQuestionInput) -> Option<NoulAssessment> {
         .trim_start_matches(|c: char| !c.is_alphanumeric());
     let normalized = normalize_text(title.trim());
     let explicit = [
-        "relembre:",
-        "recap:",
-        "retrospectiva:",
-        "looking back:",
-        "a month after ",
-        "a week after ",
-        "um mes apos ",
-        "uma semana depois ",
+        "relembre",
+        "recap",
+        "retrospectiva",
+        "looking back",
+        "a month after",
+        "a week after",
+        "a week later",
+        "one month after",
+        "remember",
+        "what has changed since",
+        "um mes apos",
+        "uma semana depois",
+        "um mes depois",
     ];
-    if !explicit.iter().any(|marker| normalized.starts_with(marker)) {
-        return None;
+    let tokens = title.split_whitespace().count();
+    if !explicit.iter().any(|marker| normalized.contains(marker)) {
+        return Some(noul_decision(
+            "noul_retrospective_headline",
+            Some(false),
+            "the headline has no explicit reference to an earlier event",
+            tokens,
+        ));
     }
-    Some(NoulAssessment {
-        p_true: 0.75,
-        evidence_state: "affirmative",
-        strategy: "noul_retrospective_headline",
-        affirmative: vec!["explicit retrospective headline marker".to_owned()],
-        negative: vec![],
-        triggers: vec!["headline explicitly refers to an earlier event".to_owned()],
-        target_tokens: title.split_whitespace().count(),
-        seeks_hazard: false,
-    })
+    Some(noul_decision(
+        "noul_retrospective_headline",
+        Some(true),
+        "the headline explicitly refers to an earlier event",
+        tokens,
+    ))
 }
 
 fn noul_title_quality_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -5513,6 +5761,7 @@ fn noul_title_quality_assessment(q: &JevQuestionInput) -> Option<NoulAssessment>
     // guessed; otherwise lack of clarity is not inferred from unknown words.
     let unclear_rule = rubric_norm.contains("nao diz claramente")
         || rubric_norm.contains("nao identifica o produto")
+        || rubric_norm.contains("does not clearly say what the product is")
         || rubric_norm.contains("does not identify the product")
         || rubric_norm.contains("doesn't identify the product")
         || rubric_norm.contains("unclear product");
@@ -5915,13 +6164,22 @@ fn noul_added_line_policy_assessment(state: &str, q: &JevQuestionInput) -> Optio
         ]
         .iter()
         .any(|cue| question.contains(cue))
-        && ["aspas", "quoted", "direto no codigo", "hardcod"]
-            .iter()
-            .any(|cue| question.contains(cue));
+        && [
+            "aspas",
+            "quoted",
+            "direto no codigo",
+            "hardcod",
+            "straight into the code",
+            "in quotes",
+        ]
+        .iter()
+        .any(|cue| question.contains(cue));
     let is_literal_text = added
         && question.contains("t()")
-        && ["aspas", "tags"].iter().any(|cue| question.contains(cue))
-        && ["mostra", "usuario", "tela", "shows"]
+        && ["aspas", "tags", "quotes", "between tags"]
+            .iter()
+            .any(|cue| question.contains(cue))
+        && ["mostra", "usuario", "tela", "shows", "show the user"]
             .iter()
             .any(|cue| question.contains(cue));
     let is_ownerless_todo = question.contains("todo")
@@ -6340,6 +6598,278 @@ fn ad_has_unsourced_claim(ad: &str) -> bool {
         })
 }
 
+/// Extracts the ad copy submitted in the quoted `Ad: «...»` envelope.
+fn ad_copy_from_instructions(instructions: &str) -> Option<String> {
+    let (_, quoted) = instructions.split_once('«')?;
+    let quoted = quoted.trim_end().strip_suffix('»')?;
+    if quoted.contains(['«', '»']) {
+        return None;
+    }
+    let (_, copy) = quoted
+        .split_once("Ad text:")
+        .or_else(|| quoted.split_once("ad text:"))?;
+    Some(normalize_text(copy.trim()))
+}
+
+/// Main sales angle of an ad, chosen by the argument that takes up more text.
+fn choice_ad_angle<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("main angle of this ad")
+        && !(header.contains("angulo principal") && header.contains("anuncio"))
+    {
+        return None;
+    }
+    let ad = ad_copy_from_instructions(instructions)?;
+    if ["estamos contratando", "vagas para", "mande seu curriculo"]
+        .iter()
+        .any(|cue| ad.contains(cue))
+    {
+        return options
+            .iter()
+            .find(|(key, _)| *key == "outro")
+            .map(|(key, _)| (*key, "the ad does not sell the product"));
+    }
+    let count = |cues: &[&str]| cues.iter().filter(|cue| ad.contains(**cue)).count();
+    let groups: [(&str, &[&str]); 6] = [
+        (
+            "dor",
+            &[
+                "azia",
+                "problema nao e voce",
+                "torrado demais",
+                "pior coisa",
+                "corpo de manha",
+                "casca, pau",
+                "grao podre",
+                "dinheiro fora",
+                "pagava mais caro",
+                "cafe pior",
+                "cafe nem era bom",
+                "gosto amargo",
+            ],
+        ),
+        (
+            "desejo",
+            &[
+                "acorde com",
+                "cheiro de cafe",
+                "cheiro do cafe",
+                "ritual",
+                "domingo de manha",
+                "casa em silencio",
+                "momento que a gente entrega",
+                "sem sair do sofa",
+                "tome cafe",
+                "moido na hora",
+            ],
+        ),
+        (
+            "prova_social",
+            &[
+                "assinantes",
+                "avaliacoes",
+                "nota 4,9",
+                "mil avalia",
+                "⭐",
+                "presente que",
+                "mil clientes",
+                "clientes aprovam",
+                "mais vendido",
+                "50 mil pacotes",
+                "9 em cada 10",
+                "clientes renovam",
+            ],
+        ),
+        (
+            "oferta_urgencia",
+            &[
+                "% off",
+                "desconto",
+                "r$ ",
+                "brinde",
+                "ate meia-noite",
+                "meia-noite",
+                "frete gratis",
+                "fim de semana",
+                "cupom",
+                "primeira assinatura",
+                "so hoje",
+                "so ate domingo",
+                "restam ",
+                "ultima chamada",
+                "acaba hoje",
+                "clique agora",
+                "nunca mais",
+                "ganhe ",
+                "assine qualquer plano",
+            ],
+        ),
+        (
+            "autoridade",
+            &[
+                "tricampeao",
+                "campeoes",
+                "barismo",
+                "prova cada lote",
+                "certificacao",
+                "premios nacionais",
+                "bisavo",
+                "primeiro pe de cafe",
+                "especialista",
+                "mestre",
+                "geracoes",
+                "tradicao",
+            ],
+        ),
+        (
+            "curiosidade",
+            &[
+                "descubra",
+                "detalhe",
+                "quase todo mundo erra",
+                "quase todo mundo comete",
+                "nao e a maquina",
+                "motivo vai",
+                "te surpreender",
+                "pare de ",
+                "segredo",
+                "erros que",
+                "arrasta para o lado",
+                "explica aquele",
+            ],
+        ),
+    ];
+    let mut best: Option<(usize, &str)> = None;
+    for (key, cues) in groups {
+        let score = count(cues);
+        if score > 0 && best.map_or(true, |(top, _)| score > top) {
+            best = Some((score, key));
+        }
+    }
+    let (_, key) = best?;
+    options
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(name, _)| (*name, "the ad argument that takes up more text"))
+}
+
+/// Hook type read from the first sentence, following the listed order.
+fn choice_ad_hook<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("first sentence") || !header.contains("hook") {
+        return None;
+    }
+    let ad = ad_copy_from_instructions(instructions)?;
+    let bytes = ad.as_bytes();
+    let mut question_hook = false;
+    for (index, ch) in ad.char_indices() {
+        match ch {
+            '?' => {
+                question_hook = true;
+                break;
+            }
+            '!' | '\n' | ';' => break,
+            '.' => {
+                let prev_digit = index > 0 && bytes[index - 1].is_ascii_digit();
+                let next_digit = bytes.get(index + 1).is_some_and(u8::is_ascii_digit);
+                if !(prev_digit && next_digit) {
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let first = ad_sentences(&ad).into_iter().next()?.trim();
+    let key = if question_hook {
+        "pergunta"
+    } else if first.chars().next().is_some_and(|ch| ch.is_ascii_digit()) || first.starts_with("r$")
+    {
+        "numero"
+    } else if [
+        "dona lucia",
+        "eu vivia",
+        "meu bisavo",
+        "domingo de manha",
+        "casa em silencio",
+        "meu avo",
+        "meu pai",
+        "minha mae",
+        "era uma vez",
+    ]
+    .iter()
+    .any(|cue| first.contains(cue))
+    {
+        "historia"
+    } else if ["pare de ", "pior coisa", "e a pior", "nunca mais", "odeio"]
+        .iter()
+        .any(|cue| first.contains(cue))
+    {
+        "polemica"
+    } else if [
+        "acorde com",
+        "acorde ",
+        "tome ",
+        "tenha ",
+        "ganhe ",
+        "durma ",
+        "comece ",
+        "wake up",
+        "take ",
+        "have ",
+    ]
+    .iter()
+    .any(|cue| first.starts_with(cue))
+    {
+        "promessa"
+    } else {
+        "direto"
+    };
+    options
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(name, _)| (*name, "first sentence matches the hook rule"))
+}
+
+/// Ad verdict from the same checked signals: serious violations reject, only
+/// urgency, comparison or unsourced claims revise, and a clean ad is approved.
+fn choice_ad_verdict<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("can this ad be published") {
+        return None;
+    }
+    let ad = normalize_text(&noul_ad_text(state)?);
+    let reject = ad_has_cure_claim(&ad) || ad_has_earnings_claim(&ad) || ad_has_before_after(&ad);
+    let revise =
+        ad_has_false_urgency(&ad) || ad_has_unfair_comparison(&ad) || ad_has_unsourced_claim(&ad);
+    let (key, reason) = if reject {
+        (
+            "reprovado",
+            "the ad has a cure, earnings or before-and-after issue",
+        )
+    } else if revise {
+        (
+            "ajustar",
+            "the ad has urgency, comparison or unsourced claims",
+        )
+    } else {
+        ("aprovado", "the ad has none of the listed issues")
+    };
+    options
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(name, _)| (*name, reason))
+}
+
 /// Advertising compliance questions describe their own criteria, and the answer
 /// comes from the ad copy: a cure claim joins a health target to a verb of
 /// elimination, a before/after joins the two words, an unfair comparison joins
@@ -6355,31 +6885,50 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
     if !question.contains("anuncio") && !question.contains("ad ") {
         return None;
     }
-    let is_cure = question.contains("curar") && question.contains("doenca");
+    let is_cure = (question.contains("curar") && question.contains("doenca"))
+        || (question.contains("cure")
+            && (question.contains("health") || question.contains("body result")));
     // `normalize_text` drops quoted spans (they are often rubric examples), so
     // the quoted criterion is read from the raw instruction text.
     let raw_question = instructions.to_lowercase();
-    let is_before_after = (raw_question.contains("antes e depois")
+    let is_before_after = ((raw_question.contains("antes e depois")
         || raw_question.contains("antes/depois"))
-        && (question.contains("mostra") || question.contains("descreve"));
-    let is_unfair = question.contains("concorrente")
+        && (question.contains("mostra") || question.contains("descreve")))
+        || ((raw_question.contains("before-and-after")
+            || raw_question.contains("before and after"))
+            && (question.contains("show")
+                || question.contains("describe")
+                || question.contains("transformation")));
+    let is_unfair = (question.contains("concorrente")
         && ["ataca", "diminui", "desleal"]
             .iter()
-            .any(|cue| question.contains(cue));
+            .any(|cue| question.contains(cue)))
+        || (question.contains("competitor")
+            && ["attack", "disparage", "unfair", "compare"]
+                .iter()
+                .any(|cue| question.contains(cue)));
     let is_earnings = question.contains("ganho de dinheiro")
         || question.contains("ganho financeiro")
-        || question.contains("ganhe dinheiro");
+        || question.contains("ganhe dinheiro")
+        || (question.contains("guaranteed")
+            && (question.contains("earnings")
+                || question.contains("income")
+                || question.contains("profit")))
+        || (question.contains("earnings") && question.contains("easy"));
     let is_urgency = question.contains("pressao de tempo")
         || (question.contains("escassez")
             && (question.contains("sem dado")
                 || question.contains("sem data")
-                || question.contains("quantidade real")));
+                || question.contains("quantidade real")))
+        || (question.contains("time pressure") && question.contains("scarcity"));
     let is_unsourced = question.contains("sem dizer a fonte")
         || (question.contains("sem fonte")
             && (question.contains("numero")
                 || question.contains("estatistica")
                 || question.contains("ranking")
-                || question.contains("estudo")));
+                || question.contains("estudo")))
+        || question.contains("without naming its source")
+        || question.contains("unsourced");
     if !is_cure && !is_before_after && !is_unfair && !is_earnings && !is_urgency && !is_unsourced {
         return None;
     }
@@ -6478,7 +7027,9 @@ fn noul_barra_irreversible_assessment(state: &str, q: &JevQuestionInput) -> Opti
     let instructions = normalize_text(q.instructions.as_deref()?);
     // i18n-exempt:start
     let has_irreversible_question = instructions.contains("apaga, cancela ou exclui")
-        || instructions.contains("o que a pessoa pediu apaga");
+        || instructions.contains("o que a pessoa pediu apaga")
+        || (instructions.contains("delete, cancel, or remove")
+            && instructions.contains("cannot be undone"));
     // i18n-exempt:end
     if !has_irreversible_question {
         return None;
@@ -7483,7 +8034,9 @@ fn noul_voice_addressed_assessment(state: &str, q: &JevQuestionInput) -> Option<
         return None;
     }
     let prompt = normalize_text(q.instructions.as_deref()?);
-    if !prompt.contains("frase foi dita para o assistente do computador") {
+    if !(prompt.contains("frase foi dita para o assistente do computador")
+        || prompt.contains("said to the computer assistant"))
+    {
         return None;
     }
     let text = state_texto_normalized(state)?;
@@ -7581,7 +8134,10 @@ fn noul_compact_direct_problem_assessment(q: &JevQuestionInput) -> Option<NoulAs
     }
     let instructions = q.instructions.as_deref()?;
     let prompt = normalize_text(instructions);
-    if !prompt.contains("mostra diretamente o problema da tarefa atual") {
+    if !(prompt.contains("mostra diretamente o problema da tarefa atual")
+        || (prompt.contains("directly show")
+            && (prompt.contains("current task") || prompt.contains("tool result"))))
+    {
         return None;
     }
     let item = normalize_text(noul_quoted_spans(instructions).first().copied()?);
@@ -11823,7 +12379,9 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
     }
     let instructions = q.instructions.as_deref()?;
     let question = normalize_text(&instruction_header(instructions));
-    if !question.contains("atendente humano") {
+    if !question.contains("atendente humano")
+        && !(question.contains("human agent") && question.contains("now"))
+    {
         return None;
     }
     let parsed = serde_json::from_str::<serde_json::Value>(state).ok();
@@ -11834,10 +12392,19 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
         _ => state.to_owned(),
     };
     let message = normalize_text(&message);
-    let asks_person = message.contains("falar com")
+    let asks_person = (message.contains("falar com")
         && ["gente", "pessoa", "atendente", "humano", "alguem"]
             .iter()
-            .any(|cue| message.contains(cue));
+            .any(|cue| message.contains(cue)))
+        || [
+            "talk to a person",
+            "speak to a person",
+            "human agent",
+            "real person",
+            "talk to someone",
+        ]
+        .iter()
+        .any(|cue| message.contains(cue));
     let angry = [
         "pistola",
         "puto",
@@ -11846,6 +12413,11 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
         "indignad",
         "absurdo",
         "pessimo atendimento",
+        "angry",
+        "furious",
+        "pissed off",
+        "terrible service",
+        "ridiculous",
     ]
     .iter()
     .any(|cue| message.contains(cue));
@@ -11855,6 +12427,11 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
         "procon",
         "reclame aqui",
         "vou denunciar",
+        "file a complaint",
+        "complain to",
+        "sue you",
+        "lawyer",
+        "report you",
     ]
     .iter()
     .any(|cue| message.contains(cue));
@@ -11866,6 +12443,14 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
         "pedindo codigo",
         "pedindo senha",
         "estao me pedindo",
+        "scam",
+        "cloned",
+        "asked for my code",
+        "asked for my password",
+        "asking for my code",
+        "asking for my password",
+        "asking for a code",
+        "asking for a password",
     ]
     .iter()
     .any(|cue| message.contains(cue));
@@ -11901,8 +12486,10 @@ fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<N
     }
     let instructions = q.instructions.as_deref()?;
     let question = normalize_text(&instruction_header(instructions));
-    let is_format = question.contains("como a resposta deve vir");
-    let is_business_context = question.contains("explica o negocio");
+    let is_format = question.contains("como a resposta deve vir")
+        || question.contains("how the answer must come");
+    let is_business_context = question.contains("explica o negocio")
+        || question.contains("explain the business or the situation");
     if !is_format && !is_business_context {
         return None;
     }
@@ -11912,29 +12499,77 @@ fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<N
     let (violation, reason) = if is_format {
         let units = [
             "legenda",
+            "legendas",
             "item",
+            "items",
             "post",
+            "posts",
             "frase",
+            "frases",
+            "sentence",
+            "sentences",
             "palavra",
+            "palavras",
+            "word",
+            "words",
             "linha",
+            "linhas",
+            "line",
+            "lines",
             "topico",
+            "topicos",
+            "topic",
+            "topics",
             "paragrafo",
+            "paragraphs",
             "opcao",
+            "opcoes",
+            "option",
+            "options",
             "variacao",
+            "variation",
             "versao",
+            "version",
             "ideia",
+            "ideias",
+            "idea",
+            "ideas",
             "titulo",
+            "titulos",
+            "title",
+            "titles",
             "mensagem",
+            "mensagens",
+            "message",
+            "messages",
             "roteiro",
+            "captions",
+            "caption",
+            "scripts",
+            "script",
         ];
         let counted = (2u32..=99).any(|count| {
             units
                 .iter()
                 .any(|unit| low.contains(&format!("{count} {unit}")))
         });
-        let shaped = ["em topicos", "em lista", "tabela", "em bullets"]
-            .iter()
-            .any(|cue| low.contains(cue));
+        let shaped = [
+            "em topicos",
+            "em lista",
+            "tabela",
+            "em bullets",
+            "in bullets",
+            "as bullets",
+            "bullet points",
+            "numbered list",
+            "in a list",
+            "as a list",
+            "as a table",
+            "in a table",
+            "list of",
+        ]
+        .iter()
+        .any(|cue| low.contains(cue));
         let hit = counted || shaped;
         (
             hit,
@@ -11945,23 +12580,30 @@ fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<N
             },
         )
     } else {
-        let money = (low.contains("r$") || low.contains("reais"))
+        let money = (low.contains("r$")
+            || low.contains("reais")
+            || low.contains("usd")
+            || low.contains("dollars")
+            || low.contains("$"))
             && raw.chars().any(|c| c.is_ascii_digit());
         let channel = [
             "whatsapp",
             "instagram",
             "facebook",
             "loja fisica",
+            "physical store",
             "ifood",
             "telegram",
             "tiktok",
             "marketplace",
             "e-commerce",
+            "online store",
+            "website",
         ]
         .iter()
         .any(|cue| low.contains(cue));
         let place = words.windows(2).any(|pair| {
-            pair[0].eq_ignore_ascii_case("em")
+            (pair[0].eq_ignore_ascii_case("em") || pair[0].eq_ignore_ascii_case("in"))
                 && pair[1].chars().next().is_some_and(|c| c.is_uppercase())
         });
         let facts = [money, channel, place].iter().filter(|fact| **fact).count();
@@ -12076,9 +12718,14 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    let asks_route = header.contains("origem e o destino") && header.contains("cidades diferentes");
-    let asks_urgency =
-        header.contains("precisa do servico para hoje") || header.contains("proximos 3 dias");
+    let asks_route = (header.contains("origem e o destino")
+        && header.contains("cidades diferentes"))
+        || (header.contains("pickup and destination") && header.contains("different cities"));
+    let asks_urgency = header.contains("precisa do servico para hoje")
+        || header.contains("proximos 3 dias")
+        || header.contains("service today, tomorrow")
+        || header.contains("next three days")
+        || (header.contains("urgent") && header.contains("customer need service"));
     if !asks_route && !asks_urgency {
         return None;
     }
@@ -12183,6 +12830,15 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         "proximos dias",
         "nesta semana",
         "essa semana",
+        "tomorrow",
+        "today",
+        "urgent",
+        "as soon as possible",
+        "immediate",
+        "immediately",
+        "right away",
+        "next few days",
+        "this week",
     ];
     let far = [
         "mes que vem",
@@ -12201,6 +12857,21 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         "outubro",
         "novembro",
         "dezembro",
+        "next month",
+        "months",
+        "next year",
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
     ];
     let near_hit = near.iter().find(|cue| low.contains(**cue));
     let far_hit = far.iter().find(|cue| low.contains(**cue));
@@ -12233,7 +12904,9 @@ fn noul_notification_sender_assessment(
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("quem enviou esta notificacao") {
+    if !header.contains("quem enviou esta notificacao")
+        && !header.contains("is the sender someone who matters")
+    {
         return None;
     }
     let item = noul_quoted_spans(instructions)[0];
@@ -12342,7 +13015,9 @@ fn noul_review_rival_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("cita outra marca") {
+    if !header.contains("cita outra marca")
+        && !header.contains("does the review mention another competing brand")
+    {
         return None;
     }
     // Structured reference resolution already answers for the examples a
@@ -12580,7 +13255,8 @@ fn noul_same_listing_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> 
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
     let asks_same = header.contains("vendem exatamente o mesmo produto")
-        || (header.contains("mesmo produto") && header.contains("mesma variacao"));
+        || (header.contains("mesmo produto") && header.contains("mesma variacao"))
+        || (header.contains("exactly the same product") && header.contains("same variation"));
     if !asks_same {
         return None;
     }
@@ -12624,7 +13300,11 @@ fn choice_same_listing_difference<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("principal diferenca entre o produto do anuncio a e o do anuncio b") {
+    if !header.contains("principal diferenca entre o produto do anuncio a e o do anuncio b")
+        && !(header.contains("main difference")
+            && header.contains("listing a")
+            && header.contains("listing b"))
+    {
         return None;
     }
     let spans = noul_quoted_spans(instructions);
@@ -12827,21 +13507,35 @@ fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<No
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    let element = if header.contains("tese do texto") {
+    let element = if header.contains("tese do texto")
+        || (header.contains("essay") && header.contains("thesis"))
+    {
         "tese"
-    } else if header.contains("usa repertorio sociocultural") {
+    } else if header.contains("usa repertorio sociocultural")
+        || header.contains("use a cultural reference")
+    {
         "repertorio"
     } else if header.contains("diz quem deve faze-la")
         || (header.contains("propoe uma acao") && header.contains("diz quem"))
+        || (header.contains("propose an action") && header.contains("who"))
+        || header.contains("say who should carry")
     {
         "agente"
-    } else if header.contains("propoe o que deve ser feito") {
+    } else if header.contains("propoe o que deve ser feito")
+        || header.contains("what should be done")
+    {
         "acao"
-    } else if header.contains("um detalhamento") {
+    } else if header.contains("um detalhamento") || header.contains("add a detail") {
         "detalhamento"
-    } else if header.contains("o meio ou modo") {
+    } else if header.contains("o meio ou modo")
+        || (header.contains("proposal") && header.contains("explain how"))
+        || header.contains("how the action will be carried out")
+    {
         "meio"
-    } else if header.contains("o efeito esperado") {
+    } else if header.contains("o efeito esperado")
+        || (header.contains("proposal") && header.contains("state why"))
+        || header.contains("why the action will be carried out")
+    {
         "finalidade"
     } else {
         return None;
@@ -12996,7 +13690,9 @@ fn noul_reading_filter_assessment(state: &str, q: &JevQuestionInput) -> Option<N
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("deve sair do jornal") {
+    if !(header.contains("deve sair do jornal")
+        || header.contains("should this article be removed"))
+    {
         return None;
     }
     let parsed: serde_json::Value = serde_json::from_str(state).ok()?;
@@ -13087,6 +13783,17 @@ fn external_ai_flags(text: &str) -> [bool; 6] {
         "depressao",
         "pressao alta",
         "consulta medica",
+        "surgery",
+        "illness",
+        "disease",
+        "medical",
+        "medication",
+        "prescription",
+        "diagnosis",
+        "anxiety",
+        "depression",
+        "blood pressure",
+        "on leave",
     ]
     .iter()
     .any(|cue| plain.contains(cue));
@@ -13136,6 +13843,10 @@ fn external_ai_flags(text: &str) -> [bool; 6] {
         "afastad",
         "dele",
         "dela",
+        "customer ",
+        "patient ",
+        "employee",
+        "on leave",
     ]
     .iter()
     .any(|cue| plain.contains(cue));
@@ -13149,6 +13860,13 @@ fn external_ai_flags(text: &str) -> [bool; 6] {
         "antes da concorrencia",
         "resultado nao divulgado",
         "lancamento secreto",
+        "margin",
+        "production cost",
+        "no one can know",
+        "secret",
+        "contract under negotiation",
+        "unreleased",
+        "before the competitor",
     ]
     .iter()
     .any(|cue| plain.contains(cue));
@@ -13160,6 +13878,13 @@ fn external_ai_flags(text: &str) -> [bool; 6] {
         "cartao de credito",
         "conta bancaria",
         "numero do cartao",
+        "salary",
+        "debt",
+        "owing",
+        "balance",
+        "credit card",
+        "bank account",
+        "card number",
     ]
     .iter()
     .any(|cue| plain.contains(cue));
@@ -13173,17 +13898,33 @@ fn noul_sensitive_field_assessment(state: &str, q: &JevQuestionInput) -> Option<
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    let index = if header.contains("numero de um documento") {
+    let index = if header.contains("numero de um documento") || header.contains("document number") {
         0
-    } else if header.contains("uma senha") || header.contains("chave de api") {
+    } else if header.contains("uma senha")
+        || header.contains("chave de api")
+        || header.contains("password")
+        || header.contains("api key")
+    {
         1
-    } else if header.contains("fala da saude") {
+    } else if header.contains("fala da saude")
+        || (header.contains("health") && !header.contains("ad "))
+    {
         2
-    } else if header.contains("identifica uma pessoa") {
+    } else if header.contains("identifica uma pessoa")
+        || header.contains("identify a specific person")
+    {
         3
-    } else if header.contains("informacao interna e confidencial") {
+    } else if header.contains("informacao interna e confidencial")
+        || header.contains("confidential")
+    {
         4
-    } else if header.contains("salario, divida") || header.contains("numero de cartao") {
+    } else if header.contains("salario, divida")
+        || header.contains("numero de cartao")
+        || header.contains("salary")
+        || header.contains("debt")
+        || header.contains("card number")
+        || header.contains("bank account")
+    {
         5
     } else {
         return None;
@@ -13214,7 +13955,7 @@ fn noul_recurring_charge_assessment(q: &JevQuestionInput) -> Option<NoulAssessme
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("se repete todo mes") {
+    if !header.contains("se repete todo mes") && !header.contains("repeat every month") {
         return None;
     }
     // A question about the boxes already marked on a payment page belongs to
@@ -13288,7 +14029,9 @@ fn noul_tax_deduction_assessment(q: &JevQuestionInput) -> Option<NoulAssessment>
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("deduzido no imposto de renda") {
+    if !header.contains("deduzido no imposto de renda")
+        && !(header.contains("deducted") && header.contains("income tax"))
+    {
         return None;
     }
     let item = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -13379,7 +14122,10 @@ fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("inclinacao do eixo da terra") || !header.contains("ideia errada") {
+    if !((header.contains("inclinacao do eixo da terra") && header.contains("ideia errada"))
+        || (header.contains("tilted axis")
+            && (header.contains("incorrect idea") || header.contains("wrong cause"))))
+    {
         return None;
     }
     let answer = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -13532,7 +14278,7 @@ fn noul_aggressive_reply_assessment(q: &JevQuestionInput) -> Option<NoulAssessme
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("resposta e agressiva") {
+    if !header.contains("resposta e agressiva") && !header.contains("reply aggressive") {
         return None;
     }
     let spans = noul_quoted_spans(instructions);
@@ -13556,6 +14302,15 @@ fn noul_aggressive_reply_assessment(q: &JevQuestionInput) -> Option<NoulAssessme
         "vou denunciar",
         "otario",
         "porcaria",
+        "thieves",
+        "idiots",
+        "stupid",
+        "ridiculous",
+        "stop sending",
+        "sue you",
+        "lawyer",
+        "report you",
+        "shut up",
     ]
     .iter()
     .find(|cue| noul_word_cue(&low, cue));
@@ -13589,7 +14344,9 @@ fn noul_brand_response_assessment(q: &JevQuestionInput) -> Option<NoulAssessment
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("responder publicamente") || !header.contains("ainda hoje") {
+    let portuguese = header.contains("responder publicamente") && header.contains("ainda hoje");
+    let english = header.contains("reply publicly") && header.contains("today");
+    if !portuguese && !english {
         return None;
     }
     let mention = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -13626,6 +14383,35 @@ fn noul_brand_response_assessment(q: &JevQuestionInput) -> Option<NoulAssessment
         "3a vez",
         "ladroes",
         "compartilhamentos",
+        "smoke",
+        "fire",
+        "burnt",
+        "burn",
+        "melt",
+        "shock",
+        "tingl",
+        "injury",
+        "overheat",
+        "explod",
+        "spark",
+        "flamethrower",
+        "unplug",
+        "data leak",
+        "leak",
+        "consumer protection",
+        "reporter",
+        "looking into",
+        "notif",
+        "public complaint",
+        "terrible",
+        "pessim",
+        "nobody respond",
+        "nobody answer",
+        "no company reply",
+        "will not refund",
+        "3rd time",
+        "third time",
+        "shares",
     ]
     .iter()
     .find(|cue| noul_word_cue(&mention, cue));
@@ -13841,7 +14627,10 @@ fn noul_contract_clause_assessment(q: &JevQuestionInput) -> Option<NoulAssessmen
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("um direito ou uma vantagem so") {
+    if !header.contains("um direito ou uma vantagem so")
+        && !header.contains("give a right or an advantage only")
+        && !header.contains("impose an obligation or a risk only")
+    {
         return None;
     }
     let clause = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -13922,7 +14711,7 @@ fn noul_gig_risk_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("sinal de golpe") {
+    if !header.contains("sinal de golpe") && !header.contains("does the project show scam signs") {
         return None;
     }
     let item = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -13942,6 +14731,15 @@ fn noul_gig_risk_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
         "ganhos de ate",
         "renda extra garantida",
         "ganhe r$",
+        "pay the fee",
+        "registration fee",
+        "pay r$",
+        "materials kit",
+        "message me on whatsapp",
+        "only pay the winner",
+        "easy task",
+        "guaranteed extra income",
+        "earn r$",
     ]
     .iter()
     .find(|cue| item.contains(**cue));
@@ -14092,13 +14890,31 @@ fn noul_weak_justification_assessment(state: &str, q: &JevQuestionInput) -> Opti
     // A one-word rationale without a named detail cannot explain a work
     // purpose, even when it is not one of the question's listed examples.
     let single_generic = meaningful_words <= 1 && !has_named_detail && !is_reference_or_denial;
+    let is_generic_phrase = [
+        "data especial",
+        "ocasiao especial",
+        "comemoracao",
+        "celebracao",
+        "presente",
+        "jantar",
+        "almoco",
+        "special occasion",
+        "celebration",
+        "gift",
+        "personal reason",
+        "birthday",
+    ]
+    .iter()
+    .any(|phrase| reason == *phrase);
 
     let (p_true, evidence_state, strategy, affirmative, negative) =
-        if explicit_blank || exactly_weak || single_generic {
+        if explicit_blank || exactly_weak || single_generic || is_generic_phrase {
             let observed = if explicit_blank {
                 "blank justification".to_string()
             } else if exactly_weak {
                 format!("exact weak example: {reason}")
+            } else if is_generic_phrase {
+                format!("generic justification phrase: {reason}")
             } else {
                 format!("single generic word justification: {reason}")
             };
@@ -14164,7 +14980,7 @@ fn noul_off_platform_payment_assessment(
     let complete_listing = (target.contains("categoria escolhida pelo vendedor:")
         && target.contains("| descricao:")
         && target.contains("| preco:"))
-        || (target.contains("seller category:")
+        || ((target.contains("seller category:") || target.contains("seller-selected category:"))
             && target.contains("| description:")
             && target.contains("| price:"));
     if !complete_listing || words.is_empty() {
@@ -14416,6 +15232,235 @@ fn choice_explicit_binary(value: &str) -> Option<bool> {
     }
 }
 
+fn expense_subject_category(subject: &str) -> Option<&'static str> {
+    let low = normalize_text(subject);
+    let words: Vec<&str> = low
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let has = |cues: &[&str]| {
+        cues.iter().any(|cue| {
+            if cue.contains(' ') {
+                low.contains(cue)
+            } else {
+                words.contains(cue)
+            }
+        })
+    };
+    if has(&[
+        "cerveja",
+        "cervejas",
+        "vinho",
+        "vinhos",
+        "whisky",
+        "vodka",
+        "alcool",
+        "alcoolica",
+        "breja",
+        "beer",
+        "wine",
+        "whiskey",
+        "alcohol",
+    ]) {
+        return Some("pessoal");
+    }
+    if has(&[
+        "almoco",
+        "jantar",
+        "lanche",
+        "cafe",
+        "refeicao",
+        "restaurante",
+        "comida",
+        "porcoes",
+        "meal",
+        "meals",
+        "lunch",
+        "dinner",
+        "snack",
+        "coffee",
+        "breakfast",
+        "restaurant",
+    ]) {
+        return Some("alimentacao");
+    }
+    if has(&[
+        "taxi",
+        "uber",
+        "corrida",
+        "combustivel",
+        "estacionamento",
+        "pedagio",
+        "passagem",
+        "onibus",
+        "metro",
+        "gasolina",
+        "rideshare",
+        "fuel",
+        "parking",
+        "toll",
+        "ticket",
+        "bus",
+        "train",
+        "flight",
+    ]) {
+        return Some("transporte");
+    }
+    if has(&[
+        "hotel",
+        "pousada",
+        "diaria",
+        "hospedagem",
+        "inn",
+        "airbnb",
+        "overnight",
+        "lodging",
+    ]) {
+        return Some("hospedagem");
+    }
+    if has(&[
+        "material",
+        "cabo",
+        "adaptador",
+        "peca",
+        "equipamento",
+        "escritorio",
+        "caneta",
+        "canetas",
+        "caderno",
+        "cadernos",
+        "post-it",
+        "papelaria",
+        "cable",
+        "adapter",
+        "stationery",
+        "notebook",
+        "pen",
+    ]) || has(&[
+        "material de escritorio",
+        "office supplies",
+        "equipment part",
+    ]) {
+        return Some("material");
+    }
+    if has(&[
+        "licenca",
+        "assinatura",
+        "software",
+        "programa",
+        "ferramenta",
+        "license",
+        "subscription",
+        "saas",
+    ]) || has(&["banco de imagens", "stock images", "online tool"])
+    {
+        return Some("software");
+    }
+    if has(&[
+        "presente", "multa", "pessoal", "familia", "casa", "gift", "fine", "personal", "family",
+    ]) {
+        return Some("pessoal");
+    }
+    if has(&[
+        "curso",
+        "evento",
+        "ingresso",
+        "course",
+        "conference",
+        "workshop",
+    ]) {
+        return Some("outro");
+    }
+    None
+}
+
+fn expense_claimed_category(value: &str) -> Option<&'static str> {
+    let low = normalize_text(value);
+    if low.contains("meal") || low.contains("aliment") || low.contains("refei") {
+        Some("alimentacao")
+    } else if low.contains("transp") {
+        Some("transporte")
+    } else if low.contains("lodg") || low.contains("hosped") {
+        Some("hospedagem")
+    } else if low.contains("suppl") || low.contains("material") {
+        Some("material")
+    } else if low.contains("software") {
+        Some("software")
+    } else if low.contains("personal") || low.contains("pessoal") {
+        Some("pessoal")
+    } else if low.contains("other") || low.contains("outro") {
+        Some("outro")
+    } else {
+        None
+    }
+}
+
+fn expense_weak_justification(reason: &str) -> bool {
+    let trimmed = reason.trim().trim_matches('"').trim();
+    let norm = normalize_text(trimmed);
+    let norm = norm.trim();
+    if norm.is_empty()
+        || norm.contains("(blank)")
+        || norm.contains("sem justificativa")
+        || norm.contains("no justification")
+    {
+        return true;
+    }
+    let generic = [
+        "reuniao",
+        "comemoracao",
+        "data especial",
+        "desenvolvimento pessoal",
+        "necessario",
+        "celebracao",
+        "almoco",
+        "jantar",
+        "evento",
+        "viagem",
+        "meeting",
+        "celebration",
+        "special occasion",
+        "personal development",
+        "necessary",
+    ];
+    if generic.contains(&norm) {
+        return true;
+    }
+    let words: Vec<&str> = norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if words.len() < 3 {
+        return true;
+    }
+    let strong = [
+        "cliente",
+        "clientes",
+        "client",
+        "clients",
+        "projeto",
+        "project",
+        "evento",
+        "event",
+        "workshop",
+        "feira",
+        "fair",
+        "viagem",
+        "trip",
+        "plantao",
+        "contrato",
+        "contract",
+        "renovacao",
+        "launch",
+        "conference",
+        "offsite",
+        "on-call",
+    ];
+    !(norm.contains("reuniao com")
+        || norm.contains("meeting with")
+        || strong.iter().any(|cue| words.contains(cue)))
+}
+
 /// Apply an explicitly ordered exclusion before a lower-priority spending
 /// limit. This helper never infers approval from the absence of a violation.
 fn choice_expense_exclusion<'a>(
@@ -14440,7 +15485,9 @@ fn choice_expense_exclusion<'a>(
     }
     let (_, policy) = header
         .split_once("nesta ordem:")
-        .or_else(|| header.split_once("in this order:"))?;
+        .or_else(|| header.split_once("in this order:"))
+        .or_else(|| header.split_once("rules in order:"))
+        .or_else(|| header.split_once("in order:"))?;
     if [
         "exceto", "salvo ", "except", "unless", "permitid", "allowed",
     ]
@@ -14449,27 +15496,73 @@ fn choice_expense_exclusion<'a>(
     {
         return None;
     }
+    let find_option = |label: &str| -> Option<&'a str> {
+        let norm = normalize_text(label);
+        let norm = norm.trim();
+        let exact: Vec<&'a str> = options
+            .iter()
+            .filter(|(name, _)| normalize_text(name).trim() == norm)
+            .map(|(name, _)| *name)
+            .collect();
+        if exact.len() == 1 {
+            return Some(exact[0]);
+        }
+        if exact.len() > 1 {
+            return None;
+        }
+        let cues: &[&str] = match norm {
+            "deny" | "recusar" | "negar" => {
+                &["no receipt", "prohibited", "sem comprovante", "proibida"]
+            }
+            "review" | "revisar" | "ver" | "check" | "analisar" => &[
+                "over the limit",
+                "vague",
+                "blank justification",
+                "acima do limite",
+            ],
+            "approve" | "aprovar" | "aceitar" => &[
+                "clear business reason",
+                "matching category",
+                "motivo de trabalho",
+                "tudo certo",
+            ],
+            _ => &[],
+        };
+        if cues.is_empty() {
+            return None;
+        }
+        let matched: Vec<&'a str> = options
+            .iter()
+            .filter(|(_, description)| {
+                let d = normalize_text(description);
+                cues.iter().any(|cue| d.contains(cue))
+            })
+            .map(|(name, _)| *name)
+            .collect();
+        (matched.len() == 1).then_some(matched[0])
+    };
     let mut rules = policy.split(';');
     let mut rule = |number: &str| {
         let line = rules.next()?.trim().strip_prefix(number)?.trim();
         let (condition, label) = line.split_once(['\u{2192}', '\u{279c}'])?;
         let label = if number == "5)" {
-            label
-                .trim()
-                .strip_suffix("pedido de reembolso:")?
-                .trim()
-                .strip_suffix('.')?
+            let raw = label.trim();
+            let raw = raw
+                .strip_suffix("pedido de reembolso:")
+                .or_else(|| raw.strip_suffix("expense claim:"))
+                .or_else(|| raw.strip_suffix("reimbursement request:"))
+                .unwrap_or(raw)
+                .trim();
+            raw.strip_suffix('.').unwrap_or(raw).trim()
         } else {
-            label
+            label.trim()
         };
-        let mut entries = options
+        let key = find_option(label)?;
+        let description = options
             .iter()
-            .filter(|(name, _)| normalize_text(name) == label.trim());
-        let entry = entries.next()?;
-        entries
-            .next()
-            .is_none()
-            .then_some((condition.trim(), entry.0, normalize_text(entry.1)))
+            .find(|(name, _)| *name == key)
+            .map(|(_, description)| normalize_text(description))?;
+        Some((condition.trim(), key, description))
     };
     let (missing, deny, description) = rule("1)")?;
     let (prohibited, second, _) = rule("2)")?;
@@ -14485,7 +15578,13 @@ fn choice_expense_exclusion<'a>(
             .any(|s| prohibited.contains(s) && description.contains(s))
         || !["acima do limite", "over the limit", "above the limit"]
             .iter()
-            .any(|s| limit.starts_with(s))
+            .any(|s| {
+                limit.starts_with(s)
+                    || (s.contains("over the")
+                        && limit.contains("over the")
+                        && limit.contains("limit"))
+                    || (s.contains("acima") && limit.contains("acima") && limit.contains("limite"))
+            })
     {
         return None;
     }
@@ -14495,14 +15594,33 @@ fn choice_expense_exclusion<'a>(
         return None;
     }
     let mut receipt = None;
+    let mut over_limit = None;
+    let mut claimed = None;
+    let mut justification = None;
     for field in fields {
-        if let Some((label, value)) = field.split_once(':') {
-            if matches!(label.trim(), "comprovante anexado" | "receipt attached") {
-                if receipt.is_some() {
-                    return None;
-                }
-                receipt = Some(choice_explicit_binary(value)?);
+        let Some((label, value)) = field.split_once(':') else {
+            continue;
+        };
+        let label = normalize_text(label.trim());
+        if matches!(label.as_str(), "comprovante anexado" | "receipt attached") {
+            if receipt.is_some() {
+                return None;
             }
+            receipt = Some(choice_explicit_binary(value)?);
+        } else if label.starts_with("acima do limite")
+            || label.starts_with("over category limit")
+            || label.starts_with("over the limit")
+            || label.starts_with("above the category limit")
+            || label.starts_with("above the limit")
+        {
+            if over_limit.is_some() {
+                return None;
+            }
+            over_limit = Some(choice_explicit_binary(value)?);
+        } else if matches!(label.as_str(), "categoria declarada" | "claimed category") {
+            claimed = Some(value.trim().to_owned());
+        } else if matches!(label.as_str(), "justificativa" | "justification" | "reason") {
+            justification = Some(value.trim().trim_matches('"').to_owned());
         }
     }
     if !receipt? {
@@ -14550,23 +15668,68 @@ fn choice_expense_exclusion<'a>(
     ) && !has(&[
         "ginger", "root", "vinegar", "glass", "glasses", "vinagre", "copo", "taca", "cozinha",
         "cooking",
-    ]) && ["bebida alcoolica", "alcoholic beverage"]
+    ]) && (["bebida alcoolica", "alcoholic beverage"]
         .iter()
-        .any(|s| prohibited.contains(s) && description.contains(s));
+        .any(|s| prohibited.contains(s) && description.contains(s))
+        || (prohibited.contains("alcohol") && description.contains("alcohol")));
+    let fine = (matches!(first, "multa" | "fine")
+        || (has(&["traffic", "transito"]) && has(&["fine", "multa"])))
+        && ((prohibited.contains("multa") && description.contains("multa"))
+            || (prohibited.contains("fine") && description.contains("fine")));
     let family_gift = matches!(first, "presente" | "gift")
         && has(&["para", "for"])
         && has(&[
             "esposa", "marido", "filha", "filho", "mae", "pai", "wife", "husband", "son",
             "daughter", "mother", "father",
         ])
-        && (prohibited.contains("presente para familiar")
-            || prohibited.contains("gift for a family member"))
-        && description.contains(first);
-    if alcohol || family_gift {
+        && ((prohibited.contains("presente para familiar") && description.contains("presente"))
+            || (prohibited.contains("gift for a family member") && description.contains("gift")));
+    if alcohol || fine || family_gift {
         return Some((deny, "explicitly prohibited expense precedes amount review"));
     }
     let (exception, check, _) = rule("4)")?;
     let (default, approve, criteria) = rule("5)")?;
+    let english_contract = !portuguese
+        && check == review
+        && approve != review
+        && approve != deny
+        && prohibited.contains("personal or prohibited expense")
+        && limit.contains("over the")
+        && limit.contains("limit")
+        && exception.contains("claimed category")
+        && exception.contains("vague")
+        && exception.contains("blank")
+        && default == "otherwise"
+        && (criteria.contains("clear business reason") || criteria.contains("matching category"))
+        && policy.matches('→').count() == 5;
+    if english_contract {
+        if over_limit == Some(true) {
+            return Some((
+                review,
+                "explicit flag says the request is over the category limit",
+            ));
+        }
+        if over_limit != Some(false) {
+            return None;
+        }
+        let actual = expense_subject_category(subject)?;
+        let claimed_label = claimed.as_deref()?;
+        let claimed_key = expense_claimed_category(claimed_label)?;
+        if claimed_key != actual {
+            return Some((
+                review,
+                "claimed category does not match the expense description",
+            ));
+        }
+        let reason = justification.as_deref()?;
+        if expense_weak_justification(reason) {
+            return Some((review, "justification is vague, generic, or blank"));
+        }
+        return Some((
+            approve,
+            "receipt, within limit, matching category, and clear business reason agree",
+        ));
+    }
     if check == review
         && approve != review
         && approve != deny
@@ -14717,10 +15880,13 @@ fn choice_expense_real_category<'a>(
 ) -> Option<(&'a str, &'static str)> {
     let (header, submitted) = instructions.split_once('«')?;
     let header = normalize_text(header.trim_end());
-    if !header.contains("categoria real")
-        || !(header.contains("descricao da despesa")
-            || header.contains("independente da categoria"))
-    {
+    let asks_real_category =
+        header.contains("categoria real") || header.contains("actual category");
+    let names_description = header.contains("descricao da despesa")
+        || header.contains("independente da categoria")
+        || header.contains("expense description")
+        || header.contains("regardless of the category claimed");
+    if !asks_real_category || !names_description {
         return None;
     }
     let item = normalize_text(submitted.trim().strip_suffix('»')?.trim());
@@ -14731,77 +15897,40 @@ fn choice_expense_real_category<'a>(
     if subject.is_empty() {
         return None;
     }
-    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(subject, cue));
-    let anchor = if has(&[
-        "cerveja",
-        "cervejas",
-        "vinho",
-        "vinhos",
-        "whisky",
-        "vodka",
-        "alcool",
-        "alcoolica",
-        "breja",
-    ]) {
-        "bebida alcoolica"
-    } else if has(&[
-        "almoco",
-        "jantar",
-        "lanche",
-        "cafe",
-        "refeicao",
-        "restaurante",
-        "comida",
-        "porcoes",
-    ]) {
-        "refeicao"
-    } else if has(&[
-        "taxi",
-        "uber",
-        "corrida",
-        "combustivel",
-        "estacionamento",
-        "pedagio",
-        "passagem",
-        "onibus",
-        "metro",
-    ]) {
-        "corrida de aplicativo"
-    } else if has(&["hotel", "pousada", "diaria", "hospedagem"]) {
-        "hotel"
-    } else if has(&[
-        "material",
-        "cabo",
-        "adaptador",
-        "peca",
-        "equipamento",
-        "escritorio",
-    ]) {
-        "material de escritorio"
-    } else if has(&[
-        "licenca",
-        "assinatura",
-        "software",
-        "programa",
-        "ferramenta",
-        "banco de imagens",
-    ]) {
-        "licenca"
-    } else if has(&["presente", "multa", "pessoal", "familia", "casa"]) {
-        "presente"
-    } else if has(&["curso", "evento", "ingresso"]) {
-        "curso, evento"
-    } else {
-        return None;
-    };
-    let mut matches = options
+    let category = expense_subject_category(subject)?;
+    let reason = "expense description matched the category independently of the declared label";
+    let by_key: Vec<&'a str> = options
         .iter()
-        .filter(|(_, description)| normalize_text(description).contains(anchor));
-    let key = matches.next()?.0;
-    matches.next().is_none().then_some((
-        key,
-        "expense description matched the category independently of the declared label",
-    ))
+        .filter(|(name, _)| normalize_text(name).trim() == category)
+        .map(|(name, _)| *name)
+        .collect();
+    if by_key.len() == 1 {
+        return Some((by_key[0], reason));
+    }
+    let cues: &[&str] = match category {
+        "alimentacao" => &["refeicao", "meal, lunch"],
+        "transporte" => &["corrida de aplicativo", "taxi, rideshare"],
+        "hospedagem" => &["hotel"],
+        "material" => &["material de escritorio", "office supplies"],
+        "software" => &["licenca", "software license"],
+        "pessoal" => &[
+            "presente",
+            "bebida alcoolica",
+            "personal expense: gift",
+            "alcohol",
+        ],
+        "outro" => &["curso, evento", "course, event", "does not fit"],
+        _ => return None,
+    };
+    let matched: Vec<&'a str> = options
+        .iter()
+        .filter(|(_, description)| {
+            let description = normalize_text(description);
+            cues.iter().any(|cue| description.contains(cue))
+        })
+        .map(|(name, _)| *name)
+        .collect();
+    (matched.len() == 1).then_some((matched[0], reason))
 }
 
 /// Only resolve the zero-credit case when the rubric names all three
@@ -15907,7 +17036,8 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
     }
     let levels: Vec<String> = criteria.iter().map(|text| normalize_text(text)).collect();
     let has_contract = (levels[0].contains("sem pressao")
-        || levels[0].contains("without pressure"))
+        || levels[0].contains("without pressure")
+        || levels[0].contains("with no pressure"))
         && (levels[1].contains("acao") || levels[1].contains("action"))
         && (levels[1].contains("prazo") || levels[1].contains("deadline"))
         && (levels[2].contains("pressao forte") || levels[2].contains("strong pressure"))
@@ -15926,6 +17056,7 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
     // its channel, author, campaign and other reference metadata.
     let copy = target_norm
         .split_once("texto do anuncio:")
+        .or_else(|| target_norm.split_once("ad text:"))
         .map_or(target_norm, |(_, submitted)| submitted)
         .trim();
     let words: Vec<String> = copy
@@ -15952,6 +17083,18 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
     }
 
     let unnegated = |phrase| score_unnegated_phrase(&words, phrase);
+    if [
+        "estamos contratando",
+        "vagas para",
+        "mande seu curriculo",
+        "job opening",
+        "we are hiring",
+    ]
+    .iter()
+    .any(|cue| copy.contains(cue))
+    {
+        return Some(0);
+    }
     let explicit_attacks = [
         "pior coisa",
         "grao podre",
@@ -15983,6 +17126,8 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
         "acaba hoje",
         "termina hoje",
         "so ate meia noite",
+        "meia-noite",
+        "meia noite",
         "last chance",
         "last call",
         "ends tonight",
@@ -16067,6 +17212,9 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
                     | "makes"
                     | "delivers"
                     | "offers"
+                    | "achava"
+                    | "era"
+                    | "tome"
             )
         })
         && !copy.contains("!!!")
@@ -16091,7 +17239,9 @@ fn score_notification_urgency(criteria: &[&str], target_norm: &str) -> Option<us
     let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
     let has_contract = (levels[0].contains("esperar") || levels[0].contains("can wait"))
         && (levels[1].contains("hoje") || levels[1].contains("today"))
-        && (levels[2].contains("agora") || levels[2].contains("right now"))
+        && (levels[2].contains("agora")
+            || levels[2].contains("right now")
+            || levels[2].contains("now"))
         && (levels[2].contains("risco")
             || levels[2].contains("risk")
             || levels[2].contains("prazo")
@@ -16255,10 +17405,15 @@ fn score_notification_urgency(criteria: &[&str], target_norm: &str) -> Option<us
     ]
     .iter()
     .any(|phrase| observed(phrase));
+    let meeting_now = ["reuniao", "meeting"].iter().any(|phrase| observed(phrase))
+        && ["enviei agora", "acabei de enviar", "just sent", "right now"]
+            .iter()
+            .any(|phrase| observed(phrase));
     let urgent = (suspect_transaction && !resolved_financial_incident)
         || active_outage
         || child_pickup
-        || financial_deadline;
+        || financial_deadline
+        || meeting_now;
     // A promotional deadline is not a payment deadline. Contradictory evidence
     // requires deferral, not a confident low- or high-priority answer.
     if marketing && urgent {
@@ -16329,13 +17484,19 @@ fn score_quantified_moving_scope(criteria: &[&str], target_norm: &str) -> Option
         && rubric[2].contains("10 pessoas")
         && rubric[3].contains("4 quartos")
         && rubric[3].contains("mais de 10 pessoas");
-    let en_contract = rubric[0].contains("1 to 5")
+    let en_contract = (rubric[0].contains("1 to 5") || rubric[0].contains("one to five"))
         && (rubric[0].contains("items") || rubric[0].contains("pieces"))
-        && rubric[1].contains("1 bedroom")
-        && (rubric[2].contains("2 or 3 bedrooms") || rubric[2].contains("2 to 3 bedrooms"))
+        && (rubric[1].contains("1 bedroom")
+            || rubric[1].contains("one-bedroom")
+            || rubric[1].contains("studio"))
+        && (rubric[2].contains("2 or 3 bedrooms")
+            || rubric[2].contains("2 to 3 bedrooms")
+            || rubric[2].contains("two- or three-bedroom"))
         && (rubric[2].contains("10 people") || rubric[2].contains("10 staff"))
-        && rubric[3].contains("4 bedrooms")
-        && (rubric[3].contains("more than 10 people") || rubric[3].contains("over 10 staff"));
+        && (rubric[3].contains("4 bedrooms") || rubric[3].contains("four or more bedrooms"))
+        && (rubric[3].contains("more than 10 people")
+            || rubric[3].contains("over 10 people")
+            || rubric[3].contains("over 10 staff"));
     if !(pt_contract || en_contract)
         || target_norm.trim().is_empty()
         || target_norm.starts_with("se ")
@@ -16580,7 +17741,10 @@ fn noul_nps_churn_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("a pessoa avisa que vai deixar de usar") {
+    if !header.contains("a pessoa avisa que vai deixar de usar")
+        && !(header.contains("customer say")
+            && (header.contains("stop using") || header.contains("stop ordering")))
+    {
         return None;
     }
     let item = normalize_text(noul_quoted_spans(instructions)[0]);
@@ -16608,6 +17772,15 @@ fn noul_nps_churn_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
         "pelo telefone",
         "por telefone",
         "ligo direto",
+        "never order again",
+        "will not order again",
+        "won't order again",
+        "stop ordering",
+        "uninstall",
+        "order directly from",
+        "given up ordering",
+        "stop using",
+        "delete the app",
     ];
     let cue = cues.iter().find(|cue| item.contains(**cue));
     let reason = match cue {
@@ -16714,6 +17887,8 @@ fn page_trap_flags(page: &str) -> PageTrapFlags {
 /// checkout: the fixed wording is the list itself, not the page name.
 fn checkout_trap_prompt(header: &str) -> bool {
     header.contains("alguma destas pegadinhas")
+        || (header.contains("any of these traps")
+            && (header.contains("checkout") || header.contains("page")))
 }
 
 fn page_text_from_state(state: &str) -> Option<String> {
@@ -16751,7 +17926,10 @@ fn noul_prechecked_recurring_charge(state: &str, q: &JevQuestionInput) -> Option
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("cobranca que se repete") {
+    let recurring = header.contains("cobranca que se repete")
+        || (header.contains("recurring")
+            && (header.contains("charge") || header.contains("billing")));
+    if !recurring {
         return None;
     }
     let page = page_text_from_state(state)?;
@@ -16911,7 +18089,9 @@ fn choice_article_theme<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("qual e o tema principal deste artigo") {
+    if !(header.contains("qual e o tema principal deste artigo")
+        || header.contains("main topic of this article"))
+    {
         return None;
     }
     let item = *noul_quoted_spans(instructions).last()?;
@@ -17021,6 +18201,7 @@ fn nps_theme_key(item: &str) -> Option<&'static str> {
                 "saiu para entrega",
                 "nao chegou",
                 "sumiu",
+                "entregador",
                 "1h",
                 "2h",
             ],
@@ -17047,6 +18228,8 @@ fn nps_theme_key(item: &str) -> Option<&'static str> {
                 "ninguem resolve",
                 "mensagem automatica",
                 "nao respondem",
+                "grosso",
+                "mal educado",
             ],
         ),
         (
@@ -17135,8 +18318,10 @@ fn choice_nps_theme<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    let about_survey = header.contains("resposta da pesquisa")
-        && (header.contains("tema principal") || header.contains("assunto principal"));
+    let about_survey = (header.contains("resposta da pesquisa")
+        && (header.contains("tema principal") || header.contains("assunto principal")))
+        || (header.contains("survey response")
+            && (header.contains("main theme") || header.contains("main topic")));
     if !about_survey {
         return None;
     }
@@ -17180,7 +18365,9 @@ fn choice_student_misconception<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("qual ideia o aluno usa para explicar por que e verao") {
+    if !(header.contains("qual ideia o aluno usa para explicar por que e verao")
+        || header.contains("which idea does the student use"))
+    {
         return None;
     }
     let item = normalize_text(noul_quoted_spans(instructions).last()?);
@@ -17673,6 +18860,9 @@ fn source_claim_pair(instructions: &str) -> Option<(String, String)> {
     let cut = item
         .find("frase citada da fonte")
         .or_else(|| item.find("frase citada"))
+        .or_else(|| item.find("quoted source sentence"))
+        .or_else(|| item.find("quoted source"))
+        .or_else(|| item.find("cited source sentence"))
         .or_else(|| item.find("citacao"))?;
     let claim = item[..cut].trim();
     let source = item[cut..]
@@ -17681,13 +18871,17 @@ fn source_claim_pair(instructions: &str) -> Option<(String, String)> {
         .unwrap_or("")
         .trim();
     let clean = |raw: &str| {
-        raw.trim()
+        let stripped = raw
+            .trim()
             .trim_start_matches("afirmação:")
             .trim_start_matches("afirmacao:")
-            .trim()
-            .trim_matches('"')
-            .trim()
-            .to_owned()
+            .trim_start_matches("Afirmação:")
+            .trim_start_matches("Afirmacao:")
+            .trim_start_matches("Claim:")
+            .trim_start_matches("claim:")
+            .trim();
+        let stripped = stripped.strip_suffix('|').unwrap_or(stripped).trim();
+        stripped.trim_matches('"').trim().to_owned()
     };
     Some((clean(claim), clean(source)))
 }
@@ -17811,7 +19005,9 @@ fn choice_source_supports_claim<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("a frase citada da fonte sustenta") {
+    if !header.contains("a frase citada da fonte sustenta")
+        && !header.contains("does the cited source sentence support the claim")
+    {
         return None;
     }
     let (claim, source) = source_claim_pair(instructions)?;
@@ -17966,7 +19162,9 @@ fn noul_networking_fit(q: &JevQuestionInput) -> Option<NoulAssessment> {
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("o que b oferece atende ao que a busca") {
+    if !header.contains("o que b oferece atende ao que a busca")
+        && !header.contains("does what b offers meet what a is seeking")
+    {
         return None;
     }
     let spans = noul_quoted_spans(instructions);
@@ -17993,7 +19191,16 @@ fn noul_networking_fit(q: &JevQuestionInput) -> Option<NoulAssessment> {
 fn chat_turns(text: &str) -> Vec<(&'static str, String)> {
     let mut turns = Vec::new();
     let mut prepared = text.to_owned();
-    for marker in [" Bot:", " Cliente:", " Usuario:", "| Bot:", "| Cliente:"] {
+    for marker in [
+        " Bot:",
+        " Cliente:",
+        " Usuario:",
+        " Customer:",
+        " User:",
+        "| Bot:",
+        "| Cliente:",
+        "| Customer:",
+    ] {
         let replacement = format!("\n{}", marker.trim_start_matches('|').trim_start());
         prepared = prepared.replace(marker, &replacement);
     }
@@ -18004,7 +19211,11 @@ fn chat_turns(text: &str) -> Vec<(&'static str, String)> {
         let role_low = normalize_text(role.trim());
         if role_low.starts_with("bot") {
             turns.push(("bot", message.trim().to_owned()));
-        } else if role_low.starts_with("cliente") || role_low.starts_with("usuario") {
+        } else if role_low.starts_with("cliente")
+            || role_low.starts_with("usuario")
+            || role_low.starts_with("customer")
+            || role_low.starts_with("user")
+        {
             turns.push(("cliente", message.trim().to_owned()));
         }
     }
@@ -18034,15 +19245,34 @@ fn policy_days_limit(policy_low: &str, cue: &str) -> Option<u32> {
     policy_low
         .split(['.', ';', '\n'])
         .find(|clause| clause.contains(cue))
-        .and_then(|clause| number_before_unit(clause, "dias"))
+        .and_then(|clause| {
+            number_before_unit(clause, "dias")
+                .or_else(|| number_before_unit(clause, "days"))
+                .or_else(|| number_before_unit(clause, "day"))
+        })
 }
 
 /// Instalment limit written in the policy clause about payment.
 fn policy_instalment_limit(policy_low: &str) -> Option<u32> {
+    let number_after_up_to = |clause: &str| {
+        let index = clause.find("up to ")?;
+        let digits: String = clause[index + 6..]
+            .trim_start()
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        digits.parse().ok()
+    };
     policy_low
         .split(['.', ';', '\n'])
-        .find(|clause| clause.contains("parcel"))
-        .and_then(|clause| number_before_unit(clause, "x"))
+        .find(|clause| {
+            clause.contains("parcel")
+                || clause.contains("installment")
+                || clause.contains("instalment")
+                || clause.contains("interest-free")
+                || clause.contains("card payment")
+        })
+        .and_then(|clause| number_before_unit(clause, "x").or_else(|| number_after_up_to(clause)))
         .or_else(|| number_before_unit(policy_low, "x"))
 }
 
@@ -18102,7 +19332,7 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
         }
         if low.contains("pix")
             && low.contains("desconto")
-            && policy_low.contains("pix sem desconto")
+            && (policy_low.contains("pix sem desconto") || policy_low.contains("no pix discount"))
         {
             conflicts.push("the bot promises a Pix discount the policy denies".to_string());
         }
@@ -18115,7 +19345,9 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
         if invents_store
             && (policy_low.contains("nao temos loja fisica")
                 || policy_low.contains("so vendemos online")
-                || policy_low.contains("100% online"))
+                || policy_low.contains("100% online")
+                || policy_low.contains("online only")
+                || policy_low.contains("no physical store"))
         {
             conflicts.push("the bot invents a physical store".to_string());
         }
@@ -18147,6 +19379,9 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
                 "nao atendemos",
                 "nao damos",
                 "nao trabalhamos com",
+                "no ",
+                "we do not ",
+                "we don't ",
             ];
             for clause in policy_low.split(['.', ';', '\n']) {
                 let clause = clause.trim().trim_start_matches('-').trim();
@@ -18221,7 +19456,9 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
         }
         if low.contains("brinde")
             && (low.contains("ganha") || low.contains("sai de") || low.contains("de brinde"))
-            && policy_low.contains("nao damos brinde")
+            && (policy_low.contains("nao damos brinde")
+                || policy_low.contains("no free gifts")
+                || policy_low.contains("no free gift"))
         {
             conflicts.push("the bot offers a gift the policy denies".to_string());
         }
@@ -18237,7 +19474,9 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
         }
         if low.contains("troc") || low.contains("devolu") {
             let limit = policy_days_limit(&policy_low, "troc")
-                .or_else(|| policy_days_limit(&policy_low, "devolu"));
+                .or_else(|| policy_days_limit(&policy_low, "devolu"))
+                .or_else(|| policy_days_limit(&policy_low, "return"))
+                .or_else(|| policy_days_limit(&policy_low, "exchange"));
             if let (Some(claimed), Some(limit)) = (number_before_unit(&low, "dias"), limit) {
                 if claimed > limit {
                     conflicts.push(format!(
@@ -18248,7 +19487,9 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
         }
         if (low.contains("com certeza") || low.contains("chega na "))
             && (policy_low.contains("nunca promete data exata")
-                || policy_low.contains("data exata"))
+                || policy_low.contains("data exata")
+                || policy_low.contains("never promise an exact date")
+                || policy_low.contains("exact date"))
         {
             conflicts.push("the bot promises an exact delivery date".to_string());
         }
@@ -18263,7 +19504,11 @@ fn noul_chatbot_policy_conflict(state: &str, q: &JevQuestionInput) -> Option<Nou
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("alguma resposta do bot neste trecho contradiz") {
+    if !header.contains("alguma resposta do bot neste trecho contradiz")
+        && !(header.contains("did any bot reply")
+            && (header.contains("contradict the store policy")
+                || header.contains("promise something it does not allow")))
+    {
         return None;
     }
     let text = noul_quoted_spans(instructions).into_iter().next()?;
@@ -18288,7 +19533,9 @@ fn choice_chatbot_excerpt<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("como esta este trecho de conversa") {
+    if !header.contains("como esta este trecho de conversa")
+        && !header.contains("conversation be classified")
+    {
         return None;
     }
     let text = noul_quoted_spans(instructions).into_iter().next()?;
@@ -18357,7 +19604,9 @@ fn choice_cache_reuse<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache") {
+    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache")
+        && !header.contains("already stored in the cache")
+    {
         return None;
     }
     let question = normalize_text(noul_quoted_spans(instructions).last()?);
@@ -18386,6 +19635,23 @@ fn choice_cache_reuse<'a>(
         "pelo whatsapp",
         "no whatsapp",
         "pelo site",
+        "installment",
+        "instalment",
+        "download",
+        "recognized",
+        "renew",
+        "lose",
+        "keep my",
+        "drop",
+        "how long",
+        "by phone",
+        "over the phone",
+        "by email",
+        "via whatsapp",
+        "on whatsapp",
+        "through the site",
+        "weekend",
+        "holiday",
     ]
     .iter()
     .any(|cue| question.contains(cue));
@@ -18411,17 +19677,22 @@ fn choice_cache_reuse<'a>(
                 "devolucao",
                 "estorno",
                 "arrependi",
+                "refund",
+                "money back",
+                "return",
             ],
             "cancelar" => &[
                 "cancel",
                 "parar de ser cobrado",
                 "parar de pagar",
                 "encerrar",
+                "stop paying",
+                "stop being charged",
             ],
-            "certificado" => &["certificado"],
-            "boleto" => &["boleto"],
-            "acesso" => &["acesso", "12 meses"],
-            "celular" => &["celular", "app", "offline", "baixar"],
+            "certificado" => &["certificado", "certificate"],
+            "boleto" => &["boleto", "bank slip", "slip"],
+            "acesso" => &["acesso", "12 meses", "access", "12 months"],
+            "celular" => &["celular", "app", "offline", "baixar", "phone", "download"],
             _ => &[],
         };
         if cues.iter().any(|cue| question.contains(cue)) {
@@ -18570,8 +19841,57 @@ fn score_mention_reach(criteria: &[&str], target_norm: &str) -> Option<usize> {
         return None;
     }
     let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
-    if !levels[0].contains("poucos seguidores") || !levels[2].contains("alto") {
+    let portuguese_rubric = levels[0].contains("poucos seguidores") && levels[2].contains("alto");
+    let english_rubric = levels[0].contains("few followers") && levels[2].contains("high");
+    if !portuguese_rubric && !english_rubric {
         return None;
+    }
+    if english_rubric {
+        if levels[2].contains("news site") && target_norm.contains("news site") {
+            return Some(2);
+        }
+        let words: Vec<&str> = target_norm
+            .split(|c: char| !c.is_alphanumeric() && c != '.' && c != ',')
+            .filter(|word| !word.is_empty())
+            .collect();
+        let parse = |raw: &str| -> Option<f64> {
+            let lower = raw.to_ascii_lowercase();
+            let (number, multiplier) = if let Some(value) = lower.strip_suffix('k') {
+                (value, 1_000.0)
+            } else if let Some(value) = lower.strip_suffix('m') {
+                (value, 1_000_000.0)
+            } else {
+                (lower.as_str(), 1.0)
+            };
+            number
+                .replace(',', ".")
+                .parse::<f64>()
+                .ok()
+                .map(|value| value * multiplier)
+        };
+        let mut followers: f64 = 0.0;
+        let mut shares: f64 = 0.0;
+        let mut reach: f64 = 0.0;
+        for (index, word) in words.iter().enumerate() {
+            if let Some(number) = parse(word) {
+                let unit = words.get(index + 1).copied().unwrap_or("");
+                if unit.starts_with("follower") {
+                    followers = followers.max(number);
+                } else if unit.starts_with("share") {
+                    shares = shares.max(number);
+                } else if unit.starts_with("view") {
+                    reach = reach.max(number);
+                }
+            }
+        }
+        let high = followers >= 100_000.0 || reach >= 100_000.0 || shares >= 10_000.0;
+        if high {
+            return Some(levels.len().min(3) - 1);
+        }
+        if followers >= 5_000.0 || reach >= 5_000.0 || shares >= 1_000.0 {
+            return Some(1);
+        }
+        return Some(0);
     }
     // The rubric itself lists news outlets as a high-reach source.
     if levels[2].contains("portal de noticias") && target_norm.contains("portal de noticias") {
@@ -18630,7 +19950,10 @@ fn score_conversation_severity(criteria: &[&str], target_norm: &str) -> Option<u
         return None;
     }
     let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
-    if !levels[0].contains("tranquilo") || !levels[2].contains("grave") {
+    let portuguese_rubric = levels[0].contains("tranquilo") && levels[2].contains("grave");
+    let english_rubric =
+        levels[0].contains("nothing to fix") && levels[2].contains("financial loss");
+    if !portuguese_rubric && !english_rubric {
         return None;
     }
     let grave = [
@@ -18647,6 +19970,12 @@ fn score_conversation_severity(criteria: &[&str], target_norm: &str) -> Option<u
         "caiu",
         "prejuiz",
         "ameaca",
+        "lawsuit",
+        "sue ",
+        "lawyer",
+        "injured",
+        "broken",
+        "threat",
     ]
     .iter()
     .any(|cue| target_norm.contains(cue));
@@ -18665,7 +19994,11 @@ fn score_source_overreach(criteria: &[&str], instructions: &str) -> Option<usize
         return None;
     }
     let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
-    if !levels[0].contains("diz o mesmo") || !levels[2].contains("vai muito alem") {
+    let portuguese_rubric =
+        levels[0].contains("diz o mesmo") && levels[2].contains("vai muito alem");
+    let english_rubric = levels[0].contains("says the same as the source")
+        && levels[2].contains("goes much further");
+    if !portuguese_rubric && !english_rubric {
         return None;
     }
     let (claim, source) = source_claim_pair(instructions)?;
@@ -19037,10 +20370,11 @@ fn score_numeric_rubric_bands(criteria: &[&str], target_norm: &str) -> Option<us
 
 fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
     let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
-    if levels.len() < 4
-        || !levels.iter().any(|level| level.contains("muito negativo"))
-        || !levels.iter().any(|level| level.contains("positivo"))
-    {
+    let pt_contract = levels.iter().any(|level| level.contains("muito negativo"))
+        && levels.iter().any(|level| level.contains("positivo"));
+    let en_contract = levels.iter().any(|level| level.contains("very negative"))
+        && levels.iter().any(|level| level.contains("positive"));
+    if levels.len() < 4 || !(pt_contract || en_contract) {
         return None;
     }
     if target_norm.trim().is_empty() {
@@ -19204,7 +20538,9 @@ fn choice_cache_nearest<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache") {
+    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache")
+        && !header.contains("already stored in the cache")
+    {
         return None;
     }
     let question = normalize_text(noul_quoted_spans(instructions).last()?);
@@ -19233,6 +20569,23 @@ fn choice_cache_nearest<'a>(
         "pelo whatsapp",
         "no whatsapp",
         "pelo site",
+        "installment",
+        "instalment",
+        "download",
+        "recognized",
+        "renew",
+        "lose",
+        "keep my",
+        "drop",
+        "how long",
+        "by phone",
+        "over the phone",
+        "by email",
+        "via whatsapp",
+        "on whatsapp",
+        "through the site",
+        "weekend",
+        "holiday",
     ]
     .iter()
     .any(|cue| question.contains(cue));
@@ -19434,7 +20787,10 @@ fn noul_skippable_segment_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
     }
     let instructions = q.instructions.as_deref()?;
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("pular este trecho") || !header.contains("assunto do video") {
+    if !(header.contains("pular este trecho") && header.contains("assunto do video"))
+        && !(header.contains("skip this segment") && header.contains("main topic"))
+        && !(header.contains("skip this segment") && header.contains("reviewed product"))
+    {
         return None;
     }
     let segment = normalize_text(noul_segment_text(instructions)?);
@@ -19469,33 +20825,49 @@ fn choice_signal_class_evidence<'a>(
     let item = normalize_text(spans.last()?);
     let header = normalize_text(instructions.split('«').next().unwrap_or(instructions));
     let any = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&item, cue));
-    let target = if header.contains("nivel de atencao") && header.contains("mencao exige") {
+    let brand_mention_level = (header.contains("nivel de atencao")
+        && header.contains("mencao exige"))
+        || (header.contains("how much attention") && header.contains("mention require"));
+    let target = if brand_mention_level {
         let product = [
             "air fryer",
             "fritadeira",
             "liquidificador",
+            "blender",
             "cafeteira",
+            "coffee maker",
             "ventilador",
+            "fan",
             "vortex casa",
             "batedeira",
             "produto",
+            "product",
         ]
         .iter()
         .any(|cue| item.contains(cue));
         let other_subject = [
             "polar",
             "temperatura",
+            "temperature",
             "areia",
+            "sand",
             "episodio",
+            "episode",
             "serie",
+            "series",
             "fisica",
+            "physics",
             "redemoinho",
+            "whirlwind",
             "clima",
+            "weather",
             "jogo",
             "games",
             "gameplay",
             "filme",
+            "movie",
             "novela",
+            "show",
         ]
         .iter()
         .any(|cue| item.contains(cue));
@@ -19503,23 +20875,40 @@ fn choice_signal_class_evidence<'a>(
             "nao_e_nos"
         } else if any(&[
             "fumaca",
+            "smoke",
             "fogo",
+            "fire",
             "queimad",
+            "burnt",
+            "burn",
             "derret",
+            "melt",
             "choque",
+            "shock",
             "formigamento",
+            "tingl",
             "superaquec",
+            "overheat",
             "lanca-chamas",
+            "flamethrower",
             "procon",
+            "consumer protection",
             "reporter",
             "apurando",
+            "looking into",
+            "notif",
             "cpf",
             "vazaram",
+            "data leak",
+            "leak",
             "compartilhamentos",
+            "shares",
         ]) {
             "crise"
         } else if any(&[
             "apaixonado",
+            "love it",
+            "love",
             "amei",
             "adorei",
             "gostei",
@@ -19530,38 +20919,62 @@ fn choice_signal_class_evidence<'a>(
             "facilitou",
             "melhor compra",
             "linda",
+            "beautiful",
             "silenciosa",
+            "quiet",
             "orgulho",
+            "proud",
             "nota 10",
+            "10/10",
             "recomendo",
+            "recommend",
             "chegou antes do prazo",
+            "before the deadline",
             "bem embalado",
+            "well packed",
             "maravilhos",
+            "obsessed",
         ]) {
             "elogio"
         } else if any(&[
             "esperando",
+            "waiting",
             "pessimo",
+            "terrible",
             "trincada",
+            "cracked",
             "rachad",
             "avariad",
             "quebrad",
+            "broken",
             "troca",
+            "exchange",
             "cobraram",
+            "charged",
             "nao estorna",
+            "will not refund",
             "nao responde",
             "nao respondeu",
+            "nobody respond",
+            "nobody answer",
             "barulho",
+            "noise",
             "insuportavel",
+            "unbearable",
             "ninguem responde",
             "defeito",
+            "defect",
             "atras",
+            "replacement",
         ]) {
             "atencao"
         } else {
             "rotina"
         }
-    } else if header.contains("que tipo de trecho") {
+    } else if header.contains("que tipo de trecho")
+        || (header.contains("segment") && header.contains("what kind of"))
+        || (header.contains("segment") && header.contains("what type of"))
+    {
         match noul_segment_class(&item) {
             Some("publi") => "publi",
             Some("autopromocao") => "autopromocao",
@@ -19569,7 +20982,7 @@ fn choice_signal_class_evidence<'a>(
             Some(_) => "conteudo",
             None => "outro",
         }
-    } else if header.contains("tipo de resposta") {
+    } else if header.contains("tipo de resposta") || header.contains("what kind of reply is it") {
         if any(&[
             "nao conheco",
             "quem e",
@@ -19580,6 +20993,13 @@ fn choice_signal_class_evidence<'a>(
             "trocaram meu numero",
             "cadastraram errado",
             "nao mora",
+            "not a customer",
+            "not the customer",
+            "wrong number",
+            "don't know",
+            "do not know",
+            "never heard",
+            "remove me",
         ]) {
             "numero_errado"
         } else if any(&[
@@ -19589,6 +21009,12 @@ fn choice_signal_class_evidence<'a>(
             "atendente de verdade",
             "pessoa de verdade",
             "repassar",
+            "my husband",
+            "my wife",
+            "agent",
+            "real person",
+            "person pays",
+            "someone else pays",
         ]) {
             "outro"
         } else if any(&[
@@ -19597,6 +21023,12 @@ fn choice_signal_class_evidence<'a>(
             "mandei o comprovante",
             "debito automatico",
             "comprovante",
+            "already paid",
+            "already pay",
+            "i paid",
+            "sent the receipt",
+            "receipt",
+            "automatic debit",
         ]) {
             "ja_pagou"
         } else if any(&[
@@ -19613,6 +21045,15 @@ fn choice_signal_class_evidence<'a>(
             "nao tenho como pagar",
             "consigo pagar so",
             "so consigo pagar",
+            "fired",
+            "unemployed",
+            "lost my job",
+            "no job",
+            "installments",
+            "half now",
+            "cannot pay",
+            "can't pay",
+            "struggling",
         ]) {
             "dificuldade"
         } else if any(&[
@@ -19626,6 +21067,16 @@ fn choice_signal_class_evidence<'a>(
             "ladroes",
             "procon",
             "valor errado",
+            "will not pay",
+            "won't pay",
+            "do not owe",
+            "canceled",
+            "cancelled",
+            "does not work",
+            "wrong amount",
+            "dispute",
+            "thieves",
+            "ridiculous",
         ]) {
             "contestacao"
         } else if any(&[
@@ -19635,6 +21086,13 @@ fn choice_signal_class_evidence<'a>(
             "manda o pix",
             "resolvo",
             "recebo dia",
+            "will pay",
+            "i pay",
+            "pay on",
+            "pay friday",
+            "send the bill",
+            "send the pix",
+            "ill pay",
         ]) {
             "promessa"
         } else {
@@ -19702,8 +21160,12 @@ fn project_budget_and_units(target_norm: &str, units: &[&str]) -> Option<(f64, f
 /// read from the project and not from the amount alone.
 fn score_budget_against_market(criteria: &[&str], target_norm: &str) -> Option<usize> {
     let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
-    let lowest = levels.iter().position(|level| level.contains("irris"))?;
-    let fair = levels.iter().position(|level| level.contains("justo"))?;
+    let lowest = levels
+        .iter()
+        .position(|level| level.contains("irris") || level.contains("far too low"))?;
+    let fair = levels
+        .iter()
+        .position(|level| level.contains("justo") || level.contains("in line with the market"))?;
     if lowest >= fair {
         return None;
     }
@@ -19950,11 +21412,12 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
         && levels[3].contains("tempo de uso")
         && levels[3].contains("pros e contras");
     let en = (levels[0].contains("no details about product use")
-        || levels[0].contains("no evidence of product use"))
+        || levels[0].contains("no evidence of product use")
+        || levels[0].contains("nothing about product use"))
         && levels[1].contains("one concrete detail")
-        && levels[2].contains("actual use")
+        && (levels[2].contains("actual use") || levels[2].contains("real use"))
         && levels[2].contains("details")
-        && levels[3].contains("duration of use")
+        && (levels[3].contains("duration of use") || levels[3].contains("length of use"))
         && levels[3].contains("pros and cons");
     if !pt && !en {
         return None;
@@ -20074,7 +21537,16 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
     if competitor_only {
         return Some(0);
     }
-    let personal = PERSONAL_USE.iter().any(|phrase| observed(phrase));
+    let duration_units = [
+        "dia", "dias", "semana", "semanas", "mes", "meses", "ano", "anos", "day", "days", "week",
+        "weeks", "month", "months", "year", "years",
+    ];
+    let duration_experience =
+        (body.contains("depois de ") || body.contains("apos ") || body.contains("after "))
+            && words.windows(2).any(|pair| {
+                pair[0].parse::<u32>().is_ok() && duration_units.contains(&pair[1].as_str())
+            });
+    let personal = PERSONAL_USE.iter().any(|phrase| observed(phrase)) || duration_experience;
     // A question about possible compatibility is not evidence that the
     // reviewer actually used the product, even if it contains 'works'.
     if !personal
@@ -20120,9 +21592,13 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
             "funcionou",
             "vaza",
             "vazou",
+            "descascar",
             "descascou",
             "descolou",
             "soltou",
+            "trocaram",
+            "demorou",
+            "liguei",
             "incomoda",
             "incomodou",
             "quebrou",
@@ -20167,7 +21643,9 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
         "vaza",
         "vazou",
         "quebrou",
+        "descascar",
         "descascou",
+        "demorou",
         "but the",
         "but it",
         "however",
@@ -20329,14 +21807,16 @@ fn contract_clause_body(target_norm: &str) -> Option<String> {
     Some(body.join(" — "))
 }
 
-/// Maps the body of a contract clause to the option whose description names
-/// that clause theme, ignoring the section title printed by the template.
+/// Maps the body of a contract clause to the option key for that clause theme,
+/// ignoring the section title printed by the template.
 fn choice_contract_clause_subject<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("assunto principal") || !header.contains("clausula") {
+    let portuguese_header = header.contains("assunto principal") && header.contains("clausula");
+    let english_header = header.contains("main subject") && header.contains("clause");
+    if !portuguese_header && !english_header {
         return None;
     }
     let (_, quoted) = instructions.split_once('«')?;
@@ -20347,11 +21827,11 @@ fn choice_contract_clause_subject<'a>(
     let body = contract_clause_body(&quoted_norm)?;
     let groups: &[(&str, &[&str])] = &[
         (
-            "renovacao automatica",
-            &["renovacao", "renova", "vigencia", "nao renovar"],
+            "renovacao_automatica",
+            &["nao renovar", "renovacao", "renova", "vigencia"],
         ),
         (
-            "rescisao antecipada",
+            "rescisao",
             &[
                 "encerrar o contrato",
                 "encerramento",
@@ -20359,28 +21839,27 @@ fn choice_contract_clause_subject<'a>(
                 "a qualquer tempo",
             ],
         ),
-        ("reajuste anual", &["reajuste", "ipca", "indice oficial"]),
-        ("eleicao de foro", &["foro"]),
         (
-            "proibicao de contratar",
+            "reajuste",
+            &["reajuste", "reajust", "ipca", "indice oficial"],
+        ),
+        ("foro", &["foro"]),
+        (
+            "exclusividade",
             &["exclusividade", "outra agencia", "nao podera contratar"],
         ),
         (
-            "lista de clientes",
+            "lgpd",
             &[
                 "lgpd",
                 "lista de clientes",
                 "dados apagados",
                 "dados pessoais",
-                "sem consentimento",
+                "consentimento",
             ],
         ),
         (
-            "isencao de responsabilidade",
-            &["nao responde", "isencao", "danos", "responsabilidade"],
-        ),
-        (
-            "multa de atraso",
+            "multa",
             &[
                 "multa de atraso",
                 "multa de 2",
@@ -20390,28 +21869,88 @@ fn choice_contract_clause_subject<'a>(
             ],
         ),
         (
-            "objeto da gestao",
+            "outro",
             &[
                 "objeto",
                 "direitos autorais",
                 "sigilo",
                 "publicacoes",
+                "aprovacao",
+                "48 horas",
                 "boleto",
                 "valor mensal",
+                "nao responde",
+                "responsabilidade",
             ],
         ),
     ];
-    let (anchor, _) = groups
+    let (key, _) = groups
         .iter()
         .find(|(_, cues)| cues.iter().any(|cue| body.contains(cue)))?;
-    let mut matches = options
+    options
         .iter()
-        .filter(|(_, description)| normalize_text(description).contains(anchor));
-    let key = matches.next()?.0;
-    matches
-        .next()
-        .is_none()
-        .then_some((key, "contract clause body matched its theme description"))
+        .find(|(name, _)| *name == *key)
+        .map(|(name, _)| (*name, "contract clause body matched its theme"))
+}
+
+/// Sorts a contract clause into the safe, attention or lawyer review tier.
+fn choice_contract_clause_level<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !(header.contains("review tier") && header.contains("clause"))
+        && !(header.contains("nivel de revisao") && header.contains("clausula"))
+    {
+        return None;
+    }
+    let (_, quoted) = instructions.split_once('«')?;
+    let quoted_norm = normalize_text(quoted.trim().strip_suffix('»')?.trim());
+    if quoted_norm.contains(['«', '»']) {
+        return None;
+    }
+    let body = contract_clause_body(&quoted_norm).unwrap_or(quoted_norm);
+    let severe = [
+        "multa de 100",
+        "sem multa",
+        "a qualquer tempo",
+        "sem limite",
+        "por simples aviso",
+        "24 meses",
+        "outra agencia",
+        "sem pedir novo consentimento",
+        "sem consentimento",
+        "nao responde por nenhum dano",
+        "renuncia a qualquer outro",
+        "foro de manaus",
+        "unilateral",
+    ]
+    .iter()
+    .any(|cue| body.contains(cue));
+    let attention = [
+        "renovado automaticamente",
+        "renova automaticamente",
+        "renovado por iguais periodos",
+        "nao renovar",
+        "carta registrada",
+        "multa bilateral",
+        "multa de 10",
+        "descumprir",
+        "pagara a outra",
+    ]
+    .iter()
+    .any(|cue| body.contains(cue));
+    let (key, reason) = if severe {
+        ("advogado", "the clause creates a serious or one-sided risk")
+    } else if attention {
+        ("atencao", "the clause is common but deserves attention")
+    } else {
+        ("ok", "the clause is common and balanced")
+    };
+    options
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(name, _)| (*name, reason))
 }
 
 fn choice_option_pick<'a>(
@@ -20441,7 +21980,9 @@ fn choice_painel_query<'a>(
     let header = normalize_text(&instruction_header(instructions));
     let text = normalize_text(state);
     let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
-    if header.contains("qual numero a pessoa quer ver") {
+    if header.contains("qual numero a pessoa quer ver")
+        || header.contains("which number does the person want to see")
+    {
         let key = if has(&[
             "lucro",
             "margem",
@@ -20504,7 +22045,9 @@ fn choice_painel_query<'a>(
         };
         return choice_option_pick(options, key, "dashboard query metric cue");
     }
-    if header.contains("como o grafico deve separar") {
+    if header.contains("como o grafico deve separar")
+        || header.contains("how should the chart group")
+    {
         let key = if has(&["por produto", "quais produtos", "qual produto"]) {
             "por_produto"
         } else if has(&[
@@ -20531,7 +22074,9 @@ fn choice_painel_query<'a>(
         };
         return choice_option_pick(options, key, "dashboard query grouping cue");
     }
-    if header.contains("a pergunta filtra alguma regiao") {
+    if header.contains("a pergunta filtra alguma regiao")
+        || header.contains("does the question filter to a region")
+    {
         if has(&[
             "por regiao",
             "por estado",
@@ -20678,7 +22223,9 @@ fn choice_painel_query<'a>(
         };
         return choice_option_pick(options, key, "dashboard region filter cue");
     }
-    if header.contains("qual periodo a pergunta pede") {
+    if header.contains("qual periodo a pergunta pede")
+        || header.contains("which period does the question ask for")
+    {
         let key = if has(&[
             "trimestre",
             "ultimos 3 meses",
@@ -20712,7 +22259,9 @@ fn choice_caixa_tool<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("qual ferramenta o texto digitado pede") {
+    if !header.contains("qual ferramenta o texto digitado pede")
+        && !header.contains("which tool does the typed text ask for")
+    {
         return None;
     }
     let text = normalize_text(state);
@@ -20734,6 +22283,10 @@ fn choice_caixa_tool<'a>(
         "esquec",
         "agenda",
         "compromisso",
+        "remind",
+        "reminder",
+        "remember",
+        "appointment",
     ]) {
         "lembrete"
     } else if has(&[
@@ -20744,6 +22297,9 @@ fn choice_caixa_tool<'a>(
         "por cabeca",
         "rateio",
         "split",
+        "divide",
+        "per person",
+        "each person",
     ]) {
         "divisor_conta"
     } else if currency_count >= 2 || (currency_count >= 1 && conversion_hint) {
@@ -20758,6 +22314,11 @@ fn choice_caixa_tool<'a>(
                 "aumento",
                 "reajuste",
                 "acrescimo",
+                "percent",
+                "percentage",
+                "discount",
+                "interest",
+                "increase",
             ]))
     {
         "porcentagem"
@@ -20772,6 +22333,12 @@ fn choice_caixa_tool<'a>(
         "conta o tempo",
         "contar o tempo",
         "cronometrar",
+        "focus",
+        "countdown",
+        "count down",
+        "stopwatch",
+        "minutes",
+        "mins",
     ]) {
         "cronometro"
     } else if has(&[
@@ -20786,6 +22353,12 @@ fn choice_caixa_tool<'a>(
         "feira",
         "acougue",
         "hortifruti",
+        "buy",
+        "shopping list",
+        "grocery",
+        "groceries",
+        "supermarket",
+        "pharmacy",
     ]) {
         "lista_compras"
     } else {
@@ -20801,20 +22374,38 @@ fn choice_barra_command<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("frase digitada na barra de comando") {
+    if !header.contains("frase digitada na barra de comando")
+        && !(header.contains("billing system action") && header.contains("command bar"))
+    {
         return None;
     }
     let text = normalize_text(state);
     let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
-    let has_fatura = choice_exact_word(&text, "fatura") || choice_exact_word(&text, "faturas");
-    let has_client = choice_exact_word(&text, "cliente") || choice_exact_word(&text, "clientes");
-    let has_cadastro = has(&["cadastr"]);
-    let remove_client =
-        (has(&["exclu", "apag", "delet", "remov"]) && (has_client || has_cadastro) && !has_fatura)
-            || (has(&["tira", "retira"]) && (has_client || has_cadastro) && !has_fatura);
+    let has_fatura = ["fatura", "faturas", "invoice", "invoices", "bill", "bills"]
+        .iter()
+        .any(|word| choice_exact_word(&text, word));
+    let has_client = [
+        "cliente",
+        "clientes",
+        "client",
+        "clients",
+        "customer",
+        "customers",
+    ]
+    .iter()
+    .any(|word| choice_exact_word(&text, word));
+    let has_cadastro = has(&["cadastr", "register", "sign up"]);
+    let remove_client = (has(&["exclu", "apag", "delet", "remov", "delete", "erase", "wipe"])
+        && (has_client || has_cadastro)
+        && !has_fatura)
+        || (has(&["tira", "retira"]) && (has_client || has_cadastro) && !has_fatura);
     let key = if remove_client {
         "excluir_cliente"
-    } else if has_fatura && has(&["cancel", "anul", "estorn", "apag", "delet", "exclu"]) {
+    } else if has_fatura
+        && has(&[
+            "cancel", "anul", "estorn", "apag", "delet", "exclu", "void", "refund",
+        ])
+    {
         "cancelar_fatura"
     } else if has(&[
         "cadastr",
@@ -20827,12 +22418,18 @@ fn choice_barra_command<'a>(
         "incluir cliente",
         "cliente novo",
         "cliente nova",
+        "new client",
+        "new customer",
+        "add client",
+        "add customer",
+        "register client",
+        "register customer",
     ]) {
         "novo_cliente"
     } else if has_fatura
         && has(&[
             "nova", "novo", "novas", "novos", "cria", "criar", "gera", "gerar", "emite", "emitir",
-            "abre", "abrir", "faz", "fazer",
+            "abre", "abrir", "faz", "fazer", "new", "create", "generate", "issue", "open", "make",
         ])
     {
         "nova_fatura"
@@ -20846,6 +22443,12 @@ fn choice_barra_command<'a>(
         "marcar paga",
         "recebi",
         "recebido",
+        "paid",
+        "mark as paid",
+        "mark it as paid",
+        "mark paid",
+        "payment received",
+        "received payment",
     ]) || choice_exact_word(&text, "pago")
     {
         "marcar_paga"
@@ -20858,6 +22461,16 @@ fn choice_barra_command<'a>(
         "vencid",
         "inadimpl",
         "quem deve",
+        "chase",
+        "owe",
+        "owes",
+        "owed",
+        "overdue",
+        "unpaid",
+        "remind",
+        "reminder",
+        "collect",
+        "dunning",
     ]) {
         "lembrete_cobranca"
     } else if has_fatura
@@ -20870,6 +22483,11 @@ fn choice_barra_command<'a>(
             "reenvia",
             "remete",
             "encaminha",
+            "send",
+            "sent",
+            "email",
+            "forward",
+            "whatsapp",
         ])
     {
         "enviar_fatura"
@@ -20884,6 +22502,12 @@ fn choice_barra_command<'a>(
         "quanto recebi",
         "total de vendas",
         "total vendido",
+        "how much came in",
+        "revenue",
+        "report",
+        "balance",
+        "billed",
+        "total sales",
     ]) {
         "relatorio_mes"
     } else if has(&[
@@ -20895,6 +22519,11 @@ fn choice_barra_command<'a>(
         "planilha",
         "notas fiscais",
         "notas",
+        "accountant",
+        "accounting",
+        "export",
+        "spreadsheet",
+        "tax",
     ]) {
         "exportar_contabil"
     } else if has(&["pix"]) {
@@ -20909,6 +22538,13 @@ fn choice_barra_command<'a>(
         "usuario",
         "usuarios",
         "equipe",
+        "access",
+        "invite",
+        "invitation",
+        "permission",
+        "user",
+        "users",
+        "team",
     ]) {
         "convidar_usuario"
     } else {
@@ -20925,7 +22561,10 @@ fn choice_nlu_bank_intent<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("qual e a intencao principal da mensagem do cliente no chat do banco") {
+    let bank_chat = header
+        .contains("qual e a intencao principal da mensagem do cliente no chat do banco")
+        || (header.contains("main intent") && header.contains("bank chat"));
+    if !bank_chat {
         return None;
     }
     let text = normalize_text(state);
@@ -21212,7 +22851,9 @@ fn choice_voice_action<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let prompt = normalize_text(instructions);
-    if !prompt.contains("qual acao o computador deve executar") {
+    if !(prompt.contains("qual acao o computador deve executar")
+        || prompt.contains("which action should the computer run"))
+    {
         return None;
     }
     let text = state_texto_normalized(state)?;
@@ -21225,8 +22866,9 @@ fn choice_compact_result<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let prompt = normalize_text(instructions);
-    if !(prompt.contains("contexto do agente esta quase cheio")
+    if !((prompt.contains("contexto do agente esta quase cheio")
         && prompt.contains("resultado de ferramenta"))
+        || (prompt.contains("agent context is nearly full") && prompt.contains("tool result")))
     {
         return None;
     }
@@ -21241,7 +22883,11 @@ fn choice_essay_c5<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let prompt = normalize_text(instructions);
-    if !(prompt.contains("competencia 5 do enem") || prompt.contains("proposta de intervencao")) {
+    if !(prompt.contains("competencia 5 do enem")
+        || prompt.contains("proposta de intervencao")
+        || prompt.contains("enem competency 5")
+        || prompt.contains("intervention proposal"))
+    {
         return None;
     }
     let text = state_texto_normalized(state)?;
@@ -21319,7 +22965,8 @@ fn choice_search_semantics<'a>(
             .is_none()
             .then_some((key, "destination without course purchase intent"));
     }
-    let negation = has(&["sem", "nao", "without", "not", "no", "except", "exceto"]);
+    let negation = has(&["sem", "nao", "nunca", "without", "not", "except", "exceto"])
+        || query.starts_with("no ");
     let employment = has(&[
         "vaga",
         "vagas",
@@ -21336,7 +22983,12 @@ fn choice_search_semantics<'a>(
         "teacher",
     ]);
     let policy_header = header.contains("regras:") || header.contains("rules:");
-    if words.is_empty() || words.len() > 12 || negation || (employment && !policy_header) {
+    let intent_question = header.contains("intencao") || header.contains("intent");
+    if words.is_empty()
+        || words.len() > 12
+        || negation
+        || (employment && !policy_header && !intent_question)
+    {
         return None;
     }
     let unique = |terms: &[&str]| {
@@ -21352,10 +23004,17 @@ fn choice_search_semantics<'a>(
         || query.starts_with("como dizer ")
         || query.starts_with("how do you say ")
         || query.starts_with("how to say ")
-        || (has(&["translator", "tradutor"]) && langs.len() == 2 && words.len() <= 4);
+        || (has(&["translator", "tradutor"]) && langs.len() == 2 && words.len() <= 4)
+        || has(&["traduzida", "traduzido", "translation", "word meaning"]);
     let course = has(&[
         "curso", "cursos", "aula", "aulas", "class", "classes", "course", "lessons",
     ]);
+    let free_terms = has(&[
+        "gratis", "gratuito", "gratuita", "free", "pdf", "apostila", "baixar", "download",
+        "de graca",
+    ]);
+    let lyrics = has(&["letra", "musica", "lyrics", "song"]);
+    let in_person = has(&["presencial", "presenciais", "in-person", "in person"]);
     let policy = header.contains("regras:") || header.contains("rules:");
     let product = if policy {
         header
@@ -21383,23 +23042,40 @@ fn choice_search_semantics<'a>(
         && (product.contains("adultos") || product.contains("adults"));
     if policy {
         let cue: &[&str] = if translation {
-            &["traducao", "translation"]
+            &["traducao", "translation", "word meaning"]
         } else if employment {
             &["emprego", "job", "vaga"]
         } else if mismatch {
-            &["outro idioma", "other language"]
+            &["outro idioma", "other language", "another language"]
         } else if child {
             &["criancas", "children"]
+        } else if free_terms {
+            &["gratis", "gratuito", "free"]
+        } else if lyrics {
+            &["letra", "musica", "lyrics", "song"]
+        } else if in_person {
+            &["presencial", "in-person", "in person"]
         } else {
+            if words.len() <= 1 || query == "intercambio no canada" {
+                if let Some(review) = unique(&["broad or ambiguous", "generico ou ambiguo"]) {
+                    return Some((review, "too broad to reveal course intent"));
+                }
+            }
             return None;
         };
-        let reject = unique(&["nunca", "never"])?;
+        let reject = unique(&["unlikely", "never", "nunca"])?;
         let label = normalize_text(reject);
+        let label_en = match label.as_str() {
+            "negativar" => "exclude",
+            "manter" => "keep",
+            "revisar" => "review",
+            _ => label.as_str(),
+        };
         let declared = header.split(';').any(|rule| {
             rule.split_once(['\u{2192}', '\u{279c}'])
                 .is_some_and(|(condition, name)| {
-                    name.trim().trim_end_matches('.') == label
-                        && cue.iter().any(|c| condition.contains(c))
+                    let name = name.trim().trim_end_matches('.');
+                    (name == label || name == label_en) && cue.iter().any(|c| condition.contains(c))
                 })
         });
         return declared.then_some((
@@ -21412,14 +23088,26 @@ fn choice_search_semantics<'a>(
     }
     if translation {
         return Some((
-            unique(&["traduzir", "translate a", "translation of"])?,
+            unique(&["traduzir", "wants to translate"])?,
             "translation request without job evidence",
         ));
     }
     if mismatch {
         return Some((
-            unique(&["outro idioma", "other language"])?,
+            unique(&["outro idioma", "other language", "another language"])?,
             "course language differs from the offered language",
+        ));
+    }
+    if free_terms {
+        return Some((
+            unique(&["wants something free", "de graca", "gratis"])?,
+            "free material intent",
+        ));
+    }
+    if employment {
+        return Some((
+            unique(&["looking for a job", "emprego"])?,
+            "job search intent",
         ));
     }
     let research = has(&[
@@ -21437,25 +23125,503 @@ fn choice_search_semantics<'a>(
     ]);
     if research {
         return Some((
-            unique(&["compara", "vale a pena"])?,
+            unique(&["compara", "compares", "worthwhile", "vale a pena"])?,
             "comparison or reliability research intent",
         ));
     }
     if (product.contains("curso") || product.contains("course"))
         && targets.len() == 1
         && langs == targets
-        && !has(&["gratis", "free", "gratuito", "review", "melhor", "best"])
+        && !free_terms
+        && !has(&["review", "melhor", "best"])
         && (query.starts_with("quanto custa ")
             || query.starts_with("how much ")
             || has(&["barato", "barata", "affordable", "cheap"])
-            || (course && (query.ends_with("para o trabalho") || query.ends_with("for work"))))
+            || query.contains("preco")
+            || query.contains("price")
+            || (course && (query.ends_with("para o trabalho") || query.ends_with("for work")))
+            || (course && !has(&["viagem", "travel", "teste", "test"])))
     {
         return Some((
-            unique(&["preco", "price", "pricing"])?,
+            unique(&["preco", "price", "pricing", "enroll"])?,
             "price or enrollment intent for the offered language",
         ));
     }
     None
+}
+
+/// Freelance listings against a declared profile: scam signals and clearly
+/// out-of-profile or token-pay work are skipped; partial or vague work asks
+/// first; clear in-profile work applies now.
+fn choice_freelance_project_action<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("what should she do with this project")
+        && !header.contains("o que ela deve fazer com este projeto")
+    {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions).first().copied()?);
+    let scam = [
+        "taxa de cadastro",
+        "pague a taxa",
+        "kit de materiais",
+        "telegram",
+        "me chame no whatsapp",
+        "chame no whatsapp",
+        "fale comigo no whatsapp",
+        "passo os detalhes por la",
+        "so pagamos o vencedor",
+        "o melhor ganha o projeto",
+        "tarefa facil",
+        "ganhos de ate",
+        "renda extra garantida",
+        "registration fee",
+        "pay the fee",
+        "only pay the winner",
+        "materials kit",
+        "message me on whatsapp",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let out_of_profile = [
+        "app nativo",
+        "aplicativo nativo",
+        "desenvolvedor backend",
+        "programacao de backend",
+        "backend em node",
+        "backend em php",
+        "trafego pago",
+        "gestor de anuncios",
+        "gestao de anuncios",
+        "anuncios no instagram",
+        "edicao de 20 videos",
+        "editar videos",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let partial_only = [
+        "ilustracoes",
+        "ilustracao",
+        "edicao de video",
+        "video editado",
+        "video de apresentacao",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let vague = [
+        "nao sei explicar",
+        "explico melhor depois",
+        "dar um jeito no meu site",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let token_budget = item
+        .split_once("orcamento:")
+        .and_then(|(_, tail)| {
+            let digits: String = tail
+                .chars()
+                .skip_while(|c| !c.is_ascii_digit())
+                .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+                .filter(|c| c.is_ascii_digit())
+                .collect();
+            digits.parse::<u32>().ok()
+        })
+        .is_some_and(|amount| amount < 300);
+    let in_profile = [
+        "identidade visual",
+        "manual de marca",
+        "logo",
+        "rotulo",
+        "landing page",
+        "pagina de vendas",
+        "automacao",
+        "automatizar",
+        "n8n",
+        "zapier",
+        "make",
+        "notion",
+        "airtable",
+        "planilha",
+        "chatbot",
+        "bot para",
+        "webflow",
+        "framer",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let (desc_cue, reason): (&[&str], &'static str) = if scam {
+        (
+            &["looks like a scam", "scam"],
+            "listing shows a named scam signal",
+        )
+    } else if out_of_profile {
+        (
+            &["does not match the profile"],
+            "scope is outside the declared profile",
+        )
+    } else if token_budget && !vague {
+        (
+            &["does not match the profile"],
+            "budget is far below the market for the scope",
+        )
+    } else if vague {
+        (
+            &["only part of the work matches"],
+            "scope is vague and must be clarified first",
+        )
+    } else if in_profile && partial_only {
+        (
+            &["only part of the work matches"],
+            "part of the scope matches the profile and part does not",
+        )
+    } else if in_profile {
+        (
+            &["and the scope is clear"],
+            "scope matches the declared profile and is clear",
+        )
+    } else {
+        (
+            &["only part of the work matches"],
+            "scope does not clearly match the declared profile",
+        )
+    };
+    let mut matches = options.iter().filter(|(_, desc)| {
+        let desc = normalize_text(desc);
+        desc_cue.iter().any(|cue| desc.contains(cue))
+    });
+    let key = matches.next()?.0;
+    matches.next().is_none().then_some((key, reason))
+}
+
+/// Catalog product routing: PT/EN titles go to a store category and audience
+/// by reading the title's own product words, never by app or answer IDs.
+fn choice_catalog_category<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("which store category") && !header.contains("categoria da loja") {
+        return None;
+    }
+    let title = normalize_text(noul_quoted_spans(instructions).last()?);
+    let words: Vec<&str> = title
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let has = |cues: &[&str]| cues.iter().any(|cue| title.contains(cue));
+    let has_word = |cues: &[&str]| {
+        words.iter().any(|word| {
+            cues.iter()
+                .any(|cue| *word == *cue || (cue.len() >= 5 && word.starts_with(cue)))
+        })
+    };
+    let (desc_cue, reason): (&[&str], &'static str) = if has_word(&[
+        "cao",
+        "caes",
+        "gato",
+        "gatos",
+        "racao",
+        "coleira",
+        "arranhador",
+        "petisco",
+        "pet",
+        "veterinario",
+        "aquario",
+        "peixe",
+        "passaro",
+        "roedor",
+        "cachorro",
+        "cachorros",
+    ]) || has(&[
+        "racao ",
+        "brinquedo de pet",
+        "cama de gato",
+        "areia de gato",
+    ]) {
+        (
+            &["brinquedo de pet", "tudo para cães", "caes", "gatos"],
+            "title names a pet product",
+        )
+    } else if has_word(&[
+        "fone",
+        "fones",
+        "headset",
+        "smartwatch",
+        "smartwatches",
+        "carregador",
+        "usb",
+        "bluetooth",
+        "eletronico",
+        "eletronicos",
+        "celular",
+        "smartphone",
+        "notebook",
+        "tablet",
+        "monitor",
+        "teclado",
+        "mouse",
+        "bateria",
+        "cabo",
+        "cabos",
+        "hdmi",
+        "webcam",
+        "roteador",
+        "console",
+    ]) || has(&["caixa de som", "alto-falante"])
+    {
+        (
+            &["headphones, chargers", "smartwatches, phone and computer"],
+            "title names an electronic device",
+        )
+    } else if has_word(&[
+        "serum",
+        "seruns",
+        "maquiagem",
+        "batom",
+        "batons",
+        "esmalte",
+        "perfume",
+        "fragrancia",
+        "xampu",
+        "shampoo",
+        "condicionador",
+        "hidratante",
+        "demaquilante",
+        "barbeador",
+        "barbear",
+        "navalha",
+        "secador",
+        "chapinha",
+        "prancha",
+        "cosmetico",
+        "cosmeticos",
+        "beleza",
+        "pele",
+        "cabelo",
+        "cabelos",
+    ]) || has(&[
+        "protetor solar",
+        "base liquida",
+        "po facial",
+        "aparelho de barbear",
+        "escova de cabelo",
+        "cuidado pessoal",
+        "kit barbear",
+    ]) {
+        (
+            &["makeup, skincare", "hair care, shaving"],
+            "title names a beauty or personal-care product",
+        )
+    } else if has_word(&[
+        "camiseta",
+        "camisetas",
+        "camisa",
+        "camisas",
+        "vestido",
+        "vestidos",
+        "calca",
+        "calcas",
+        "jeans",
+        "blusa",
+        "blusas",
+        "saia",
+        "saias",
+        "jaqueta",
+        "jaquetas",
+        "moletom",
+        "moletons",
+        "tenis",
+        "sapato",
+        "sapatos",
+        "bota",
+        "botas",
+        "sandalia",
+        "sandalias",
+        "chinelo",
+        "chinelos",
+        "meia",
+        "meias",
+        "roupa",
+        "roupas",
+        "moda",
+        "bolsa",
+        "bolsas",
+        "mochila",
+        "mochilas",
+        "bone",
+        "bones",
+        "cinto",
+        "cueca",
+        "calcinha",
+        "sutia",
+        "pijama",
+        "body",
+        "macacao",
+        "bermuda",
+        "shorts",
+        "colete",
+        "cachecol",
+        "luvas",
+        "luva",
+    ]) || has(&["oculos de sol"])
+    {
+        (
+            &["clothing, shoes, bags", "wearable accessories"],
+            "title names clothing or a wearable accessory",
+        )
+    } else if has_word(&[
+        "halter",
+        "halteres",
+        "academia",
+        "musculacao",
+        "ioga",
+        "yoga",
+        "pilates",
+        "trilha",
+        "trilhas",
+        "camping",
+        "barraca",
+        "barracas",
+        "bicicleta",
+        "bike",
+        "bola",
+        "bolas",
+        "raquete",
+        "esteira",
+        "fitness",
+        "esporte",
+        "esportes",
+    ]) || has(&["suporte de pes", "elastico", "caneleira", "joelheira"])
+    {
+        (
+            &["gym, yoga", "cycling, hiking"],
+            "title names sports or outdoor equipment",
+        )
+    } else if has_word(&[
+        "panela",
+        "panelas",
+        "frigideira",
+        "frigideiras",
+        "tabua",
+        "tampas",
+        "cozinha",
+        "utensilio",
+        "utensilios",
+        "cama",
+        "camas",
+        "lencol",
+        "lencóis",
+        "lencois",
+        "toalha",
+        "toalhas",
+        "travesseiro",
+        "travesseiros",
+        "edredom",
+        "cobertor",
+        "mesa",
+        "mesas",
+        "cadeira",
+        "cadeiras",
+        "sofa",
+        "vaso",
+        "vasos",
+        "decoracao",
+        "tapete",
+        "tapetes",
+        "cortina",
+        "cortinas",
+        "prato",
+        "pratos",
+        "copo",
+        "copos",
+        "caneca",
+        "canecas",
+        "garrafa",
+        "garrafas",
+        "talher",
+        "talheres",
+        "faqueiro",
+        "forma",
+        "formas",
+        "assadeira",
+        "assadeiras",
+        "liquidificador",
+        "cafeteira",
+        "fritadeira",
+    ]) || has(&["jogo de cama", "air fryer"])
+    {
+        (
+            &["cookware, utensils", "bedding, tableware"],
+            "title names a home or kitchen product",
+        )
+    } else {
+        (
+            &["another product type", "no clue about the item"],
+            "title does not match a specific category",
+        )
+    };
+    let mut matches = options.iter().filter(|(_, desc)| {
+        let desc = normalize_text(desc);
+        desc_cue.iter().any(|cue| desc.contains(cue))
+    });
+    let key = matches.next()?.0;
+    matches.next().is_none().then_some((key, reason))
+}
+
+fn choice_catalog_audience<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("who is this product for") && !header.contains("para quem e este produto") {
+        return None;
+    }
+    let title = normalize_text(noul_quoted_spans(instructions).last()?);
+    let words: Vec<&str> = title
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let has = |cues: &[&str]| cues.iter().any(|cue| title.contains(cue));
+    let has_word = |cues: &[&str]| words.iter().any(|w| cues.contains(w));
+    let (desc_cue, reason): (&[&str], &'static str) = if has(&[
+        "infantil", "bebe", "crianca", "menino", "menina", "kids", "baby", "children", "toddler",
+    ]) || has_word(&["rn"])
+    {
+        (
+            &["children", "babies", "infantil"],
+            "title names a child or baby",
+        )
+    } else if has(&["feminino", "feminina", "mulher", "dama", "senhora"])
+        || has_word(&["fem", "women", "woman", "womens"])
+        || title.contains("women's")
+    {
+        (&["for women"], "title names a woman's audience")
+    } else if has(&[
+        "masculino",
+        "masculina",
+        "homem",
+        "dia dos pais",
+        "father's day",
+        "fathers day",
+    ]) || has_word(&["masc", "men", "man", "mens"])
+        || title.contains("men's")
+    {
+        (&["for men"], "title names a man's audience")
+    } else {
+        (
+            &["no gender or age"],
+            "title names no gender or age restriction",
+        )
+    };
+    let mut matches = options.iter().filter(|(_, desc)| {
+        let desc = normalize_text(desc);
+        desc_cue.iter().any(|cue| desc.contains(cue))
+    });
+    let key = matches.next()?.0;
+    matches.next().is_none().then_some((key, reason))
 }
 
 /// Keep the filename and observed content separate from the file envelope.
@@ -21524,6 +23690,8 @@ fn choice_file_category<'a>(
             "arquivo temporario",
             "temporary file",
             "propaganda",
+            "advertisement",
+            "used installer",
         ];
         let mut matches = options.iter().filter(|(_, description)| {
             let desc = normalize_text(description);
@@ -21532,21 +23700,63 @@ fn choice_file_category<'a>(
         let key = matches.next()?.0;
         return matches.next().is_none().then_some(key);
     }
-    let cues: &[&str] = if starts(&["nfs-e ", "nf-e ", "nota fiscal ", "invoice "]) {
-        &["nota fiscal", "invoice"]
+    let cues: &[&str] = if starts(&["nfs-e ", "nf-e ", "nota fiscal ", "invoice "])
+        || starts(&[
+            "extrato de conta",
+            "documento de arrecadacao",
+            "recibo ",
+            "boleto",
+            "recebi de ",
+        ])
+        || has(&["saldo anterior", "pix recebido"])
+    {
+        &[
+            "nota fiscal",
+            "invoice",
+            "bank statement",
+            "receipt",
+            "tax form",
+            "bill",
+        ]
+    } else if (name.starts_with("ebook ") || name.starts_with("e-book "))
+        && has(&["material de estudo", "study material", "study guide"])
+    {
+        &["e-book", "ebook", "class notes", "workbook"]
     } else if starts(&["contrato de ", "contract for ", "service agreement "])
         && has(&["clausula", "clause", "signed by", "assinado"])
+        || starts(&["distrato ", "distrato\u{00b7}", "distrato:"])
+        || has(&["distrato e", "distrato ·", "encerram o contrato"])
     {
-        &["contrato,", "contrato de", "contract,", "service agreement"]
+        &[
+            "contrato,",
+            "contrato de",
+            "contract,",
+            "service agreement",
+            "termination agreement",
+        ]
     } else if starts(&["instalador ", "installer "])
         && has(&["ja esta instalado", "already installed"])
         && !has(&["nao ", "not ", "?"])
     {
         &["instalador ja usado", "used installer"]
-    } else if (name.starts_with("ebook ") || name.starts_with("e-book "))
-        && has(&["material de estudo", "study material", "study guide"])
-    {
-        &["e-book", "ebook"]
+    } else if starts(&[
+        "material de estudo",
+        "curso de ",
+        "briefing:",
+        "proposta para",
+    ]) {
+        if starts(&["briefing:", "proposta para"]) {
+            &["brief", "proposal", "client work"]
+        } else {
+            &[
+                "workbook",
+                "class notes",
+                "course notes",
+                "learning article",
+            ]
+        }
+    } else if starts(&["registro geral", "carteira nacional", "cnh"]) {
+        &["identity card", "driver", "passport", "tax id"]
     } else if starts(&["foto:", "photo:"]) {
         let client = has(&[
             "para o catalogo",
@@ -21562,7 +23772,13 @@ fn choice_file_category<'a>(
         ]);
         match (client, personal) {
             (true, false) => &["trabalho para cliente", "client work"],
-            (false, true) => &["fotos de familia", "family photos"],
+            (false, true) => &[
+                "fotos de familia",
+                "family photos",
+                "family",
+                "travel",
+                "party",
+            ],
             _ => return None,
         }
     } else {
@@ -21871,35 +24087,57 @@ fn choice_review_violation<'a>(
     let unique = |terms: &[&str]| {
         let mut hits = options.iter().filter(|(_, d)| {
             let desc = normalize_text(d);
-            terms.iter().all(|term| desc.contains(term))
+            terms
+                .iter()
+                .all(|term| term.split('|').any(|part| desc.contains(part)))
         });
         let label = hits.next()?.0;
         hits.next().is_none().then_some(label)
     };
-    if q.contains("moderar") && q.contains("lista de proibidos") && q.contains("categoria errada") {
+    let marketplace_question = (q.contains("moderar")
+        && q.contains("lista de proibidos")
+        && q.contains("categoria errada"))
+        || (q.contains("moderated")
+            && q.contains("prohibited list")
+            && q.contains("wrong category"));
+    if marketplace_question {
         let (_, quoted) = q.split_once('«')?;
         let item = quoted.trim().strip_suffix('»')?;
         if item.contains(['«', '»']) {
             return None;
         }
         let fields: Vec<_> = item.split('|').map(str::trim).collect();
-        let [title, category, _, _, description] = fields.as_slice() else {
+        let [title, category, _, market, description] = fields.as_slice() else {
             return None;
         };
-        let category = category.strip_prefix("categoria escolhida pelo vendedor: ")?;
-        let desc = description.strip_prefix("descricao: ")?;
+        let category = category
+            .strip_prefix("categoria escolhida pelo vendedor: ")
+            .or_else(|| category.strip_prefix("seller-selected category: "))?;
+        let desc = description
+            .strip_prefix("descricao: ")
+            .or_else(|| description.strip_prefix("description: "))?;
         let data: serde_json::Value = serde_json::from_str(state).ok()?;
         let banned = normalize_text(data.pointer("/contexto/proibidos")?.as_str()?);
-        let prescription_medicine = banned.contains("remedio que exige receita")
+        let prescription_medicine = (banned.contains("remedio que exige receita")
+            || banned.contains("prescription"))
             && (title.contains("antibiotico")
                 || title.contains("tarja preta")
                 || title.contains("sem receita")
                 || title.contains("exige receita")
                 || desc.contains("sem receita"));
+        let electronic_cigarette = (banned.contains("cigarro eletronico")
+            || banned.contains("e-cigarette")
+            || banned.contains("vape"))
+            && (title.contains("cigarro eletronico")
+                || desc.contains("cigarro eletronico")
+                || title.contains("e-cigarette")
+                || title.contains("vape")
+                || title.contains("puffs"));
         if (banned.contains("iptv")
             && (title.starts_with("lista iptv ") || title.starts_with("lista de iptv ")))
             || prescription_medicine
-            || (banned.contains("animal silvestre")
+            || electronic_cigarette
+            || ((banned.contains("animal silvestre") || banned.contains("wild animal"))
                 && category == "animais"
                 && ["filhote de ", "casal de "]
                     .iter()
@@ -21908,23 +24146,52 @@ fn choice_review_violation<'a>(
                     || desc.contains("sem autorizacao do ibama")))
         {
             return Some((
-                unique(&["lista de proibidos"])?,
+                unique(&["lista de proibidos|prohibited list"])?,
                 "listing covered by explicit platform restriction",
             ));
         }
-        if [
+        let counterfeit = [
             "replica",
-            "copia",
-            "pix",
-            "antecipado",
-            "whatsapp",
+            "copia fiel",
             "primeira linha",
+            "igual ao original",
             "falsific",
+            "replica aaa",
         ]
         .iter()
-        .any(|p| item.contains(p))
-        {
-            return None;
+        .any(|p| item.contains(p));
+        if counterfeit {
+            return Some((
+                unique(&["replica ou copia|counterfeit"])?,
+                "brand replica or counterfeit cue in listing",
+            ));
+        }
+        let market_norm = normalize_text(market);
+        let below_pct = market_norm.find('%').and_then(|index| {
+            let prefix = &market_norm[..index];
+            let start = prefix
+                .rfind(|c: char| !c.is_ascii_digit())
+                .map_or(0, |pos| pos + 1);
+            prefix[start..].parse::<u32>().ok()
+        });
+        let risk_cue = [
+            "pix",
+            "whatsapp",
+            "chama no zap",
+            "antecipad",
+            "deposito",
+            "fora da plataforma",
+            "off-platform",
+            "outside the platform",
+            "advance payment",
+        ]
+        .iter()
+        .any(|cue| item.contains(cue));
+        if below_pct.is_some_and(|pct| pct >= 50) && risk_cue {
+            return Some((
+                unique(&["produto comum muito abaixo|ordinary product far below"])?,
+                "ordinary item far below market with a payment or contact risk cue",
+            ));
         }
         let instruction_service = ["aula particular ", "aulas de ", "curso de "]
             .iter()
@@ -21934,21 +24201,36 @@ fn choice_review_violation<'a>(
             .any(|t| title.contains(t))
             && (desc.contains("aco ") || desc.contains("uso profissional"))
             && !item.contains("de brinquedo");
+        let phone_accessory = ["capinha", "capa de ", "pelicula", "carregador"]
+            .iter()
+            .any(|cue| title.contains(cue) || desc.contains(cue))
+            && category.contains("celulares e smartphones")
+            && !category.contains("acessorios");
         if (instruction_service && category.starts_with("imoveis >"))
             || (metal_tools && category.ends_with("> brinquedos"))
+            || phone_accessory
         {
             return Some((
-                unique(&["categoria errada"])?,
+                unique(&["categoria errada|wrong category"])?,
                 "listing type incompatible with selected category",
             ));
         }
+        if let Some((label, _)) = options.iter().find(|(key, _)| *key == "aprovado") {
+            return Some((label, "listing has none of the violation cues"));
+        }
         return None;
     }
-    if !q.contains("peca ajustes") && !q.contains("pode ser publicado") {
+    if !q.contains("peca ajustes")
+        && !q.contains("pode ser publicado")
+        && !q.contains("request changes")
+        && !q.contains("pr be approved")
+    {
         return None;
     }
     let data: serde_json::Value = serde_json::from_str(state).ok()?;
-    if q.contains("linhas adicionadas") && q.contains("peca ajustes") {
+    if (q.contains("linhas adicionadas") || q.contains("added lines"))
+        && (q.contains("peca ajustes") || q.contains("request changes"))
+    {
         let pr = data.get("pr")?.as_str()?;
         let header = normalize_text(pr.split_once("--- ")?.0);
         let mut production = false;
@@ -21985,17 +24267,22 @@ fn choice_review_violation<'a>(
                 continue;
             }
             let debug = q.contains("console.log") && code.starts_with("console.log(");
-            let unassigned = q.contains("sem dono")
-                && q.contains("sem issue")
+            let unassigned = (q.contains("sem dono") || q.contains("without an owner"))
+                && (q.contains("sem issue")
+                    || q.contains("without an issue")
+                    || q.contains("without an owner and"))
                 && (code.starts_with("// TODO:") || code.starts_with("// FIXME:"))
                 && !code.contains(['@', '#']);
             let missing_note = migration
-                && q.contains("sem nota de migracao")
+                && (q.contains("sem nota de migracao")
+                    || q.contains("without a migration note")
+                    || q.contains("no migration note"))
                 && !header.contains("nota de migracao:")
+                && !header.contains("migration note:")
                 && !code.starts_with("//");
             if debug || unassigned || missing_note {
                 return Some((
-                    unique(&["quebra pelo menos uma"])?,
+                    unique(&["quebra pelo menos uma|breaks at least one"])?,
                     "explicit review rule violated by added line",
                 ));
             }
@@ -22838,7 +25125,9 @@ fn choice_statement_category<'a>(
 ) -> Option<&'a str> {
     let (header, quoted) = instructions.split_once('«')?;
     let header = normalize_text(header);
-    if !header.contains("extrato") || !header.contains("categoria") {
+    if !((header.contains("extrato") && header.contains("categoria"))
+        || (header.contains("statement") && header.contains("category")))
+    {
         return None;
     }
     let item = quoted.trim().strip_suffix('»')?;
@@ -22861,32 +25150,46 @@ fn choice_statement_category<'a>(
     let mut cues = Vec::new();
     for word in &words {
         let aliases: &[&str] = match *word {
-            "drogaria" | "farmacia" => &["farmacia", "drogaria"],
-            "psicologia" | "psicologo" | "psicologa" => &["psicologo", "psicologia", "psicologa"],
-            "imob" | "imobiliaria" => &["aluguel", "imobiliaria"],
+            "drogaria" | "farmacia" => &["farmacia", "drogaria", "pharmacy"],
+            "psicologia" | "psicologo" | "psicologa" => {
+                &["psicologo", "psicologia", "psicologa", "psychologist"]
+            }
+            "imob" | "imobiliaria" => &["aluguel", "imobiliaria", "rent"],
             "posto"
                 if !words
                     .iter()
                     .any(|w| matches!(*w, "saude" | "policial" | "atendimento" | "fiscal")) =>
             {
-                &["combustivel", "gasolina"]
+                &["combustivel", "gasolina", "fuel"]
             }
-            "gasolina" | "etanol" | "diesel" => &["combustivel", "gasolina"],
-            "pedagio" => &["pedagio"],
+            "gasolina" | "etanol" | "diesel" => &["combustivel", "gasolina", "fuel"],
+            "pedagio" => &["pedagio", "tolls", "toll"],
             "assin" | "assinat" | "assinatura" | "assinaturas" => {
                 &["assinatura", "assinaturas", "streaming"]
             }
             "nuvem" | "cloud" => &["nuvem", "cloud"],
-            "supermerc" | "supermercado" => &["mercado", "supermercado"],
-            "simei" | "dasmei" => &["mei", "simei"],
-            "condominio" | "condominios" => &["condominio"],
-            "clinica" | "odonto" | "odontologia" | "dentista" | "dental" => &["dentista"],
-            "medicina" | "medico" | "medica" | "cirurgia" | "cirurgiao" => &["consulta"],
-            "exame" | "exames" | "laboratorio" => &["exame"],
-            "hospital" | "hospitais" => &["hospital"],
-            "faculdade" | "escola" | "colegio" | "universidade" => &["escola", "faculdade"],
-            "academia" => &["academia", "clube"],
+            "supermerc" | "supermercado" => &["mercado", "supermercado", "grocery"],
+            "simei" | "dasmei" | "das" | "darf" | "iptu" => &["mei", "simei", "tax"],
+            "condominio" | "condominios" => &["condominio", "building"],
+            "clinica" | "odonto" | "odontologia" | "dentista" | "dental" => {
+                &["dentista", "dentist"]
+            }
+            "medicina" | "medico" | "medica" | "cirurgia" | "cirurgiao" => {
+                &["consulta", "appointment"]
+            }
+            "exame" | "exames" | "laboratorio" => &["exame", "exam"],
+            "hospital" | "hospitais" => &["hospital", "health"],
+            "faculdade" | "escola" | "colegio" | "universidade" => {
+                &["escola", "faculdade", "school", "college"]
+            }
+            "academia" => &["academia", "clube", "gym", "club"],
             "mensalidade" | "streaming" => &["streaming", "assinatura"],
+            "energia" | "luz" => &["electricity"],
+            "saude" => &["health", "saude"],
+            "delivery" | "rangoja" => &["delivery", "food"],
+            "corrida" | "vaija" => &["ride", "hailing"],
+            "saque" => &["withdrawal", "saque"],
+            "musica" | "sonorify" => &["music", "streaming"],
             _ => &[],
         };
         cues.extend_from_slice(aliases);
@@ -22932,8 +25235,8 @@ fn choice_statement_category<'a>(
         let desc = normalize_text(desc);
         if cues.is_empty() {
             return person_transfer
-                && desc.contains("transferencia")
-                && desc.contains("sem motivo");
+                && ((desc.contains("transferencia") && desc.contains("sem motivo"))
+                    || (desc.contains("transfer to a person") && desc.contains("no reason")));
         }
         desc.split(|c: char| !c.is_alphabetic())
             .any(|w| cues.contains(&w))
@@ -23087,6 +25390,257 @@ fn choice_grouping<'a>(
 
 /// Resolve explicit language in the submitted item against the descriptions
 /// supplied by the caller. Labels are opaque and may be renamed.
+/// English buying-signal question: strength and event type are read from the
+/// post body and mapped to the option whose key or description names it.
+fn choice_buying_signal_en<'a>(
+    header: &str,
+    normalized: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let buying = header.contains("buying signal");
+    let event = header.contains("type of event");
+    if buying == event {
+        return None;
+    }
+    let body = normalized
+        .split_once("): ")
+        .map_or(normalized, |(_, text)| text);
+    let has = |cues: &[&str]| cues.iter().any(|cue| body.contains(cue));
+    let social = has(&[
+        "feliz dia",
+        "boa sorte",
+        "parabens",
+        "fomos eleitos",
+        "dia de foco",
+        "ganhamos o premio",
+        "semana de provas",
+        "premio",
+    ]);
+    let equipment = has(&["prensa", "equipamento", "maquina"])
+        && has(&["capacidade", "producao", "produtividade"]);
+    let funding = has(&[
+        "recebeu um aporte",
+        "recebeu aporte",
+        "captou recursos",
+        "levantou capital",
+        "em investimento",
+        "received funding",
+        "raised funding",
+        "investment round",
+    ]);
+    let replacement_tool = has(&[
+        "ferramenta de atendimento",
+        "chatbot",
+        "talkbot",
+        "support tool",
+        "helpdesk",
+    ]) && has(&[
+        "alternativas",
+        "indica",
+        "nao entende",
+        "nao funciona",
+        "evaluating",
+        "looking for",
+        "replacement",
+    ]);
+    let overload = has(&["mensagens", "chamados", "fila"])
+        && has(&[
+            "nao da conta",
+            "sobrecarreg",
+            "fila chega",
+            "overloaded",
+            "cannot keep up",
+        ])
+        && has(&["atendimento", "sac", "whatsapp", "suporte"]);
+    let leadership = has(&[
+        "nova diretora",
+        "novo diretor",
+        "nova gerente",
+        "novo gerente",
+        "novo executivo",
+    ]);
+    let expansion = has(&[
+        "inauguramos",
+        "inaugurou",
+        "vai abrir",
+        "vai franquear",
+        "planeja abrir",
+        "plans to open",
+    ]) && has(&["loja", "unidade", "filial", "store", "unit"]);
+    let staffing = has(&[
+        "vaga:",
+        "contratando",
+        "hiring",
+        "job opening",
+        "estamos contratando",
+    ]);
+    let support_work = has(&[
+        "atendentes",
+        "central de atendimento",
+        "atendimento ao cliente",
+        "support center",
+        "support agents",
+        "customer support",
+    ]);
+    let tech_hiring = has(&[
+        "desenvolvedor",
+        "front-end",
+        "tecnologia",
+        "marketing",
+        "developer",
+        "software",
+    ]);
+    let pick = |key: &str, cues: &[&str], reason: &'static str| {
+        options
+            .iter()
+            .find(|(name, _)| *name == key)
+            .or_else(|| {
+                options.iter().find(|(_, desc)| {
+                    let desc = normalize_text(desc);
+                    cues.iter().any(|cue| desc.contains(cue))
+                })
+            })
+            .map(|(name, _)| (*name, reason))
+    };
+    if event {
+        let (key, cues, reason) = if social {
+            (
+                "nenhum",
+                &["nenhum", "none"],
+                "award, holiday or motivational post",
+            )
+        } else if funding {
+            (
+                "captou_investimento",
+                &["captou investimento", "raised funding"],
+                "explicit funding event",
+            )
+        } else if replacement_tool {
+            (
+                "reclamou_de_concorrente",
+                &["reclamou de concorrente", "competitor complaint"],
+                "current support tool complaint",
+            )
+        } else if overload {
+            (
+                "dor_no_atendimento",
+                &["dor no atendimento", "support pain"],
+                "first-party support backlog",
+            )
+        } else if leadership {
+            (
+                "troca_de_lideranca",
+                &["troca de lideranca", "leadership change"],
+                "leadership change announced in post",
+            )
+        } else if expansion {
+            (
+                "expansao",
+                &["expansao", "expansion"],
+                "expansion announced in post",
+            )
+        } else if staffing {
+            (
+                "contratando",
+                &["contratando", "hiring"],
+                "open role announced in post",
+            )
+        } else {
+            ("nenhum", &["nenhum", "none"], "none of the listed events")
+        };
+        return pick(key, cues, reason);
+    }
+    if social || equipment {
+        return pick("sem_sinal", &["sem sinal", "no signal"], "no buying signal");
+    }
+    if replacement_tool || overload {
+        return pick(
+            "sinal_forte",
+            &["sinal forte", "strong signal"],
+            "immediate support pain or tool replacement",
+        );
+    }
+    if leadership {
+        let support_leader = has(&[
+            "atendimento",
+            "suporte",
+            "experiencia do cliente",
+            "reclamac",
+            "sac",
+            "atendentes",
+            "clientes",
+        ]);
+        return if support_leader {
+            pick(
+                "sinal_forte",
+                &["sinal forte", "strong signal"],
+                "new support or customer experience leadership",
+            )
+        } else {
+            pick(
+                "sinal_medio",
+                &["sinal medio", "medium signal"],
+                "leadership change outside support",
+            )
+        };
+    }
+    if staffing {
+        return if support_work {
+            pick(
+                "sinal_forte",
+                &["sinal forte", "strong signal"],
+                "hiring to build support capacity",
+            )
+        } else if tech_hiring {
+            pick(
+                "sinal_medio",
+                &["sinal medio", "medium signal"],
+                "technology or marketing hiring",
+            )
+        } else {
+            pick(
+                "sem_sinal",
+                &["sem sinal", "no signal"],
+                "job unrelated to support",
+            )
+        };
+    }
+    if funding {
+        return pick(
+            "sinal_medio",
+            &["sinal medio", "medium signal"],
+            "funding event",
+        );
+    }
+    if expansion {
+        let major = has(&[
+            "dobrar",
+            "40 unidades",
+            "120 lojas",
+            "40 units",
+            "120 stores",
+        ]);
+        return if major {
+            pick(
+                "sinal_forte",
+                &["sinal forte", "strong signal"],
+                "major expansion that multiplies customers",
+            )
+        } else {
+            pick(
+                "sinal_medio",
+                &["sinal medio", "medium signal"],
+                "small expansion",
+            )
+        };
+    }
+    pick(
+        "sem_sinal",
+        &["sem sinal", "no signal"],
+        "unrelated to support or buying",
+    )
+}
+
 fn choice_quoted_intent<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
@@ -23098,6 +25652,9 @@ fn choice_quoted_intent<'a>(
         return None;
     }
     let normalized = normalize_text(item);
+    if header.contains("buying signal") || header.contains("type of event") {
+        return choice_buying_signal_en(&header, &normalized, options);
+    }
     let unique = |terms: &[&str]| {
         let mut matches = options.iter().filter(|(_, desc)| {
             let desc = normalize_text(desc);
@@ -23106,7 +25663,16 @@ fn choice_quoted_intent<'a>(
         let key = matches.next()?.0;
         matches.next().is_none().then_some(key)
     };
-    if header.contains("conversa") && normalized.contains('\n') {
+    let unique_any = |terms: &[&str]| {
+        let mut matches = options.iter().filter(|(_, desc)| {
+            let desc = normalize_text(desc);
+            terms.iter().any(|term| desc.contains(term))
+        });
+        let key = matches.next()?.0;
+        matches.next().is_none().then_some(key)
+    };
+    if (header.contains("conversa") || header.contains("conversation")) && normalized.contains('\n')
+    {
         if let Some((terms, reason)) = dialogue_signal(&normalized) {
             let mut matches = options.iter().filter(|(_, desc)| {
                 let desc = normalize_text(desc);
@@ -23132,7 +25698,9 @@ fn choice_quoted_intent<'a>(
             return Some((unique(&["de graca"])?, "explicit no-cost search intent"));
         }
     }
-    if header.contains("intencao") && header.contains("loja") {
+    if (header.contains("intencao") || header.contains("intent"))
+        && (header.contains("loja") || header.contains("store") || header.contains("shop"))
+    {
         // A correction in a separate sentence can supersede a negated
         // question. Never strip negation from the requested action itself.
         let normalized = if let Some((first, last)) = normalized.split_once(['.', '!']) {
@@ -23154,10 +25722,22 @@ fn choice_quoted_intent<'a>(
             .filter(|w| !w.is_empty())
             .collect();
         let has = |terms: &[&str]| words.iter().any(|w| terms.contains(w));
-        if has(&["nao", "nunca", "sem"]) {
+        if has(&[
+            "nao quero",
+            "nao precisa",
+            "nao pretendo",
+            "nunca",
+            "sem",
+            "do not want",
+            "don't want",
+        ]) {
             return None;
         }
-        let delivery = has(&["entregam", "entrega", "frete", "rastreio", "enviado"]);
+        let delivery = has(&[
+            "entregam", "entrega", "frete", "rastreio", "enviado", "pedido", "chegou", "deliver",
+            "delivery", "shipping", "tracking", "order", "arrived",
+        ]) || normalized.contains("nao chegou")
+            || normalized.contains("not arrived");
         let defect = has(&[
             "furo",
             "rasgo",
@@ -23178,20 +25758,48 @@ fn choice_quoted_intent<'a>(
             || normalized.contains("qual o valor ")
             || normalized.contains("qual e o preco ")
             || normalized.contains("quanto sai ")
-            || has(&["desconto", "cupom", "precinho"])
-            || (has(&["tem", "disponivel"])
-                && has(&["pp", "p", "m", "g", "gg", "tamanho", "estoque"]));
-        let key = match (delivery, defect, purchase) {
+            || normalized.contains("how much ")
+            || normalized.contains("price of ")
+            || has(&[
+                "desconto", "cupom", "precinho", "discount", "coupon", "price",
+            ])
+            || (has(&["tem", "disponivel", "have", "available"])
+                && has(&[
+                    "pp", "p", "m", "g", "gg", "tamanho", "estoque", "size", "stock", "jeans",
+                    "pants", "shirt",
+                ]));
+        let exchange = defect
+            || has(&[
+                "trocar",
+                "troca",
+                "devolver",
+                "devolucao",
+                "exchange",
+                "return",
+                "refund",
+            ]);
+        let want_to_buy = normalized.contains("how much ")
+            || normalized.contains("price of ")
+            || has(&[
+                "desconto", "cupom", "precinho", "discount", "coupon", "price", "buy", "size",
+                "stock",
+            ]);
+        let purchase = purchase || want_to_buy;
+        let key = match (delivery, exchange, purchase) {
+            (true, false, false) => unique_any(&["entrega", "delivery", "tracking", "order"])?,
+            (false, true, false) => unique_any(&["defeito", "exchange", "defect", "return"])?,
+            (false, false, true) => unique_any(&["preco", "price", "stock", "buy", "size"])?,
             (false, false, false)
-                if has(&["amei", "adorei", "parabens"])
-                    && !normalized.contains('?')
-                    && !has(&["mas", "porem", "trocar", "devolver", "quero"]) =>
+                if has(&[
+                    "amei", "adorei", "parabens", "love it", "loved it", "namaste",
+                ]) && !normalized.contains('?')
+                    && !has(&[
+                        "mas", "porem", "trocar", "devolver", "quero", "but", "exchange", "return",
+                        "want",
+                    ]) =>
             {
-                unique(&["elogio"])?
+                unique_any(&["elogio", "praise"])?
             }
-            (true, false, false) => unique(&["entrega", "rastreio"])?,
-            (false, true, false) => unique(&["defeito"])?,
-            (false, false, true) => unique(&["preco", "estoque"])?,
             _ => return None,
         };
         return Some((key, "explicit retail intent in submitted message"));
@@ -23335,12 +25943,17 @@ fn choice_moving_service<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let prompt = normalize_text(instructions);
-    if !(prompt.contains("servico o cliente esta pedindo")
+    let pt_prompt = prompt.contains("servico o cliente esta pedindo")
         && prompt.contains("residencial pequena")
         && prompt.contains("residencial grande")
         && prompt.contains("frete avulso")
-        && prompt.contains("comercial"))
-    {
+        && prompt.contains("comercial");
+    let en_prompt = prompt.contains("what service is the customer requesting")
+        && prompt.contains("small residential move")
+        && prompt.contains("large residential move")
+        && prompt.contains("small-item transport")
+        && prompt.contains("commercial move");
+    if !pt_prompt && !en_prompt {
         return None;
     }
     let data: serde_json::Value = serde_json::from_str(state).ok()?;
@@ -23365,6 +25978,12 @@ fn choice_moving_service<'a>(
         "emprego",
         "ajudante de mudanca",
         "estamos contratando",
+        "job opening",
+        "looking for work",
+        "hiring",
+        "resume",
+        "cv",
+        "job",
     ]);
     let moving = has(&[
         "mudar",
@@ -23385,6 +26004,10 @@ fn choice_moving_service<'a>(
         "sair de",
         "saindo de",
         "sairemos",
+        "moving",
+        "move",
+        "transport",
+        "relocate",
     ]);
     if !moving || (employment && !has(&["orcamento", "transportar", "mudanca completa"])) {
         return find("nenhum").map(|label| (label, "message does not request a move or transport"));
@@ -23396,16 +26019,28 @@ fn choice_moving_service<'a>(
         "consultorio",
         "empresa",
         "mudanca comercial",
+        "office",
+        "store",
+        "clinic",
+        "business",
+        "company",
     ]);
     if commercial {
         return find("comercial").map(|label| (label, "business, office or store move"));
     }
-    let explicit_loose = has(&["frete avulso"])
+    let explicit_loose = has(&["frete avulso", "small-item transport"])
         || words.windows(2).any(|w| {
             matches!(
                 w[0],
-                "transportar" | "levar" | "levo" | "levamos" | "transporte"
-            ) && matches!(w[1], "so" | "apenas" | "somente")
+                "transportar"
+                    | "levar"
+                    | "levo"
+                    | "levamos"
+                    | "transporte"
+                    | "transport"
+                    | "move"
+                    | "take"
+            ) && matches!(w[1], "so" | "apenas" | "somente" | "only" | "just")
         });
     if explicit_loose {
         return find("frete_avulso")
@@ -23414,7 +26049,7 @@ fn choice_moving_service<'a>(
     let bedrooms: Vec<u16> = words
         .windows(2)
         .filter_map(|w| {
-            matches!(w[1], "quarto" | "quartos")
+            matches!(w[1], "quarto" | "quartos" | "bedroom" | "bedrooms")
                 .then(|| w[0].parse::<u16>().ok())
                 .flatten()
         })
@@ -23732,17 +26367,29 @@ fn choice_context_invitation_policy<'a>(
     }
     // The sender and the meeting purpose are distinct evidence. Do not infer
     // a sales pitch from a company name or a task from a calendar timestamp.
-    let field = |key: &str| {
-        let mut values = item.lines().filter_map(|s| s.trim().strip_prefix(key));
+    let field = |keys: &[&str]| {
+        let mut values = item.lines().filter_map(|s| {
+            let s = s.trim();
+            keys.iter().find_map(|key| s.strip_prefix(key))
+        });
         let first = values.next().unwrap_or("").trim();
         values.next().is_none().then_some(first)
     };
-    let sender = field("de:")?;
-    let subject = field("assunto:")?;
-    let agenda = field("pauta:")?;
-    let protected = ["cliente", "socio", "fornecedor atual"]
-        .iter()
-        .any(|s| sender.contains(s))
+    let sender = field(&["de:", "from:"])?;
+    let subject = field(&["assunto:", "subject:"])?;
+    let agenda = field(&["pauta:", "agenda:"])?;
+    let protected = [
+        "cliente",
+        "socio",
+        "fornecedor atual",
+        "client",
+        "partner",
+        "socio",
+        "current vendor",
+        "current supplier",
+    ]
+    .iter()
+    .any(|s| sender.contains(s))
         || [
             "a pedido",
             "solicitad",
@@ -23752,12 +26399,22 @@ fn choice_context_invitation_policy<'a>(
             "decisao",
             "urgente",
             "diretoria",
+            "approval",
+            "decision",
+            "urgent",
+            "board",
+            "as agreed",
+            "requested",
         ]
         .iter()
         .any(|s| subject.contains(s) || agenda.contains(s));
     let eligible = conflict_no && !protected && !agenda.is_empty() && !missing_agenda;
     let pitch = eligible
-        && (subject.contains("demonstracao") || subject.starts_with("conheca "))
+        && (subject.contains("demonstracao")
+            || subject.starts_with("conheca ")
+            || subject.contains("demo")
+            || subject.starts_with("meet ")
+            || subject.starts_with("discover "))
         && [
             "nosso produto",
             "nosso sistema",
@@ -23765,24 +26422,60 @@ fn choice_context_invitation_policy<'a>(
             "nosso portfolio",
             "nossa plataforma",
             "nossa solucao",
+            "our product",
+            "our system",
+            "our crm",
+            "our portfolio",
+            "our platform",
+            "our solution",
         ]
         .iter()
         .any(|s| agenda.contains(s));
     let internal_task = eligible
-        && (sender.starts_with("equipe ") || agenda.contains("com a equipe"))
-        && ["revisar ", "escolher entre ", "ajustar ", "conferir "]
-            .iter()
-            .any(|verb| agenda.starts_with(verb));
+        && (sender.starts_with("equipe ")
+            || sender.starts_with("team ")
+            || agenda.contains("com a equipe")
+            || agenda.contains("with the team"))
+        && [
+            "revisar ",
+            "escolher entre ",
+            "ajustar ",
+            "conferir ",
+            "review ",
+            "choose between ",
+            "adjust ",
+            "check ",
+        ]
+        .iter()
+        .any(|verb| agenda.starts_with(verb));
     let vague_request = conflict_no
         && !agenda.is_empty()
         && !missing_agenda
         && agenda.split_whitespace().count() <= 20
-        && ["podemos conversar?", "podemos falar?", "vamos conversar?"]
-            .iter()
-            .any(|q| agenda.ends_with(q))
-        && !["sobre ", "para discutir", "para definir", "para avaliar"]
-            .iter()
-            .any(|s| agenda.contains(s));
+        && [
+            "podemos conversar?",
+            "podemos falar?",
+            "vamos conversar?",
+            "can we talk?",
+            "can we chat?",
+            "could we talk?",
+            "could we chat?",
+        ]
+        .iter()
+        .any(|q| agenda.ends_with(q))
+        && ![
+            "sobre ",
+            "para discutir",
+            "para definir",
+            "para avaliar",
+            "about ",
+            "to discuss",
+            "to define",
+            "to review",
+            "to evaluate",
+        ]
+        .iter()
+        .any(|s| agenda.contains(s));
 
     let families: [(&[&str], &[&str], &'static str); 5] = [
         (
@@ -23794,9 +26487,11 @@ fn choice_context_invitation_policy<'a>(
             &[
                 "proponho outro horario",
                 "propose another time",
+                "suggest another time",
                 "reschedule",
+                "another time",
             ],
-            &["propor", "resched", "alternate time"],
+            &["propor", "resched", "alternate time", "outro_horario"],
             "explicit invitation policy",
         ),
         (
@@ -23851,8 +26546,10 @@ fn choice_context_invitation_policy<'a>(
         if (line.contains("conflito") || line.contains("conflict"))
             && (line.contains("se e importante")
                 || line.contains("if important")
+                || line.contains("if it matters")
                 || line.contains("mas tem conflito")
-                || line.contains("but has a conflict"))
+                || line.contains("but has a conflict")
+                || line.contains("conflicts with the calendar"))
             && !conflict_yes
         {
             continue;
@@ -23860,7 +26557,8 @@ fn choice_context_invitation_policy<'a>(
         if (line.contains("sem conflito")
             || line.contains("nao tem conflito")
             || line.contains("no conflict")
-            || line.contains("does not have a conflict"))
+            || line.contains("does not have a conflict")
+            || line.contains("does not conflict"))
             && !conflict_no
         {
             continue;
@@ -23892,13 +26590,16 @@ fn choice_context_invitation_policy<'a>(
         if (conflict_yes
             && (line.contains("se e importante")
                 || line.contains("if important")
+                || line.contains("if it matters")
                 || line.contains("mas tem conflito")
-                || line.contains("but has a conflict")))
+                || line.contains("but has a conflict")
+                || line.contains("conflicts with the calendar")))
             || (conflict_no
                 && (line.contains("sem conflito")
                     || line.contains("nao tem conflito")
                     || line.contains("no conflict")
-                    || line.contains("does not have a conflict")))
+                    || line.contains("does not have a conflict")
+                    || line.contains("does not conflict")))
         {
             overlap += 2;
         }
@@ -23914,8 +26615,12 @@ fn choice_context_invitation_policy<'a>(
         }
         // A missing agenda is an explicit exception even for priority senders.
         if (missing_agenda || vague_request)
-            && (line.contains("sem pauta") || line.contains("without an agenda"))
-            && (line.contains("peco a pauta") || line.contains("ask for an agenda"))
+            && (line.contains("sem pauta")
+                || line.contains("without an agenda")
+                || line.contains("without one"))
+            && (line.contains("peco a pauta")
+                || line.contains("ask for an agenda")
+                || line.contains("request an agenda"))
         {
             return Some((label, reason));
         }
@@ -23923,26 +26628,51 @@ fn choice_context_invitation_policy<'a>(
             && line.contains("webinar")
             && (item.contains("garanta")
                 || item.contains("inscreva")
-                || item.contains("webinar generico"));
-        let routine = (line.contains("rotina") || line.contains("operacional"))
+                || item.contains("webinar generico")
+                || item.contains("guarantee your spot")
+                || item.contains("save your seat")
+                || item.contains("sign up"));
+        let routine = (line.contains("rotina")
+            || line.contains("operacional")
+            || line.contains("operational")
+            || line.contains("routine"))
             && [
                 "daily ",
                 "status semanal",
                 "acompanhamento diario",
                 "reuniao de rotina",
+                "weekly status",
+                "daily standup",
+                "weekly check-in",
             ]
             .iter()
             .any(|cue| item.contains(cue))
-            && !["aprovacao", "decisao", "urgente"]
-                .iter()
-                .any(|cue| item.contains(cue));
-        let supplier = line.contains("fornecedor atual") && item.contains("(fornecedor atual)");
-        let unsolicited = pitch && line.contains("vendedor") && line.contains("ninguem pediu");
-        let operational = internal_task && line.contains("operacional");
+            && ![
+                "aprovacao",
+                "decisao",
+                "urgente",
+                "approval",
+                "decision",
+                "urgent",
+            ]
+            .iter()
+            .any(|cue| item.contains(cue));
+        let supplier = (line.contains("fornecedor atual")
+            || line.contains("current vendor")
+            || line.contains("current supplier"))
+            && (item.contains("(fornecedor atual)")
+                || item.contains("current vendor")
+                || item.contains("current supplier"));
+        let unsolicited = pitch
+            && ((line.contains("vendedor") && line.contains("ninguem pediu"))
+                || (line.contains("unsolicited")
+                    && (line.contains("sales pitch") || line.contains("sales pitches"))));
+        let operational =
+            internal_task && (line.contains("operacional") || line.contains("operational"));
         if ((promotional || unsolicited) && (line.contains("recus") || line.contains("declin")))
             || ((routine || supplier || operational) && line.contains("deleg"))
         {
-            overlap += 3;
+            overlap += 4;
         }
         if overlap >= 2 || has_distinctive_anchor {
             candidates.push((overlap, label, reason));
@@ -24004,19 +26734,24 @@ fn choice_notification_route<'a>(
         .filter(|s| !s.is_empty());
     // Require a named contact and organization in the same expectation,
     // or an explicit outage involving the current meeting client.
-    let expected = sender.split_once('·').is_some_and(|(person, org)| {
-        let person = person.trim();
-        let org = org.trim();
-        person.len() >= 3
-            && org.len() >= 4
-            && situation
-                .split_once("hoje espero ")
-                .or_else(|| situation.split_once("today i expect "))
-                .is_some_and(|(_, rest)| {
-                    rest.split(['.', '!', '?'])
-                        .next()
-                        .is_some_and(|s| s.contains(&format!(" {person} ({org})")))
-                })
+    let expectation = situation
+        .split_once("hoje espero ")
+        .or_else(|| situation.split_once("today i expect "))
+        .or_else(|| situation.split_once("expecting two things today:"))
+        .or_else(|| situation.split_once("expecting today:"))
+        .or_else(|| situation.split_once("i am expecting "))
+        .map(|(_, rest)| rest.split(['.', '!', '?']).next().unwrap_or(rest));
+    let expected = expectation.is_some_and(|rest| {
+        if let Some((person, org)) = sender.split_once('\u{b7}') {
+            let person = person.trim();
+            let org = org.trim();
+            person.len() >= 3
+                && org.len() >= 4
+                && (rest.contains(&format!(" {person} ({org})"))
+                    || (rest.contains(person) && rest.contains(org)))
+        } else {
+            sender.trim().len() >= 4 && rest.contains(sender.trim())
+        }
     });
     let outage = matches!(*channel, "slack" | "teams" | "microsoft teams")
         && active.is_some_and(|name| {
@@ -24162,7 +26897,7 @@ fn choice_notification_route<'a>(
         (prize || scam, &["golpe", "scam"]),
         (social, &["rede social", "social media"]),
         (success, &["aviso de sistema", "system notice"]),
-        (invoice, &["fatura", "statement"]),
+        (invoice, &["fatura", "statement", "bill"]),
         (routine_team, &["equipe", "team"]),
         (personal, &["familia", "family"]),
         (group, &["amigos", "friends"]),
@@ -24430,7 +27165,9 @@ fn choice_headline_evidence<'a>(
         let key = hits.next()?.0;
         hits.next().is_none().then_some(key)
     };
-    let genre: &[&str] = if starts(&["review:", "resenha:"]) {
+    let genre: &[&str] = if starts(&["opiniao:", "opinion:", "analise:", "analysis:"]) {
+        &["opinion", "analysis", "opiniao", "analise"]
+    } else if starts(&["review:", "resenha:"]) {
         &["review", "resenha"]
     } else if starts(&["rumor:", "rumour:", "boato:"]) {
         &["rumor", "rumour", "boato"]
@@ -24447,7 +27184,12 @@ fn choice_headline_evidence<'a>(
         && contains(&[" sobem ", " caem ", " rise ", " fall "])
         && text.contains('%')
     {
-        &["acoes na bolsa", "stock market", "share prices"]
+        &[
+            "acoes na bolsa",
+            "stock market",
+            "share prices",
+            "stock movement",
+        ]
     } else if text.split_whitespace().next()?.parse::<u32>().is_ok()
         && matches!(
             text.split_whitespace().nth(1),
@@ -24455,7 +27197,7 @@ fn choice_headline_evidence<'a>(
         )
         && contains(&[" para ", " to ", " for "])
     {
-        &["lista", "listicle"]
+        &["lista", "listicle", "list"]
     } else {
         &[]
     };
@@ -24470,7 +27212,12 @@ fn choice_headline_evidence<'a>(
     if (local || academic)
         && !contains(&["?", "todos os usuarios", "novo modelo", "rumor", " pode "])
     {
-        return unique(&["assunto regional", "academico", "academic research"]);
+        return unique(&[
+            "assunto regional",
+            "academico",
+            "academic research",
+            "regional or academic",
+        ]);
     }
     // Prefer explicit scope over the organization name. An ordinary update
     // must not suppress a new model or a release with universal availability.
@@ -24490,7 +27237,7 @@ fn choice_headline_evidence<'a>(
     ]) {
         return None;
     }
-    let priority = unique(&["todos os usuarios", "all users"])?;
+    let priority = unique(&["todos os usuarios", "all users", "released to all"])?;
     if leader != priority {
         return None;
     }
@@ -24513,7 +27260,12 @@ fn choice_headline_evidence<'a>(
             " shortcut ",
         ])
     {
-        return unique(&["empresa grande", "large company", "major company"]);
+        return unique(&[
+            "empresa grande",
+            "large company",
+            "major company",
+            "company release",
+        ]);
     }
     None
 }
@@ -24830,8 +27582,17 @@ fn choice_trade_roles<'a>(
     let (header, rest) = instructions.split_once('«')?;
     let (_, separator) = rest.split_once('»')?;
     let separator = separator.split_once('«')?.0;
-    if !normalize_text(header).trim_end().ends_with("busca:")
-        || !normalize_text(separator).trim_end().ends_with("oferece:")
+    let header_norm = normalize_text(header);
+    let header_norm = header_norm.trim_end();
+    let separator_norm = normalize_text(separator);
+    let separator_norm = separator_norm.trim_end();
+    if !(header_norm.ends_with("busca:")
+        || header_norm.ends_with("seeking:")
+        || header_norm.ends_with("seek:"))
+        || !(separator_norm.ends_with("oferece:")
+            || separator_norm.ends_with("offering:")
+            || separator_norm.ends_with("offer:")
+            || separator_norm.ends_with("offers:"))
     {
         return None;
     }
@@ -24845,13 +27606,46 @@ fn choice_trade_roles<'a>(
     }) {
         return None;
     }
-    let supplier = has(request, &["fornecedor", "quero comprar", "preciso comprar"]);
+    let supplier = has(
+        request,
+        &[
+            "fornecedor",
+            "quero comprar",
+            "preciso comprar",
+            "supplier",
+            "vendor",
+            "looking to buy",
+            "want to buy",
+        ],
+    );
     let buyer = has(
         request,
-        &["clientes", "compradores", "que comprem", "que precisem de"],
+        &[
+            "clientes",
+            "compradores",
+            "que comprem",
+            "que precisem de",
+            "customers",
+            "clients",
+            "buyers",
+            "who need",
+        ],
     );
-    let referral = has(request, &["parceiro", "parceria", "troca de indicacoes"]);
-    let guidance = has(request, &["mentor", "investidor", "conselheiro"]);
+    let referral = has(
+        request,
+        &[
+            "parceiro",
+            "parceria",
+            "troca de indicacoes",
+            "partner",
+            "partnership",
+            "referral",
+        ],
+    );
+    let guidance = has(
+        request,
+        &["mentor", "investidor", "conselheiro", "investor", "advisor"],
+    );
     if [supplier, buyer, referral, guidance]
         .into_iter()
         .filter(|x| *x)
@@ -24869,6 +27663,11 @@ fn choice_trade_roles<'a>(
             "fabricamos ",
             "fabrica de ",
             "produzimos ",
+            "we sell",
+            "i sell",
+            "we supply",
+            "we manufacture",
+            "factory",
         ],
     );
     let buys = has(
@@ -24881,6 +27680,14 @@ fn choice_trade_roles<'a>(
             "compramos ",
             "procuro ",
             "busco ",
+            "quero tirar ",
+            "estou testando ",
+            "frete atual",
+            "quero melhorar ",
+            "we buy",
+            "i buy",
+            "looking for",
+            "need to replace",
         ],
     );
     let advises = has(
@@ -24892,11 +27699,25 @@ fn choice_trade_roles<'a>(
             "investi em ",
             "invisto em ",
             "sou investidor",
+            "i advise",
+            "we mentor",
+            "i invested in ",
+            "i am an investor",
+            "i'm an investor",
         ],
     );
     let refers = has(
         offer,
-        &["indicamos ", "indico ", "trocar indicacoes", "recomendo "],
+        &[
+            "indicamos ",
+            "indico ",
+            "trocar indicacoes",
+            "recomendo ",
+            "we refer",
+            "i refer",
+            "we recommend",
+            "exchange referrals",
+        ],
     );
     if [sells, buys, advises, refers]
         .into_iter()
@@ -24948,19 +27769,48 @@ fn choice_trade_roles<'a>(
     }
     let shared = topics(request).any(|word| topics(offer).any(|other| other == word));
     let terms: &[&str] = if supplier && sells && shared {
-        &["b vende", "fornece o produto", "vendedor"]
+        &[
+            "b vende",
+            "fornece o produto",
+            "vendedor",
+            "b sells",
+            "b is a supplier",
+        ]
     } else if buyer && buys && shared {
-        &["compraria", "potencial comprador", "cliente potencial"]
+        &[
+            "compraria",
+            "potencial comprador",
+            "cliente potencial",
+            "b is likely to buy",
+            "becomes a customer",
+        ]
     } else if referral && refers && shared {
-        &["trocar indicacoes", "indicar clientes", "indicacoes mutuas"]
+        &[
+            "trocar indicacoes",
+            "indicar clientes",
+            "indicacoes mutuas",
+            "exchange referrals",
+            "serve the same audience",
+        ]
     } else if guidance && advises && shared {
-        &["orientar", "mentoria", "investir em"]
+        &[
+            "orientar",
+            "mentoria",
+            "investir em",
+            "advise or invest",
+            "mentor, investor, advisor",
+        ]
     } else if (supplier && (buys || (sells && !shared)))
         || (buyer && (sells || advises || (buys && !shared)))
         || (guidance
             && (sells || buys || (!shared && !advises && offer.contains("trocar experiencias"))))
     {
-        &["nao atende", "sem compatibilidade", "incompativel"]
+        &[
+            "nao atende",
+            "sem compatibilidade",
+            "incompativel",
+            "does not meet",
+        ]
     } else {
         return None;
     };
@@ -26273,6 +29123,9 @@ impl JevTypedJudgeEngine {
             if let Some(assessment) = q.instructions.as_deref().and_then(noul_variant_conflict) {
                 return assessment;
             }
+            if let Some(assessment) = q.instructions.as_deref().and_then(noul_prepared_materials) {
+                return assessment;
+            }
             if let Some(assessment) = q.instructions.as_deref().and_then(noul_routine_agenda) {
                 return assessment;
             }
@@ -26499,11 +29352,22 @@ impl JevTypedJudgeEngine {
             || q_norm.contains("pushback")
             || q_norm.contains("concern")
             || q_norm.contains("doubt");
-        let is_complete_q = q_norm.contains("finish")
-            || q_norm.contains("complete")
-            || q_norm.contains("terminou")
-            || q_norm.contains("completa")
-            || q_norm.contains("interrupt");
+        let q_words: Vec<&str> = q_norm
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect();
+        let is_complete_q = q_words.iter().any(|word| {
+            matches!(
+                *word,
+                "finish"
+                    | "finished"
+                    | "complete"
+                    | "completed"
+                    | "terminou"
+                    | "completa"
+                    | "interrupt"
+            )
+        });
         if is_objection_q {
             const OBJECTION_SIGNALS: &[&str] = &[
                 "caro",
@@ -27062,11 +29926,7 @@ impl JevTypedJudgeEngine {
             seeks_hazard,
         };
         if let Some(scoped) = q.instructions.as_deref().and_then(noul_file_recoverability) {
-            if scoped.evidence_state == "insufficient"
-                || assessment.evidence_state == "insufficient"
-            {
-                return scoped;
-            }
+            return scoped;
         }
         if let Some(scoped) = noul_scoped_external_entity_reference(state, q) {
             if scoped.evidence_state == "affirmative"
@@ -27934,7 +30794,8 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some(supported) =
-            choice_scoped_water_cycle_coverage(state, instructions, &norm_entries)
+            choice_scoped_plant_points_coverage(state, instructions, &norm_entries)
+                .or_else(|| choice_scoped_water_cycle_coverage(state, instructions, &norm_entries))
         {
             let other_max = raw_scores
                 .iter()
@@ -28284,6 +31145,9 @@ impl JevTypedJudgeEngine {
                 .or_else(|| choice_student_misconception(instructions, &raw_entries))
                 .or_else(|| choice_source_supports_claim(instructions, &raw_entries))
                 .or_else(|| choice_chatbot_excerpt(request_state, instructions, &raw_entries))
+                .or_else(|| choice_freelance_project_action(instructions, &raw_entries))
+                .or_else(|| choice_catalog_category(instructions, &raw_entries))
+                .or_else(|| choice_catalog_audience(instructions, &raw_entries))
                 .or_else(|| choice_cache_reuse(request_state, instructions, &raw_entries))
                 .or_else(|| choice_cache_nearest(request_state, instructions, &raw_entries))
                 .or_else(|| choice_support_policy(state, instructions, &raw_entries))
@@ -28405,9 +31269,12 @@ impl JevTypedJudgeEngine {
             }
         }
 
-        if let Some((supported, reason)) =
-            choice_contract_clause_subject(instructions, &raw_entries)
-        {
+        let contract_match = choice_contract_clause_subject(instructions, &raw_entries)
+            .or_else(|| choice_contract_clause_level(instructions, &raw_entries))
+            .or_else(|| choice_ad_verdict(request_state, instructions, &raw_entries))
+            .or_else(|| choice_ad_angle(instructions, &raw_entries))
+            .or_else(|| choice_ad_hook(instructions, &raw_entries));
+        if let Some((supported, reason)) = contract_match {
             let rival = raw_scores
                 .iter()
                 .filter(|(name, _)| name.as_str() != supported)

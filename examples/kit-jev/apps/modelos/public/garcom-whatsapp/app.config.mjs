@@ -1,34 +1,34 @@
 // WhatsApp Waiter — it takes the pizza order in conversation: Jev understands flavour, size, drink and note; the code counts and adds up.
-// To adapt: replace the MENU below (flavours, prices by size, drinks, crust, delivery) and the reply texts.
+// To adapt: replace the menu below (flavours, prices by size, drinks, crust, delivery) and the reply texts.
 const PIZZAS = {
-  calabresa: { nome: 'Calabresa', desc: 'calabresa fatiada, cebola e azeitona', precos: { broto: 32, media: 46, grande: 58 } },
-  margherita: { nome: 'Margherita', desc: 'muçarela, tomate e manjericão', precos: { broto: 30, media: 44, grande: 56 } },
-  quatro_queijos: { nome: 'Quatro queijos', desc: 'muçarela, provolone, parmesão e gorgonzola', precos: { broto: 36, media: 52, grande: 66 } },
-  frango_catupiry: { nome: 'Frango com catupiry', desc: 'frango desfiado com catupiry', precos: { broto: 34, media: 49, grande: 62 } },
-  portuguesa: { nome: 'Portuguesa', desc: 'presunto, ovo, cebola, ervilha e azeitona', precos: { broto: 35, media: 50, grande: 64 } },
-  chocolate_morango: { nome: 'Chocolate com morango', desc: 'pizza doce de chocolate ao leite com morango', precos: { broto: 33, media: 47, grande: 59 } },
+  calabresa: { nome: 'Calabresa', desc: 'sliced calabresa sausage, onion and olive', precos: { broto: 32, media: 46, grande: 58 } },
+  margherita: { nome: 'Margherita', desc: 'mozzarella, tomato and basil', precos: { broto: 30, media: 44, grande: 56 } },
+  quatro_queijos: { nome: 'Four cheese', desc: 'mozzarella, provolone, parmesan and gorgonzola', precos: { broto: 36, media: 52, grande: 66 } },
+  frango_catupiry: { nome: 'Chicken with catupiry', desc: 'shredded chicken with catupiry', precos: { broto: 34, media: 49, grande: 62 } },
+  portuguesa: { nome: 'Portuguese', desc: 'ham, egg, onion, pea and olive', precos: { broto: 35, media: 50, grande: 64 } },
+  chocolate_morango: { nome: 'Chocolate with strawberry', desc: 'sweet milk chocolate pizza with strawberry', precos: { broto: 33, media: 47, grande: 59 } },
 };
 const BEBIDAS = {
-  refri_lata: { nome: 'Refrigerante lata', desc: 'refrigerante em lata de 350 ml: coca, guaraná, latinha', preco: 7 },
-  refri_2l: { nome: 'Refrigerante 2 litros', desc: 'refrigerante de 2 litros: coca 2 L, guaraná 2 L, garrafa grande', preco: 15 },
-  suco: { nome: 'Suco natural', desc: 'suco natural de 500 ml: laranja, uva ou maracujá', preco: 12 },
-  agua: { nome: 'Água sem gás', desc: 'garrafa de água mineral', preco: 5 },
+  refri_lata: { nome: 'Canned soda', desc: '350 ml can of soda: coke, guaraná, can', preco: 7 },
+  refri_2l: { nome: '2-liter soda', desc: '2-liter soda: coke 2 L, guaraná 2 L, large bottle', preco: 15 },
+  suco: { nome: 'Fresh juice', desc: '500 ml fresh juice: orange, grape or passion fruit', preco: 12 },
+  agua: { nome: 'Still water', desc: 'bottle of mineral water', preco: 5 },
 };
 const TAMANHOS = { broto: 'small', media: 'medium', grande: 'large' };
-const OBS = { sem_cebola: 'sem cebola', borda_recheada: 'borda recheada', bem_passada: 'bem passada' };
-const BORDA = 10; // borda recheada: + R$ 10 por pizza
+const OBS = { sem_cebola: 'no onion', borda_recheada: 'stuffed crust', bem_passada: 'well baked' };
+const BORDA = 10; // stuffed crust: + R$ 10 per pizza
 const ENTREGA = 6;
 
-const brl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+const brl = (v) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(v || 0);
 const semAcento = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5 };
-const CHAVES_PIZZA = ['pizza', 'broto', 'media', 'grande', 'calabres', 'margher', 'marguer', 'queijo', 'frango', 'portugues', 'chocolate', 'doce', 'dessa', 'essa'];
-const CHAVES_BEBIDA = ['coca', 'refri', 'guarana', 'suco', 'agua', 'lata', 'latinha', 'garrafa'];
-const ENDERECO = /\b(rua|r\.|av\.?|avenida|alameda|travessa|estrada|praça)\s/i;
+const NUMEROS = { um: 1, uma: 1, one: 1, dois: 2, duas: 2, two: 2, tres: 3, three: 3, quatro: 4, four: 4, cinco: 5, five: 5 };
+const CHAVES_PIZZA = ['pizza', 'broto', 'small', 'media', 'medium', 'grande', 'large', 'calabres', 'margher', 'marguer', 'queijo', 'cheese', 'frango', 'chicken', 'portugues', 'portuguese', 'chocolate', 'strawberry', 'doce', 'sweet', 'dessa', 'essa', 'this one', 'that one'];
+const CHAVES_BEBIDA = ['coca', 'coke', 'refri', 'soda', 'guarana', 'suco', 'juice', 'agua', 'water', 'lata', 'latinha', 'can', 'garrafa', 'bottle'];
+const ENDERECO = /\b(rua|r\.|av\.?|avenida|alameda|travessa|estrada|praça|street|st\.|road|rd\.|avenue|ave\.|lane|drive|way)\s/i;
 
 // the quantity belongs to code: the number written right before the word ("2 calabresas", "duas latinhas"); with no number, 1
 function quantidade(texto, chaves) {
-  const pal = semAcento(texto).replace(/\b\d+([.,]\d+)?\s*(litros?|l|ml)\b/g, ' ').match(/[a-z0-9]+/g) || [];
+  const pal = semAcento(texto).replace(/\b\d+([.,]\d+)?\s*(liters?|litros?|l|ml)\b/g, ' ').match(/[a-z0-9]+/g) || [];
   for (let i = 0; i < pal.length; i++) {
     if (!chaves.some((c) => pal[i].startsWith(c))) continue;
     for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
@@ -52,7 +52,7 @@ export default {
   emoji: '🍕',
   categoria: 'atendimento',
   ordem: 18,
-  resumo: 'It takes a pizza order in conversation: understands "2 large pepperoni without onion", asks for what is missing and closes the right bill.',
+  resumo: 'It takes a pizza order in conversation: understands "2 large calabresas without onion", asks for what is missing and closes the right bill.',
   descricao: 'On every message Jev picks, only among what exists in the menu, the flavour, the size, the drink, the note and the intent. The quantity comes from a simple rule in code ("2", "two", "one") and so does the bill: Jev never adds up, nor invents a flavour or a price.',
   marcas: ['instant', 'closed list'],
   motor: 'conversa',
@@ -73,16 +73,16 @@ export default {
       id: 'intencao', tipo: 'choice', papel: 'destaque', titulo: 'Intent',
       pergunta: 'What does the customer want with the current message? Wants to add a pizza or a drink to the order → pedir. Asks the price, whether there is a flavour or a drink, or which sizes exist, without ordering yet → perguntar_preco. Only sends the delivery address → endereco. Says that is all, asks to close or confirm → finalizar (even if the address comes along). Greeting or another subject → outro.',
       opcoes: [
-        { id: 'pedir', rotulo: 'Order', icone: '🍕', desc: 'wants to add a pizza or a drink to the order ("quero", "manda", "me vê", "fechou, uma de…")' },
-        { id: 'perguntar_preco', rotulo: 'Ask', icone: '💬', desc: 'asks the price, whether there is a flavour or a drink ("tem pizza de…?", "tem suco?") or which sizes exist, without ordering yet' },
+        { id: 'pedir', rotulo: 'Order', icone: '🍕', desc: 'wants to add a pizza or a drink to the order ("I want", "send", "give me", "done, one…")' },
+        { id: 'perguntar_preco', rotulo: 'Ask', icone: '💬', desc: 'asks the price, whether there is a flavour or a drink ("do you have… pizza?", "do you have juice?") or which sizes exist, without ordering yet' },
         { id: 'endereco', rotulo: 'Address', icone: '📍', desc: 'sends only the delivery address: street, number, neighbourhood' },
-        { id: 'finalizar', rotulo: 'Close the order', icone: '✅', desc: '"é só isso", "pode fechar", "pode mandar": ends or confirms the order' },
+        { id: 'finalizar', rotulo: 'Close the order', icone: '✅', desc: '"that is all", "close the order", "go ahead": ends or confirms the order' },
         { id: 'outro', rotulo: 'Other', icone: '👋', desc: 'greeting, thanks or another subject' },
       ],
     },
     {
       id: 'sabor', tipo: 'choice', titulo: 'Flavour',
-      pergunta: 'Which pizza flavour from the menu does the current message order or ask about? If it refers to a pizza mentioned just before ("manda essa", "quero uma também", "dessa"), it is that flavour. If the current message does not talk about pizza (only drink, address, size or closing the order) or orders a flavour that is not in the menu → nenhum.',
+      pergunta: 'Which pizza flavour from the menu does the current message order or ask about? If it refers to a pizza mentioned just before ("send this one", "I want one too", "that one"), it is that flavour. If the current message does not talk about pizza (only drink, address, size or closing the order) or orders a flavour that is not in the menu → nenhum.',
       opcoes: () => [
         ...Object.entries(PIZZAS).map(([id, p]) => ({ id, rotulo: p.nome, icone: '🍕', desc: `${p.nome}: ${p.desc}` })),
         { id: 'nenhum', rotulo: 'None', icone: '•', desc: 'the message does not order or ask about pizza, or orders a flavour that does not exist in the menu' },
@@ -142,7 +142,7 @@ export default {
       const beb = BEBIDAS[ch('bebida')] ? ch('bebida') : null;
       const obs = OBS[ch('observacao')] ? ch('observacao') : null;
 
-      // resposta ao "qual o tamanho?" que ficou pendente
+      // reply to the pending "which size?" question
       if (estado.pendente && tam && !['perguntar_preco', 'finalizar', 'endereco'].includes(intencao)) {
         const it = { ...estado.pendente, tamanho: tam };
         estado.pendente = null; ped.push(it);
@@ -161,7 +161,7 @@ export default {
       if (intencao === 'pedir') {
         const novos = [];
         if (sabor) {
-          // "manda uma dessa": o tamanho vem da pizza que o cliente acabou de perguntar
+          // "send this one": the size comes from the pizza the customer just asked about
           const t = tam || (estado.ultima && estado.ultima.sabor === sabor ? estado.ultima.tamanho : null);
           const it = { tipo: 'pizza', sabor, qtd: quantidade(fala.texto, CHAVES_PIZZA), obs };
           if (t) { it.tamanho = t; ped.push(it); novos.push(it); } else estado.pendente = it;
@@ -193,36 +193,36 @@ export default {
 
   roteiros: [
     {
-      titulo: 'Pedido completo',
+      titulo: 'Complete order',
       falas: [
-        { quem: 'cliente', texto: 'boa noite! quero 2 calabresas grandes, sem cebola', esperado: { intencao: 'pedir', sabor: 'calabresa', tamanho: 'grande', bebida: 'nenhuma', observacao: 'sem_cebola' } },
-        { quem: 'cliente', texto: 'e uma coca de 2 litros', esperado: { intencao: 'pedir', sabor: 'nenhum', bebida: 'refri_2l', observacao: 'nenhuma' } },
-        { quem: 'cliente', texto: 'quanto tá a quatro queijos média?', esperado: { intencao: 'perguntar_preco', sabor: 'quatro_queijos', tamanho: 'media', bebida: 'nenhuma' } },
-        { quem: 'cliente', texto: 'manda uma também, com borda recheada', esperado: { intencao: 'pedir', sabor: 'quatro_queijos', tamanho: ['nao_disse', 'media'], observacao: 'borda_recheada' } },
-        { quem: 'cliente', texto: 'rua das Acácias, 120, apto 32, Vila Mariana', esperado: { intencao: 'endereco', sabor: 'nenhum', bebida: 'nenhuma' } },
-        { quem: 'cliente', texto: 'pode fechar! pago no pix', esperado: { intencao: 'finalizar' } },
+        { quem: 'cliente', texto: 'good evening! I want 2 large calabresas, no onion', esperado: { intencao: 'pedir', sabor: 'calabresa', tamanho: 'grande', bebida: 'nenhuma', observacao: 'sem_cebola' } },
+        { quem: 'cliente', texto: 'and a 2-liter coke', esperado: { intencao: 'pedir', sabor: 'nenhum', bebida: 'refri_2l', observacao: 'nenhuma' } },
+        { quem: 'cliente', texto: 'how much is a medium four cheese?', esperado: { intencao: 'perguntar_preco', sabor: 'quatro_queijos', tamanho: 'media', bebida: 'nenhuma' } },
+        { quem: 'cliente', texto: 'send one too, with stuffed crust', esperado: { intencao: 'pedir', sabor: 'quatro_queijos', tamanho: ['nao_disse', 'media'], observacao: 'borda_recheada' } },
+        { quem: 'cliente', texto: '120 Acacias Street, apt 32, Vila Mariana', esperado: { intencao: 'endereco', sabor: 'nenhum', bebida: 'nenhuma' } },
+        { quem: 'cliente', texto: 'close it! I will pay by pix', esperado: { intencao: 'finalizar' } },
       ],
     },
     {
       titulo: 'Price question',
       falas: [
-        { quem: 'cliente', texto: 'oi! qual o preço da portuguesa?', esperado: { intencao: 'perguntar_preco', sabor: 'portuguesa', tamanho: 'nao_disse' } },
-        { quem: 'cliente', texto: 'hmm, então manda uma grande, bem passadinha', esperado: { intencao: 'pedir', sabor: 'portuguesa', tamanho: 'grande', observacao: 'bem_passada' } },
-        { quem: 'cliente', texto: 'e uma de frango com catupiry', esperado: { intencao: 'pedir', sabor: 'frango_catupiry', tamanho: 'nao_disse', bebida: 'nenhuma' } },
-        { quem: 'cliente', texto: 'média', esperado: { tamanho: 'media' } },
-        { quem: 'cliente', texto: 'tem suco natural?', esperado: { intencao: 'perguntar_preco', sabor: 'nenhum', bebida: 'suco' } },
-        { quem: 'cliente', texto: 'então 2 sucos de laranja', esperado: { intencao: 'pedir', sabor: 'nenhum', bebida: 'suco' } },
-        { quem: 'cliente', texto: 'é só isso, pode mandar pra Av. Brasil, 455, casa 2', esperado: { intencao: 'finalizar' } },
+        { quem: 'cliente', texto: 'hi! how much is the portuguesa?', esperado: { intencao: 'perguntar_preco', sabor: 'portuguesa', tamanho: 'nao_disse' } },
+        { quem: 'cliente', texto: 'hmm, then send a large one, well baked', esperado: { intencao: 'pedir', sabor: 'portuguesa', tamanho: 'grande', observacao: 'bem_passada' } },
+        { quem: 'cliente', texto: 'and one chicken with catupiry', esperado: { intencao: 'pedir', sabor: 'frango_catupiry', tamanho: 'nao_disse', bebida: 'nenhuma' } },
+        { quem: 'cliente', texto: 'medium', esperado: { tamanho: 'media' } },
+        { quem: 'cliente', texto: 'do you have fresh juice?', esperado: { intencao: 'perguntar_preco', sabor: 'nenhum', bebida: 'suco' } },
+        { quem: 'cliente', texto: 'then 2 orange juices', esperado: { intencao: 'pedir', sabor: 'nenhum', bebida: 'suco' } },
+        { quem: 'cliente', texto: 'that is all, please send to 455 Brasil Avenue, house 2', esperado: { intencao: 'finalizar' } },
       ],
     },
     {
       titulo: 'Flavour that does not exist',
       falas: [
-        { quem: 'cliente', texto: 'boa noite, tem pizza de strogonoff?', esperado: { intencao: 'perguntar_preco', sabor: 'nenhum' } },
-        { quem: 'cliente', texto: 'e de frango?', esperado: { intencao: 'perguntar_preco', sabor: 'frango_catupiry' } },
-        { quem: 'cliente', texto: 'fechou, quero uma de frango broto e uma guaraná lata', esperado: { intencao: 'pedir', sabor: 'frango_catupiry', tamanho: 'broto', bebida: 'refri_lata' } },
-        { quem: 'cliente', texto: 'rua Tupi, 88, Centro', esperado: { intencao: 'endereco' } },
-        { quem: 'cliente', texto: 'pode fechar', esperado: { intencao: 'finalizar' } },
+        { quem: 'cliente', texto: 'good evening, do you have stroganoff pizza?', esperado: { intencao: 'perguntar_preco', sabor: 'nenhum' } },
+        { quem: 'cliente', texto: 'and chicken?', esperado: { intencao: 'perguntar_preco', sabor: 'frango_catupiry' } },
+        { quem: 'cliente', texto: 'done, I want a small chicken and a can of guaraná', esperado: { intencao: 'pedir', sabor: 'frango_catupiry', tamanho: 'broto', bebida: 'refri_lata' } },
+        { quem: 'cliente', texto: '88 Tupi Street, Downtown', esperado: { intencao: 'endereco' } },
+        { quem: 'cliente', texto: 'you can close it', esperado: { intencao: 'finalizar' } },
       ],
     },
   ],

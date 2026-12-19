@@ -1,28 +1,28 @@
-// Alarme de Crise de Marca — cada menção à marca vira crise, atenção, rotina ou elogio, com alcance e "responder hoje?".
-// Para adaptar: troque a marca no contexto, os exemplos de "crise" na opção e as menções (as do seu monitoramento).
-const FONTE = { TikTok: '🎵', X: '✖️', Instagram: '📸', YouTube: '▶️', 'Reclame Aqui': '📣', Portal: '📰', Fórum: '💬', LinkedIn: '💼', Grupo: '👥' };
+// Brand Crisis Alarm — every mention of the brand becomes a crisis, a heads-up, routine or praise, with reach and "respond today?".
+// To adapt: replace the brand in the context, the "crisis" examples in the option, and the mentions (the ones from your monitoring).
+const FONTE = { TikTok: '🎵', X: '✖️', Instagram: '📸', YouTube: '▶️', 'Reclame Aqui': '📣', News: '📰', Forum: '💬', LinkedIn: '💼', Group: '👥' };
 
 const MENCOES = [
-  { id: 'm1', fonte: 'TikTok', perfil: '@casadajuh', numeros: '480 mil seguidores · 1,1 mi de visualizações', hora: '08:12', texto: 'Gente, minha air fryer Vórtex começou a soltar fumaça preta e o cabo DERRETEU. Gravei tudo. Quem tiver uma, desliga da tomada!!', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
-  { id: 'm2', fonte: 'X', perfil: '@clima_agora', numeros: '85 mil seguidores', hora: '08:15', texto: 'Vórtex polar deve derrubar as temperaturas no Sul a partir de quinta. Separe o casaco.', esperado: { nivel: 'nao_e_nos', responder_hoje: false } },
-  { id: 'm3', fonte: 'X', perfil: '@lucas.dev', numeros: '312 seguidores', hora: '08:21', texto: 'comprei a air fryer da vórtex no sábado e tô apaixonado, fiz até pão de queijo kkkk', esperado: { nivel: 'elogio', responder_hoje: false, alcance: 0 } },
-  { id: 'm4', fonte: 'Reclame Aqui', perfil: 'reclamação pública', numeros: 'sem resposta da empresa', hora: '08:30', texto: 'Comprei o liquidificador Vórtex Turbo e a jarra veio trincada. Pedi a troca há 12 dias e ninguém responde.', esperado: { nivel: 'atencao', responder_hoje: true } },
-  { id: 'm5', fonte: 'Portal', perfil: 'Portal Consumo em Foco', numeros: 'portal de notícias', hora: '08:44', texto: 'Procon notifica Vórtex Casa após 37 relatos de air fryers superaquecendo', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
-  { id: 'm6', fonte: 'Instagram', perfil: 'comentário num post da marca', numeros: '—', hora: '08:52', texto: 'Alguém sabe se a cafeteira Vórtex Express aceita cápsula de outra marca?', esperado: { nivel: 'rotina', responder_hoje: false } },
-  { id: 'm7', fonte: 'X', perfil: '@ana_bia', numeros: '1,8 mil seguidores', hora: '09:03', texto: '3ª vez que o chat da Vórtex me deixa 1 hora esperando. Péssimo. @vortexcasa vocês existem?', esperado: { nivel: 'atencao', responder_hoje: true } },
-  { id: 'm8', fonte: 'Instagram', perfil: '@chefcarolreis', numeros: '210 mil seguidores', hora: '09:10', texto: 'Recebidos da semana: a cafeteira nova da Vórtex Casa! Primeiras impressões: linda e silenciosa ☕', esperado: { nivel: 'elogio', responder_hoje: false } },
-  { id: 'm9', fonte: 'Fórum', perfil: 'Fórum Casa & Cozinha', numeros: 'tópico com 46 respostas', hora: '09:18', texto: 'Alguém mais com a air fryer Vórtex dando choque na alça de metal? A minha dá um formigamento quando encosto.', esperado: { nivel: 'crise', responder_hoje: true } },
-  { id: 'm10', fonte: 'YouTube', perfil: 'comentário num vídeo de review', numeros: '—', hora: '09:26', texto: 'Vale mais a Vórtex Turbo ou a Mixmax 900 pelo preço?', esperado: { nivel: 'rotina', responder_hoje: false } },
-  { id: 'm20', fonte: 'X', perfil: '@reporter_luiza', numeros: '9 mil seguidores', hora: '09:31', texto: 'Sou repórter e estou apurando relatos sobre air fryers Vórtex. Alguém passou por isso? DM aberta.', esperado: { nivel: 'crise', responder_hoje: true } },
-  { id: 'm11', fonte: 'X', perfil: '@gabimelo', numeros: '4,5 mil seguidores', hora: '09:35', texto: 'Recebi um e-mail com meu nome, CPF e endereço dizendo ser da Vórtex Casa e pedindo pra pagar um boleto. Vazaram nossos dados??', esperado: { nivel: 'crise', responder_hoje: true } },
-  { id: 'm12', fonte: 'Reclame Aqui', perfil: 'reclamação pública', numeros: 'sem resposta da empresa', hora: '09:41', texto: 'Cobraram duas vezes no cartão a compra da cafeteira. Já mandei o comprovante e o SAC não estorna.', esperado: { nivel: 'atencao', responder_hoje: true } },
-  { id: 'm13', fonte: 'LinkedIn', perfil: 'Renan Alves, engenheiro da Vórtex Casa', numeros: '2,3 mil conexões', hora: '09:50', texto: 'Orgulho de ter liderado o projeto da embalagem 100% reciclável da Vórtex Casa 💚', esperado: { nivel: ['elogio', 'rotina'], responder_hoje: false } },
-  { id: 'm14', fonte: 'TikTok', perfil: '@fitnadia', numeros: '1,3 mil seguidores · 900 visualizações', hora: '09:58', texto: 'frango crocante na air fryer em 15 min (a minha é Vórtex, mas serve qualquer uma)', esperado: { nivel: 'rotina', responder_hoje: false, alcance: 0 } },
-  { id: 'm15', fonte: 'X', perfil: '@serie_maniacos', numeros: '12 mil seguidores', hora: '10:04', texto: 'o vórtex de areia no último episódio de Areias de Kael ficou lindo demais', esperado: { nivel: 'nao_e_nos', responder_hoje: false } },
-  { id: 'm16', fonte: 'Instagram', perfil: 'comentário num post da marca', numeros: '—', hora: '10:11', texto: 'Chegou antes do prazo e super bem embalado. Nota 10!', esperado: { nivel: 'elogio', responder_hoje: false, alcance: 0 } },
-  { id: 'm17', fonte: 'Reclame Aqui', perfil: 'reclamação pública', numeros: 'sem resposta da empresa', hora: '10:19', texto: 'O ventilador Vórtex começou a fazer um barulho insuportável depois de 2 meses de uso. Quero trocar.', esperado: { nivel: 'atencao' } },
-  { id: 'm18', fonte: 'X', perfil: '@ironiafina', numeros: '#vortexpegafogo · 34 mil compartilhamentos', hora: '10:26', texto: 'Parabéns, Vórtex Casa, pela air fryer que vem com função lança-chamas de brinde 👏👏', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
-  { id: 'm19', fonte: 'X', perfil: '@marinasoares', numeros: '640 seguidores', hora: '10:33', texto: 'minha air fryer Vórtex parou do nada e ficou um cheiro de queimado na cozinha 😬', esperado: { nivel: ['crise', 'atencao'], responder_hoje: true } },
+  { id: 'm1', fonte: 'TikTok', perfil: '@casadajuh', numeros: '480k followers · 1.1M views', hora: '08:12', texto: 'Guys, my Vórtex air fryer started letting out black smoke and the cord MELTED. I filmed everything. If you have one, unplug it!!', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
+  { id: 'm2', fonte: 'X', perfil: '@weather_now', numeros: '85k followers', hora: '08:15', texto: 'Polar vortex will push temperatures down in the South starting Thursday. Grab your coat.', esperado: { nivel: 'nao_e_nos', responder_hoje: false } },
+  { id: 'm3', fonte: 'X', perfil: '@lucas.dev', numeros: '312 followers', hora: '08:21', texto: 'bought the vórtex air fryer on Saturday and I love it, made even cheese bread lol', esperado: { nivel: 'elogio', responder_hoje: false, alcance: 0 } },
+  { id: 'm4', fonte: 'Reclame Aqui', perfil: 'public complaint', numeros: 'no company reply', hora: '08:30', texto: 'Bought the Vórtex Turbo blender and the jar arrived cracked. I asked for an exchange 12 days ago and nobody responds.', esperado: { nivel: 'atencao', responder_hoje: true } },
+  { id: 'm5', fonte: 'News', perfil: 'Consumer News', numeros: 'news site', hora: '08:44', texto: 'Consumer protection agency notifies Vórtex Casa after 37 reports of air fryers overheating', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
+  { id: 'm6', fonte: 'Instagram', perfil: 'comment on a brand post', numeros: '—', hora: '08:52', texto: 'Does anyone know if the Vórtex Express coffee maker takes capsules from another brand?', esperado: { nivel: 'rotina', responder_hoje: false } },
+  { id: 'm7', fonte: 'X', perfil: '@ana_bia', numeros: '1.8k followers', hora: '09:03', texto: '3rd time the Vórtex chat keeps me waiting 1 hour. Terrible. @vortexcasa do you exist?', esperado: { nivel: 'atencao', responder_hoje: true } },
+  { id: 'm8', fonte: 'Instagram', perfil: '@chefcarolreis', numeros: '210k followers', hora: '09:10', texto: 'Received this week: the new Vórtex Casa coffee maker! First impressions: beautiful and quiet ☕', esperado: { nivel: 'elogio', responder_hoje: false } },
+  { id: 'm9', fonte: 'Forum', perfil: 'Home & Kitchen Forum', numeros: 'thread with 46 replies', hora: '09:18', texto: 'Anyone else with the Vórtex air fryer giving a shock on the metal handle? Mine tingles when I touch it.', esperado: { nivel: 'crise', responder_hoje: true } },
+  { id: 'm10', fonte: 'YouTube', perfil: 'comment on a review video', numeros: '—', hora: '09:26', texto: 'Is the Vórtex Turbo or the Mixmax 900 better value for the price?', esperado: { nivel: 'rotina', responder_hoje: false } },
+  { id: 'm20', fonte: 'X', perfil: '@reporter_luiza', numeros: '9k followers', hora: '09:31', texto: 'I am a reporter looking into reports about Vórtex air fryers. Has anyone experienced this? DMs open.', esperado: { nivel: 'crise', responder_hoje: true } },
+  { id: 'm11', fonte: 'X', perfil: '@gabimelo', numeros: '4.5k followers', hora: '09:35', texto: 'I got an email with my name, ID and address claiming to be from Vórtex Casa and asking me to pay a slip. Did our data leak??', esperado: { nivel: 'crise', responder_hoje: true } },
+  { id: 'm12', fonte: 'Reclame Aqui', perfil: 'public complaint', numeros: 'no company reply', hora: '09:41', texto: 'They charged my card twice for the coffee maker. I already sent the receipt and customer service will not refund it.', esperado: { nivel: 'atencao', responder_hoje: true } },
+  { id: 'm13', fonte: 'LinkedIn', perfil: 'Renan Alves, Vórtex Casa engineer', numeros: '2.3k connections', hora: '09:50', texto: 'Proud to have led the project for the 100% recyclable packaging at Vórtex Casa 💚', esperado: { nivel: ['elogio', 'rotina'], responder_hoje: false } },
+  { id: 'm14', fonte: 'TikTok', perfil: '@fitnadia', numeros: '1.3k followers · 900 views', hora: '09:58', texto: 'crispy chicken in the air fryer in 15 min (mine is Vórtex, but any brand works)', esperado: { nivel: 'rotina', responder_hoje: false, alcance: 0 } },
+  { id: 'm15', fonte: 'X', perfil: '@serie_maniacos', numeros: '12k followers', hora: '10:04', texto: 'the sand vortex in the last episode of Sands of Kael was so beautiful', esperado: { nivel: 'nao_e_nos', responder_hoje: false } },
+  { id: 'm16', fonte: 'Instagram', perfil: 'comment on a brand post', numeros: '—', hora: '10:11', texto: 'Arrived before the deadline and very well packed. 10/10!', esperado: { nivel: 'elogio', responder_hoje: false, alcance: 0 } },
+  { id: 'm17', fonte: 'Reclame Aqui', perfil: 'public complaint', numeros: 'no company reply', hora: '10:19', texto: 'The Vórtex fan started making an unbearable noise after 2 months of use. I want a replacement.', esperado: { nivel: 'atencao' } },
+  { id: 'm18', fonte: 'X', perfil: '@ironiafina', numeros: '#vortexcaughtfire · 34k shares', hora: '10:26', texto: 'Congratulations, Vórtex Casa, on the air fryer that comes with a flamethrower feature for free 👏👏', esperado: { nivel: 'crise', responder_hoje: true, alcance: 2 } },
+  { id: 'm19', fonte: 'X', perfil: '@marinasoares', numeros: '640 followers', hora: '10:33', texto: 'my Vórtex air fryer stopped out of nowhere and left a burnt smell in the kitchen 😬', esperado: { nivel: ['crise', 'atencao'], responder_hoje: true } },
 ];
 
 export default {
@@ -81,7 +81,7 @@ export default {
     rotuloFeitos: 'mentions',
   },
 
-  // o que vai para o Jev: a fonte, o perfil, os números (já formatados) e o texto
+  // what goes to Jev: the source, the profile, the numbers (already formatted) and the text
   textoItem: (m) => `${m.fonte} · ${m.perfil} (${m.numeros}) — "${m.texto}"`,
 
   aoDecidir(item, resp, extra) {
@@ -96,5 +96,5 @@ export default {
     { rotulo: 'irrelevant mentions dismissed', valor: String(extra.ruido || 0) },
   ],
 
-  dados: MENCOES.map((m) => ({ ...m, origem: `${m.fonte === 'Portal' || m.fonte === 'Fórum' || m.fonte === 'Grupo' ? '' : m.fonte + ' · '}${m.perfil}`, avatar: FONTE[m.fonte] || '•' })),
+  dados: MENCOES.map((m) => ({ ...m, origem: `${m.fonte === 'News' || m.fonte === 'Forum' || m.fonte === 'Group' ? '' : m.fonte + ' · '}${m.perfil}`, avatar: FONTE[m.fonte] || '•' })),
 };
