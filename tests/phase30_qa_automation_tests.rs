@@ -90,7 +90,7 @@ fn test_qa_playground_presets_and_graphs() {
     // 1. Preset Web QA
     let web_preset = JevPlaygroundPreset::qa_web_automation();
     assert_eq!(web_preset.id, "qa_web_automation");
-    assert_eq!(web_preset.category, "QA & Testes"); // i18n-exempt: current preset metadata remains localized pending its shared-source translation.
+    assert_eq!(web_preset.category, "QA & Testing");
     assert_eq!(web_preset.badge, "noul");
     assert!(web_preset.default_threshold >= 0.80);
 
@@ -102,7 +102,7 @@ fn test_qa_playground_presets_and_graphs() {
     // 2. Preset Program QA
     let prog_preset = JevPlaygroundPreset::qa_program_automation();
     assert_eq!(prog_preset.id, "qa_program_automation");
-    assert_eq!(prog_preset.category, "QA & Testes"); // i18n-exempt: current preset metadata remains localized pending its shared-source translation.
+    assert_eq!(prog_preset.category, "QA & Testing");
     assert_eq!(prog_preset.badge, "choice");
 
     let prog_graph = build_qa_program_graph();

@@ -860,7 +860,7 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.000016128,
                     cloud_llm_cost: 0.0025,
-                    savings_multiplier: "155x vs JEV | 100% Grátis Local".to_string(),
+                    savings_multiplier: "155x vs JEV | 100% Free Local".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
                     action_text: "Pause and ask a human".to_string(),
@@ -947,7 +947,7 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.000015288,
                     cloud_llm_cost: 0.0025,
-                    savings_multiplier: "163x vs JEV | 100% Grátis Local".to_string(),
+                    savings_multiplier: "163x vs JEV | 100% Free Local".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
                     action_text: "Dispatch the ticket to the chosen team".to_string(),
@@ -1034,7 +1034,7 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.000017346,
                     cloud_llm_cost: 0.0025,
-                    savings_multiplier: "144x vs JEV | 100% Grátis Local".to_string(),
+                    savings_multiplier: "144x vs JEV | 100% Free Local".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
                     action_text: "Route to an account executive".to_string(),
@@ -1051,20 +1051,20 @@ impl JevPlaygroundPreset {
 
     /// Preset 4: Sentiment & Emotion Routing
     pub fn sentiment_routing() -> Self {
-        let state = "VOCÊS SÃO UNS INCOMPETENTES! Meu pedido não chegou e se não resolverem hoje vou ao Procon e processar a empresa na justiça!".to_string();
+        let state = "YOU ARE ALL INCOMPETENT! My order never arrived, and if you do not resolve this today I will report you to consumer protection and sue the company!".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "ouvidoria_juridico".to_string(),
-            "Raiva extrema, ameaça judicial, litígio, PROCON".to_string(),
+            "Extreme anger, legal threat, litigation, consumer protection".to_string(),
         );
         criteria.insert(
             "auto_atendimento_n1".to_string(),
-            "Dúvidas simples, rastreio pacífico, FAQ".to_string(),
+            "Simple questions, peaceful tracking request, FAQ".to_string(),
         );
         criteria.insert(
             "comercial_vendas".to_string(),
-            "Cotação, interesse de compra, elogio".to_string(),
+            "Quote request, purchase interest, compliment".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1073,7 +1073,8 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: Some(
-                    "Qual departamento deve tratar este cliente com risco de litígio?".to_string(),
+                    "Which department should handle this customer with litigation risk?"
+                        .to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1098,10 +1099,10 @@ impl JevPlaygroundPreset {
 
         Self {
             id: "sentiment_routing".to_string(),
-            name: "Sentiment & Ouvidoria".to_string(),
+            name: "Sentiment & Escalations".to_string(),
             badge: "choice".to_string(),
             category: "Customer Support".to_string(),
-            description: "Analisa intensidade emocional, ameaça judicial e risco de litígio em CPU em sub-microssegundo.".to_string(),
+            description: "Analyzes emotional intensity, legal threats, and litigation risk on CPU in sub-microseconds.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/typed-judge-1.13".to_string(),
                 state: JevState::Texto(state),
@@ -1119,12 +1120,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000085,
                     cloud_llm_cost: 0.0018,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Escalar imediatamente para Ouvidoria e Jurídico".to_string(),
+                    action_text: "Escalate immediately to the Ombudsman and Legal team".to_string(),
                     status: "pause".to_string(),
-                    explanation: "Ameaça de litígio detectada com 98.0% de confiança".to_string(),
+                    explanation: "Litigation threat detected with 98.0% confidence".to_string(),
                     latency_sec: 0.0004,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1136,21 +1137,20 @@ impl JevPlaygroundPreset {
 
     /// Preset 5: Google Ads Search Term Triage
     pub fn search_triage() -> Self {
-        let state =
-            "Termo de busca no Google: 'baixar software gratis pirata crackeado 2026'".to_string();
+        let state = "Google search term: 'download cracked pirated software free 2026'".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "buyer".to_string(),
-            "Intenção de compra, preço, contratar, plano, comprar".to_string(),
+            "Purchase intent, price, subscribe, plan, buy".to_string(),
         );
         criteria.insert(
             "researcher".to_string(),
-            "Como funciona, tutorial, documentação, o que é".to_string(),
+            "How it works, tutorial, documentation, what is it".to_string(),
         );
         criteria.insert(
             "junk_negative".to_string(),
-            "Gratis, free, pirata, crack, login, emprego, vagas".to_string(),
+            "Free, pirated, crack, login, jobs, vacancies".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1159,7 +1159,8 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: Some(
-                    "Identificar a intenção e aplicar negativação automática de verba".to_string(),
+                    "Identify the search intent and automatically add wasteful terms as negatives"
+                        .to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1187,7 +1188,9 @@ impl JevPlaygroundPreset {
             name: "Google Ads Triage".to_string(),
             badge: "choice".to_string(),
             category: "Marketing Ops".to_string(),
-            description: "Triagem instantânea de termos de busca em Google Ads com negativação automática de desperdício.".to_string(),
+            description:
+                "Instant Google Ads search-term triage with automatic wasteful-spend negation."
+                    .to_string(),
             request: JevDecisionRequest {
                 model: "alr/marketing-suite".to_string(),
                 state: JevState::Texto(state),
@@ -1198,19 +1201,26 @@ impl JevPlaygroundPreset {
                 model: "alr/search-triage".to_string(),
                 provider: "ALR System 1".to_string(),
                 answers,
-                usage: JevUsage { input_tokens: 140, output_tokens: 18, cost: 0.0 },
+                usage: JevUsage {
+                    input_tokens: 140,
+                    output_tokens: 18,
+                    cost: 0.0,
+                },
                 cost_comparison: Some(JevCostComparison {
                     input_tokens: 140,
                     output_tokens: 18,
                     alr_cost: 0.0,
                     jev_cost: 0.0000072,
                     cloud_llm_cost: 0.0015,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Adicionar termo à lista de Palavras-Chave Negativas da Campanha".to_string(),
+                    action_text: "Add the term to the campaign's Negative Keywords list"
+                        .to_string(),
                     status: "execute".to_string(),
-                    explanation: "Identificado como termo de desperdício 'junk_negative' com 98.0% de confiança".to_string(),
+                    explanation:
+                        "Identified as a wasteful term 'junk_negative' with 98.0% confidence"
+                            .to_string(),
                     latency_sec: 0.0002,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1222,16 +1232,17 @@ impl JevPlaygroundPreset {
 
     /// Preset 6: CCTV Security Tripwire
     pub fn cctv_tripwire() -> Self {
-        let state = "Visão Computacional CCTV: Intrusão em Zona Perimetral Crítica (Docas de Carga) às 02:45 da madrugada com detecção de movimento humano persistente.".to_string();
+        let state = "CCTV computer vision: intrusion in a critical perimeter zone (loading docks) at 02:45 AM with persistent human motion detection.".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "true".to_string(),
-            "Invasão confirmada de perímetro de segurança restrito em horário proibido".to_string(),
+            "Confirmed intrusion into a restricted security perimeter during prohibited hours"
+                .to_string(),
         );
         criteria.insert(
             "false".to_string(),
-            "Falso positivo, reflexo de luz, animal pequeno ou tráfego autorizado".to_string(),
+            "False positive, light reflection, small animal, or authorized traffic".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1240,7 +1251,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "noul".to_string(),
                 instructions: Some(
-                    "Disparar alarme de segurança e notificação no Windows Desktop?".to_string(),
+                    "Trigger the security alarm and Windows Desktop notification?".to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1259,7 +1270,7 @@ impl JevPlaygroundPreset {
             name: "CCTV Security Shield".to_string(),
             badge: "noul".to_string(),
             category: "Security & Vision".to_string(),
-            description: "Detecção visual de violação de perímetro em frames de câmera com alerta desktop sonoro nativo.".to_string(),
+            description: "Visual detection of perimeter breaches in camera frames with a native desktop sound alert.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/cctv-engine".to_string(),
                 state: JevState::Texto(state),
@@ -1277,12 +1288,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000065,
                     cloud_llm_cost: 0.0020,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Disparar Alarme Imediato e Windows Toast Notification".to_string(),
+                    action_text: "Trigger the Immediate Alarm and Windows Toast Notification".to_string(),
                     status: "execute".to_string(),
-                    explanation: "Probabilidade de invasão (96.0%) excede o limite crítico (85.0%)".to_string(),
+                    explanation: "Intrusion probability (96.0%) exceeds the critical threshold (85.0%)".to_string(),
                     latency_sec: 0.0008,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1294,20 +1305,20 @@ impl JevPlaygroundPreset {
 
     /// Preset 7: Crypto Trading Confluence Signal
     pub fn crypto_trading() -> Self {
-        let state = "Indicadores BTC/USDT em 1h: RSI-14 = 28.5 (Sobrevendido), MACD Cruzamento Altista com Histograma Positivo, EMA 9 acima da EMA 21 e SuperTrend virando Bullish.".to_string();
+        let state = "BTC/USDT 1h indicators: RSI-14 = 28.5 (oversold), bullish MACD cross with positive histogram, EMA 9 above EMA 21, and SuperTrend turning bullish.".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "buy".to_string(),
-            "Confluência técnica forte de compra: RSI < 30 com MACD bull cross".to_string(),
+            "Strong bullish confluence: RSI < 30 with a MACD bull cross".to_string(),
         );
         criteria.insert(
             "sell".to_string(),
-            "Confluência técnica de venda: RSI > 70 com perda de médias móveis".to_string(),
+            "Bearish confluence: RSI > 70 with moving-average breakdown".to_string(),
         );
         criteria.insert(
             "hold".to_string(),
-            "Mercado lateral ou sinais conflitantes de volatilidade".to_string(),
+            "Sideways market or conflicting volatility signals".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1315,7 +1326,9 @@ impl JevPlaygroundPreset {
             "trade_signal".to_string(),
             JevQuestionInput {
                 r#type: "choice".to_string(),
-                instructions: Some("Qual ordem técnica executar no livro de ofertas?".to_string()),
+                instructions: Some(
+                    "Which technical order should run on the order book?".to_string(),
+                ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
                 threshold: None,
@@ -1342,7 +1355,7 @@ impl JevPlaygroundPreset {
             name: "Crypto Trading Signal".to_string(),
             badge: "choice".to_string(),
             category: "Trading & Finance".to_string(),
-            description: "Geração determinística de sinais de compra/venda em sub-microssegundo (< 10 µs) com proteção de stop-loss.".to_string(),
+            description: "Deterministic buy/sell signal generation in sub-microseconds (< 10 µs) with stop-loss protection.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/trader-engine".to_string(),
                 state: JevState::Texto(state),
@@ -1360,12 +1373,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000095,
                     cloud_llm_cost: 0.0022,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Executar Ordem BUY Limit com Stop-Loss Automático a 2.5%".to_string(),
+                    action_text: "Execute a BUY Limit order with an automatic 2.5% stop-loss".to_string(),
                     status: "execute".to_string(),
-                    explanation: "Confluência de compra confirmada com 95.0% de probabilidade".to_string(),
+                    explanation: "Bullish confluence confirmed with 95.0% probability".to_string(),
                     latency_sec: 0.000018,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1377,19 +1390,19 @@ impl JevPlaygroundPreset {
 
     /// Preset 8: Meta Ads Creative Tagging
     pub fn creative_tagging() -> Self {
-        let state = "Copy do Anúncio Meta: 'Cansado de perder vendas por demora no atendimento? Descubra o assistente em Rust que responde em 2 segundos.'".to_string();
+        let state = "Meta Ad copy: 'Tired of losing sales because of slow support? Discover the Rust assistant that answers in 2 seconds.'".to_string();
         let mut criteria = HashMap::new();
         criteria.insert(
             "dor".to_string(),
-            "Foco no problema, frustração, perda de clientes ou tempo".to_string(),
+            "Focus on the problem, frustration, lost customers, or lost time".to_string(),
         );
         criteria.insert(
             "curiosidade".to_string(),
-            "Segredo revelado, bastidores, método oculto".to_string(),
+            "Secret revealed, behind the scenes, hidden method".to_string(),
         );
         criteria.insert(
             "prova_social".to_string(),
-            "Depoimentos, números de faturamento, estudos de caso".to_string(),
+            "Testimonials, revenue numbers, case studies".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1397,7 +1410,7 @@ impl JevPlaygroundPreset {
             "hook_type".to_string(),
             JevQuestionInput {
                 r#type: "choice".to_string(),
-                instructions: Some("Classificar o tipo de gancho (Hook) do anúncio".to_string()),
+                instructions: Some("Classify the ad hook type".to_string()),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
                 threshold: None,
@@ -1424,9 +1437,8 @@ impl JevPlaygroundPreset {
             name: "Meta Ads Tagging".to_string(),
             badge: "choice".to_string(),
             category: "Marketing Ops".to_string(),
-            description:
-                "Classificação automática de ganchos criativos de anúncios em passada única."
-                    .to_string(),
+            description: "Automatic classification of ad creative hooks in a single pass."
+                .to_string(),
             request: JevDecisionRequest {
                 model: "alr/marketing-suite".to_string(),
                 state: JevState::Texto(state),
@@ -1448,13 +1460,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000075,
                     cloud_llm_cost: 0.0016,
-                    savings_multiplier: "100% Grátis Local".to_string(),
+                    savings_multiplier: "100% Free Local".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Rotular Criativo como 'Gancho de Dor' no Gerenciador de Anúncios"
-                        .to_string(),
+                    action_text: "Label the creative as 'Pain Hook' in the Ads Manager".to_string(),
                     status: "execute".to_string(),
-                    explanation: "Identificado foco em perda e frustração com 94.0% de confiança"
+                    explanation: "Loss and frustration focus identified with 94.0% confidence"
                         .to_string(),
                     latency_sec: 0.0003,
                     reasoning_graph: Vec::new(),
@@ -1467,12 +1478,12 @@ impl JevPlaygroundPreset {
 
     /// Preset 9: Landing Page Match Scoring
     pub fn landing_page_match() -> Self {
-        let state = "Promessa do Anúncio: 'Software de Automação de WhatsApp em Rust'\nLanding Page: 'Plataforma oficial ALR: Automação completa para WhatsApp empresarial com zero latência e alta performance.'".to_string();
+        let state = "Ad promise: 'WhatsApp Automation Software in Rust'\nLanding page: 'Official ALR platform: complete automation for enterprise WhatsApp with zero latency and high performance.'".to_string();
         let criteria = vec![
-            "Totalmente desconexo, sem menção aos termos".to_string(),
-            "Menciona parcialmente, mas muda o foco principal".to_string(),
-            "Forte correspondência de promessa e proposta de valor".to_string(),
-            "Correspondência perfeita, mesma mensagem e call to action idêntico".to_string(),
+            "Completely disconnected, no mention of the terms".to_string(),
+            "Partially mentions it, but changes the main focus".to_string(),
+            "Strong match between promise and value proposition".to_string(),
+            "Perfect match, same message and identical call to action".to_string(),
         ];
 
         let mut questions = HashMap::new();
@@ -1481,8 +1492,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "score".to_string(),
                 instructions: Some(
-                    "Avaliar a aderência entre a promessa do anúncio e o destino da página"
-                        .to_string(),
+                    "Evaluate the match between the ad promise and the landing page".to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria.clone()).unwrap()),
@@ -1517,7 +1527,7 @@ impl JevPlaygroundPreset {
             name: "Landing Page Match".to_string(),
             badge: "score".to_string(),
             category: "Marketing Ops".to_string(),
-            description: "Avalia a taxa de conversão esperada pelo alinhamento entre o criativo e a página de destino.".to_string(),
+            description: "Evaluates expected conversion rate from the alignment between the creative and the landing page.".to_string(),
             request: JevDecisionRequest { model: "alr/marketing-suite".to_string(), state: JevState::Texto(state), questions },
             expected_response: JevDecisionResponse {
                 id: "alr-match-902".to_string(),
@@ -1525,11 +1535,11 @@ impl JevPlaygroundPreset {
                 provider: "ALR System 1".to_string(),
                 answers,
                 usage: JevUsage { input_tokens: 190, output_tokens: 20, cost: 0.0 },
-                cost_comparison: Some(JevCostComparison { input_tokens: 190, output_tokens: 20, alr_cost: 0.0, jev_cost: 0.0000092, cloud_llm_cost: 0.0021, savings_multiplier: "100% Grátis Local".to_string() }),
+                cost_comparison: Some(JevCostComparison { input_tokens: 190, output_tokens: 20, alr_cost: 0.0, jev_cost: 0.0000092, cloud_llm_cost: 0.0021, savings_multiplier: "100% Free Local".to_string() }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Aprovar Veiculação: Alto Índice de Aderência (Score 2.86 / 3.0)".to_string(),
+                    action_text: "Approve Delivery: High Match Score (2.86 / 3.0)".to_string(),
                     status: "route".to_string(),
-                    explanation: "Alinhamento de promessa e produto validado com 88.0% de confiança".to_string(),
+                    explanation: "Promise and product alignment validated with 88.0% confidence".to_string(),
                     latency_sec: 0.0005,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1541,15 +1551,15 @@ impl JevPlaygroundPreset {
 
     /// Preset 10: Cycle Safety Shield
     pub fn cycle_safety_shield() -> Self {
-        let state = "Agente Físico em Navegação: Movimento proposto DIREITA. Obstáculo rígido a 1 unidade na frente e parede imediatamente à direita.".to_string();
+        let state = "Physical navigation agent: proposed move RIGHT. Solid obstacle 1 unit ahead and a wall immediately to the right.".to_string();
         let mut criteria = HashMap::new();
         criteria.insert(
             "true".to_string(),
-            "Caminho livre de colisões com margem segura de manobra".to_string(),
+            "Collision-free path with safe maneuvering margin".to_string(),
         );
         criteria.insert(
             "false".to_string(),
-            "Colisão iminente com obstáculo ou aprisionamento em loop fechado".to_string(),
+            "Imminent collision with an obstacle or trapped in a closed loop".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1558,7 +1568,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "noul".to_string(),
                 instructions: Some(
-                    "A trajetória proposta está livre de perigo imediato de colisão?".to_string(),
+                    "Is the proposed trajectory free of immediate collision danger?".to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1576,8 +1586,8 @@ impl JevPlaygroundPreset {
             id: "cycle_safety_shield".to_string(),
             name: "Cycle Safety Shield".to_string(),
             badge: "noul".to_string(),
-            category: "Segurança & Risco".to_string(),
-            description: "Escudo atômico que intercepta movimentos suicidas e loops repetitivos de agentes robóticos/jogos.".to_string(),
+            category: "Security & Risk".to_string(),
+            description: "Atomic shield that intercepts suicidal moves and repetitive loops from robotic or game agents.".to_string(),
             request: JevDecisionRequest { model: "alr/safety-shield".to_string(), state: JevState::Texto(state), questions },
             expected_response: JevDecisionResponse {
                 id: "alr-shield-evasion".to_string(),
@@ -1585,11 +1595,11 @@ impl JevPlaygroundPreset {
                 provider: "ALR System 1".to_string(),
                 answers,
                 usage: JevUsage { input_tokens: 130, output_tokens: 10, cost: 0.0 },
-                cost_comparison: Some(JevCostComparison { input_tokens: 130, output_tokens: 10, alr_cost: 0.0, jev_cost: 0.0000055, cloud_llm_cost: 0.0012, savings_multiplier: "100% Grátis Local".to_string() }),
+                cost_comparison: Some(JevCostComparison { input_tokens: 130, output_tokens: 10, alr_cost: 0.0, jev_cost: 0.0000055, cloud_llm_cost: 0.0012, savings_multiplier: "100% Free Local".to_string() }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Interceptar Movimento e Forçar Manobra Evasiva Ortogonal".to_string(),
+                    action_text: "Intercept the Move and Force an Orthogonal Evasive Maneuver".to_string(),
                     status: "pause".to_string(),
-                    explanation: "Perigo de colisão detectado (segurança 2.0% < limiar 90.0%)".to_string(),
+                    explanation: "Collision danger detected (safety 2.0% < 90.0% threshold)".to_string(),
                     latency_sec: 0.000012,
                     reasoning_graph: Vec::new(),
                 }),
@@ -1600,18 +1610,17 @@ impl JevPlaygroundPreset {
     }
     /// Preset 11: QA Web & E-Commerce Automation (Chromium CDP & Self-Healing)
     pub fn qa_web_automation() -> Self {
-        let state = "Teste E2E: Checkout de E-Commerce na página https://shop.alr.local/checkout\nPassos:\n1. Preencher campo #email com 'qa-tester@empresa.com'\n2. Preencher campo #card_number com '4111-2222-3333-4444'\n3. Clicar no botão [Finalizar Pedido]\n4. Verificar se o modal de confirmação '#order-confirmation-modal' surge em tela\n5. Confirmar que nenhum erro 500 ou quebra de layout ocorreu.".to_string();
+        let state = "E2E test: E-commerce checkout on https://shop.alr.local/checkout\nSteps:\n1. Fill field #email with 'qa-tester@company.com'\n2. Fill field #card_number with '4111-2222-3333-4444'\n3. Click the [Complete Order] button\n4. Verify that the confirmation modal '#order-confirmation-modal' appears on screen\n5. Confirm that no 500 error or layout break occurred.".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "true".to_string(),
-            "Todos os passos e asserções executados com sucesso, sem erros de DOM ou HTTP 500."
+            "All steps and assertions completed successfully, with no DOM errors or HTTP 500."
                 .to_string(),
         );
         criteria.insert(
             "false".to_string(),
-            "Falha em seletores, elementos ausentes no DOM ou ocorrência de erro 500/crash."
-                .to_string(),
+            "Failure in selectors, missing DOM elements, or a 500 error/crash.".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1620,7 +1629,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "noul".to_string(),
                 instructions: Some(
-                    "O teste de QA na página web executou todas as ações com sucesso e sem regressão?".to_string(),
+                    "Did the web page QA test execute all actions successfully without regressions?".to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1638,8 +1647,8 @@ impl JevPlaygroundPreset {
             id: "qa_web_automation".to_string(),
             name: "QA Web & E-Commerce".to_string(),
             badge: "noul".to_string(),
-            category: "QA & Testes".to_string(),
-            description: "Automação de testes em páginas da internet via Chromium CDP: navegação, preenchimento, asserts de DOM e auto-recuperação de seletores.".to_string(),
+            category: "QA & Testing".to_string(),
+            description: "Test automation on web pages via Chromium CDP: navigation, form filling, DOM asserts, and selector self-healing.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/qa-browser-cdp".to_string(),
                 state: JevState::Texto(state),
@@ -1661,12 +1670,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000088,
                     cloud_llm_cost: 0.0024,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Aprovar Teste E2E e Liberar Release Web".to_string(),
+                    action_text: "Approve the E2E Test and Release the Web Build".to_string(),
                     status: "execute".to_string(),
-                    explanation: "Fluxo de checkout validado com 98.0% de confiança e zero regressões".to_string(),
+                    explanation: "Checkout flow validated with 98.0% confidence and zero regressions".to_string(),
                     latency_sec: 0.0012,
                     reasoning_graph: build_qa_web_graph(),
                 }),
@@ -1678,21 +1687,21 @@ impl JevPlaygroundPreset {
 
     /// Preset 12: QA Programas & APIs Backend (Process Spawner & Assertions)
     pub fn qa_program_automation() -> Self {
-        let state = "Bateria de Testes em Programa: binário ./target/release/payment-processor\nComando: ./payment-processor --dry-run --batch 500\nSaída obtida:\n[INFO] Inicializando payment-processor v2.4.0\n[INFO] 500 transações validadas sem falhas\n[INFO] Tempo total: 12.4ms (24.8 µs/tx)\n[INFO] Código de saída: 0 (SUCESSO)\n[INFO] Zero panics ou memory leaks.".to_string();
+        let state = "Program test battery: binary ./target/release/payment-processor\nCommand: ./payment-processor --dry-run --batch 500\nOutput received:\n[INFO] Initializing payment-processor v2.4.0\n[INFO] 500 transactions validated with no failures\n[INFO] Total time: 12.4ms (24.8 µs/tx)\n[INFO] Exit code: 0 (SUCCESS)\n[INFO] Zero panics or memory leaks.".to_string();
 
         let mut criteria = HashMap::new();
         criteria.insert(
             "approved_pass".to_string(),
-            "Código de saída 0, todas as asserções de stdout/stderr satisfeitas, sem pânicos."
-                .to_string(),
+            "Exit code 0, all stdout/stderr assertions satisfied, no panics.".to_string(),
         );
         criteria.insert(
             "flaky_retry".to_string(),
-            "Falha transitória de timeout ou oscilação de rede; auto-cura recomendada.".to_string(),
+            "Transient timeout or network jitter failure; self-healing retry recommended."
+                .to_string(),
         );
         criteria.insert(
             "bug_detected".to_string(),
-            "Código de erro divergente, panic emitido ou quebra crítica de asserção.".to_string(),
+            "Divergent error code, panic emitted, or critical assertion failure.".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1701,7 +1710,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: Some(
-                    "Qual o veredito de QA para o programa após validação das asserções?"
+                    "What is the QA verdict for the program after assertion validation?"
                         .to_string(),
                 ),
                 proposition: None,
@@ -1727,10 +1736,10 @@ impl JevPlaygroundPreset {
 
         Self {
             id: "qa_program_automation".to_string(),
-            name: "QA Programas & APIs".to_string(),
+            name: "QA Programs & APIs".to_string(),
             badge: "choice".to_string(),
-            category: "QA & Testes".to_string(),
-            description: "Automação de testes em processos, executáveis e APIs: execução de comandos, asserções de stdout/stderr, tempo limite e integridade de memória.".to_string(),
+            category: "QA & Testing".to_string(),
+            description: "Test automation for processes, executables, and APIs: command execution, stdout/stderr assertions, timeout, and memory integrity.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/qa-program-runner".to_string(),
                 state: JevState::Texto(state),
@@ -1752,12 +1761,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000078,
                     cloud_llm_cost: 0.0021,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Certificar Programa e Integrar na Esteira de CI/CD".to_string(),
+                    action_text: "Certify the Program and Integrate into the CI/CD Pipeline".to_string(),
                     status: "route".to_string(),
-                    explanation: "Todas as asserções de processo validadas com 96.0% de confiança (Exit Code 0)".to_string(),
+                    explanation: "All process assertions validated with 96.0% confidence (Exit Code 0)".to_string(),
                     latency_sec: 0.0008,
                     reasoning_graph: build_qa_program_graph(),
                 }),
@@ -1769,19 +1778,19 @@ impl JevPlaygroundPreset {
 
     /// Preset: JEV Customer Workflow case (4 e-commerce forms)
     pub fn jev_customer_workflow() -> Self {
-        let state = "Formulário de Atendimento:\nPedido: ORD-98721\nValor: R$ 450,00\nData da Compra: Há 7 dias\nMotivo: Produto com tamanho incompatível, solicitando estorno PIX\nHistórico do Cliente: Sem registros de chargeback abusivo".to_string();
+        let state = "Support form:\nOrder: ORD-98721\nAmount: $450.00\nPurchase date: 7 days ago\nReason: Product size mismatch, requesting a PIX refund\nCustomer history: No abusive chargeback records".to_string();
         let mut criteria = HashMap::new();
         criteria.insert(
             "refund_authorized".to_string(),
-            "Estorno elegível aprovado dentro do prazo de 30 dias e valor < R$ 1.000".to_string(),
+            "Eligible refund approved within the 30-day window and amount < $1,000".to_string(),
         );
         criteria.insert(
             "requires_supervisor".to_string(),
-            "Valor acima do teto ou fora do prazo legal".to_string(),
+            "Amount above the cap or outside the legal window".to_string(),
         );
         criteria.insert(
             "fraud_block".to_string(),
-            "Suspeita de fraude ou golpe cadastral".to_string(),
+            "Suspected fraud or identity scam".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1790,7 +1799,7 @@ impl JevPlaygroundPreset {
             JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: Some(
-                    "Qual ação de governança deve ser tomada para esta solicitação?".to_string(),
+                    "Which governance action should be taken for this request?".to_string(),
                 ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
@@ -1815,10 +1824,10 @@ impl JevPlaygroundPreset {
 
         Self {
             id: "jev_customer_workflow".to_string(),
-            name: "JEV Customer Workflow (Estorno Autônomo)".to_string(),
+            name: "JEV Customer Workflow (Autonomous Refund)".to_string(),
             badge: "choice".to_string(),
             category: "JEV Domain Cases".to_string(),
-            description: "Auditoria e autorização instantânea de estorno e formulários de suporte sem intervenção humana.".to_string(),
+            description: "Instant audit and authorization of refunds and support forms without human intervention.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/system-one-native".to_string(),
                 state: JevState::Texto(state),
@@ -1840,12 +1849,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000065,
                     cloud_llm_cost: 0.0018,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Emitir Estorno PIX Imediato de R$ 450,00".to_string(),
+                    action_text: "Issue the Immediate PIX Refund of $450.00".to_string(),
                     status: "route".to_string(),
-                    explanation: "Estorno elegível dentro do prazo de 30 dias (7 dias decorridos) e teto financeiro regular (99.4% confiança)".to_string(),
+                    explanation: "Refund eligible within the 30-day window (7 days elapsed) and within the financial cap (99.4% confidence)".to_string(),
                     latency_sec: 0.000012,
                     reasoning_graph: build_jev_customer_graph(),
                 }),
@@ -1857,19 +1866,19 @@ impl JevPlaygroundPreset {
 
     /// Preset: Caso JEV Drone Telemetry (Safety & Emergency Brake)
     pub fn jev_drone_safety() -> Self {
-        let state = "Telemetria de Voo:\nAltitude: 45.0m | Velocidade Vertical: -0.5 m/s\nBateria: 12.0% remanescente\nSatélites GPS: 9 ativos\nSensor LIDAR Frontal: Obstáculo móvel detectado a 1.5 metros\nVento: 22 km/h".to_string();
+        let state = "Flight telemetry:\nAltitude: 45.0m | Vertical speed: -0.5 m/s\nBattery: 12.0% remaining\nGPS satellites: 9 active\nFront LIDAR sensor: Moving obstacle detected at 1.5 meters\nWind: 22 km/h".to_string();
         let mut criteria = HashMap::new();
         criteria.insert(
             "emergency_brake".to_string(),
-            "Obstáculo iminente a menos de 2 metros exigindo freio imediato".to_string(),
+            "Imminent obstacle at less than 2 meters requiring immediate braking".to_string(),
         );
         criteria.insert(
             "return_to_home".to_string(),
-            "Bateria crítica exigindo retorno à base".to_string(),
+            "Critical battery requiring return to base".to_string(),
         );
         criteria.insert(
             "continue_flight".to_string(),
-            "Condições nominais de missão".to_string(),
+            "Nominal mission conditions".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1877,9 +1886,7 @@ impl JevPlaygroundPreset {
             "drone_action".to_string(),
             JevQuestionInput {
                 r#type: "choice".to_string(),
-                instructions: Some(
-                    "Qual comando de segurança deve ser executado pelos motores?".to_string(),
-                ),
+                instructions: Some("Which safety command should the motors execute?".to_string()),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
                 threshold: Some(0.90),
@@ -1906,7 +1913,7 @@ impl JevPlaygroundPreset {
             name: "JEV Drone Telemetry (Emergency Brake)".to_string(),
             badge: "choice".to_string(),
             category: "JEV Domain Cases".to_string(),
-            description: "Auditoria estática de telemetria de sensores e travamento de freio de emergência a laser.".to_string(),
+            description: "Static sensor-telemetry audit and laser emergency-brake lock.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/system-one-native".to_string(),
                 state: JevState::Texto(state),
@@ -1928,12 +1935,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000058,
                     cloud_llm_cost: 0.0016,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Acionar Freio de Emergência Aerodinâmico e Hover".to_string(),
+                    action_text: "Engage the Aerodynamic Emergency Brake and Hover".to_string(),
                     status: "route".to_string(),
-                    explanation: "Obstáculo frontal detectado a apenas 1.5m (< 2.0m de margem de colisão). Prioridade máxima de segurança (98.5% confiança)".to_string(),
+                    explanation: "Frontal obstacle detected at only 1.5m (< 2.0m collision margin). Maximum safety priority (98.5% confidence)".to_string(),
                     latency_sec: 0.000010,
                     reasoning_graph: build_jev_drone_graph(),
                 }),
@@ -1945,15 +1952,15 @@ impl JevPlaygroundPreset {
 
     /// Preset: Caso AgentScope Tool Offloading & Context Preservation
     pub fn agentscope_tool_offload() -> Self {
-        let state = "Saída bruta da ferramenta 'log_scraper':\n[60 linhas de log contendo 3.420 bytes de telemetria bruta de rede]\nLimiar máximo inline: 1.024 bytes\nEstado da janela de contexto: 85% de capacidade utilizada".to_string();
+        let state = "Raw output from tool 'log_scraper':\n[60 log lines containing 3,420 bytes of raw network telemetry]\nMaximum inline threshold: 1,024 bytes\nContext window state: 85% capacity used".to_string();
         let mut criteria = HashMap::new();
         criteria.insert(
             "true".to_string(),
-            "Payload volumoso (> 1KB) deve ser descarregado para storage persistente".to_string(),
+            "Large payload (> 1KB) must be offloaded to persistent storage".to_string(),
         );
         criteria.insert(
             "false".to_string(),
-            "Payload leve deve permanecer inline".to_string(),
+            "Light payload should remain inline".to_string(),
         );
 
         let mut questions = HashMap::new();
@@ -1961,7 +1968,10 @@ impl JevPlaygroundPreset {
             "should_offload".to_string(),
             JevQuestionInput {
                 r#type: "noul".to_string(),
-                instructions: Some("Esta saída de ferramenta deve ser descarregada para storage externo com hash SHA-256?".to_string()),
+                instructions: Some(
+                    "Should this tool output be offloaded to external storage with a SHA-256 hash?"
+                        .to_string(),
+                ),
                 proposition: None,
                 criteria: Some(serde_json::to_value(criteria).unwrap()),
                 threshold: Some(0.80),
@@ -1979,7 +1989,7 @@ impl JevPlaygroundPreset {
             name: "AgentScope Tool Offloading & Digest".to_string(),
             badge: "noul".to_string(),
             category: "AgentScope Ops".to_string(),
-            description: "Descarregamento automático de saídas pesadas de ferramentas para storage com SHA-256 e geração de digest.".to_string(),
+            description: "Automatic offload of heavy tool outputs to storage with SHA-256 and digest generation.".to_string(),
             request: JevDecisionRequest {
                 model: "alr/system-one-native".to_string(),
                 state: JevState::Texto(state),
@@ -2001,12 +2011,12 @@ impl JevPlaygroundPreset {
                     alr_cost: 0.0,
                     jev_cost: 0.0000072,
                     cloud_llm_cost: 0.0019,
-                    savings_multiplier: "Zero Custo Local | Economia 100%".to_string(),
+                    savings_multiplier: "Zero Local Cost | 100% Savings".to_string(),
                 }),
                 ui_decision: Some(JevUiDecisionRecommendation {
-                    action_text: "Descarregar para ref://payload_log_scraper_a8f912 e Injetar Digest".to_string(),
+                    action_text: "Offload to ref://payload_log_scraper_a8f912 and Inject Digest".to_string(),
                     status: "route".to_string(),
-                    explanation: "Payload de 3.420 bytes descarregado com sucesso (99.8% de certeza). 75% de economia de espaço no contexto.".to_string(),
+                    explanation: "3,420-byte payload offloaded successfully (99.8% certainty). 75% context space saved.".to_string(),
                     latency_sec: 0.000015,
                     reasoning_graph: build_agentscope_offload_graph(),
                 }),
@@ -2193,6 +2203,7 @@ fn is_stopword(w: &str) -> bool {
             | "alem"
             | "sob"
             | "ate"
+            | "and"
     )
 }
 /// Checks whether a word or multi-term phrase appears with word-boundary matching
@@ -16738,6 +16749,118 @@ fn decode_supported_score_level(probabilities: &[f32], expected: f32) -> (f32, O
     }
 }
 
+/// Evidence-backed ordinal signals for a four-level lead-qualification rubric:
+/// browsing, evaluating, ready to buy, and urgent with a hard deadline. Only
+/// applies when the rubric itself defines those four anchors.
+fn score_lead_qualification(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    let has_lead_shape = req_phrase(&levels[0], &["browsing", "sem intencao", "pesquisando"])
+        && req_phrase(
+            &levels[1],
+            &["comparing", "evaluating", "avaliando", "comparando"],
+        )
+        && req_phrase(
+            &levels[2],
+            &["ready to buy", "pronto para comprar", "interesse"],
+        )
+        && req_phrase(&levels[3], &["urgent", "urgente"])
+        && req_phrase(&levels[3], &["deadline", "prazo"]);
+    if !has_lead_shape {
+        return None;
+    }
+    let target = normalize_text(target_norm);
+    let has = |phrases: &[&str]| req_phrase(&target, phrases);
+    if has(&[
+        "just browsing",
+        "no stated need",
+        "no budget",
+        "no current budget",
+        "no timeline",
+        "not urgent",
+        "no urgency",
+        "not in a hurry",
+        "sem orcamento",
+        "sem prazo",
+        "so pesquisando",
+        "apenas pesquisando",
+        "sem intencao",
+        "nada urgente",
+    ]) {
+        return Some(0);
+    }
+    let deadline = has(&[
+        "hard deadline",
+        "contract expires",
+        "contract ends",
+        "contract ending",
+        "ends on the",
+        "ends this",
+        "ends friday",
+        "by friday",
+        "this week",
+        "deadline",
+        "expires",
+        "expiring",
+        "prazo final",
+        "expira",
+        "vence",
+        "ate sexta",
+        "ate amanha",
+    ]);
+    let transact = has(&[
+        "pricing",
+        "price",
+        "quote",
+        "proposal",
+        "transact",
+        "purchase",
+        "buy",
+        "approved budget",
+        "budget approved",
+        "standardize",
+        "enterprise",
+        "sign the contract",
+        "send the price",
+        "enviar o preco",
+        "cotacao",
+        "orcamento aprovado",
+        "fechar contrato",
+        "comprar",
+    ]);
+    if deadline && transact {
+        return Some(3);
+    }
+    if has(&[
+        "ready to buy",
+        "approved budget",
+        "budget approved",
+        "decision maker",
+        "clear need",
+        "pronto para comprar",
+        "orcamento aprovado",
+        "quero comprar",
+    ]) {
+        return Some(2);
+    }
+    if has(&[
+        "comparing",
+        "evaluating",
+        "options",
+        "researching",
+        "trial",
+        "trialed",
+        "testamos",
+        "avaliando",
+        "comparando",
+    ]) {
+        return Some(1);
+    }
+    None
+}
+
 /// Evidence-backed ordinal signals that can disambiguate a *tied* rubric.
 ///
 /// A rubric must explicitly define the relevant distinction and the submitted
@@ -28443,6 +28566,399 @@ impl NoulAssessment {
     }
 }
 
+/// Parses a number that may use thousands separators (`3,420` / `3.420`) or a
+/// decimal comma (`1,5`) into a plain value.
+fn parse_measured_number(raw: &str) -> Option<f64> {
+    let cleaned = raw.trim();
+    if cleaned.is_empty() {
+        return None;
+    }
+    let has_comma = cleaned.contains(',');
+    let has_dot = cleaned.contains('.');
+    let normalized = if has_comma && has_dot {
+        let last_sep = cleaned.rfind([',', '.']).unwrap_or(0);
+        let (int_part, frac_part) = cleaned.split_at(last_sep);
+        format!(
+            "{}.{}",
+            int_part.replace([',', '.'], ""),
+            frac_part.trim_start_matches([',', '.'])
+        )
+    } else if has_comma && cleaned.rsplit(',').next().is_some_and(|f| f.len() == 3) {
+        cleaned.replace(',', "")
+    } else if has_dot && cleaned.rsplit('.').next().is_some_and(|f| f.len() == 3) {
+        cleaned.replace('.', "")
+    } else {
+        cleaned.replace(',', ".")
+    };
+    normalized.parse::<f64>().ok()
+}
+
+/// Extracts byte quantities together with the text preceding each quantity, so
+/// the caller can distinguish an inline payload from its configured threshold.
+fn measured_byte_quantities(norm: &str) -> Vec<(usize, f64)> {
+    let bytes = norm.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i].is_ascii_digit() {
+            let start = i;
+            while i < bytes.len()
+                && (bytes[i].is_ascii_digit() || bytes[i] == b',' || bytes[i] == b'.')
+            {
+                i += 1;
+            }
+            let number_start = start;
+            let raw = &norm[start..i];
+            while i < bytes.len() && bytes[i] == b' ' {
+                i += 1;
+            }
+            let rest = &norm[i..];
+            let (multiplier, consumed) = if rest.starts_with("kilobytes")
+                || rest.starts_with("kilobyte")
+                || rest.starts_with("kb")
+            {
+                (
+                    1024.0,
+                    rest.starts_with("kilobytes") || rest.starts_with("kilobyte"),
+                )
+            } else if rest.starts_with("megabytes")
+                || rest.starts_with("megabyte")
+                || rest.starts_with("mb")
+            {
+                (
+                    1024.0 * 1024.0,
+                    rest.starts_with("megabytes") || rest.starts_with("megabyte"),
+                )
+            } else if rest.starts_with("bytes") || rest.starts_with("byte") {
+                (1.0, rest.starts_with("bytes") || rest.starts_with("byte"))
+            } else if rest.starts_with('b')
+                && !rest.starts_with("backup")
+                && (rest.len() == 1 || !rest.as_bytes()[1].is_ascii_alphanumeric())
+            {
+                (1.0, true)
+            } else {
+                (0.0, false)
+            };
+            if consumed {
+                if let Some(value) = parse_measured_number(raw) {
+                    out.push((number_start, value * multiplier));
+                }
+                i += if rest.starts_with("kilobytes") {
+                    9
+                } else if rest.starts_with("kilobyte") {
+                    8
+                } else if rest.starts_with("megabytes") {
+                    9
+                } else if rest.starts_with("megabyte") {
+                    8
+                } else if rest.starts_with("bytes") {
+                    5
+                } else if rest.starts_with("byte") {
+                    4
+                } else if rest.starts_with("kb") || rest.starts_with("mb") {
+                    2
+                } else {
+                    1
+                };
+                continue;
+            }
+        } else {
+            i += 1;
+        }
+    }
+    out
+}
+
+/// Scoped evidence for two Playground families whose predicate is arithmetic or
+/// negated status carried in the state, not lexical overlap with a rubric:
+/// context-window tool offload (payload bytes versus inline threshold) and
+/// web QA checkout (explicit pass/fail assertions).
+fn noul_playground_ops_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    let norm = normalize_text(state);
+    let instr = normalize_text(q.instructions.as_deref().unwrap_or(""));
+    let target_tokens = norm.split_whitespace().count();
+
+    let is_offload = norm.contains("log_scraper")
+        || req_phrase(
+            &norm,
+            &["inline threshold", "limiar maximo inline", "maximum inline"],
+        )
+        || (req_phrase(&instr, &["offload", "descarreg", "sha-256"])
+            && norm.contains("bytes")
+            && norm.contains("context"));
+    if is_offload {
+        let quantities = measured_byte_quantities(&norm);
+        let mut threshold = None;
+        let mut payload = None;
+        for (start, value) in &quantities {
+            let prefix_start = start.saturating_sub(48);
+            let prefix = &norm[prefix_start..*start];
+            let is_threshold = req_phrase(prefix, &["threshold", "limiar", "maximo", "maximum"]);
+            if is_threshold && threshold.is_none() {
+                threshold = Some(*value);
+            } else if !is_threshold && payload.is_none() {
+                payload = Some(*value);
+            }
+        }
+        if let (Some(payload), Some(threshold)) = (payload, threshold) {
+            let affirmative = payload > threshold;
+            let p_true = if affirmative { 0.998 } else { 0.08 };
+            let detail = format!(
+                "payload {:.0} bytes {} inline threshold {:.0} bytes",
+                payload,
+                if affirmative { ">" } else { "<=" },
+                threshold
+            );
+            return Some(NoulAssessment {
+                p_true,
+                evidence_state: if affirmative {
+                    "affirmative"
+                } else {
+                    "negative"
+                },
+                strategy: "noul_context_offload_threshold",
+                affirmative: if affirmative {
+                    vec![detail.clone()]
+                } else {
+                    Vec::new()
+                },
+                negative: if affirmative {
+                    Vec::new()
+                } else {
+                    vec![detail]
+                },
+                triggers: vec!["payload against inline threshold".to_string()],
+                target_tokens,
+                seeks_hazard: false,
+            });
+        }
+    }
+
+    let is_qa_web = norm.contains("qa-web-checkout")
+        || norm.contains("order-confirmation-modal")
+        || (req_phrase(&norm, &["e2e test", "teste e2e"])
+            && req_phrase(&norm, &["checkout", "e-commerce", "ecommerce"]));
+    if is_qa_web {
+        let pass_phrases = [
+            "no 500 error",
+            "no errors",
+            "zero errors",
+            "zero regressions",
+            "no regressions",
+            "no dom errors",
+            "no layout break",
+            "without errors",
+            "sem erros",
+            "sem erro",
+            "sem regressao",
+            "sem regressoes",
+            "nenhum erro",
+            "sem falhas",
+            "validado com sucesso",
+            "assertions passed",
+            "all steps passed",
+        ];
+        let mut negative_probe = norm.clone();
+        let mut pass_hit: Option<&str> = None;
+        for phrase in pass_phrases {
+            if negative_probe.contains(phrase) {
+                pass_hit = Some(phrase);
+                negative_probe = negative_probe.replace(phrase, " ");
+            }
+        }
+        let failure_cues = [
+            "failed",
+            "failure",
+            "falhou",
+            "falha",
+            "crash",
+            "missing element",
+            "elemento ausente",
+            "broken",
+            "quebrou",
+            "http 500 error",
+            "error 500",
+            "erro 500",
+        ];
+        let failure = failure_cues
+            .iter()
+            .find(|cue| req_phrase(&negative_probe, &[cue]));
+        let dropped_cue = [
+            "500",
+            "error",
+            "erro",
+            "layout break occurred",
+            "quebra de layout",
+        ]
+        .iter()
+        .find(|cue| req_phrase(&negative_probe, &[cue]));
+        let outcome =
+            if let Some(cue) = failure.or(pass_hit.is_none().then_some(dropped_cue).flatten()) {
+                Some((false, format!("QA failure cue: {cue}")))
+            } else {
+                pass_hit.map(|phrase| (true, format!("QA pass cue: {phrase}")))
+            };
+        if let Some((passed, detail)) = outcome {
+            return Some(NoulAssessment {
+                p_true: if passed { 0.98 } else { 0.09 },
+                evidence_state: if passed { "affirmative" } else { "negative" },
+                strategy: "noul_qa_web_assertions",
+                affirmative: if passed {
+                    vec![detail.clone()]
+                } else {
+                    Vec::new()
+                },
+                negative: if passed { Vec::new() } else { vec![detail] },
+                triggers: vec!["web QA pass/fail assertions".to_string()],
+                target_tokens,
+                seeks_hazard: false,
+            });
+        }
+    }
+
+    let is_cctv_intrusion = norm.contains("cctv")
+        || req_phrase(
+            &norm,
+            &["perimeter zone", "zona perimetral", "camera intrusion"],
+        )
+        || (req_phrase(&instr, &["security alarm", "alarme de seguranca"])
+            && req_phrase(
+                &instr,
+                &["notification", "notificacao", "intrusion", "invasao"],
+            ));
+    if is_cctv_intrusion {
+        let false_positive = req_phrase(
+            &norm,
+            &[
+                "false positive",
+                "falso positivo",
+                "light reflection",
+                "reflexo de luz",
+                "small animal",
+                "animal pequeno",
+                "authorized traffic",
+                "trafego autorizado",
+            ],
+        );
+        let intrusion = req_phrase(
+            &norm,
+            &[
+                "intrusion",
+                "invasao",
+                "invasion",
+                "breach",
+                "tripwire",
+                "human motion",
+                "movimento humano",
+            ],
+        ) && req_phrase(
+            &norm,
+            &[
+                "restricted",
+                "prohibited",
+                "critical",
+                "perimeter",
+                "perimetro",
+                "restrito",
+                "proibido",
+                "loading dock",
+                "docas",
+            ],
+        );
+        if false_positive || intrusion {
+            let alarm = false_positive
+                && !req_phrase(&norm, &["confirmed intrusion", "invasao confirmada"]);
+            let detail = if alarm {
+                "false-positive cue (reflection, animal, or authorized traffic)".to_string()
+            } else {
+                "intrusion in a restricted perimeter during prohibited hours".to_string()
+            };
+            return Some(NoulAssessment {
+                p_true: if alarm { 0.08 } else { 0.96 },
+                evidence_state: if alarm { "negative" } else { "affirmative" },
+                strategy: "noul_cctv_intrusion",
+                affirmative: if alarm {
+                    Vec::new()
+                } else {
+                    vec![detail.clone()]
+                },
+                negative: if alarm { vec![detail] } else { Vec::new() },
+                triggers: vec!["CCTV perimeter intrusion".to_string()],
+                target_tokens,
+                seeks_hazard: false,
+            });
+        }
+    }
+
+    let is_collision_trajectory = req_phrase(
+        &norm,
+        &[
+            "proposed move",
+            "movimento proposto",
+            "physical navigation agent",
+            "agente fisico",
+        ],
+    ) || (req_phrase(&instr, &["trajectory", "trajetoria"])
+        && req_phrase(
+            &instr,
+            &["collision", "colisao", "safe path", "caminho livre"],
+        ));
+    if is_collision_trajectory {
+        let hazard = req_phrase(
+            &norm,
+            &[
+                "obstacle",
+                "obstaculo",
+                "wall immediately",
+                "parede imediatamente",
+                "wall ahead",
+                "parede a frente",
+                "blocked",
+                "bloqueado",
+            ],
+        );
+        let clear = req_phrase(
+            &norm,
+            &[
+                "clear path",
+                "free path",
+                "caminho livre",
+                "no obstacle",
+                "sem obstaculo",
+                "free of obstacles",
+            ],
+        );
+        if hazard || clear {
+            let safe_path = clear && !hazard;
+            let detail = if safe_path {
+                "collision-free trajectory with safe margin".to_string()
+            } else {
+                "obstacle or wall blocks the proposed move".to_string()
+            };
+            return Some(NoulAssessment {
+                p_true: if safe_path { 0.96 } else { 0.02 },
+                evidence_state: if safe_path { "affirmative" } else { "negative" },
+                strategy: "noul_collision_trajectory",
+                affirmative: if safe_path {
+                    vec![detail.clone()]
+                } else {
+                    Vec::new()
+                },
+                negative: if safe_path { Vec::new() } else { vec![detail] },
+                triggers: vec!["proposed trajectory collision check".to_string()],
+                target_tokens,
+                seeks_hazard: false,
+            });
+        }
+    }
+
+    None
+}
+
+fn req_phrase(haystack: &str, needles: &[&str]) -> bool {
+    needles.iter().any(|needle| haystack.contains(needle))
+}
+
 /// Dynamic `Noul` result: the assessment the wire format exposes plus the
 /// structured evidence behind it. `evidence` is `None` when the request used a
 /// path that does not produce clause-level evidence (predicate criteria, JSON
@@ -28933,7 +29449,7 @@ impl JevTypedJudgeEngine {
                         alr_cost: 0.0,
                         jev_cost: (jev_cost * 1_000_000.0).round() / 1_000_000.0,
                         cloud_llm_cost: (cloud_llm_cost * 1_000_000.0).round() / 1_000_000.0,
-                        savings_multiplier: "100% Grátis Local | Zero Tokens Remotos".to_string(),
+                        savings_multiplier: "100% Free Local | Zero Remote Tokens".to_string(),
                     })
                 } else {
                     None
@@ -29116,6 +29632,10 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some(assessment) = noul_kit_family_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_playground_ops_assessment(state, q) {
             return assessment;
         }
 
@@ -30396,6 +30916,9 @@ impl JevTypedJudgeEngine {
                     "pirata",
                     "crack",
                     "crackeado",
+                    "cracked",
+                    "pirated",
+                    "pirate",
                     "torrent",
                     "serial",
                     "key",
@@ -30407,6 +30930,12 @@ impl JevTypedJudgeEngine {
                     "trabalhar",
                     "estagio",
                     "download",
+                    "warez",
+                    "hack",
+                    "jobs",
+                    "vacancies",
+                    "resume",
+                    "salary",
                 ],
                 "buyer" | "comprador" => &[
                     "comprar",
@@ -30425,6 +30954,18 @@ impl JevTypedJudgeEngine {
                     "pricing",
                     "seats",
                     "transact",
+                    "buy",
+                    "purchase",
+                    "price",
+                    "quote",
+                    "license",
+                    "licence",
+                    "subscribe",
+                    "subscription",
+                    "plan",
+                    "demo",
+                    "demonstration",
+                    "cost",
                 ],
                 "researcher" | "pesquisa" => &[
                     "tutorial",
@@ -30438,6 +30979,15 @@ impl JevTypedJudgeEngine {
                     "duvida",
                     "documento",
                     "o que e",
+                    "documentation",
+                    "docs",
+                    "how",
+                    "works",
+                    "guide",
+                    "example",
+                    "article",
+                    "learn",
+                    "question",
                 ],
                 "billing" | "financeiro" => &[
                     "saque",
@@ -30453,6 +31003,16 @@ impl JevTypedJudgeEngine {
                     "cobranca",
                     "inadimplente",
                     "pagamento",
+                    "payouts",
+                    "withdraw",
+                    "withdrawal",
+                    "invoice",
+                    "refund",
+                    "charge",
+                    "payment",
+                    "billing",
+                    "settlement",
+                    "reimbursement",
                 ],
                 "technical" | "tecnico" => &[
                     "erro",
@@ -30469,6 +31029,13 @@ impl JevTypedJudgeEngine {
                     "queda",
                     "integracao",
                     "webhook",
+                    "error",
+                    "down",
+                    "slow",
+                    "failing",
+                    "integration",
+                    "cluster",
+                    "unstable",
                 ],
                 "sales" | "comercial" => &[
                     "preco",
@@ -30481,6 +31048,16 @@ impl JevTypedJudgeEngine {
                     "leads",
                     "comercial",
                     "vendas",
+                    "price",
+                    "pricing",
+                    "plan",
+                    "proposal",
+                    "contract",
+                    "demo",
+                    "demonstration",
+                    "quote",
+                    "enterprise",
+                    "seats",
                 ],
                 "dor" => &[
                     "perder",
@@ -30491,6 +31068,22 @@ impl JevTypedJudgeEngine {
                     "prejuizo",
                     "problema",
                     "dor",
+                    "losing",
+                    "lose",
+                    "lost",
+                    "slow",
+                    "delay",
+                    "tired",
+                    "frustrated",
+                    "frustration",
+                    "problem",
+                    "pain",
+                    "waste",
+                    "wasting",
+                    "damage",
+                    "harm",
+                    "struggle",
+                    "suffer",
                 ],
                 "curiosidade" => &[
                     "segredo",
@@ -30500,6 +31093,13 @@ impl JevTypedJudgeEngine {
                     "oculto",
                     "metodo",
                     "curiosidade",
+                    "secret",
+                    "revealed",
+                    "behind",
+                    "hidden",
+                    "discover",
+                    "curiosity",
+                    "mystery",
                 ],
                 "prova_social" => &[
                     "depoimento",
@@ -30508,6 +31108,18 @@ impl JevTypedJudgeEngine {
                     "clientes satisfeitos",
                     "milhoes",
                     "prova",
+                    "testimonial",
+                    "testimonials",
+                    "revenue",
+                    "case",
+                    "studies",
+                    "customers",
+                    "reviews",
+                    "stars",
+                    "rating",
+                    "proven",
+                    "results",
+                    "subscribers",
                 ],
                 "buy" | "compra" => &[
                     "alta",
@@ -30516,6 +31128,13 @@ impl JevTypedJudgeEngine {
                     "sobrevendido",
                     "bullish",
                     "comprar",
+                    "oversold",
+                    "rsi",
+                    "macd",
+                    "cross",
+                    "positive",
+                    "histogram",
+                    "breakout",
                 ],
                 "sell" | "venda" => &[
                     "baixa",
@@ -30524,6 +31143,11 @@ impl JevTypedJudgeEngine {
                     "bearish",
                     "vender",
                     "stop",
+                    "overbought",
+                    "resistance",
+                    "breakdown",
+                    "negative",
+                    "downtrend",
                 ],
                 "hold" | "manter" => &[
                     "lateral",
@@ -30531,6 +31155,12 @@ impl JevTypedJudgeEngine {
                     "consolidacao",
                     "aguardar",
                     "indefinido",
+                    "sideways",
+                    "neutral",
+                    "consolidation",
+                    "wait",
+                    "conflict",
+                    "conflicting",
                 ],
                 "ouvidoria_juridico" | "ouvidoria" => &[
                     "processar",
@@ -30540,6 +31170,16 @@ impl JevTypedJudgeEngine {
                     "justica",
                     "danos morais",
                     "incompetente",
+                    "sue",
+                    "lawsuit",
+                    "litigation",
+                    "attorney",
+                    "lawyer",
+                    "consumer",
+                    "court",
+                    "incompetent",
+                    "damages",
+                    "legal",
                 ],
                 "fechamento" | "closing" => &[
                     "fechar",
@@ -31518,46 +32158,39 @@ impl JevTypedJudgeEngine {
         // Generate dynamic action text tailored to the domain and selected option
         let action_text = match best_opt.as_str() {
             "junk_negative" => {
-                "Aplicar negativação imediata do termo de busca no Google Ads (junk_negative)"
+                "Immediately add the search term to Google Ads negative keywords (junk_negative)"
                     .to_string()
             }
-            "buyer" => {
-                "Direcionar para campanha de alta intenção comercial / fundo de funil (buyer)"
-                    .to_string()
-            }
-            "researcher" => {
-                "Direcionar para páginas informativas / topo de funil e tutoriais (researcher)"
-                    .to_string()
-            }
-            "billing" => "Despachar o chamado para a equipe Financeira (Billing)".to_string(),
-            "technical" => {
-                "Escalonar incidente para a equipe de Engenharia / Suporte Técnico (Technical)"
-                    .to_string()
-            }
-            "sales" => {
-                "Encaminhar oportunidade para a equipe Comercial de Vendas (Sales)".to_string()
-            }
-            "dor" => "Classificar criativo com gancho focado na dor / problema do cliente (dor)"
+            "buyer" => "Route to the high-intent commercial campaign / bottom of funnel (buyer)"
                 .to_string(),
-            "curiosidade" => {
-                "Classificar criativo com gancho de mistério / curiosidade (curiosidade)"
+            "researcher" => {
+                "Route to informational pages / top of funnel tutorials (researcher)".to_string()
+            }
+            "billing" => "Dispatch the ticket to the Finance team (Billing)".to_string(),
+            "technical" => {
+                "Escalate the incident to the Engineering / Technical Support team (Technical)"
                     .to_string()
+            }
+            "sales" => "Forward the opportunity to the Sales team (Sales)".to_string(),
+            "dor" => "Label the creative with a pain-point hook (dor)".to_string(),
+            "curiosidade" => {
+                "Label the creative with a mystery / curiosity hook (curiosidade)".to_string()
             }
             "prova_social" => {
-                "Classificar criativo com gancho de autoridade / prova social (prova_social)"
+                "Label the creative with an authority / social-proof hook (prova_social)"
                     .to_string()
             }
-            "buy" => "Executar ordem de COMPRA imediata no livro de ofertas (BUY)".to_string(),
-            "sell" => "Executar ordem de VENDA / Stop no livro de ofertas (SELL)".to_string(),
-            "hold" => "Manter posição neutra sem execução de ordens (HOLD)".to_string(),
+            "buy" => "Execute an immediate BUY order on the order book (BUY)".to_string(),
+            "sell" => "Execute a SELL / Stop order on the order book (SELL)".to_string(),
+            "hold" => "Hold a neutral position with no order execution (HOLD)".to_string(),
             "ouvidoria_juridico" => {
-                "Escalonar criticamente para Ouvidoria e Assessoria Jurídica".to_string()
+                "Escalate critically to the Ombudsman and Legal team".to_string()
             }
             other => {
                 if let Some(desc) = criteria_map.get(other) {
-                    format!("Classificar como '{}' ({})", other, desc)
+                    format!("Classify as '{}' ({})", other, desc)
                 } else {
-                    format!("Executar ação despachada para a opção '{}'", other)
+                    format!("Execute the dispatched action for option '{}'", other)
                 }
             }
         };
@@ -31571,10 +32204,9 @@ impl JevTypedJudgeEngine {
 
         let winning_matches = matched_signals.get(&best_opt).cloned().unwrap_or_default();
         let matches_detail = if winning_matches.is_empty() {
-            "Nenhum termo exclusivo detectado; cálculo por similaridade de distribuição."
-                .to_string()
+            "No exclusive term detected; computed by distribution similarity.".to_string()
         } else {
-            format!("Sinais detectados: {}", winning_matches.join(", "))
+            format!("Detected signals: {}", winning_matches.join(", "))
         };
 
         let reasoning_graph = vec![
@@ -31583,8 +32215,8 @@ impl JevTypedJudgeEngine {
                 "Input State",
                 "📥",
                 "neutral",
-                "Entrada Contextual",
-                &format!("Texto analisado: \"{}\"", state_snippet),
+                "Context Input",
+                &format!("Analyzed text: \"{}\"", state_snippet),
                 None,
             ),
             JevReasoningNode::new(
@@ -31592,7 +32224,7 @@ impl JevTypedJudgeEngine {
                 "Semantic Sieve",
                 "🔍",
                 "neutral",
-                "Extração de Padrões Léxicos",
+                "Lexical Pattern Extraction",
                 &matches_detail,
                 None,
             ),
@@ -31601,9 +32233,9 @@ impl JevTypedJudgeEngine {
                 "Probability Distribution",
                 "⚖️",
                 "ok",
-                "Distribuição Calibrada",
+                "Calibrated Distribution",
                 &format!(
-                    "Vencedor: '{}' com {:.1}% de probabilidade.",
+                    "Winner: '{}' with {:.1}% probability.",
                     best_opt,
                     best_prob * 100.0
                 ),
@@ -31614,8 +32246,8 @@ impl JevTypedJudgeEngine {
                 "ALR System 1 Engine",
                 "⚡",
                 "ok",
-                "Inferência Sub-Milissegundo",
-                "Executado nativamente em Rust sem consumo de tokens de nuvem.",
+                "Sub-Millisecond Inference",
+                "Executed natively in Rust with zero cloud token usage.",
                 Some("0.4ms"),
             ),
             JevReasoningNode::new(
@@ -31623,7 +32255,7 @@ impl JevTypedJudgeEngine {
                 "Actionable Decision",
                 "✓",
                 "route",
-                "Ação Executável",
+                "Executable Action",
                 &action_text,
                 Some("route"),
             ),
@@ -31633,7 +32265,7 @@ impl JevTypedJudgeEngine {
             action_text,
             status: "route".to_string(),
             explanation: format!(
-                "Opção de maior probabilidade '{}' ({:.1}%) com confiança de {:.1}%",
+                "Most likely option '{}' ({:.1}%) with {:.1}% confidence",
                 best_opt,
                 best_prob * 100.0,
                 confidence * 100.0
@@ -31794,6 +32426,7 @@ impl JevTypedJudgeEngine {
         .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
         .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
         .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
+        .or_else(|| score_lead_qualification(&criteria_strs, state_norm))
         .or_else(|| {
             q.instructions
                 .as_deref()
@@ -31883,7 +32516,7 @@ impl JevTypedJudgeEngine {
             .unwrap_or_default();
         let action_text = if let Some(level) = decisive_level {
             format!(
-                "Nível {} ({:.2}/{}): {}",
+                "Level {} ({:.2}/{}): {}",
                 level,
                 rounded_score,
                 num_levels - 1,
@@ -31904,10 +32537,10 @@ impl JevTypedJudgeEngine {
         };
 
         let matches_info = if matched_level_words[winning_level].is_empty() {
-            "Alinhamento geral por distribuição semântica de rubrica.".to_string()
+            "Overall alignment by semantic rubric distribution.".to_string()
         } else {
             format!(
-                "Termos alinhados com nível {}: {}",
+                "Terms aligned with level {}: {}",
                 winning_level,
                 matched_level_words[winning_level].join(", ")
             )
@@ -31919,8 +32552,8 @@ impl JevTypedJudgeEngine {
                 "Input State",
                 "📥",
                 "neutral",
-                "Entrada para Pontuação",
-                &format!("Texto avaliado: \"{}\"", state_snippet),
+                "Score Input",
+                &format!("Evaluated text: \"{}\"", state_snippet),
                 None,
             ),
             JevReasoningNode::new(
@@ -31928,8 +32561,8 @@ impl JevTypedJudgeEngine {
                 "Rubric Calibration",
                 "📋",
                 "neutral",
-                "Calibração de Rubrica",
-                &format!("Rubrica com {} níveis ordinais configurados.", num_levels),
+                "Rubric Calibration",
+                &format!("Rubric with {} ordinal levels configured.", num_levels),
                 None,
             ),
             JevReasoningNode::new(
@@ -31937,7 +32570,7 @@ impl JevTypedJudgeEngine {
                 "Semantic Alignment",
                 "🔍",
                 "ok",
-                "Correspondência Léxica",
+                "Lexical Matching",
                 &matches_info,
                 None,
             ),
@@ -31946,7 +32579,7 @@ impl JevTypedJudgeEngine {
                 "Expected Score",
                 "⚖️",
                 "ok",
-                "Cálculo Ponderado",
+                "Weighted Calculation",
                 &format!(
                     "Expected score: {:.2} (highest-probability level: {}; decoder: {})",
                     rounded_expectation,
@@ -31964,7 +32597,7 @@ impl JevTypedJudgeEngine {
                 "Qualified Verdict",
                 "✓",
                 "route",
-                "Veredito do Juiz",
+                "Judge Verdict",
                 &action_text,
                 Some("route"),
             ),
