@@ -1117,7 +1117,7 @@ export function anunciosAmpliadoHTML(ctx) {
     .map(([k, v]) => `<span class="ad-amp-chip"><small>${k}</small>${esc(v)}</span>`).join('');
   const cidade = ctx.cidade ? ctx.cidade.nome : 'na cidade';
   const comida = ['burger', 'pizza', 'cafe', 'cupcake', 'talheres', 'cloche', 'chef', 'tigela', 'taca', 'caneca', 'sorvete', 'trigo'].includes(ctx.icone.id);
-  const secao = comida ? 'Comer &amp; beber' : 'Cidade';
+  const secao = comida ? 'Food &amp; drink' : 'City';
   const hoje = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(ctx.agora instanceof Date ? ctx.agora : new Date(ctx.agora));
   const barras = (n, w = [100, 96, 98, 72]) => Array.from({ length: n }, (_, i) => `<i style="width:${w[i % w.length]}%"></i>`).join('');
   const pub = (html, cls = '') => `<div class="ad-slot ${cls}"><span class="ad-slot-rot">Publicidade</span>${html}</div>`;

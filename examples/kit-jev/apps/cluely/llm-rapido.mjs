@@ -144,7 +144,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
         } catch (e) {
           if (ctrl.signal.aborted && signal && signal.aborted) reject(erro('Cancelled.', 499, 'cancelado'));
           else if (ctrl.signal.aborted) reject(erro('The text model took too long to answer.', 504, 'llm_timeout'));
-          else reject(e.status ? e : erro('O modelo de texto falhou: ' + e.message, 502, 'llm_error'));
+          else reject(e.status ? e : erro('The text model failed: ' + e.message, 502, 'llm_error'));
         } finally {
           clearTimeout(kill);
           if (signal) signal.removeEventListener('abort', onAbort);

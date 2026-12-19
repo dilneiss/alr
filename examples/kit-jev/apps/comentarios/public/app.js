@@ -254,7 +254,7 @@
       `<span><b>${compact.format(v.views || 0)}</b> views</span>`,
       v.n_comentarios != null ? `<span><b>${fmt.int(v.n_comentarios)}</b> comments total</span>` : '',
       v.publicado ? `<span>publicado ${escapeHtml(tempo(v.publicado))}</span>` : '',
-      `<span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">abrir no YouTube ↗</a></span>`,
+      `<span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">open on YouTube ↗</a></span>`,
     ];
     $('vmeta').innerHTML = parts.join('');
   }
@@ -386,7 +386,7 @@
         el('span', { text: plural(c.likes || 0, 'like', 'likes') }),
         c.publicado ? el('span', { text: tempo(c.publicado) }) : null,
         foco ? etiquetaFoco(c, foco, true) : el('span', { class: 'tg', text: `${TIPOS[it.tipo]} ${fmt.pct(it.tipo_p)}` }),
-        el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'abrir no YouTube ↗' }),
+        el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'open on YouTube ↗' }),
       ]),
     ]);
   }
@@ -516,14 +516,14 @@
     return out;
   }
   function cartao(my, c, foco, circular) {
-    const hd = [el('span', { class: 'autor', text: c.autor, title: c.autor }), el('span', { class: 'mt-lk', title: 'curtidas' }, [fmt.int(c.likes), el('span', { class: 'sr-only', text: ' curtidas' })])];
+    const hd = [el('span', { class: 'autor', text: c.autor, title: c.autor }), el('span', { class: 'mt-lk', title: 'likes' }, [fmt.int(c.likes), el('span', { class: 'sr-only', text: ' likes' })])];
     if (c.respostas) hd.push(el('span', { class: 'mt-rp', title: 'replies' }, [fmt.int(c.respostas), el('span', { class: 'sr-only', text: ' replies' })]));
-    if (c.respondido_canal) hd.push(el('span', { class: 'ok', text: 'canal respondeu' }));
+    if (c.respondido_canal) hd.push(el('span', { class: 'ok', text: 'channel replied' }));
     hd.push(el('span', { text: tempo(c.publicado) }));
     return el('article', { class: 'cm', 'data-id': c.id }, [
       el('div', { class: 'hd' }, hd),
       el('p', { class: 'tx', text: c.texto }),
-      el('div', { class: 'ft' }, [...tagsDe(c, foco, circular), el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'abrir no YouTube ↗' })]),
+      el('div', { class: 'ft' }, [...tagsDe(c, foco, circular), el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'open on YouTube ↗' })]),
     ]);
   }
   // reaproveita o cartão já desenhado de cada comentário: o lápis só risca (e a entrada só anima) quem chega agora

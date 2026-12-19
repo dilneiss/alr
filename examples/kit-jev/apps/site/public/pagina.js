@@ -186,7 +186,7 @@ const CONTEUDO = {
     return html`<div class="oferta">
       <div class="oferta-card" data-cascata>
         <span class="oferta-rot">${s.rotulo}</span>
-        ${p ? html`<div class="oferta-preco" data-preco>${p.a_partir ? html`<span class="oferta-de">A partir de</span>` : p.de ? html`<span class="oferta-de">De <s>${p.de}</s> por</span>` : ''}<span class="oferta-por"><b>${p.por}</b><small>${p.periodo}</small></span></div>`
+        ${p ? html`<div class="oferta-preco" data-preco>${p.a_partir ? html`<span class="oferta-de">From</span>` : p.de ? html`<span class="oferta-de">Was <s>${p.de}</s> now</span>` : ''}<span class="oferta-por"><b>${p.por}</b><small>${p.periodo}</small></span></div>`
     : html`<div class="oferta-preco oferta-preco--contato"><span class="oferta-por"><b>Talk to us</b></span></div>`}
         ${s.planos_extras && s.planos_extras.length ? html`<ul class="oferta-planos">${s.planos_extras.map((x) => html`<li data-preco><span><b>${x.nome}</b><i>${x.resumo}</i></span><em>${x.por}${x.periodo}</em></li>`)}</ul>` : ''}
         ${s.selos.length ? html`<div class="selos">${s.selos.map((x, i) => html`<span class="selo-s">${ICON(['escudo', 'cadeado', 'ok'][i] || 'ok')}${x}</span>`)}</div>` : ''}
@@ -373,7 +373,7 @@ class Lista {
       if (s) { s.hidden = !on; if (on) s.innerHTML = String(html`${ICON('brilho')}<span>${depo ? 'Similar to you' : 'For you'}</span><b>${pct(pmap.get(id))}</b>`); }
     }
     reordenar(this.grade, els, animar && !RM());
-    if (this.info) this.info.textContent = this.q ? `${total} ${total === 1 ? 'resultado' : 'resultados'} para “${this.q}”` : this.porPag === Infinity ? '' : `Mostrando ${vis.length} de ${total}`;
+    if (this.info) this.info.textContent = this.q ? `${total} ${total === 1 ? 'result' : 'results'} for “${this.q}”` : this.porPag === Infinity ? '' : `Showing ${vis.length} of ${total}`;
     if (this.vazia) this.vazia.hidden = total > 0;
     if (this.mais) {
       const rest = ordem.length - vis.length;
@@ -408,8 +408,8 @@ class Lista {
     const n = this.pins.length;
     const motivo = this.motivo ? html`, <em>${this.motivo}</em>` : '';
     this.jev.innerHTML = String(vis
-      ? html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>${vis === 1 ? 'I put what matches best at the top' : `I put the ${vis} best matches at the top`} com você${motivo}.</span>`
-      : html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>I set aside ${n === 1 ? '1 item' : `${n} items`} for you in this list${motivo}.</span>${this.raiz.querySelector('[data-filtro="pv"]') ? html`<button type="button" class="bt-link" data-filtro="pv">Ser ${n === 1 ? 'o item' : `os ${n}`}</button>` : ''}`);
+      ? html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>${vis === 1 ? 'I put what matches best at the top' : `I put the ${vis} best matches at the top`} for you${motivo}.</span>`
+      : html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>I set aside ${n === 1 ? '1 item' : `${n} items`} for you in this list${motivo}.</span>${this.raiz.querySelector('[data-filtro="pv"]') ? html`<button type="button" class="bt-link" data-filtro="pv">Keep ${n === 1 ? 'only it' : `only the ${n}`}</button>` : ''}`);
   }
   // nunca mexe na lista se a pessoa está com o mouse/foco nela e o topo da lista não está na tela
   podeMover() {
@@ -441,7 +441,7 @@ function montarConteudo(id) {
   if (corpo.dataset.pronto) return corpo;
   const s = SEC(id);
   corpo.innerHTML = String(html`<div class="porta-corpo-in">${CONTEUDO[s.tipo](s)}
-    <div class="porta-rodape"><button type="button" class="bt-fechar" data-fechar="${id}">${ICON('cima')} Fechar ${nomeSecao(id)}</button></div></div>`);
+    <div class="porta-rodape"><button type="button" class="bt-fechar" data-fechar="${id}">${ICON('cima')} Close ${nomeSecao(id)}</button></div></div>`);
   corpo.dataset.pronto = '1';
   const raizLista = corpo.querySelector('[data-lista]');
   if (raizLista) { const L = new Lista(id, s.tipo === 'trilhas' ? corpo : raizLista); LISTA[id] = L; if (S.pins[id]) L.pins = S.pins[id]; L.render(false); }
@@ -467,7 +467,7 @@ export async function abrirSecao(id, o = {}) {
   corpo.hidden = false;
   sec.classList.add('aberta');
   bt.setAttribute('aria-expanded', 'true');
-  bt.querySelector('.porta-acao-txt').textContent = 'Fechar';
+  bt.querySelector('.porta-acao-txt').textContent = 'Close';
   if (!RM()) {
     corpo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     cascata(corpo);
@@ -589,12 +589,12 @@ function montarCheckout() {
   const d = D(), v = OFERTA(), p = PRECO(), conv = d.conversao, pag = FORM() === 'pagamento';
   const dlg = $('#checkout');
   dlg.innerHTML = String(html`<div class="dlg-in">
-    <header class="dlg-cab"><div><span class="kicker">${d.marca.nome}</span><h2 id="ckTitulo">${conv.cta}</h2></div><button type="button" class="dlg-x" data-fecha-ck aria-label="Fechar">${ICON('x')}</button></header>
+    <header class="dlg-cab"><div><span class="kicker">${d.marca.nome}</span><h2 id="ckTitulo">${conv.cta}</h2></div><button type="button" class="dlg-x" data-fecha-ck aria-label="Close">${ICON('x')}</button></header>
     <p class="ck-demo">${ICON('cadeado')}<span><b>${pag ? 'demo — no charge' : 'demo — nothing is sent'}</b>. Nothing you type leaves your browser.</span></p>
     <div class="ck-grid">
       <form class="ck-form" id="ckForm" novalidate autocomplete="off">
-        <label class="campo"><span>Nome</span><input name="nome" type="text" minlength="2" required autocomplete="off" placeholder="Seu nome"></label>
-        <label class="campo"><span>E-mail</span><input name="email" type="email" required autocomplete="off" placeholder="voce@email.com"></label>
+        <label class="campo"><span>Name</span><input name="nome" type="text" minlength="2" required autocomplete="off" placeholder="Your name"></label>
+        <label class="campo"><span>E-mail</span><input name="email" type="email" required autocomplete="off" placeholder="you@email.com"></label>
         ${pag ? html`<fieldset class="ck-forma"><legend>Payment method (demo)</legend>
           <label><input type="radio" name="forma" value="cartao" checked><span>Card</span></label>
           <label><input type="radio" name="forma" value="pix"><span>Pix</span></label>
@@ -604,7 +604,7 @@ function montarCheckout() {
       </form>
       <aside class="ck-resumo">
         <span class="ck-rot">${v.rotulo}</span>
-        ${p ? html`<div class="ck-preco" data-preco>${p.a_partir ? html`<span>A partir de</span>` : p.de ? html`<span>De <s>${p.de}</s> por</span>` : ''}<b>${p.por}</b><small>${p.periodo}</small></div>` : html`<div class="ck-preco"><b class="ck-preco--contato">Talk to us</b></div>`}
+        ${p ? html`<div class="ck-preco" data-preco>${p.a_partir ? html`<span>From</span>` : p.de ? html`<span>Was <s>${p.de}</s> now</span>` : ''}<b>${p.por}</b><small>${p.periodo}</small></div>` : html`<div class="ck-preco"><b class="ck-preco--contato">Talk to us</b></div>`}
         ${v.selos.length ? html`<ul class="ck-selos">${v.selos.slice(0, 2).map((x, i) => html`<li>${ICON(i ? 'ok' : 'escudo')} ${x}</li>`)}</ul>` : ''}
         <div class="ck-abriu" id="ckAbriu" hidden></div>
       </aside>

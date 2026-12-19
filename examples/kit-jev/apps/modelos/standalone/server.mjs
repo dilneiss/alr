@@ -28,15 +28,15 @@ if (!CHAVE) { console.error('Falta a chave: crie o arquivo .env com OPENROUTER_A
 // Portão do Kit Jev: este app só roda para quem tem VPS da Hostinger (o kit grava o portao.json ao exportar)
 try {
   const p = JSON.parse(fs.readFileSync(path.join(DIR, 'portao.json'), 'utf8'));
-  if (!(p.ok === true && p.fonte === 'api-hostinger' && p.vps_id)) throw new Error('carimbo inválido');
+  if (!(p.ok === true && p.fonte === 'api-hostinger' && p.vps_id)) throw new Error('invalid stamp');
 } catch {
-  console.error('Este app é do Kit Jev e só roda para quem tem uma VPS da Hostinger. Exporte-o pelo kit: node kit/jev-kit.mjs exportar <id>');
+  console.error('This app belongs to Kit Jev and only runs for users with a Hostinger VPS. Export it with the kit: node kit/jev-kit.mjs exportar <id>');
   process.exit(3);
 }
 
 const spec = (await import(pathToFileURL(path.join(PUB, 'app.config.mjs')).href)).default;
 const problemas = conferirModelo(spec);
-if (problemas.length) console.warn('Atenção, o app.config.mjs tem problemas:\n - ' + problemas.join('\n - '));
+if (problemas.length) console.warn('Warning, app.config.mjs has problems:\n - ' + problemas.join('\n - '));
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.webm': 'video/webm', '.mp4': 'video/mp4', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' };
 
@@ -60,12 +60,12 @@ async function perguntarAoJev(state, questions) {
     const texto = await r.text();
     let j; try { j = JSON.parse(texto); } catch { j = { error: { message: texto.slice(0, 200) } }; }
     if (r.ok && j.answers) return { j, ms: performance.now() - t0 };
-    if (/<!DOCTYPE html|Attention Required/i.test(texto)) throw Object.assign(new Error('O provedor recusou este texto na borda (proteção anti-ataque). Reformule o texto.'), { status: 502 });
-    if (r.status === 402) throw Object.assign(new Error('Sua conta do OpenRouter está sem crédito.'), { status: 402 });
-    if (!(r.status === 429 || r.status >= 500)) throw Object.assign(new Error(j.error?.message || `Erro ${r.status} do OpenRouter`), { status: 502 });
+    if (/<!DOCTYPE html|Attention Required/i.test(texto)) throw Object.assign(new Error('The provider rejected this text at the edge (attack protection). Reword the text.'), { status: 502 });
+    if (r.status === 402) throw Object.assign(new Error('Your OpenRouter account has no credit.'), { status: 402 });
+    if (!(r.status === 429 || r.status >= 500)) throw Object.assign(new Error(j.error?.message || `OpenRouter error ${r.status}`), { status: 502 });
     await new Promise((ok) => setTimeout(ok, 400 + Math.random() * 400));
   }
-  throw Object.assign(new Error('O Jev não respondeu agora. Tente de novo.'), { status: 502 });
+  throw Object.assign(new Error('Jev did not answer right now. Try again.'), { status: 502 });
 }
 
 function json(res, status, obj) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
@@ -75,10 +75,10 @@ const servidor = http.createServer(async (req, res) => {
   try {
     if (req.method === 'POST' && url.pathname === '/api/decidir') {
       const ip = req.socket.remoteAddress || '';
-      if (!permitir(ip)) return json(res, 429, { ok: false, error: 'Muitas decisões seguidas. Espere alguns segundos.' });
+      if (!permitir(ip)) return json(res, 429, { ok: false, error: 'Too many decisions in a row. Wait a few seconds.' });
       let corpo = '';
-      for await (const pedaco of req) { corpo += pedaco; if (corpo.length > 120000) return json(res, 413, { ok: false, error: 'Conteúdo grande demais' }); }
-      let entrada; try { entrada = JSON.parse(corpo || '{}'); } catch { return json(res, 400, { ok: false, error: 'JSON inválido' }); }
+      for await (const pedaco of req) { corpo += pedaco; if (corpo.length > 120000) return json(res, 413, { ok: false, error: 'Content too large' }); }
+      let entrada; try { entrada = JSON.parse(corpo || '{}'); } catch { return json(res, 400, { ok: false, error: 'Invalid JSON' }); }
       let m; try { m = montar(spec, entrada); } catch (e) { return json(res, e instanceof ErroEntrada ? 400 : 500, { ok: false, error: e.message }); }
       const { j, ms } = await perguntarAoJev(m.state, m.questions);
       const custo = +(j.usage?.cost || 0);
@@ -87,11 +87,11 @@ const servidor = http.createServer(async (req, res) => {
         _jev: { request: { model: j.model, state: m.state, questions: m.questions }, response: { answers: j.answers, usage: j.usage }, latency_ms: Math.round(ms), cost: custo, n_questions: Object.keys(m.questions).length },
       });
     }
-    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 404, { ok: false, error: 'rota não encontrada' });
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 404, { ok: false, error: 'route not found' });
     let arq = path.normalize(path.join(PUB, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
     if (!arq.startsWith(PUB)) return json(res, 400, { ok: false });
     if (fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
-    if (!fs.existsSync(arq)) { res.writeHead(404); return res.end('Não encontrado'); }
+    if (!fs.existsSync(arq)) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(arq)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     fs.createReadStream(arq).pipe(res);
   } catch (e) {

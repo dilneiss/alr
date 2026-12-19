@@ -491,7 +491,7 @@
       s += `<rect class="vt" x="${lx - 20}" y="${ly - 12}" width="40" height="17" rx="3"/>`;
       s += `<text class="vl" x="${lx}" y="${ly + 1}" text-anchor="middle">${txt}</text>`;
     }
-    if (!pts.length && !live) s += `<text class="empty" x="${(CL + CW - CR) / 2}" y="${yAt(0.5) + 4}" text-anchor="middle">a curva nasce na primeira resposta</text>`;
+    if (!pts.length && !live) s += `<text class="empty" x="${(CL + CW - CR) / 2}" y="${yAt(0.5) + 4}" text-anchor="middle">the curve starts at the first answer</text>`;
     s += '</svg>';
     $('chart').innerHTML = s;
   }

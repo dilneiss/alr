@@ -459,7 +459,7 @@ function heroCapa(R) {
       const hh = m ? +m[1] % 12 : 10, mm = m && m[2] ? +m[2] : 0;
       return h('rel', `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="car-rel-a"/>${Array.from({ length: 12 }, (_, j) => `<line x1="50" y1="8" x2="50" y2="${j % 3 ? 13 : 17}" transform="rotate(${j * 30} 50 50)"/>`).join('')}<line x1="50" y1="50" x2="50" y2="26" class="car-rel-h" transform="rotate(${hh * 30 + mm * 0.5} 50 50)"/><line x1="50" y1="50" x2="50" y2="15" class="car-rel-m" transform="rotate(${mm * 6} 50 50)"/><circle cx="50" cy="50" r="3.5" class="car-rel-c"/></svg>${hr ? `<em>${esc(hr)}</em>` : ''}`);
     }
-    case 'antes_depois': return h('ad', '<span>Antes</span><span>Depois</span>');
+    case 'antes_depois': return h('ad', '<span>Before</span><span>After</span>');
     case 'dica': return h('dica', icId('lampada', '', 1.5));
     case 'manifesto': return h('sym', simboloSVG(ctx, { tamanho: 80, classe: 'car-h-s', variante: contraste(R.V.b, ctx.marca.cores.pri) < 1.5 ? 'inv' : 'cor' }));
     case 'vitrine': return `<div class="car-hero car-h-prod">${pedestal(R, 0, P.item.preco)}</div>`;
@@ -478,7 +478,7 @@ function deckCapa(R) {
     case 'depoimentos': { const [v, r] = notaDe(pk); return `${v} ${r}`; }
     case 'bastidores': return horaDe(pk.bastidor)[0] ? cap(pk.cat) : pk.desc;
     case 'antes_depois': return cap(pk.ang.resultado || P.angTxt);
-    case 'dica': return /dica/i.test(P.hook) ? 'Salve para consultar depois' : pk.dica[0];
+    case 'dica': return /dica/i.test(P.hook) ? 'Save to check later' : pk.dica[0];
     case 'vitrine': return `${P.item.nome} · ${P.itemPapel ? P.itemPapel.rotulo : pk.itensTitulo}`;
     default: return `${pk.desc}${ctx.emCidade || ''}`;
   }
@@ -772,14 +772,14 @@ const TIPOS = {
   ad(R, d) {
     const { ctx } = R;
     const [a, b] = ctx.pack.ad;
-    return `<div class="car-cx car-cx-ad"><div class="car-ad-a"><span class="car-ad-l">Antes</span><p>${esc(a)}</p></div><div class="car-ad-d"><span class="car-ad-l">Depois</span><p>${esc(b)}</p></div><div class="car-ad-m">${seta('car-ad-s')}</div>${kk(d.rot, 'car-kk-ad')}</div>`;
+    return `<div class="car-cx car-cx-ad"><div class="car-ad-a"><span class="car-ad-l">Before</span><p>${esc(a)}</p></div><div class="car-ad-d"><span class="car-ad-l">After</span><p>${esc(b)}</p></div><div class="car-ad-m">${seta('car-ad-s')}</div>${kk(d.rot, 'car-kk-ad')}</div>`;
   },
 
   // before or after alone: giant label, the scene (faded for before, alive for after) and the sentence
   estado(R, d) {
     const { E } = R;
     const S = ESTILOS[E], W = 100 - 2 * S.m;
-    return `<div class="car-cx car-cx-est car-est-${d.lado}"><div class="car-es-l">${d.lado === 'antes' ? 'Antes' : 'Depois'}</div><div class="car-fill car-es-fill"><div class="car-es-img">${ilustra(R, { sem: 'es' })}</div><span class="car-es-m">${icUI(d.lado === 'antes' ? 'mais' : 'check', '', 2.4)}</span></div>${titulo(R, d.texto, { W: E === 'colagem' ? 72 : W, H: 22, max: E === 'impacto' ? 10.5 : 8.5, cls: 'car-tt-es' })}</div>`;
+    return `<div class="car-cx car-cx-est car-est-${d.lado}"><div class="car-es-l">${d.lado === 'antes' ? 'Before' : 'After'}</div><div class="car-fill car-es-fill"><div class="car-es-img">${ilustra(R, { sem: 'es' })}</div><span class="car-es-m">${icUI(d.lado === 'antes' ? 'mais' : 'check', '', 2.4)}</span></div>${titulo(R, d.texto, { W: E === 'colagem' ? 72 : W, H: 22, max: E === 'impacto' ? 10.5 : 8.5, cls: 'car-tt-es' })}</div>`;
   },
 
   // hours and address (stylized map)
@@ -834,17 +834,17 @@ export function roteiro(ctx, P) {
       return [capaD, ...pk.passos.slice(0, 3).map(([t, x], j) => ({ tipo: 'passo', rot: `Step ${j + 1}`, titulo: t, texto: x, n: j + 1, icHTML: ics[j] })), { tipo: 'qa', rot: 'Quick question', qa: pk.faq[0], v: 'b', n: 0 }, ctaD];
     }
     case 'comparativo':
-      return [capaD, { tipo: 'ad', rot: 'Antes × depois' }, ...[0, 1, 2].map((j) => ({ tipo: 'compara', rot: ANG[A(j)][0], comum: ANG[A(j)][2], nosso: `O jeito ${ctx.nome}`, texto: cap(pk.ang[A(j)]), n: j + 1 })), ctaD];
+      return [capaD, { tipo: 'ad', rot: 'Before × after' }, ...[0, 1, 2].map((j) => ({ tipo: 'compara', rot: ANG[A(j)][0], comum: ANG[A(j)][2], nosso: `The ${ctx.nome} way`, texto: cap(pk.ang[A(j)]), n: j + 1 })), ctaD];
     case 'perguntas':
-      return [capaD, ...pk.faq.slice(0, 3).map((qa, j) => ({ tipo: 'qa', rot: `Pergunta ${j + 1}`, qa, n: j + 1 })), { tipo: 'local', rot: 'Onde e quando', v: 'b' }, ctaD];
+      return [capaD, ...pk.faq.slice(0, 3).map((qa, j) => ({ tipo: 'qa', rot: `Question ${j + 1}`, qa, n: j + 1 })), { tipo: 'local', rot: 'Where and when', v: 'b' }, ctaD];
     case 'depoimentos': {
       const [v, r] = notaDe(pk);
-      return [capaD, ...pk.depo.slice(0, 3).map((dp, j) => ({ tipo: 'depo', rot: 'Depoimento', depo: dp, n: j + 1, v: j === 1 ? 'b' : 'a' })), { tipo: 'numeros', rot: 'Nota', v: 'b', nums: [[v, r], ...pk.nums.filter((x) => x[0] !== v)].slice(0, 3), gg: v.replace('★', '').trim() }, ctaD];
+      return [capaD, ...pk.depo.slice(0, 3).map((dp, j) => ({ tipo: 'depo', rot: 'Testimonial', depo: dp, n: j + 1, v: j === 1 ? 'b' : 'a' })), { tipo: 'numeros', rot: 'Rating', v: 'b', nums: [[v, r], ...pk.nums.filter((x) => x[0] !== v)].slice(0, 3), gg: v.replace('★', '').trim() }, ctaD];
     }
     case 'bastidores':
-      return [capaD, { tipo: 'bastidor', rot: 'Um dia aqui' }, { tipo: 'passos', rot: 'Behind the scenes', titulo: 'O processo' }, { tipo: 'equipe', rot: 'The team', titulo: 'Who makes it happen' }, { tipo: 'frase', rot: 'O detalhe', texto: cap(pk.ang[P.ang] || P.angTxt), ic: (ANG[P.ang] || ANG.qualidade)[1], v: 'b', lay: 2 }, ctaD];
+      return [capaD, { tipo: 'bastidor', rot: 'A day here' }, { tipo: 'passos', rot: 'Behind the scenes', titulo: 'The process' }, { tipo: 'equipe', rot: 'The team', titulo: 'Who makes it happen' }, { tipo: 'frase', rot: 'The detail', texto: cap(pk.ang[P.ang] || P.angTxt), ic: (ANG[P.ang] || ANG.qualidade)[1], v: 'b', lay: 2 }, ctaD];
     case 'antes_depois':
-      return [capaD, { tipo: 'estado', rot: 'Antes', lado: 'antes', texto: pk.ad[0], v: 'c' }, { tipo: 'estado', rot: 'Depois', lado: 'depois', texto: pk.ad[1], v: 'b' }, { tipo: 'frase', rot: 'Resultado', texto: cap(pk.ang.resultado || P.angTxt), ic: 'alvo', lay: 1 }, { tipo: 'depo', rot: 'Depoimento', depo: pk.depo[0], n: 1 }, ctaD];
+      return [capaD, { tipo: 'estado', rot: 'Before', lado: 'antes', texto: pk.ad[0], v: 'c' }, { tipo: 'estado', rot: 'After', lado: 'depois', texto: pk.ad[1], v: 'b' }, { tipo: 'frase', rot: 'Result', texto: cap(pk.ang.resultado || P.angTxt), ic: 'alvo', lay: 1 }, { tipo: 'depo', rot: 'Testimonial', depo: pk.depo[0], n: 1 }, ctaD];
     case 'dica': {
       const [p1, p2] = partes(pk.dica[1], 2);
       return [capaD, { tipo: 'parte', rot: 'The tip', titulo: pk.dica[0], texto: p1, n: 1, de: 2 }, { tipo: 'parte', rot: 'In practice', texto: p2 || p1, n: 2, de: 2 }, { tipo: 'frase', rot: 'Why it works', texto: cap(pk.ang[P.ang] || P.angTxt), ic: (ANG[P.ang] || ANG.qualidade)[1], v: 'b', lay: 2, nota: `${pk.nums[0][0]} ${pk.nums[0][1]}` }, { tipo: 'salve', rot: 'Save', lembrete: pk.dica[0] }, ctaD];

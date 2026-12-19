@@ -188,7 +188,7 @@ function definirRegras(s, lista, estrito) {
   const out = [], vistos = new Set();
   for (const bruto of lista.slice(0, 40)) {
     let texto = limparTexto(bruto);
-    if (len(texto) < MIN_REGRA_CHARS) { if (estrito && texto) throw new HttpError(400, 'Escreva a regra com pelo menos algumas palavras.'); continue; }
+    if (len(texto) < MIN_REGRA_CHARS) { if (estrito && texto) throw new HttpError(400, 'Write the rule with at least a few words.'); continue; }
     if (len(texto) > MAX_REGRA_CHARS) { if (estrito) throw new HttpError(400, `Each rule can have at most ${MAX_REGRA_CHARS} characters.`); texto = [...texto].slice(0, MAX_REGRA_CHARS).join(''); }
     const id = idRegra(texto);
     if (vistos.has(id)) continue;
@@ -240,7 +240,7 @@ function decidir(a) {
   else if ((ac.publicar_com_aviso || 0) >= L.avisoAcao || tox >= L.avisoTox || pRuim >= L.avisoRuim) {
     status = 'aviso';
     motivo = tox >= L.avisoTox ? { tipo: 'toxicidade', id: 'toxicidade', label: 'linguagem forte', valor: r3(tox) }
-      : pRuim >= L.avisoRuim ? { tipo: 'categoria', id: topo[0], label: 'possível ' + CAT_CURTO[topo[0]], p: r3(pRuim) }
+      : pRuim >= L.avisoRuim ? { tipo: 'categoria', id: topo[0], label: 'possible ' + CAT_CURTO[topo[0]], p: r3(pRuim) }
         : { tipo: 'acao', id: 'publicar_com_aviso', label: 'controversial tone', p: r3(ac.publicar_com_aviso) };
   }
   return { status, motivo, silenciar: status === 'ocultada' && (ac.silenciar_autor_5min || 0) >= L.silenciar };
@@ -378,7 +378,7 @@ async function aplicarRegras(s, jevFn) {
 const cacheApelido = new Map();
 async function definirApelido(s, bruto, jevFn) {
   const nick = limparTexto(bruto);
-  if (len(nick) < 2 || len(nick) > 20) throw new HttpError(400, 'O apelido precisa ter de 2 a 20 caracteres.', 'apelido_invalido');
+  if (len(nick) < 2 || len(nick) > 20) throw new HttpError(400, 'The nickname must have 2 to 20 characters.', 'apelido_invalido');
   const n = semAcento(nick.toLowerCase()).replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
   if (RESERVADOS.includes(n) || /moderador|admin/.test(n.replace(/\s/g, ''))) throw new HttpError(400, 'That nickname is reserved. Choose another.', 'apelido_reservado');
   let v = cacheApelido.get(nick.toLowerCase()), dbg = null;
@@ -530,7 +530,7 @@ app.get('/api/stream', ({ query, ip, sse }) => {
 app.post('/api/simular', async ({ body }) => {
   const s = sessao(body.sid);
   if (sim) throw new HttpError(409, 'A simulation is already running — follow it in the chat!', 'sim_rodando');
-  if (!s.clientes.size) throw new HttpError(400, 'Abra o chat nesta aba antes de simular.', 'sem_conexao');
+  if (!s.clientes.size) throw new HttpError(400, 'Open the chat in this tab before running a simulation.', 'sem_conexao');
   const dia = new Date().toISOString().slice(0, 10);
   if (simDia.dia !== dia) simDia = { dia, n: 0 };
   if (simDia.n >= MAX_SIM_DIA) throw new HttpError(429, 'Daily simulation limit reached. Come back tomorrow!', 'budget_exhausted');

@@ -328,7 +328,7 @@
     }
     const pp = r.proximo_passo;
     const total = t.fala.split(/\s+/).length;
-    const quando = info.cedo ? ` · detectado com ${info.palavras} de ${t.final ? total : '…'} palavras` : '';
+    const quando = info.cedo ? ` · detected in ${info.palavras} of ${t.final ? total : '…'} words` : '';
     return el('article', { class: 'card', style: `--c:${ORDEM[info.tipo].css}`, 'data-u': String(t.u), 'data-tipo': info.tipo, 'data-objecao': r.objecao.escolha, 'data-cedo': info.cedo ? '1' : '', 'data-final': parcial ? '' : '1', 'data-card': pp.escolha }, [
       el('div', { class: 'c-top' }, [tecla(info.tipo), el('span', { class: 'c-trig' }, trig), badge]),
       el('div', { class: 'c-title', text: pp.titulo }),

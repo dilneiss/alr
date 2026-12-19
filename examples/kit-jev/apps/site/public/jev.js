@@ -239,7 +239,7 @@ function cartaoObjecao(fid, p, rot, porAcao) {
     <p class="cartao-pre">Perhaps you are thinking:</p>
     <p class="cartao-tit">“${f.pergunta}”</p>
     <p class="cartao-resp">${f.resposta}</p>
-    <span class="cartao-fonte">Resposta oficial · Perguntas frequentes</span>
+    <span class="cartao-fonte">Official answer · Frequently asked questions</span>
     <div class="cartao-bts"><button type="button" class="bt-cartao" data-objecao="sim" data-rot="${rot}">That’s it</button><button type="button" class="bt-cartao bt-cartao--sec" data-objecao="nao" data-rot="${rot}">That wasn’t it</button></div>`, porAcao ? 22000 : 30000);
   atualizarChipDuvida(true);
   return f;
@@ -331,7 +331,7 @@ function atualizarChip(forcar) {
   }
   if (CHIP.modo === 'guiar' && now() > CHIP.ate) CHIP.modo = 'normal';
   const conteudo = REC ? String(html`${CHIP.modo === 'guiar' ? html`<span class="chip-frase">${ICON('brilho')} Based on what you opened, this looks right for you</span>` : ''}
-    <span class="chip-linha"><span class="chip-rot">Next for you:</span>${ICONE_SEC(REC.id)}<b>${nomeSecao(REC.id)}</b>${ICON(baixo ? 'baixo' : 'cima', 'chip-seta')}${CHIP.modo === 'guiar' ? html`<span class="chip-abrir">Abrir</span>` : ''}</span>`) : '';
+    <span class="chip-linha"><span class="chip-rot">Next for you:</span>${ICONE_SEC(REC.id)}<b>${nomeSecao(REC.id)}</b>${ICON(baixo ? 'baixo' : 'cima', 'chip-seta')}${CHIP.modo === 'guiar' ? html`<span class="chip-abrir">Open</span>` : ''}</span>`) : '';
   if (REC) { chip.dataset.ir = REC.id; if (chip.dataset.html !== conteudo) { chip.innerHTML = conteudo; chip.dataset.html = conteudo; } }
   chip.classList.toggle('guiar', CHIP.modo === 'guiar');
   if (mostrar !== CHIP.visivel || forcar) {
@@ -490,7 +490,7 @@ function chamada(r) {
   let mudou = false;
   for (const b of $$('.cta-jev .cta-txt')) mudou = trocaTexto(b, txt) || mudou;
   for (const b of $$('.cta-jev')) b.classList.toggle('sob-medida', txt !== padrao);
-  if (mudou && txt !== padrao) adaptou('cta', `Chamada sob medida: “${comPreco(txt)}” (quer ${LAB('interesses', r.interesse.escolha)[1].toLowerCase()})`, { texto: txt });
+  if (mudou && txt !== padrao) adaptou('cta', `Custom call to action: “${comPreco(txt)}” (wants ${LAB('interesses', r.interesse.escolha)[1].toLowerCase()})`, { texto: txt });
 }
 
 // ------------------------------------------------------------------ oferta: inclusos que combinam sobem e brilham (regras do site.json)
@@ -533,7 +533,7 @@ function provaSobMedida(r) {
     <blockquote>“${dep.texto}”</blockquote>${quemDepo(dep, dp.exemplo)}`);
   box.hidden = false;
   if (!RM()) box.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: EASE });
-  adaptou('prova', `Prova sob medida na oferta${dp.exemplo ? ' (exemplo)' : ''}: ${quemTxt(dep)} (“${dep.texto.slice(0, 60)}${dep.texto.length > 60 ? '…' : ''}”)`, { depoimento: dep.id });
+  adaptou('prova', `Tailored proof on the offer${dp.exemplo ? ' (example)' : ''}: ${quemTxt(dep)} (“${dep.texto.slice(0, 60)}${dep.texto.length > 60 ? '…' : ''}”)`, { depoimento: dep.id });
 }
 on('secao', ({ id, aberta }) => { if (id === S.TIPO.oferta && aberta) { provaAtual = ''; setTimeout(() => provaSobMedida(ULT), 80); } });
 
@@ -543,7 +543,7 @@ const AT = { ultima: -1e9, por: {}, saida: -1e9 };
 function politicaAcao(r) {
   const a = r.acao.escolha, p = r.acao.p;
   if (!a || a === 'nenhuma') return 'do not interrupt';
-  if (p < POL.minP) return `${a} com ${pct(p)}: abaixo de 50%, segurou`;
+  if (p < POL.minP) return `${a} at ${pct(p)}: below 50%, held back`;
   if (S.cta.checkout_aberto || $('#checkout').open) return `${a}: ${FORM()} open, does not interrupt`;
   if ($('#dlgSaida').open) return `${a}: exit warning is open`;
   const t = now();
@@ -554,7 +554,7 @@ function politicaAcao(r) {
     if (t - (AT.por[a] || -1e9) < POL.repetir) return `${a}: repetido em menos de 25 s`;
   }
   const feito = (ACOES[a] || (() => false))(r);
-  if (!feito) return `${a}: sem onde aplicar agora`;
+  if (!feito) return `${a}: nothing to apply it to right now`;
   AT.ultima = t; AT.por[a] = t;
   if (a === 'segurar_saida') AT.saida = t;
   S.guia.acoes = [...S.guia.acoes.filter((x) => x !== a), a];
@@ -566,7 +566,7 @@ const CART = { tm: 0, pausado: false, ate: 0 };
 function cartao(tipo, conteudo, ms = 15000) {
   const c = $('#cartao');
   c.dataset.tipo = tipo;
-  c.innerHTML = String(html`<button type="button" class="cartao-x" data-fecha-cartao aria-label="Fechar">${ICON('x')}</button>${conteudo}`);
+  c.innerHTML = String(html`<button type="button" class="cartao-x" data-fecha-cartao aria-label="Close">${ICON('x')}</button>${conteudo}`);
   c.hidden = false;
   if (!RM()) c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 440, easing: EASE });
   CART.ate = now() + ms;

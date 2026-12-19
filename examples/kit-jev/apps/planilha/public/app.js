@@ -483,7 +483,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
   // A Jev cell is an entry (pencil → ink) plus the stamp showing its supporting probability.
   function celulaIA(col, a, rid) {
     if (!a) {
-      if (col.falhas && col.falhas[rid]) return `<span class="cell-err" title="${esc(col.falhas[rid])}">${ico('alerta')}falhou</span>`;
+      if (col.falhas && col.falhas[rid]) return `<span class="cell-err" title="${esc(col.falhas[rid])}">${ico('alerta')}failed</span>`;
       if (col.estado === 'fila') return '<span class="sk q"></span>';
       if (running(col)) return '<span class="sk"></span>';
       return '<span class="muted-cell">—</span>';

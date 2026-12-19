@@ -781,7 +781,7 @@ function hero(ctx) {
       const t = esc(ctx.site.titulo), pal = t.split(' '), k = cauda(pal);
       const destaque = ctx.ia.titulo ? t : pal.length > k ? pal.slice(0, -k).join(' ') + ' <mark>' + pal.slice(-k).join(' ') + '</mark>' : t;
       const nt = provaSocial(ctx), it = ctx.itens[0];
-      const a1 = ctx.oferta ? `<small>${esc(ctx.oferta.id === 'cupom10' ? 'Cupom' : 'Oferta')}</small>${esc(ctx.oferta.curta)}` : `<small>${esc(nt.r)}</small>${nt.estrela ? '★ ' : ''}${esc(nt.v)}`;
+      const a1 = ctx.oferta ? `<small>${esc(ctx.oferta.id === 'cupom10' ? 'Coupon' : 'Offer')}</small>${esc(ctx.oferta.curta)}` : `<small>${esc(nt.r)}</small>${nt.estrela ? '★ ' : ''}${esc(nt.v)}`;
       return `<section class="hero hero-ludico" id="s-hero"><div class="bolhas" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div><div class="wrap hl"><div>${kicker(ctx)}${titulo(ctx, destaque)}${sub(ctx)}<div class="acoes">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx)}</div><div class="hl-palco"><div class="moldura hl-blob">${cena('produto', ctx, { id: 'hl' })}</div><span class="adesivo ad1">${a1}</span><span class="adesivo ad2"><small>${esc(curto(it.nome, 26))}</small>${esc(it.preco)}</span><span class="hl-rabisco">${RABISCO}</span></div></div></section>`;
     }
     case 'formulario': {
@@ -811,14 +811,14 @@ const SECOES = {
     const [d, ...resto] = ctx.itens;
     const txt = (it) => `<div class="prato-txt"><div class="prato-top"><h3>${esc(it.nome)}</h3><span class="dots"></span><b class="preco">${esc(it.preco)}</b></div><p>${esc(it.desc)}</p>${it.i === 3 ? `<span class="tag acc">${PAPEL_TAG[3]}</span>` : ''}</div>`;
     const nota = ctx.oferta ? `<div class="menu-nota">${svgIcone(ICONE.presente.svg, { size: 22, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>· use o cupom BEMVINDO</span>' : ''}</div>` : '';
-    return `<div class="wrap">${cab(num, 'Escolha o seu', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.', { lado: true })}<div class="menu"><article class="prato prato-dest"><div class="moldura m-borda prato-foto">${cena('produto', ctx, { id: 'cd', i: 1 })}<span class="tag">${PAPEL_TAG[0]}</span></div>${txt(d)}</article><div class="menu-lista">${resto.map((it) => `<article class="prato"><div class="prato-mini">${miniatura(ctx, it.i, 'cm')}</div>${txt(it)}</article>`).join('')}</div></div>${nota}</div>`;
+    return `<div class="wrap">${cab(num, 'Choose yours', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.', { lado: true })}<div class="menu"><article class="prato prato-dest"><div class="moldura m-borda prato-foto">${cena('produto', ctx, { id: 'cd', i: 1 })}<span class="tag">${PAPEL_TAG[0]}</span></div>${txt(d)}</article><div class="menu-lista">${resto.map((it) => `<article class="prato"><div class="prato-mini">${miniatura(ctx, it.i, 'cm')}</div>${txt(it)}</article>`).join('')}</div></div>${nota}</div>`;
   },
   servicos: (ctx, num) => `<div class="wrap servs-wrap"><div class="servs-lado">${cab(num, 'O que fazemos', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.')}<div class="moldura m-borda servs-foto">${cena('interior', ctx, { id: 'sv' })}</div></div><div class="servs">${ctx.itens.map((it, i) => `<a class="serv" href="#contato"><span class="serv-n">${n2(i + 1)}</span><div><h3>${esc(it.nome)}</h3><p>${esc(it.desc)}</p></div><div class="serv-dir"><b class="preco">${esc(it.preco)}</b><span class="serv-seta">${SETA()}</span></div></a>`).join('')}</div></div>`,
   planos: (ctx, num) => {
     const ordem = [ctx.itens[2], ctx.itens[0], ctx.itens[1]];
     const angs = ['qualidade', 'conveniencia', 'confianca', 'exclusividade', 'resultado'];
     const preco = (p) => { const x = precoPartes(p); return x ? `<div class="plano-preco"><small>${x.moeda}</small><b>${esc(x.valor)}</b>${x.suf ? `<span class="suf">${esc(x.suf)}</span>` : ''}</div>` : `<div class="plano-preco"><b style="font-size:34px">${esc(p)}</b></div>`; };
-    return `<div class="wrap">${cab(num, 'Planos', 'Escolha o seu plano', '', { center: true })}<div class="planos">${ordem.map((it, k) => `<article class="card plano${k === 1 ? ' dest' : ''}"><div class="plano-top"><span class="plano-n">Plano ${n2(k + 1)}</span>${k === 1 ? '<span class="tag sec2">Mais escolhido</span>' : ''}</div><h3>${esc(it.nome)}</h3>${preco(it.preco)}<p class="desc">${esc(it.desc)}</p><ul>${angs.slice(0, 2 + k).map((a) => `<li>${ico('check', 16, 2.6)}<span>${esc(cap(ctx.pack.ang[a]))}</span></li>`).join('')}</ul><a class="btn ${k === 1 ? '' : 'fantasma'}" href="#contato">Quero este ${SETA()}</a></article>`).join('')}</div></div>`;
+    return `<div class="wrap">${cab(num, 'Plans', 'Choose your plan', '', { center: true })}<div class="planos">${ordem.map((it, k) => `<article class="card plano${k === 1 ? ' dest' : ''}"><div class="plano-top"><span class="plano-n">Plan ${n2(k + 1)}</span>${k === 1 ? '<span class="tag sec2">Most chosen</span>' : ''}</div><h3>${esc(it.nome)}</h3>${preco(it.preco)}<p class="desc">${esc(it.desc)}</p><ul>${angs.slice(0, 2 + k).map((a) => `<li>${ico('check', 16, 2.6)}<span>${esc(cap(ctx.pack.ang[a]))}</span></li>`).join('')}</ul><a class="btn ${k === 1 ? '' : 'fantasma'}" href="#contato">I want this ${SETA()}</a></article>`).join('')}</div></div>`;
   },
   como_funciona: (ctx, num) => `<div class="wrap">${cab(num, 'Como funciona', 'Simples assim: 3 passos')}<ol class="passos">${ctx.pack.passos.map(([t, d], i) => `<li class="passo"><div class="passo-n">${n2(i + 1)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol></div>`,
   agendamento: (ctx, num) => {
@@ -842,7 +842,7 @@ const SECOES = {
       + q('g1', cena('produto', ctx, { id: 'ga1', i: 2 }), 1, it[0].nome, `<small>${esc(it[0].preco)}</small>`)
       + q('g2', cena('fachada', ctx, { id: 'ga2' }), 2, ctx.nome)
       + q('g3', cena('detalhe', ctx, { id: 'ga3' }), 3, it[1].nome)
-      + `<figure class="g4">${cena('bancada', ctx, { id: 'ga4' })}<figcaption><span class="gal-rot"><i>04</i><span>Bastidores</span></span><span class="gal-bast">${esc(ctx.pack.bastidor)}</span></figcaption></figure>`
+      + `<figure class="g4">${cena('bancada', ctx, { id: 'ga4' })}<figcaption><span class="gal-rot"><i>04</i><span>Behind the scenes</span></span><span class="gal-bast">${esc(ctx.pack.bastidor)}</span></figcaption></figure>`
       + q('g5', cena('interior', ctx, { id: 'ga5' }), 5, 'Ambiente')
       + q('g6', cena('vitrine', ctx, { id: 'ga6' }), 6, it[3].nome, `<small>${esc(it[3].preco)}</small>`)
       + '</div></div>';

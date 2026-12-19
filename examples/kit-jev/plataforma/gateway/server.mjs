@@ -51,7 +51,7 @@ function lerPortao() {
   } catch { portao = { ok: false, at: Date.now(), motivo: 'carimbo ausente' }; }
   return portao;
 }
-const PORTAO_MSG = 'Este app é do Kit Jev e só funciona numa VPS da Hostinger verificada pelo kit. Rode o setup do kit (node kit/jev-kit.mjs publicar).';
+const PORTAO_MSG = 'This app belongs to Kit Jev and only runs on a Hostinger VPS verified by the kit. Run the kit setup (node kit/jev-kit.mjs publicar).';
 
 const today = () => new Date().toISOString().slice(0, 10);
 let stats = { since: new Date().toISOString(), total: { calls: 0, questions: 0, cost: 0, input_tokens: 0, errors: 0, cached: 0 }, days: {}, apps: {}, llm: { calls: 0, cost: 0, tokens: 0, errors: 0 } };
@@ -107,24 +107,24 @@ function readBody(req, res) {
       // responde o 413 antes de fechar (com req.destroy() na hora, o cliente via a conexão cortada)
       grande = true; chunks.length = 0;
       if (res && !res.headersSent) { res.setHeader('Connection', 'close'); res.once('finish', () => req.destroy()); }
-      reject(Object.assign(new Error('payload grande demais'), { status: 413 }));
+      reject(Object.assign(new Error('payload too large'), { status: 413 }));
     });
-    req.on('end', () => { if (grande) return; try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(Object.assign(new Error('JSON inválido'), { status: 400 })); } });
+    req.on('end', () => { if (grande) return; try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(Object.assign(new Error('Invalid JSON'), { status: 400 })); } });
     req.on('error', reject);
   });
 }
 
 function validQuestions(q) {
-  if (!q || typeof q !== 'object' || Array.isArray(q)) return 'questions deve ser um objeto';
+  if (!q || typeof q !== 'object' || Array.isArray(q)) return 'questions must be an object';
   const keys = Object.keys(q);
-  if (!keys.length) return 'questions vazio';
-  if (keys.length > MAX_QUESTIONS) return `máximo de ${MAX_QUESTIONS} perguntas por chamada`;
+  if (!keys.length) return 'questions is empty';
+  if (keys.length > MAX_QUESTIONS) return `at most ${MAX_QUESTIONS} questions per call`;
   for (const k of keys) {
     const v = q[k];
-    if (!v || !['choice', 'score', 'noul'].includes(v.type)) return `pergunta "${k}": type deve ser choice|score|noul`;
-    if (typeof v.instructions !== 'string' || !v.instructions.trim()) return `pergunta "${k}": instructions obrigatório`;
-    if (v.type === 'choice' && (!v.criteria || typeof v.criteria !== 'object' || Array.isArray(v.criteria) || Object.keys(v.criteria).length < 2)) return `pergunta "${k}": choice precisa de criteria com 2+ opções`;
-    if (v.type === 'score' && (!Array.isArray(v.criteria) || v.criteria.length < 2 || v.criteria.length > 10)) return `pergunta "${k}": score precisa de criteria (lista de 2 a 10 níveis)`;
+    if (!v || !['choice', 'score', 'noul'].includes(v.type)) return `question "${k}": type must be choice|score|noul`;
+    if (typeof v.instructions !== 'string' || !v.instructions.trim()) return `question "${k}": instructions required`;
+    if (v.type === 'choice' && (!v.criteria || typeof v.criteria !== 'object' || Array.isArray(v.criteria) || Object.keys(v.criteria).length < 2)) return `question "${k}": choice needs criteria with 2+ options`;
+    if (v.type === 'score' && (!Array.isArray(v.criteria) || v.criteria.length < 2 || v.criteria.length > 10)) return `question "${k}": score needs criteria (list of 2 to 10 levels)`;
   }
   return null;
 }
@@ -148,13 +148,13 @@ async function upstream(body) {
       const msg = String(j?.error?.message || `upstream ${r.status}`);
       if (/<!DOCTYPE html|Attention Required|you have been blocked|cf-error/i.test(msg) || /<!DOCTYPE html/i.test(text)) {
         // a borda (Cloudflare) do provedor recusou o conteúdo por parecer um ataque: não é erro do modelo
-        lastErr = Object.assign(new Error('bloqueado pela proteção do provedor'), { status: 403, code: 'upstream_blocked' });
+        lastErr = Object.assign(new Error('blocked by provider protection'), { status: 403, code: 'upstream_blocked' });
         break;
       }
       lastErr = Object.assign(new Error(msg.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 240)), { status: r.status, upstream: j });
       if (!(r.status === 429 || r.status >= 500)) break;
     } catch (e) {
-      lastErr = Object.assign(new Error(e.name === 'AbortError' ? 'timeout no Jev' : e.message), { status: 504 });
+      lastErr = Object.assign(new Error(e.name === 'AbortError' ? 'Jev timeout' : e.message), { status: 504 });
     } finally { clearTimeout(timer); }
     await new Promise(r => setTimeout(r, 350 + Math.random() * 300));
   }
@@ -169,16 +169,16 @@ async function decide(req, res) {
   try { body = await readBody(req, res); } catch (e) { return send(res, e.status || 400, { ok: false, error: { code: 'bad_request', message: e.message } }); }
   if (!lerPortao().ok) return send(res, 403, { ok: false, error: { code: 'portao_fechado', message: PORTAO_MSG } });
   const app = String(body.app || 'desconhecido').slice(0, 40);
-  if (app.startsWith('llm-')) return send(res, 400, { ok: false, error: { code: 'bad_request', message: 'nome de app reservado' } });
+  if (app.startsWith('llm-')) return send(res, 400, { ok: false, error: { code: 'bad_request', message: 'reserved app name' } });
   const ip = String(body.meta?.ip || req.socket.remoteAddress || '').slice(0, 80);
   const err = validQuestions(body.questions);
   if (err) return send(res, 400, { ok: false, error: { code: 'bad_request', message: err } });
-  if (body.state === undefined || body.state === null) return send(res, 400, { ok: false, error: { code: 'bad_request', message: 'state obrigatório' } });
+  if (body.state === undefined || body.state === null) return send(res, 400, { ok: false, error: { code: 'bad_request', message: 'state required' } });
 
   const A = appStats(app); const D = dayStats(); const d = today();
   if (semOrcamento(app))
-    return send(res, 429, { ok: false, error: { code: 'budget_exhausted', message: 'O orçamento do Jev definido nesta instalação acabou por hoje. Ajuste com "node kit/jev-kit.mjs orcamento".' } });
-  if (!allow(ip)) return send(res, 429, { ok: false, error: { code: 'rate_limited', message: 'Muitas decisões por minuto vindas de você. Respira e tenta de novo em alguns segundos.' } });
+    return send(res, 429, { ok: false, error: { code: 'budget_exhausted', message: 'The Jev budget for this installation is used up for today. Adjust it with "node kit/jev-kit.mjs orcamento".' } });
+  if (!allow(ip)) return send(res, 429, { ok: false, error: { code: 'rate_limited', message: 'Too many decisions per minute from you. Take a breath and try again in a few seconds.' } });
 
   const payload = { model: body.model && String(body.model).startsWith('typesafe/') ? body.model : MODEL, state: body.state, questions: body.questions };
   const nq = Object.keys(body.questions).length;
@@ -207,10 +207,10 @@ async function decide(req, res) {
     stats.total.errors++; A.errors++; dirty = true;
     fs.appendFile(USAGE_FILE, JSON.stringify({ ts: new Date().toISOString(), app, nq, error: e.message, status: e.status }) + '\n', () => {});
     const code = e.code === 'upstream_blocked' ? 'upstream_blocked' : e.status === 402 ? 'no_credits' : e.status === 429 ? 'upstream_busy' : 'upstream_error';
-    const message = code === 'upstream_blocked' ? 'O provedor do modelo recusou este texto na borda (proteção anti-ataque). Tente reformular.'
-      : code === 'no_credits' ? 'A conta do OpenRouter desta instalação está sem crédito. Recarregue em openrouter.ai/credits.'
-      : code === 'upstream_busy' ? 'O Jev está muito requisitado agora. Tente de novo em alguns segundos.'
-      : 'O Jev não respondeu desta vez. Tente de novo.';
+    const message = code === 'upstream_blocked' ? 'The model provider rejected this text at the edge (attack protection). Try rewording it.'
+      : code === 'no_credits' ? 'The OpenRouter account for this installation has no credit. Top up at openrouter.ai/credits.'
+      : code === 'upstream_busy' ? 'Jev is very busy right now. Try again in a few seconds.'
+      : 'Jev did not answer this time. Try again.';
     return send(res, e.status === 400 ? 400 : 502, { ok: false, error: { code, message } });
   }
 }
@@ -231,16 +231,16 @@ function erroLlm(res, status, msg, code) {
 }
 
 async function llm(req, res, app) {
-  if (!LLM_ON) return erroLlm(res, 503, 'O modelo de texto está desligado nesta instalação (LLM_MODEL=off).', 'llm_off');
+  if (!LLM_ON) return erroLlm(res, 503, 'The text model is off in this installation (LLM_MODEL=off).', 'llm_off');
   if (!lerPortao().ok) return erroLlm(res, 403, PORTAO_MSG, 'portao_fechado');
   let body;
   try { body = await readBody(req, res); } catch (e) { return erroLlm(res, e.status || 400, e.message, 'bad_request'); }
-  if (!Array.isArray(body.messages) || !body.messages.length) return erroLlm(res, 400, 'messages obrigatório', 'bad_request');
+  if (!Array.isArray(body.messages) || !body.messages.length) return erroLlm(res, 400, 'messages required', 'bad_request');
   // aquecimento de cache do llama.cpp (max_tokens ≤ 1, sem streaming): na nuvem não existe, então responde vazio e de graça
   if (!body.stream && (+body.max_tokens || 0) <= 1) {
     return send(res, 200, { id: 'aquecimento', object: 'chat.completion', model: LLM_MODEL, choices: [{ index: 0, message: { role: 'assistant', content: '' }, finish_reason: 'length' }], usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } });
   }
-  if (semOrcamento(app)) return erroLlm(res, 429, 'O orçamento desta instalação acabou por hoje.', 'budget_exhausted');
+  if (semOrcamento(app)) return erroLlm(res, 429, 'The budget for this installation is used up for today.', 'budget_exhausted');
   const corpo = { model: LLM_MODEL, usage: { include: true } };
   for (const k of CAMPOS_LLM) if (body[k] !== undefined) corpo[k] = body[k];
   corpo.max_tokens = Math.min(LLM_MAX_TOKENS, Math.max(1, +corpo.max_tokens || 600));
@@ -253,18 +253,18 @@ async function llm(req, res, app) {
     r = await fetch(LLM_URL, { method: 'POST', signal: ctrl.signal, headers: cabecalhos(), body: JSON.stringify(corpo) });
   } catch (e) {
     clearTimeout(timer); contarLlm(app, 0, 0, true);
-    return erroLlm(res, 502, 'O modelo de texto não respondeu agora.', 'llm_down');
+    return erroLlm(res, 502, 'The text model did not answer right now.', 'llm_down');
   }
   if (!r.ok) {
     clearTimeout(timer); contarLlm(app, 0, 0, true);
     const t = await r.text().catch(() => '');
-    const msg = r.status === 402 ? 'A conta do OpenRouter está sem crédito.' : `O modelo de texto respondeu ${r.status}. ${t.replace(/<[^>]+>/g, ' ').slice(0, 160)}`;
+    const msg = r.status === 402 ? 'The OpenRouter account has no credit.' : `The text model answered ${r.status}. ${t.replace(/<[^>]+>/g, ' ').slice(0, 160)}`;
     return erroLlm(res, r.status === 402 ? 402 : 502, msg, 'llm_error');
   }
   if (!corpo.stream) {
     const j = await r.json().catch(() => null);
     clearTimeout(timer);
-    if (!j) { contarLlm(app, 0, 0, true); return erroLlm(res, 502, 'Resposta inválida do modelo de texto.', 'llm_error'); }
+    if (!j) { contarLlm(app, 0, 0, true); return erroLlm(res, 502, 'Invalid response from the text model.', 'llm_error'); }
     contarLlm(app, +(j.usage?.cost || 0), +(j.usage?.total_tokens || 0));
     return send(res, 200, j);
   }
@@ -316,12 +316,12 @@ const server = http.createServer(async (req, res) => {
     if (m) {
       const app = 'llm-' + (m[1] || 'apps');
       if (req.method === 'GET' && m[2] === 'models') {
-        if (!LLM_ON) return send(res, 503, { error: { message: 'modelo de texto desligado' } });
+        if (!LLM_ON) return send(res, 503, { error: { message: 'text model is off' } });
         return send(res, 200, { object: 'list', data: [{ id: LLM_MODEL, object: 'model', owned_by: 'openrouter' }] });
       }
       if (req.method === 'POST' && m[2] === 'chat/completions') return await llm(req, res, app);
     }
-    if (url.pathname.startsWith('/v1/stt-desligado')) return send(res, 503, { ok: false, error: { code: 'stt_off', message: 'transcrição local desligada nesta instalação' } });
+    if (url.pathname.startsWith('/v1/stt-desligado')) return send(res, 503, { ok: false, error: { code: 'stt_off', message: 'local transcription is off in this installation' } });
     if (req.method === 'GET' && url.pathname === '/v1/stats') return send(res, 200, statsView());
     if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, { ok: true, model: MODEL, portao: lerPortao().ok });
     send(res, 404, { ok: false, error: { code: 'not_found' } });

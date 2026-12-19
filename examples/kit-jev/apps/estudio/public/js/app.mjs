@@ -53,7 +53,7 @@ function montarFita() {
 function fitaVoando() { for (const g of GRUPOS) { const c = $('g-' + g.id); c.classList.remove('chegou', 'falhou'); c.classList.add('voando'); c.querySelector('.gl').textContent = '…'; } }
 function fitaChegou(g, ms, cached) { const c = $('g-' + g); if (!c) return; c.classList.remove('voando', 'falhou'); void c.offsetWidth; c.classList.add('chegou'); c.querySelector('.gl').textContent = cached ? 'cache' : fmt.ms(ms); }
 function fitaDescartou(g) { const c = $('g-' + g); if (!c) return; c.classList.remove('voando', 'chegou'); c.classList.add('descartado'); c.querySelector('.gl').textContent = 'comando'; }
-function fitaFalhou(g) { const c = $('g-' + g); if (!c) return; c.classList.remove('voando', 'chegou'); c.classList.add('falhou'); c.querySelector('.gl').textContent = 'falhou'; }
+function fitaFalhou(g) { const c = $('g-' + g); if (!c) return; c.classList.remove('voando', 'chegou'); c.classList.add('falhou'); c.querySelector('.gl').textContent = 'failed'; }
 
 // ------------------------------------------------------------------ speech → update
 const TIPO_FORA = new Set([...TIPOS_COMANDO, 'outra']);
@@ -303,7 +303,7 @@ function renderCabecalhos(ctx) {
   if (S.R.site) set('lat-site', 'site', `${dado('hero')}${esc(B.HEROS.find((h) => h.id === ctx.site.hero).rotulo)} ${p('hero', ctx.site.hero)}`);
   set('lat-marca', 'marca', `${dado('estilo')}${esc((B.ESTILOS_LOGO.find((x) => x.id === ctx.marca.estilo) || B.ESTILOS_LOGO[0]).rotulo)} ${p('estilo', ctx.marca.estilo)} · ${dado('paleta')}${esc(ctx.marca.paleta.rotulo)} ${p('paleta', ctx.marca.paleta.id)}`);
   if (S.R.posts) set('lat-posts', 'posts', `${dado('car_estilo')}${esc(ctx.carEstilo.rotulo)} · ${ctx.posts.map((P) => esc(B.FORMATOS[P.fmt].rotulo)).join(' · ')}`);
-  if (S.R.email) set('lat-email', 'email', `${dado('em_tipo')}${esc(ctx.email.tipo.rotulo)} · assinatura ${esc((B.ASSINATURAS.find((x) => x.id === ctx.email.ass.layout) || B.ASSINATURAS[0]).rotulo.toLowerCase())}`);
+  if (S.R.email) set('lat-email', 'email', `${dado('em_tipo')}${esc(ctx.email.tipo.rotulo)} · signature ${esc((B.ASSINATURAS.find((x) => x.id === ctx.email.ass.layout) || B.ASSINATURAS[0]).rotulo.toLowerCase())}`);
   if (S.R.anuncios) set('lat-ads', 'anuncios', `${dado('ad_estilo')}${esc((B.ESTILOS_AD.find((x) => x.id === ctx.anuncios.estilo) || B.ESTILOS_AD[0]).rotulo)} · ${esc(ctx.anuncios.conceito.rotulo.toLowerCase())}`);
 }
 
@@ -402,7 +402,7 @@ function renderAnuncios(ctx) {
 // ------------------------------------------------------------------ ⤢ enlarge (large view of each piece) and downloads
 const AMPLIAR = {
   posts: { titulo: 'Instagram carousels', html: (ctx) => carrosseisAmpliadoHTML(ctx), ativar: ativarCarrosseis },
-  email: { titulo: 'E-mail marketing · template master e assinatura', html: (ctx) => emailAmpliadoHTML(ctx), ativar: ativarEmail },
+  email: { titulo: 'Email marketing · master template and signature', html: (ctx) => emailAmpliadoHTML(ctx), ativar: ativarEmail },
   anuncios: { titulo: 'Display ads · banner kit', html: (ctx) => anunciosAmpliadoHTML(ctx), ativar: ativarAnuncios },
 };
 function ampliarPeca(peca) {
@@ -558,15 +558,15 @@ async function escreverComIA() {
         const { campos } = lerCampos(E.texto);
         S.ia = campos; S.iaSeg = E.seg; E.ativa = false; E.atual = null;
         render('ia');
-        versao({ motivo: 'ia', rotulo: '✍️ Textos da IA de texto' });
+        versao({ motivo: 'ia', rotulo: '✍️ AI text fields' });
         document.querySelectorAll('.ia-escrevendo').forEach((e) => e.classList.remove('ia-escrevendo'));
         const n = Object.keys(campos).length;
-        statusIA(`${ic('ok')}<b>${n}/${CAMPOS.length} textos</b> em ${fmt.num(x.ms / 1000, 1)} s · <span class="mono">${fmt.num(x.tok_s || 0, 1)} tok/s</span> · ${x.tokens} tokens<br><b>${esc(x.modelo || modelo)}</b> · R$ 0 por uso · <a href="#" id="ia-desfazer">desfazer</a>`);
+        statusIA(`${ic('ok')}<b>${n}/${CAMPOS.length} texts</b> in ${fmt.num(x.ms / 1000, 1)} s · <span class="mono">${fmt.num(x.tok_s || 0, 1)} tok/s</span> · ${x.tokens} tokens<br><b>${esc(x.modelo || modelo)}</b> · R$ 0 per use · <a href="#" id="ia-desfazer">undo</a>`);
         const des = $('ia-desfazer'); if (des) des.onclick = (ev2) => { ev2.preventDefault(); S.ia = {}; render('ia'); $('ia-status').hidden = true; };
         if (!n) statusIA('The text model answered, but in an unexpected format. Try again — the library texts are still in place.', true);
       } else if (ev === 'erro') {
         E.ativa = false;
-        statusIA(`${ic('alerta')}${esc(x.mensagem || 'O modelo de texto falhou.')} Os textos da biblioteca continuam valendo.`, true);
+        statusIA(`${ic('alerta')}${esc(x.mensagem || 'The text model failed.')} The library texts still apply.`, true);
       }
     });
   } catch (e) {
