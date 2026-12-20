@@ -33,7 +33,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# 1. Clica no botao de arquivo
+# 1. Clicks the file button
 $btnFile = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.Name -like "Arquivo (opcional):*") {
@@ -43,7 +43,7 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Abrindo dialogo de arquivo..."
+    Write-Host "Opening the file dialog..."
     $inv = [System.Windows.Automation.InvokePattern]$btnFile.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
     $inv.Invoke()
     
@@ -56,7 +56,7 @@ if ($btnFile -ne $null) {
     $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
     
     if ($abrirDialog -ne $null) {
-        Write-Host "Dialogo Abrir aberto!"
+        Write-Host "Abrir dialog open!"
         
         $condItem = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::NameProperty,
@@ -65,15 +65,15 @@ if ($btnFile -ne $null) {
         $item = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condItem)
         
         if ($item -ne $null) {
-            Write-Host "Item correto encontrado!"
+            Write-Host "Correct item found!"
             $rect = $item.Current.BoundingRectangle
             $cx = [int]($rect.X + 50)
             $cy = [int]($rect.Y + ($rect.Height / 2))
             
-            Write-Host ("Duplo clique em (" + $cx + ", " + $cy + ")...")
+            Write-Host ("Double click at (" + $cx + ", " + $cy + ")...")
             [WinClicker]::DoubleClick($cx, $cy)
             Start-Sleep -Milliseconds 500
-            Write-Host "OK: Duplo clique executado no arquivo correto!"
+            Write-Host "OK: Double click executed on the correct file!"
         }
     }
 }

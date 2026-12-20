@@ -10,7 +10,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-Write-Host "Estado da modal agora:"
+Write-Host "Current modal state:"
 for ($i = 0; $i -lt $allInDoc.Count; $i++) {
     $el = $allInDoc[$i]
     $name = $el.Current.Name

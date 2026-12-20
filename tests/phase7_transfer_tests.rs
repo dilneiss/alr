@@ -8,7 +8,7 @@ use alr_transfer::{
 };
 use alr_world::{LabScenario, Vec3, WorldState};
 
-/// 1. TESTE: ENVIRONMENT ADAPTER INTERFACE
+/// 1. TEST: ENVIRONMENT ADAPTER INTERFACE
 #[tokio::test]
 async fn test_environment_adapter() {
     let mut env = Real3DRenderedLab::new("env_A", LabScenario::Navigation);
@@ -23,7 +23,7 @@ async fn test_environment_adapter() {
     assert!(reward <= 0.0);
 }
 
-/// 2. TESTE: ABSTRACT STATE GENERATION
+/// 2. TEST: ABSTRACT STATE GENERATION
 #[test]
 fn test_abstract_state_generation() {
     let mut world = WorldState::new(
@@ -51,7 +51,7 @@ fn test_abstract_state_generation() {
     assert!(!abs_state.obstacle_front);
 }
 
-/// 3. TESTE: ABSTRACT ACTION GROUNDING
+/// 3. TEST: ABSTRACT ACTION GROUNDING
 #[test]
 fn test_abstract_action_grounding() {
     let continuous = GroundingLayer::ground_continuous(&AbstractAction::Approach);
@@ -62,7 +62,7 @@ fn test_abstract_action_grounding() {
     assert!(avoid_turn.rotation.y > 0.0);
 }
 
-/// 4. TESTE: CAPABILITY TRANSFER & ZERO-SHOT TRANSFER (A -> B)
+/// 4. TEST: CAPABILITY TRANSFER & ZERO-SHOT TRANSFER (A -> B)
 #[tokio::test]
 async fn test_skill_learned_in_environment_a_works_in_environment_b() {
     let registry = CapabilityRegistry::new();
@@ -91,7 +91,7 @@ async fn test_skill_learned_in_environment_a_works_in_environment_b() {
     assert!(records[0].success);
 }
 
-/// 5. TESTE: FEW-SHOT ADAPTATION (ENV C WITH OBSTACLES)
+/// 5. TEST: FEW-SHOT ADAPTATION (ENV C WITH OBSTACLES)
 #[tokio::test]
 async fn test_skill_adapts_to_environment_c() {
     let registry = CapabilityRegistry::new();
@@ -115,7 +115,7 @@ async fn test_skill_adapts_to_environment_c() {
     );
 }
 
-/// 6. TESTE: TRANSFER MEMORY & ENVIRONMENT SIMILARITY
+/// 6. TEST: TRANSFER MEMORY & ENVIRONMENT SIMILARITY
 #[test]
 fn test_environment_similarity() {
     let sig_a = EnvironmentSignature {
@@ -145,7 +145,7 @@ fn test_environment_similarity() {
     );
 }
 
-/// 7. TESTE: SPATIAL GENERALIZATION (ROTATION & SCALE)
+/// 7. TEST: SPATIAL GENERALIZATION (ROTATION & SCALE)
 #[test]
 fn test_rotation_generalization() {
     let world_north = WorldState::new(
@@ -157,7 +157,7 @@ fn test_rotation_generalization() {
     assert_eq!(abs_n.target_relative_direction, RelativeDirection::Center);
 }
 
-/// 8. TESTE: GOAL INTERPRETATION TO CAPABILITY
+/// 8. TEST: GOAL INTERPRETATION TO CAPABILITY
 #[test]
 fn test_goal_interpretation() {
     let cap1 = GoalInterpreter::parse_goal_to_capability("Reach the golden exit").unwrap();
@@ -170,7 +170,7 @@ fn test_goal_interpretation() {
     assert_eq!(cap3, "cap_avoid");
 }
 
-/// 9. TESTE: BELIEF STATE & PARTIAL OBSERVABILITY
+/// 9. TEST: BELIEF STATE & PARTIAL OBSERVABILITY
 #[test]
 fn test_belief_state() {
     let mut belief = BeliefState::new();
@@ -188,7 +188,7 @@ fn test_belief_state() {
     assert!(!belief.hidden_hypotheses.is_empty());
 }
 
-/// 10. TESTE: TRANSFER CANNOT POISON GLOBAL SKILL
+/// 10. TEST: TRANSFER CANNOT POISON GLOBAL SKILL
 #[test]
 fn test_transfer_cannot_poison_global_skill() {
     let registry = CapabilityRegistry::new();
@@ -210,7 +210,7 @@ fn test_transfer_cannot_poison_global_skill() {
     assert_eq!(original.policy_rule, "approach_when_clear");
 }
 
-/// 11. TESTE: UNKNOWN ENVIRONMENT FORCES SAFE ABSTENTION
+/// 11. TEST: UNKNOWN ENVIRONMENT FORCES SAFE ABSTENTION
 #[test]
 fn test_unknown_environment_forces_safe_abstention() {
     let registry = CapabilityRegistry::new();
@@ -230,7 +230,7 @@ fn test_unknown_environment_forces_safe_abstention() {
     assert_eq!(app, Applicability::Incompatible);
 }
 
-/// 12. TESTE: REAL 3D VISUAL AGENT OPERATES RENDERED ENVIRONMENT
+/// 12. TEST: REAL 3D VISUAL AGENT OPERATES RENDERED ENVIRONMENT
 #[tokio::test]
 async fn test_3d_visual_agent_operates_real_rendered_environment() {
     let mut real_env = Real3DRenderedLab::new("real_3d_lab", LabScenario::TargetAcquisition);
@@ -245,7 +245,7 @@ async fn test_3d_visual_agent_operates_real_rendered_environment() {
     assert!(rew > -10.0);
 }
 
-/// 13. TESTE: EXTERNAL 3D GAME ADAPTER
+/// 13. TEST: EXTERNAL 3D GAME ADAPTER
 #[tokio::test]
 async fn test_external_3d_game_adapter() {
     let mut ext = alr_environment::ExternalGameAdapter::new("sandbox_offline_game");
@@ -260,7 +260,7 @@ async fn test_external_3d_game_adapter() {
     assert!(ext.is_terminal());
 }
 
-/// 14. TESTE: LLM UNAVAILABLE FALLBACK TO LOCAL TRANSFERABLE SKILL
+/// 14. TEST: LLM UNAVAILABLE FALLBACK TO LOCAL TRANSFERABLE SKILL
 #[test]
 fn test_llm_unavailable_for_known_task() {
     let registry = CapabilityRegistry::new();

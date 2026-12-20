@@ -32,12 +32,12 @@ $filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-t
 $cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT"
 
 Write-Host "========================================================================"
-Write-Host "  AUTOMACAO ALR: ENVIO DO MATERIAL PARA O ZAP MAX (COMET)               "
+Write-Host "  ALR AUTOMATION: MATERIAL UPLOAD TO ZAP MAX (COMET)               "
 Write-Host "========================================================================"
-Write-Host ("Arquivo: " + $filePath)
-Write-Host ("Titulo:  " + $cleanTitle)
+Write-Host ("File: " + $filePath)
+Write-Host ("Title:   " + $cleanTitle)
 
-# 1. Traz janela do Comet para primeiro plano
+# 1. Brings the Comet window to the foreground
 $proc = Get-Process -Id 66444
 [NativeInput]::ShowWindow($proc.MainWindowHandle, 9)
 [NativeInput]::SetForegroundWindow($proc.MainWindowHandle)
@@ -57,11 +57,11 @@ $condModal = New-Object System.Windows.Automation.PropertyCondition(
 $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
 if ($modal -eq $null) {
-    Write-Host "Erro: Modal nao encontrada!"
+    Write-Host "Error: Modal not found!"
     exit 1
 }
 
-# 2. Localiza elementos dentro da modal
+# 2. Finds elements inside the modal
 $allModal = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
 $btnDocumento = $null
@@ -82,29 +82,29 @@ foreach ($el in $allModal) {
     }
 }
 
-# PASSO 1: CLICAR EM DOCUMENTO
-Write-Host "`n[1/3] Clicando no cartao 'Documento'..."
+# STEP 1: CLICK ON DOCUMENTO
+Write-Host "`n[1/3] Clicking the 'Documento' card..."
 if ($btnDocumento -ne $null) {
     $rectDoc = $btnDocumento.Current.BoundingRectangle
     $cxDoc = [int]($rectDoc.X + ($rectDoc.Width / 2))
     $cyDoc = [int]($rectDoc.Y + ($rectDoc.Height / 2))
 
-    # Tenta InvokePattern
+    # Tries InvokePattern
     try {
         $invDoc = [System.Windows.Automation.InvokePattern]$btnDocumento.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invDoc.Invoke()
     } catch {}
 
-    # Clique fisico no centro do cartao Documento
+    # Physical click at the center of the Documento card
     [NativeInput]::Click($cxDoc, $cyDoc)
-    Write-Host ("OK: Botao 'Documento' clicado em (" + $cxDoc + ", " + $cyDoc + ")!")
+    Write-Host ("OK: 'Documento' button clicked at (" + $cxDoc + ", " + $cyDoc + ")!")
 } else {
-    Write-Host "Erro: Botao Documento nao encontrado!"
+    Write-Host "Error: Documento button not found!"
 }
 Start-Sleep -Milliseconds 600
 
-# PASSO 2: PREENCHER NOME DO MATERIAL
-Write-Host "`n[2/3] Preenchendo 'Nome do material'..."
+# STEP 2: FILL IN 'Nome do material'
+Write-Host "`n[2/3] Filling in 'Nome do material'..."
 if ($editNome -ne $null) {
     $rectNome = $editNome.Current.BoundingRectangle
     $cxNome = [int]($rectNome.X + 50)
@@ -124,23 +124,23 @@ if ($editNome -ne $null) {
     Start-Sleep -Milliseconds 50
     [System.Windows.Forms.SendKeys]::SendWait("^v")
     Start-Sleep -Milliseconds 150
-    Write-Host ("OK: Titulo preenchido: '" + $cleanTitle + "'")
+    Write-Host ("OK: Title filled in: '" + $cleanTitle + "'")
 } else {
-    Write-Host "Erro: Campo Nome do material nao encontrado!"
+    Write-Host "Error: Field 'Nome do material' not found!"
 }
 Start-Sleep -Milliseconds 500
 
-# PASSO 3: ANEXAR ARQUIVO
-Write-Host "`n[3/3] Anexando o arquivo no campo 'Arquivo (opcional)'..."
+# STEP 3: ATTACH FILE
+Write-Host "`n[3/3] Attaching the file in the 'Arquivo (opcional)' field..."
 if ($btnArquivo -ne $null) {
     $rectArq = $btnArquivo.Current.BoundingRectangle
     $cxArq = [int]($rectArq.X + 80)
     $cyArq = [int]($rectArq.Y + ($rectArq.Height / 2))
 
-    Write-Host ("Clicando no botao Escolher arquivo em (" + $cxArq + ", " + $cyArq + ")...")
+    Write-Host ("Clicking the 'Escolher arquivo' button at (" + $cxArq + ", " + $cyArq + ")...")
     [NativeInput]::Click($cxArq, $cyArq)
 
-    Write-Host "Aguardando janela nativa de selecao 'Abrir'..."
+    Write-Host "Waiting for the native 'Abrir' file selection window..."
     $dialog = $null
     for ($i = 0; $i -lt 15; $i++) {
         Start-Sleep -Milliseconds 300
@@ -158,7 +158,7 @@ if ($btnArquivo -ne $null) {
     }
 
     if ($dialog -ne $null) {
-        Write-Host "OK: Dialogo 'Abrir' aberto!"
+        Write-Host "OK: 'Abrir' dialog open!"
         [NativeInput]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle)
         Start-Sleep -Milliseconds 200
 
@@ -169,22 +169,22 @@ if ($btnArquivo -ne $null) {
         Start-Sleep -Milliseconds 200
         [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
         Start-Sleep -Milliseconds 600
-        Write-Host "OK: Arquivo anexado com sucesso na modal!"
+        Write-Host "OK: File attached to the modal successfully!"
     } else {
-        Write-Host "Tentando segundo clique com duplo clique..."
+        Write-Host "Trying a second click as a double click..."
         [NativeInput]::Click($cxArq, $cyArq)
         Start-Sleep -Milliseconds 100
         [NativeInput]::Click($cxArq, $cyArq)
     }
 } else {
-    Write-Host "Erro: Botao de Arquivo nao encontrado!"
+    Write-Host "Error: File button not found!"
 }
 
 Start-Sleep -Milliseconds 800
 
-# RELATORIO FINAL
+# FINAL REPORT
 Write-Host "`n========================================================================"
-Write-Host "RELATORIO FINAL DO ESTADO NA TELA:"
+Write-Host "FINAL REPORT OF THE ON-SCREEN STATE:"
 Write-Host "========================================================================"
 $allModalFinal = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 foreach ($el in $allModalFinal) {
@@ -195,4 +195,4 @@ foreach ($el in $allModalFinal) {
     }
 }
 
-Write-Host "`nConcluido! Modal preenchida e disponivel na sua tela para conferencia."
+Write-Host "`nDone! Modal filled and available on your screen for review."

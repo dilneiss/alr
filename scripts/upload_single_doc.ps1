@@ -45,8 +45,8 @@ function Upload-ZapMaxDocument {
     )
 
     Write-Host "`n========================================================================"
-    Write-Host ("Processando: " + $FileName)
-    Write-Host ("Titulo:     " + $CleanTitle)
+    Write-Host ("Processing: " + $FileName)
+    Write-Host ("Title:      " + $CleanTitle)
     Write-Host "========================================================================"
 
     $proc = Get-Process -Id 66444
@@ -62,7 +62,7 @@ function Upload-ZapMaxDocument {
     $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)
     $doc = $docs[0]
 
-    # 1. Verifica se a modal ja esta aberta, senao clica em "+ Adicionar material"
+    # 1. Checks whether the modal is already open; otherwise clicks "+ Adicionar material"
     $condModal = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         "Ensinar algo novo ao agente"
@@ -70,7 +70,7 @@ function Upload-ZapMaxDocument {
     $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
     if ($modal -eq $null) {
-        Write-Host "1. Clicando no botao '+ Adicionar material'..."
+        Write-Host "1. Clicking the '+ Adicionar material' button..."
         $condBtn = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Button
@@ -86,9 +86,9 @@ function Upload-ZapMaxDocument {
         if ($btnAdicionar -ne $null) {
             $inv = [System.Windows.Automation.InvokePattern]$btnAdicionar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
-            Write-Host "OK: Botao '+ Adicionar material' acionado!"
+            Write-Host "OK: '+ Adicionar material' button clicked!"
         } else {
-            throw "Botao Adicionar material nao encontrado!"
+            throw "Add material button not found!"
         }
 
         Start-Sleep -Milliseconds 1200
@@ -96,11 +96,11 @@ function Upload-ZapMaxDocument {
     }
 
     if ($modal -eq $null) {
-        throw "Modal Ensinar algo novo ao agente nao abriu!"
+        throw "Modal 'Ensinar algo novo ao agente' did not open!"
     }
 
-    # 2. Localiza e clica em "Documento"
-    Write-Host "2. Selecionando opcao 'Documento'..."
+    # 2. Finds and clicks "Documento"
+    Write-Host "2. Selecting the 'Documento' option..."
     $condBtn = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Button
@@ -122,14 +122,14 @@ function Upload-ZapMaxDocument {
         $cxDoc = [int]($rDoc.X + ($rDoc.Width / 2))
         $cyDoc = [int]($rDoc.Y + ($rDoc.Height / 2))
         [WinAuto]::Click($cxDoc, $cyDoc)
-        Write-Host "OK: Cartao 'Documento' clicado!"
+        Write-Host "OK: 'Documento' card clicked!"
     } else {
-        throw "Botao Documento nao encontrado!"
+        throw "Documento button not found!"
     }
     Start-Sleep -Milliseconds 600
 
-    # 3. Preenche Nome do material
-    Write-Host "3. Preenchendo 'Nome do material'..."
+    # 3. Fills in 'Nome do material'
+    Write-Host "3. Filling in 'Nome do material'..."
     $condEdit = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Edit
@@ -156,14 +156,14 @@ function Upload-ZapMaxDocument {
         Start-Sleep -Milliseconds 50
         [System.Windows.Forms.SendKeys]::SendWait("^v")
         Start-Sleep -Milliseconds 150
-        Write-Host ("OK: Nome preenchido: '" + $CleanTitle + "'")
+        Write-Host ("OK: Name filled in: '" + $CleanTitle + "'")
     } else {
-        throw "Campo Nome do material nao encontrado!"
+        throw "Field 'Nome do material' not found!"
     }
     Start-Sleep -Milliseconds 400
 
-    # 4. Clica no botao de arquivo
-    Write-Host "4. Acionando selecao de arquivo..."
+    # 4. Clicks the file button
+    Write-Host "4. Opening file selection..."
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnArquivo = $null
     foreach ($b in $modalBtns) {
@@ -177,11 +177,11 @@ function Upload-ZapMaxDocument {
         $invArq = [System.Windows.Automation.InvokePattern]$btnArquivo.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invArq.Invoke()
     } else {
-        throw "Botao Arquivo nao encontrado!"
+        throw "File button not found!"
     }
 
-    # 5. Aguarda janela nativa 'Abrir'
-    Write-Host "5. Aguardando dialogo Abrir..."
+    # 5. Waits for the native 'Abrir' window
+    Write-Host "5. Waiting for the Open dialog..."
     $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ClassNameProperty,
         "#32770"
@@ -194,13 +194,13 @@ function Upload-ZapMaxDocument {
     }
 
     if ($dialog -eq $null) {
-        throw "Janela de selecao Abrir nao apareceu!"
+        throw "Open file selection window did not appear!"
     }
 
-    Write-Host "OK: Dialogo Abrir detectado!"
+    Write-Host "OK: Open dialog detected!"
     Start-Sleep -Milliseconds 400
 
-    # Localiza o arquivo na lista de arquivos do dialogo
+    # Locates the file in the dialog file list
     $condItem = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         $FileName
@@ -211,10 +211,10 @@ function Upload-ZapMaxDocument {
         $rItem = $itemFile.Current.BoundingRectangle
         $cxItem = [int]($rItem.X + 40)
         $cyItem = [int]($rItem.Y + ($rItem.Height / 2))
-        Write-Host ("Selecionando item '" + $FileName + "' com duplo clique...")
+        Write-Host ("Selecting item '" + $FileName + "' with a double click...")
         [WinAuto]::DoubleClick($cxItem, $cyItem)
     } else {
-        Write-Host "Item nao visivel na lista direta. Procurando campo de texto..."
+        Write-Host "Item not visible in the direct list. Looking for a text field..."
         $editFile = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condEdit)
         if ($editFile -ne $null) {
             $vp = $editFile.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
@@ -222,14 +222,14 @@ function Upload-ZapMaxDocument {
             Start-Sleep -Milliseconds 200
             [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
         } else {
-            throw ("Nao foi possivel localizar o arquivo " + $FileName + " no dialogo!")
+            throw ("Could not locate file " + $FileName + " in the dialog!")
         }
     }
 
     Start-Sleep -Milliseconds 800
 
-    # 6. Clica em 'Adicionar ao acervo'
-    Write-Host "6. Clicando em 'Adicionar ao acervo'..."
+    # 6. Clicks 'Adicionar ao acervo'
+    Write-Host "6. Clicking 'Adicionar ao acervo'..."
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnEnviar = $null
     foreach ($b in $modalBtns) {
@@ -242,18 +242,18 @@ function Upload-ZapMaxDocument {
     if ($btnEnviar -ne $null) {
         $invEnv = [System.Windows.Automation.InvokePattern]$btnEnviar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invEnv.Invoke()
-        Write-Host "OK: 'Adicionar ao acervo' clicado com sucesso!"
+        Write-Host "OK: 'Adicionar ao acervo' clicked successfully!"
     } else {
-        throw "Botao Adicionar ao acervo nao encontrado!"
+        throw "Button 'Adicionar ao acervo' not found!"
     }
 
-    # Aguarda o processamento e fechamento da modal
-    Write-Host "Aguardando envio e fechamento da modal..."
+    # Waits for processing and modal close
+    Write-Host "Waiting for upload and modal close..."
     for ($wait = 0; $wait -lt 25; $wait++) {
         Start-Sleep -Milliseconds 500
         $checkModal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
         if ($checkModal -eq $null) {
-            Write-Host "OK: Modal fechada! Material enviado com sucesso."
+            Write-Host "OK: Modal closed! Material uploaded successfully."
             break
         }
     }

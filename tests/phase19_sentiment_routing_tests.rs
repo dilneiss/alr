@@ -179,7 +179,7 @@ fn test_tone_guidance_for_reply_generation() {
                 .contains("autoatendimento")
     );
 
-    // 3. Caso Elogio: tom caloroso
+    // 3. Praise Case: warm tone
     let praise = engine.analyze("Adorei a agilidade na entrega, vocês são nota 10!");
     assert!(
         praise
@@ -194,7 +194,7 @@ fn test_tone_guidance_for_reply_generation() {
 }
 
 // =========================================================================
-// 6. CLIENTE ANSIOSO COM PRAZO APERTADO
+// 6. ANXIOUS CUSTOMER WITH A TIGHT DEADLINE
 // =========================================================================
 
 #[test]

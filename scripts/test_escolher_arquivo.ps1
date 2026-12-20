@@ -38,21 +38,21 @@ $pt = New-Object System.Windows.Point(174, 660)
 $el = [System.Windows.Automation.AutomationElement]::FromPoint($pt)
 Write-Host "Element under point (174, 660): $($el.Current.Name) | Type: $($el.Current.ControlType.ProgrammaticName)"
 
-Write-Host "Clicando em (174, 660)..."
+Write-Host "Clicking at (174, 660)..."
 [TestClick]::Click(174, 660)
 
 Start-Sleep -Milliseconds 500
 
-# Procura janela Abrir
+# Searches for the Abrir window
 $dialog = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
     [System.Windows.Automation.TreeScope]::Children,
     (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "Abrir"))
 )
 
 if ($dialog -ne $null) {
-    Write-Host "OK: Janela Abrir apareceu!"
+    Write-Host "OK: Abrir window appeared!"
 } else {
-    Write-Host "Janela Abrir nao apareceu no clique simples. Tentando com duplo clique..."
+    Write-Host "Abrir window did not appear on a single click. Trying with a double click..."
     [TestClick]::Click(174, 660)
     Start-Sleep -Milliseconds 500
     $dialog = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
@@ -60,8 +60,8 @@ if ($dialog -ne $null) {
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "Abrir"))
     )
     if ($dialog -ne $null) {
-        Write-Host "OK: Janela Abrir apareceu no duplo clique!"
+        Write-Host "OK: Abrir window appeared on the double click!"
     } else {
-        Write-Host "Ainda nao apareceu."
+        Write-Host "Still did not appear."
     }
 }

@@ -9,7 +9,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 )
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 
-# Procura janela da modal
+# Searches for the modal window
 $condModal = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::NameProperty,
     "Ensinar algo novo ao agente" # i18n-exempt: external Zap Max UI selector

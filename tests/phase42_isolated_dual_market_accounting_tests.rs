@@ -58,7 +58,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
     let initial_forex_realized = engine.forex_realized_pnl;
 
     // Simulates opening a position in BTC-USDT
-    // 0.1 BTC a 65.000 = $6.500 de custo
+    // 0.1 BTC at 65,000 = $6,500 cost
     let btc_entry = 65_000.0;
     let btc_qty = 0.1;
     let btc_pos = TradingPosition::new(
@@ -83,7 +83,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
         open: 65_000.0,
         high: 65_100.0,
         low: 63_800.0,
-        close: 64_000.0, // Queda de preço
+        close: 64_000.0, // Price drop
         volume: 10.0,
     });
 
@@ -133,7 +133,7 @@ fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
     let pre_crypto_realized = engine.crypto_realized_pnl;
 
     // Simulates opening a position in EUR-USD
-    // 10.000 unidades (1 Mini Lote) a 1.0800 = $10.800 de custo
+    // 10,000 units (1 Mini Lot) at 1.0800 = $10,800 cost
     let eur_entry = 1.0800;
     let eur_qty = 10_000.0;
     let eur_pos = TradingPosition::new(

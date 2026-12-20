@@ -3,13 +3,13 @@
  * Generates the executable catalog of the 100 Kit JEV apps for the ALR Playground.
  *
  * - Reads `examples/kit-jev/catalogo/catalogo.json` (the 100 apps).
- * - For each of the 83 models, builds with the kit's own `lib/decidir.mjs` do kit:
+ * - For each of the 83 models, builds with the kit's own `lib/decidir.mjs`:
  *     * cases with real examples (data, demoPairs, examples, tests, presets);
  *     * the expected answer when the model provides one;
  *     * a smoke request from the decisions when no fixed example exists.
  * - Writes `data/kit_jev_100.json`, consumed by the Playground (/kit).
  *
- * Uso: node scripts/build_kit_jev_100.mjs
+ * Usage: node scripts/build_kit_jev_100.mjs
  */
 import { readdirSync, existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -48,7 +48,7 @@ function niveisDe(dec) {
   );
 }
 
-/** Request mínimo a partir das decisões, para modelos que só têm entrada interativa. */
+/** Minimal request from the decisions, for models that only have interactive input. */
 function requestDoSchema(spec) {
   const ctx = typeof spec.contexto === "function" ? spec.contexto() : spec.contexto || {};
   const questions = {};

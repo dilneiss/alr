@@ -4,7 +4,7 @@ Add-Type -AssemblyName UIAutomationTypes
 $proc = Get-Process -Id 66444
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
 
-# Lista todas as abas na barra de abas
+# Lists all tabs in the tab bar
 $condTab = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::TabItem

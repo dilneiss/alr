@@ -12,9 +12,9 @@ $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
 $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
 
 if ($abrirDialog -ne $null) {
-    Write-Host "Dialogo Abrir encontrado!"
+    Write-Host "Abrir dialog found!"
     
-    # Procura o item do arquivo pelo nome
+    # Searches for the file item by name
     $condItem = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         "comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
@@ -22,14 +22,14 @@ if ($abrirDialog -ne $null) {
     $item = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condItem)
     
     if ($item -ne $null) {
-        Write-Host "Item encontrado: $($item.Current.Name)"
+        Write-Host "Item found: $($item.Current.Name)"
         $sel = [System.Windows.Automation.SelectionItemPattern]$item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()
-        Write-Host "OK: Item selecionado!"
+        Write-Host "OK: Item selected!"
         
         Start-Sleep -Milliseconds 200
         
-        # Procura o botao Abrir
+        # Searches for the Abrir button
         $condBtn = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty,
             "1"
@@ -37,22 +37,22 @@ if ($abrirDialog -ne $null) {
         $btnAbrir = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
         
         if ($btnAbrir -ne $null) {
-            Write-Host "Acionando botao Abrir..."
+            Write-Host "Clicking the Abrir button..."
             try {
                 $inv = [System.Windows.Automation.InvokePattern]$btnAbrir.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
                 $inv.Invoke()
-                Write-Host "OK: Botao Abrir acionado com sucesso!"
+                Write-Host "OK: Abrir button clicked successfully!"
             } catch {
-                Write-Host "Tentando via SendKeys ENTER..."
+                Write-Host "Trying via SendKeys ENTER..."
                 $item.SetFocus()
                 [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
             }
         } else {
-            Write-Host "Enviando ENTER no item..."
+            Write-Host "Sending ENTER on the item..."
             $item.SetFocus()
             [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
         }
     } else {
-        Write-Host "Item comissao...md nao encontrado na lista!"
+        Write-Host "Item comissao...md not found in the list!"
     }
 }

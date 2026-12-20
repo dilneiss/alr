@@ -35,7 +35,7 @@ fn test_city_routing_50_stops_optimization() {
 fn test_city_routing_cep_and_real_map_coordinates() {
     let optimizer = CityRouteOptimizer::new();
 
-    // Distribution Center in São Paulo (Av. Paulista, ZIP 01310-100)
+    // Distribution Center in Sao Paulo (Av. Paulista, ZIP 01310-100)
     let params = RouteOptimizationParams {
         cep: Some("01310-100".to_string()),
         lat: Some(-23.5614),
@@ -56,7 +56,7 @@ fn test_city_routing_cep_and_real_map_coordinates() {
     assert!((plan.depot.lng - (-46.6565)).abs() < 1e-4);
     assert_eq!(plan.depot.cep.as_deref(), Some("01310-100"));
 
-    // All stops must have geographic coordinates around São Paulo (-23.5x, -46.6x)
+    // All stops must have geographic coordinates around Sao Paulo (-23.5x, -46.6x)
     for stop in &plan.stops {
         assert!(
             stop.lat < -23.0 && stop.lat > -24.0,

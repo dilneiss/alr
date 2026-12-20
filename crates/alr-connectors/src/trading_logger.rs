@@ -12,7 +12,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// Entrada estruturada de log
+/// Structured log entry
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LogEntry {
     pub timestamp: String,
@@ -63,7 +63,7 @@ impl TradingDeskLogger {
         logger.log(
             "INFO",
             "LOGGER",
-            "Trading Desk Logger inicializado com persistência em disco.",
+            "Trading Desk Logger initialized with disk persistence.",
             None,
         );
 
@@ -87,7 +87,7 @@ impl TradingDeskLogger {
         // Format the line for the file write
         let log_line = if let Some(d) = details {
             format!(
-                "[{}] [{}] [{}] {} | Detalhes: {}\n",
+                "[{}] [{}] [{}] {} | Details: {}\n",
                 now_str,
                 level.to_uppercase(),
                 module.to_uppercase(),

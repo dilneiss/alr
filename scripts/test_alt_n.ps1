@@ -35,8 +35,8 @@ function Upload-SingleDocByFullPath {
     )
 
     Write-Host "`n========================================================================"
-    Write-Host ("Processando arquivo: " + (Split-Path $FullPath -Leaf))
-    Write-Host ("Titulo:             " + $CleanTitle)
+    Write-Host ("Processing file: " + (Split-Path $FullPath -Leaf))
+    Write-Host ("Title:              " + $CleanTitle)
     Write-Host "========================================================================"
 
     $proc = Get-Process -Id 66444
@@ -52,7 +52,7 @@ function Upload-SingleDocByFullPath {
     $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)
     $doc = $docs[0]
 
-    # 1. Clica no botao '+ Adicionar material'
+    # 1. Clicks the '+ Adicionar material' button
     $condModal = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
         "Ensinar algo novo ao agente"
@@ -60,7 +60,7 @@ function Upload-SingleDocByFullPath {
     $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
     if ($modal -eq $null) {
-        Write-Host "1. Clicando no botao '+ Adicionar material'..."
+        Write-Host "1. Clicking the '+ Adicionar material' button..."
         $condBtn = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Button
@@ -76,9 +76,9 @@ function Upload-SingleDocByFullPath {
         if ($btnAdicionar -ne $null) {
             $inv = [System.Windows.Automation.InvokePattern]$btnAdicionar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
-            Write-Host "OK: Botao '+ Adicionar material' acionado!"
+            Write-Host "OK: '+ Adicionar material' button clicked!"
         } else {
-            throw "Botao Adicionar material nao encontrado!"
+            throw "Add material button not found!"
         }
 
         Start-Sleep -Milliseconds 1200
@@ -86,11 +86,11 @@ function Upload-SingleDocByFullPath {
     }
 
     if ($modal -eq $null) {
-        throw "Modal Ensinar algo novo ao agente nao abriu!"
+        throw "Modal 'Ensinar algo novo ao agente' did not open!"
     }
 
-    # 2. Localiza e clica em "Documento"
-    Write-Host "2. Selecionando opcao 'Documento'..."
+    # 2. Finds and clicks "Documento"
+    Write-Host "2. Selecting the 'Documento' option..."
     $condBtn = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Button
@@ -112,14 +112,14 @@ function Upload-SingleDocByFullPath {
         $cxDoc = [int]($rDoc.X + ($rDoc.Width / 2))
         $cyDoc = [int]($rDoc.Y + ($rDoc.Height / 2))
         [WinAuto2]::Click($cxDoc, $cyDoc)
-        Write-Host "OK: Cartao 'Documento' clicado!"
+        Write-Host "OK: 'Documento' card clicked!"
     } else {
-        throw "Botao Documento nao encontrado!"
+        throw "Documento button not found!"
     }
     Start-Sleep -Milliseconds 600
 
-    # 3. Preenche Nome do material
-    Write-Host "3. Preenchendo 'Nome do material'..."
+    # 3. Fills in 'Nome do material'
+    Write-Host "3. Filling in 'Nome do material'..."
     $condEdit = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Edit
@@ -146,14 +146,14 @@ function Upload-SingleDocByFullPath {
         Start-Sleep -Milliseconds 50
         [System.Windows.Forms.SendKeys]::SendWait("^v")
         Start-Sleep -Milliseconds 150
-        Write-Host ("OK: Nome preenchido: '" + $CleanTitle + "'")
+        Write-Host ("OK: Name filled in: '" + $CleanTitle + "'")
     } else {
-        throw "Campo Nome do material nao encontrado!"
+        throw "Field 'Nome do material' not found!"
     }
     Start-Sleep -Milliseconds 400
 
-    # 4. Clica no botao de arquivo
-    Write-Host "4. Acionando selecao de arquivo..."
+    # 4. Clicks the file button
+    Write-Host "4. Opening file selection..."
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnArquivo = $null
     foreach ($b in $modalBtns) {
@@ -167,11 +167,11 @@ function Upload-SingleDocByFullPath {
         $invArq = [System.Windows.Automation.InvokePattern]$btnArquivo.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invArq.Invoke()
     } else {
-        throw "Botao Arquivo nao encontrado!"
+        throw "File button not found!"
     }
 
-    # 5. Aguarda janela nativa 'Abrir'
-    Write-Host "5. Aguardando dialogo Abrir..."
+    # 5. Waits for the native 'Abrir' window
+    Write-Host "5. Waiting for the Open dialog..."
     $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ClassNameProperty,
         "#32770"
@@ -184,41 +184,41 @@ function Upload-SingleDocByFullPath {
     }
 
     if ($dialog -eq $null) {
-        throw "Janela de selecao Abrir nao apareceu!"
+        throw "Open file selection window did not appear!"
     }
 
-    Write-Host "OK: Dialogo Abrir detectado!"
+    Write-Host "OK: Open dialog detected!"
     [WinAuto2]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle)
     Start-Sleep -Milliseconds 300
 
-    # Usa Alt+N para focar diretamente o campo 'Nome do arquivo:'
-    Write-Host "Focando campo de nome do arquivo com Alt+N..."
+    # Uses Alt+N to focus the 'Nome do arquivo:' field directly
+    Write-Host "Focusing the file name field with Alt+N..."
     [System.Windows.Forms.SendKeys]::SendWait("%n")
     Start-Sleep -Milliseconds 150
 
-    # Copia o caminho completo absoluto e envia Enter
-    Write-Host ("Inserindo caminho absoluto: " + $FullPath)
+    # Copies the absolute full path and sends Enter
+    Write-Host ("Entering absolute path: " + $FullPath)
     [System.Windows.Forms.Clipboard]::SetText($FullPath)
     Start-Sleep -Milliseconds 50
     [System.Windows.Forms.SendKeys]::SendWait("^a^v")
     Start-Sleep -Milliseconds 200
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
 
-    # Aguarda o dialogo fechar
-    Write-Host "Aguardando confirmacao do arquivo no dialogo..."
+    # Waits for the dialog to close
+    Write-Host "Waiting for file confirmation in the dialog..."
     for ($w = 0; $w -lt 15; $w++) {
         Start-Sleep -Milliseconds 300
         $dCheck = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
         if ($dCheck -eq $null) {
-            Write-Host "OK: Dialogo Abrir fechou com sucesso!"
+            Write-Host "OK: Open dialog closed successfully!"
             break
         }
     }
 
     Start-Sleep -Milliseconds 600
 
-    # 6. Clica em 'Adicionar ao acervo'
-    Write-Host "6. Clicando em 'Adicionar ao acervo'..."
+    # 6. Clicks 'Adicionar ao acervo'
+    Write-Host "6. Clicking 'Adicionar ao acervo'..."
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnEnviar = $null
     foreach ($b in $modalBtns) {
@@ -231,24 +231,24 @@ function Upload-SingleDocByFullPath {
     if ($btnEnviar -ne $null) {
         $invEnv = [System.Windows.Automation.InvokePattern]$btnEnviar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invEnv.Invoke()
-        Write-Host "OK: 'Adicionar ao acervo' clicado com sucesso!"
+        Write-Host "OK: 'Adicionar ao acervo' clicked successfully!"
     } else {
-        throw "Botao Adicionar ao acervo nao encontrado!"
+        throw "Button 'Adicionar ao acervo' not found!"
     }
 
-    # Aguarda o processamento e fechamento da modal
-    Write-Host "Aguardando envio e fechamento da modal..."
+    # Waits for processing and modal close
+    Write-Host "Waiting for upload and modal close..."
     for ($wait = 0; $wait -lt 25; $wait++) {
         Start-Sleep -Milliseconds 500
         $checkModal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
         if ($checkModal -eq $null) {
-            Write-Host "OK: Modal fechada! Material enviado com sucesso."
+            Write-Host "OK: Modal closed! Material uploaded successfully."
             break
         }
     }
 }
 
-# Teste com caminho completo
+# Test with a full path
 $testFile = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\como-tirar-o-relatorio-e-fazer-o-fechamento-de-comissoes.md"
 $testTitle = "Como tirar o relatorio analitico e fazer o fechamento de comissoes no CELIT?"
 

@@ -51,18 +51,18 @@ if ($docBtn -ne $null) {
     $rect = $docBtn.Current.BoundingRectangle
     $cx = [int]($rect.X + ($rect.Width / 2))
     $cy = [int]($rect.Y + ($rect.Height / 2))
-    Write-Host "Clicando no botao Documento em ($cx, $cy)..."
+    Write-Host "Clicking the Documento button at ($cx, $cy)..."
 
     [WinMouse]::Click($cx, $cy)
-    Write-Host "OK: Clique executado em ($cx, $cy)!"
+    Write-Host "OK: Click executed at ($cx, $cy)!"
 } else {
-    Write-Host "Botao Documento nao encontrado!"
+    Write-Host "Documento button not found!"
 }
 
 Start-Sleep -Milliseconds 800
 
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-Write-Host "`nElementos apos clique em Documento:"
+Write-Host "`nElements after clicking Documento:"
 for ($i = 0; $i -lt $allInDoc2.Count; $i++) {
     $el = $allInDoc2[$i]
     $r = $el.Current.BoundingRectangle

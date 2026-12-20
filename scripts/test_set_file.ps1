@@ -22,14 +22,14 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Tentando ValuePattern no botao Arquivo..."
+    Write-Host "Trying ValuePattern on the Arquivo button..."
     try {
         $vp = $btnFile.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $vp.SetValue($filePath)
-        Write-Host "OK: SetValue executado!"
-        Write-Host "Novo Name: $($btnFile.Current.Name)"
-        Write-Host "Novo Value: $($vp.Current.Value)"
+        Write-Host "OK: SetValue executed!"
+        Write-Host "New Name: $($btnFile.Current.Name)"
+        Write-Host "New Value: $($vp.Current.Value)"
     } catch {
-        Write-Host "Erro no SetValue: $($_.Exception.Message)"
+        Write-Host "SetValue error: $($_.Exception.Message)"
     }
 }

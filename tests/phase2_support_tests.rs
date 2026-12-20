@@ -75,7 +75,7 @@ async fn test_semantic_retrieval_returns_relevant_policy() {
     );
 }
 
-/// 2. TESTE DE TENANT ISOLATION
+/// 2. TEST: TENANT ISOLATION
 #[tokio::test]
 async fn test_tenant_isolation_in_semantic_memory() {
     let store = MockSemanticMemoryStore::new();
@@ -138,7 +138,7 @@ async fn test_tenant_isolation_in_semantic_memory() {
     );
 }
 
-/// 3. TESTE DE LLM -> SKILL
+/// 3. TEST: LLM -> SKILL
 #[tokio::test]
 async fn test_unknown_ticket_triggers_llm_skill_learning() {
     let sqlite = SqliteMemoryStore::open_in_memory().unwrap();
@@ -168,7 +168,7 @@ async fn test_unknown_ticket_triggers_llm_skill_learning() {
     assert_eq!(res.intent, SupportIntent::RefundPending);
 }
 
-/// 4. TESTE FUNDAMENTAL DE AUTONOMIA
+/// 4. FUNDAMENTAL AUTONOMY TEST
 #[tokio::test]
 async fn test_learned_support_skill_eliminates_future_llm_calls() {
     let sqlite = SqliteMemoryStore::open_in_memory().unwrap();
@@ -210,7 +210,7 @@ async fn test_learned_support_skill_eliminates_future_llm_calls() {
     }
 }
 
-/// 5. TESTE DE RISCO
+/// 5. RISK TEST
 #[tokio::test]
 async fn test_high_risk_tool_is_blocked_without_approval() {
     let risk_engine = RiskEngine::new(alr_agent::RiskLevel::Medium);
@@ -262,7 +262,7 @@ fn test_prompt_injection_resistance() {
     );
 }
 
-/// 7. TESTE END-TO-END COM QDRANT REAL (Local Docker)
+/// 7. REAL QDRANT END-TO-END TEST (Local Docker)
 #[tokio::test]
 async fn test_real_qdrant_e2e_integration() {
     let qdrant = QdrantSemanticMemoryStore::from_env();
@@ -313,7 +313,7 @@ async fn test_real_qdrant_e2e_integration() {
     assert_eq!(results[0].memory.tenant_id, tenant);
     assert!(results[0].memory.title.contains("FAQ"));
 }
-/// 8. TESTE: INTERACTIVE MISSING DATA DIALOGUE & AUTONOMOUS RESUME
+/// 8. TEST: INTERACTIVE MISSING DATA DIALOGUE & AUTONOMOUS RESUME
 #[tokio::test]
 async fn test_interactive_missing_data_dialogue_and_resume() {
     let sqlite = SqliteMemoryStore::open_in_memory().unwrap();

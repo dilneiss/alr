@@ -35,7 +35,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# 1. Encontra e clica em Documento
+# 1. Finds and clicks Documento
 $btnDoc = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.Name -like "Documento*") {
@@ -45,19 +45,19 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnDoc -ne $null) {
-    Write-Host "Invocando Documento via InvokePattern..."
+    Write-Host "Invoking Documento via InvokePattern..."
     try {
         $inv = [System.Windows.Automation.InvokePattern]$btnDoc.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $inv.Invoke()
-        Write-Host "OK: InvokePattern executado no botao Documento!"
+        Write-Host "OK: InvokePattern executed on the Documento button!"
     } catch {
-        Write-Host "Erro no invoke"
+        Write-Host "Invoke error"
     }
 }
 
 Start-Sleep -Milliseconds 600
 
-# 2. Encontra o campo de Arquivo e tenta acionar
+# 2. Finds the Arquivo field and tries to trigger it
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 $btnArq = $null
 foreach ($el in $allInDoc2) {
@@ -68,7 +68,7 @@ foreach ($el in $allInDoc2) {
 }
 
 if ($btnArq -ne $null) {
-    Write-Host "OK: Botao Arquivo encontrado: $($btnArq.Current.Name)"
+    Write-Host "OK: Arquivo button found: $($btnArq.Current.Name)"
     $r = $btnArq.Current.BoundingRectangle
-    Write-Host "Coordenadas do botao Arquivo: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
+    Write-Host "Arquivo button coordinates: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
 }

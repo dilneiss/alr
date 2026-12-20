@@ -63,7 +63,7 @@ fn test_bollinger_bands_and_supertrend_calculation() {
     assert_eq!(indicators.supertrend, supertrend);
     assert_eq!(indicators.supertrend_direction, direction);
 
-    // Verifica helper de squeeze
+    // Verifies the squeeze helper
     assert!(indicators.is_bollinger_squeeze(1.0));
     assert!(!indicators.is_bollinger_squeeze(0.0001));
 }
@@ -180,12 +180,12 @@ fn test_sqlite_persistence_and_restart_continuity() {
 
     pos.update_price(59800.0);
 
-    // 1. Salva no SQLite
+    // 1. Saves to SQLite
     store
         .save_position(&pos, "OPEN")
         .expect("Should save position");
 
-    // 2. Carrega do SQLite
+    // 2. Loads from SQLite
     let open_positions = store
         .load_open_positions()
         .expect("Should load open positions");
@@ -239,7 +239,7 @@ fn test_sqlite_persistence_and_restart_continuity() {
 fn test_multi_asset_portfolio_orchestration_and_limits() {
     let config = MultiAssetConfig {
         initial_capital: 30000.0,
-        max_concurrent_positions: 2, // Limite rígido de no máximo 2 posições simultâneas
+        max_concurrent_positions: 2, // Hard limit of at most 2 simultaneous positions
         max_portfolio_risk_pct: 10.0,
         max_risk_per_trade_pct: 2.0,
         max_trade_allocation_usd: 100.0,
@@ -253,7 +253,7 @@ fn test_multi_asset_portfolio_orchestration_and_limits() {
     let mut desk = MultiAssetTraderEngine::new(config);
     assert_eq!(desk.active_positions_count(), 0);
 
-    // Preenche motores com algumas velas
+    // Fills the engines with a few candles
     for asset in DEFAULT_MULTI_ASSET_BASKET {
         let base = asset_baseline_price(asset);
         let candles = generate_synthetic_candles(100, 30, base);
@@ -262,7 +262,7 @@ fn test_multi_asset_portfolio_orchestration_and_limits() {
         }
     }
 
-    // Abre manualmente ou verifica compras
+    // Manually opens or checks buys
     let btc_engine = desk.engines.get_mut("BTC-USDT").unwrap();
     let _ = btc_engine.execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "BUY_1");
 
@@ -291,7 +291,7 @@ fn test_manual_1click_close_and_emergency_panic_kill_switch() {
     };
     let mut desk = MultiAssetTraderEngine::new(config);
 
-    // Abre BTC e ETH
+    // Opens BTC and ETH
     let btc = desk.engines.get_mut("BTC-USDT").unwrap();
     let _ = btc.execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "ENTRY");
     let eth = desk.engines.get_mut("ETH-USDT").unwrap();
@@ -322,7 +322,7 @@ fn test_manual_1click_close_and_emergency_panic_kill_switch() {
     let closed_trades = desk
         .emergency_close_all("PANIC_BUTTON")
         .expect("Should emergency close all");
-    assert_eq!(closed_trades.len(), 1); // Fechou a posição remanescente de ETH
+    assert_eq!(closed_trades.len(), 1); // Closed the remaining ETH position
     assert_eq!(desk.active_positions_count(), 0);
     assert!(desk.kill_switch_active);
 
@@ -422,7 +422,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
         .expect("GET /trading-desk must succeed");
     assert_eq!(resp_alias.status(), reqwest::StatusCode::OK);
 
-    // 3. GET /api/v1/desk/status -> Retorna snapshot JSON
+    // 3. GET /api/v1/desk/status -> Returns JSON snapshot
     let resp_status = client
         .get(format!("{}/api/v1/desk/status", base_url))
         .send()
@@ -433,7 +433,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
     assert_eq!(snapshot.initial_capital, 50000.0);
     assert_eq!(snapshot.assets.len(), 7);
 
-    // 4. GET /api/v1/desk/candles?asset=BTC-USDT -> Retorna velas
+    // 4. GET /api/v1/desk/candles?asset=BTC-USDT -> Returns candles
     let resp_candles = client
         .get(format!("{}/api/v1/desk/candles?asset=BTC-USDT", base_url))
         .send()
@@ -496,7 +496,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
         .expect("POST set-max-trade-usd must succeed");
     assert_eq!(resp_set_max.status(), reqwest::StatusCode::OK);
 
-    // 10. GET /api/v1/desk/sizing-comparison -> Simulador contrafactual What-If
+    // 10. GET /api/v1/desk/sizing-comparison -> Counterfactual What-If simulator
     let resp_sim = client
         .get(format!(
             "{}/api/v1/desk/sizing-comparison?simulated_max_usd=10.0",
@@ -515,7 +515,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
 fn test_max_trade_dollar_allocation_enforcement() {
     let config = MultiAssetConfig {
         initial_capital: 50000.0,
-        max_trade_allocation_usd: 50.0, // Teto rígido de $50 por trade
+        max_trade_allocation_usd: 50.0, // Hard cap of $50 per trade
         exchange_config: ExchangeSimulationConfig::zero_fee(),
         ..Default::default()
     };
@@ -524,7 +524,7 @@ fn test_max_trade_dollar_allocation_enforcement() {
     assert_eq!(desk.config.max_trade_allocation_usd, 50.0);
 
     let btc = desk.engines.get_mut("BTC-USDT").unwrap();
-    // Tenta dimensionar compra a $60,000 com Stop a 2% ($58,800)
+    // Tries to size a buy at $60,000 with a 2% Stop ($58,800)
     let qty = btc.calculate_position_size(60000.0, 58800.0);
     let allocated_usd = qty * 60000.0;
 
@@ -555,7 +555,7 @@ fn test_what_if_trade_sizing_comparison_calculation() {
     let mut desk = MultiAssetTraderEngine::new(MultiAssetConfig::default());
 
     // Simula 2 trades encerrados:
-    // Trade 1: Custo real $50.00, PnL real +$5.00 (+10% gain)
+    // Trade 1: Real cost $50.00, real PnL +$5.00 (+10% gain)
     let btc = desk.engines.get_mut("BTC-USDT").unwrap();
     btc.trade_history.push(TradeExecution {
         id: "t1".to_string(),
@@ -572,7 +572,7 @@ fn test_what_if_trade_sizing_comparison_calculation() {
         indicator_snapshot: None,
     });
 
-    // Trade 2: Custo real $60.00, PnL real -$3.00 (-5% loss)
+    // Trade 2: Real cost $60.00, real PnL -$3.00 (-5% loss)
     btc.trade_history.push(TradeExecution {
         id: "t2".to_string(),
         timestamp: 1700000100,
@@ -599,8 +599,8 @@ fn test_what_if_trade_sizing_comparison_calculation() {
     assert!(report.real_total_invested_usd > 100.0);
     assert_eq!(report.real_total_pnl_usd, 2.0); // +5 - 3 = +2
 
-    // Simulado:
-    // Com teto de $10:
+    // Simulated:
+    // With a $10 cap:
     // Trade 1 scales to $10 (10/50 = 0.2) -> simulated PnL = 5 * 0.2 = +$1.00
     // Trade 2 scales to $10 (10/60 = 0.1667) -> simulated PnL = -3 * 0.1667 = -$0.50
     // Simulated net PnL = +$0.50

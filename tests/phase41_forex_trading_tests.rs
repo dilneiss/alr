@@ -42,11 +42,11 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
     assert_eq!(ForexLotType::from_lots(0.01).units(), 1_000.0);
 
     // 5. Pip Value em USD
-    // 1 Pip no EUR/USD com 100k unidades (Standard Lot) = 0.0001 * 100_000 = $10.00
+    // 1 Pip on EUR/USD with 100k units (Standard Lot) = 0.0001 * 100_000 = $10.00
     let pip_val_std = ForexPipCalculator::pip_value_usd("EUR-USD", 100_000.0, 1.0850);
     assert!((pip_val_std - 10.0).abs() < 1e-4);
 
-    // 1 Pip no EUR/USD com 10k unidades (Mini Lot) = $1.00
+    // 1 Pip on EUR/USD with 10k units (Mini Lot) = $1.00
     let pip_val_mini = ForexPipCalculator::pip_value_usd("EUR-USD", 10_000.0, 1.0850);
     assert!((pip_val_mini - 1.0).abs() < 1e-4);
 
@@ -107,7 +107,7 @@ async fn test_oanda_v20_candles_parsing_and_market_order() {
 
     // 2. OANDA connector in Simulation/Mock mode
     let oanda = OandaTestnetConnector::mock();
-    assert!(!oanda.is_live()); // Chave mock inicia em modo determinístico seguro
+    assert!(!oanda.is_live()); // Mock key starts in safe deterministic mode
 
     let fetched = oanda
         .fetch_candles("EUR-USD", "M1", 20)
@@ -115,7 +115,7 @@ async fn test_oanda_v20_candles_parsing_and_market_order() {
         .expect("Deve gerar velas determinísticas de fallback");
     assert_eq!(fetched.len(), 20);
 
-    // 3. Despacho de Ordem de Mercado
+    // 3. Market Order Dispatch
     let order_resp = oanda
         .place_market_order("EUR-USD", 10_000.0, Some(1.0800), Some(1.0950))
         .await
@@ -171,7 +171,7 @@ async fn test_forex_connector_facade_and_quote_generation() {
 
 #[test]
 fn test_multi_asset_trader_engine_forex_basket() {
-    // 1. Inicializa o motor com a cesta de Forex
+    // 1. Initializes the engine with the Forex basket
     let mut engine = MultiAssetTraderEngine::new_forex(50_000.0);
     assert_eq!(engine.market_category(), MarketCategory::Forex);
     assert_eq!(engine.config.basket.len(), 7);
@@ -221,7 +221,7 @@ async fn test_trading_desk_forex_api_endpoints() {
 
     let client = reqwest::Client::new();
 
-    // 1. Teste GET /api/v1/desk/forex/pairs
+    // 1. Test GET /api/v1/desk/forex/pairs
     let resp = client
         .get(format!("http://{}/api/v1/desk/forex/pairs", local_addr))
         .send()
@@ -234,7 +234,7 @@ async fn test_trading_desk_forex_api_endpoints() {
     assert_eq!(pairs[0]["symbol"], "EUR-USD");
     assert_eq!(pairs[0]["pip_size"], 0.0001);
 
-    // 2. Teste GET /api/v1/desk/forex/quotes
+    // 2. Test GET /api/v1/desk/forex/quotes
     let resp = client
         .get(format!("http://{}/api/v1/desk/forex/quotes", local_addr))
         .send()
@@ -242,7 +242,7 @@ async fn test_trading_desk_forex_api_endpoints() {
         .expect("GET forex/quotes");
     assert_eq!(resp.status(), reqwest::StatusCode::OK);
 
-    // 3. Teste POST /api/v1/desk/forex/order
+    // 3. Test POST /api/v1/desk/forex/order
     let order_req = ForexOrderRequest {
         symbol: "EUR-USD".to_string(),
         side: "BUY".to_string(),
@@ -264,7 +264,7 @@ async fn test_trading_desk_forex_api_endpoints() {
     assert_eq!(json["success"], true);
     assert_eq!(json["position"]["symbol"], "EUR-USD");
 
-    // 4. Teste POST /api/v1/desk/forex/config
+    // 4. Test POST /api/v1/desk/forex/config
     let config_req = ForexBrokerConfigRequest {
         broker_type: "oanda".to_string(),
         oanda_account_id: Some("101-004-1234567-001".to_string()),

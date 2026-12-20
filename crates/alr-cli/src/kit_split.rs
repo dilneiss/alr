@@ -195,7 +195,7 @@ pub const LEGACY_PTBR_CATALOG_SHA256: &str =
     "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d";
 /// SHA-256 of the maintainer EN-localized catalog (title/summary localized; identical IDs, models, cases, and keys).
 pub const LOCALIZED_EN_CATALOG_SHA256: &str =
-    "5798549b385161c1f93daf728c596e3942d775bf8080445fd9e9c476808a2f52";
+    "d05c3deda91d397ec5ffbd844627452fa008028a82512765c91419786421e2e1";
 
 /// Verifies raw catalog bytes against a frozen split source digest while accepting only
 /// the exact immutable localized EN catalog revision with unchanged structural counts.

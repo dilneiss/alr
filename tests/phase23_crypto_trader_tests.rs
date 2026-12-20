@@ -51,7 +51,7 @@ fn test_deterministic_technical_indicators_calculation() {
         TechnicalIndicators::calculate_macd(&closes).expect("MACD should compute");
     assert!((hist - (macd - signal)).abs() < 1e-6);
 
-    // 5. ATR de volatilidade
+    // 5. Volatility ATR
     let atr = TechnicalIndicators::calculate_atr(&candles, 14).expect("ATR should compute");
     assert!(atr > 0.0, "ATR must be strictly positive");
 
@@ -105,7 +105,7 @@ fn test_protective_stop_loss_trigger_and_execution() {
         "Realized PnL must be negative on stop loss"
     );
 
-    // Verifica que o capital restante foi devidamente restaurado
+    // Verifies that the remaining capital was properly restored
     assert!(engine.cash_balance > 9000.0 && engine.cash_balance < 10000.0);
 }
 
@@ -302,7 +302,7 @@ fn test_trading_decision_latency_sub_20_micros() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Aquece com 25 velas
+    // Warms up with 25 candles
     for c in candles.iter().take(25) {
         engine.add_candle(c.clone());
     }
@@ -353,7 +353,7 @@ fn test_approval_gateway_integration_on_large_orders() {
         risk_policy,
         ExchangeSimulationConfig::zero_fee(),
     )
-    .with_approval_gateway(gateway.clone(), 5000.0); // Teto de aprovação: $5,000
+    .with_approval_gateway(gateway.clone(), 5000.0); // Approval cap: $5,000
 
     // Buy order worth $6,000 (exceeds the $5,000 threshold)
     let res = engine.execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "LARGE_ORDER");

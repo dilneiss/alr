@@ -90,7 +90,7 @@ function Upload-SingleItem {
         throw "Modal Ensinar algo novo ao agente did not open!" # i18n-exempt: external ZapMax UI label
     }
 
-    # 2. Localiza e clica em "Documento"
+    # 2. Finds and clicks "Documento"
     $condBtn = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Button
@@ -117,7 +117,7 @@ function Upload-SingleItem {
     }
     Start-Sleep -Milliseconds 500
 
-    # 3. Preenche Nome do material
+    # 3. Fills in 'Nome do material'
     $condEdit = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Edit
@@ -166,7 +166,7 @@ function Upload-SingleItem {
         throw "Button Arquivo not found!" # i18n-exempt: external ZapMax UI label
     }
 
-    # 5. Aguarda janela nativa 'Abrir'
+    # 5. Waits for the native 'Abrir' window
     $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ClassNameProperty,
         "#32770"
@@ -221,12 +221,12 @@ function Upload-SingleItem {
         throw "Button Adicionar ao acervo not found!" # i18n-exempt: external ZapMax UI label
     }
 
-    # Aguarda o processamento e fechamento da modal
+    # Waits for processing and modal close
     for ($wait = 0; $wait -lt 25; $wait++) {
         Start-Sleep -Milliseconds 500
         $checkModal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
         if ($checkModal -eq $null) {
-            Write-Host ("OK: [$CurrentIndex/$TotalCount] Enviado e processado com sucesso!")
+            Write-Host ("OK: [$CurrentIndex/$TotalCount] Uploaded and processed successfully!")
             break
         }
     }
@@ -234,12 +234,12 @@ function Upload-SingleItem {
     Start-Sleep -Milliseconds 800
 }
 
-# Carrega a fila dos 21 documentos restantes
+# Loads the queue of the 21 remaining documents
 $queueJson = Get-Content -Path "logs/whatsapp_agent_mapped_docs.json" -Raw | ConvertFrom-Json
 $remaining = $queueJson[79..($queueJson.Count - 1)]
 
 Write-Host "========================================================================"
-Write-Host ("INICIANDO PROCESSAMENTO EM LOTE DE " + $remaining.Count + " DOCUMENTOS")
+Write-Host ("STARTING BATCH PROCESSING OF " + $remaining.Count + " DOCUMENTS")
 Write-Host "========================================================================"
 
 $count = 0

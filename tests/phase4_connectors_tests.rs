@@ -8,7 +8,7 @@ use alr_llm::MockLlmTeacher;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// 1. TESTE: REAL / MOCK CONNECTOR ROUNDTRIP & POSTCONDITION VERIFICATION
+/// 1. TEST: REAL / MOCK CONNECTOR ROUNDTRIP & POSTCONDITION VERIFICATION
 #[tokio::test]
 async fn test_real_connector_roundtrip() {
     let provider = ExternalServiceProvider::new();
@@ -52,7 +52,7 @@ async fn test_real_connector_roundtrip() {
     assert_eq!(guard.get("ext_ticket_9001").unwrap()["status"], "Resolved");
 }
 
-/// 2. TESTE: WEBHOOK SIGNATURE & DEDUPLICATION (Exactly Once)
+/// 2. TEST: WEBHOOK SIGNATURE & DEDUPLICATION (Exactly Once)
 #[test]
 fn test_webhook_creates_task_exactly_once() {
     let secret = b"super_secure_webhook_secret_key_123";
@@ -101,7 +101,7 @@ fn test_webhook_creates_task_exactly_once() {
     );
 }
 
-/// 3. TESTE: CRASH RECOVERY & CHECKPOINTS
+/// 3. TEST: CRASH RECOVERY & CHECKPOINTS
 #[test]
 fn test_task_resumes_after_restart() {
     let queue = TaskQueue::new();
@@ -130,7 +130,7 @@ fn test_task_resumes_after_restart() {
     assert_eq!(cp.step_results[0]["step1_output"], "success");
 }
 
-/// 4. TESTE: HUMAN APPROVAL GATEWAY
+/// 4. TEST: HUMAN APPROVAL GATEWAY
 #[test]
 fn test_high_risk_task_waits_for_human_approval() {
     let gateway = ApprovalGateway::new();
@@ -156,7 +156,7 @@ fn test_high_risk_task_waits_for_human_approval() {
     assert_eq!(gateway.get_status(&req_id), Some(ApprovalStatus::Approved));
 }
 
-/// 5. TESTE: DATA EGRESS & PII REDACTION
+/// 5. TEST: DATA EGRESS & PII REDACTION
 #[test]
 fn test_sensitive_data_is_not_sent_to_llm() {
     assert!(DataEgressPolicy::can_export_to_external(
@@ -181,7 +181,7 @@ fn test_sensitive_data_is_not_sent_to_llm() {
     assert!(sanitized.contains("[REDACTED_PASSWORD]"));
 }
 
-/// 6. TESTE: EGRESS ALLOWED HOST POLICY
+/// 6. TEST: EGRESS ALLOWED HOST POLICY
 #[test]
 fn test_disallowed_host_is_blocked() {
     let policy = AllowedHostPolicy::new(vec![
@@ -197,7 +197,7 @@ fn test_disallowed_host_is_blocked() {
         .is_err());
 }
 
-/// 7. TESTE: CIRCUIT BREAKER
+/// 7. TEST: CIRCUIT BREAKER
 #[test]
 fn test_connector_circuit_breaker() {
     let cb = CircuitBreaker::new(3, Duration::from_millis(50));
@@ -221,7 +221,7 @@ fn test_connector_circuit_breaker() {
     );
 }
 
-/// 8. TESTE: REAL LLM CAN TEACH SKILL
+/// 8. TEST: REAL LLM CAN TEACH SKILL
 #[tokio::test]
 async fn test_real_llm_can_teach_skill() {
     let mock_llm = Arc::new(MockLlmTeacher::new());

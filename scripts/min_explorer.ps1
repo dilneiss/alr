@@ -21,7 +21,7 @@ foreach ($exp in $explorers) {
     }
 }
 
-# Traz Comet para primeiro plano
+# Brings Comet to the foreground
 $comet = Get-Process -Id 66444
 [WinMin]::ShowWindow($comet.MainWindowHandle, 9)
 [WinMin]::SetForegroundWindow($comet.MainWindowHandle)

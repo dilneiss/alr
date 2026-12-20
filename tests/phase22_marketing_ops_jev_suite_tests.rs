@@ -108,7 +108,7 @@ fn test_task2_creative_tagging_single_pass() {
 fn test_task3_landing_page_match_scoring() {
     let matcher = LandingPageMatch::new();
 
-    // Caso A: Alinhamento Forte (Strong Match)
+    // Case A: Strong Alignment (Strong Match)
     let ad_perfect = AdPromise {
         headline: "Automação de Atendimento WhatsApp".to_string(),
         body_copy: "50% de desconto no plano anual. Comece seu teste grátis.".to_string(),
@@ -288,7 +288,7 @@ fn test_task5_cannibalization_detector() {
 fn test_task6_thin_page_gate_content_quality() {
     let gate = ThinPageGate::new().with_threshold(7.0);
 
-    // Case 1: Thin Content with AI Clichés -> BLOCKED
+    // Case 1: Thin Content with AI Cliches -> BLOCKED
     let thin_page = PageContentInput {
         url: "https://empresa.com/post-raso".to_string(),
         title: "Dicas Rápidas de Marketing".to_string(),
@@ -305,7 +305,7 @@ fn test_task6_thin_page_gate_content_quality() {
     assert!(verdict_thin.boilerplate_penalty > 0.0);
     assert!(!verdict_thin.corrective_checklist.is_empty());
 
-    // Caso 2: Artigo Rico, Aprofundado e com Dados -> APROVADO
+    // Case 2: Rich, In-Depth Article with Data -> APPROVED
     let rich_page = PageContentInput {
         url: "https://empresa.com/estudo-benchmarks-vendas-2026".to_string(),
         title: "Relatório de Benchmarks de Vendas 2026".to_string(),
@@ -352,7 +352,7 @@ fn test_task7_citation_checks_geo() {
     assert!(analysis_pos.has_link_or_domain);
     assert!(!analysis_pos.extracted_snippets.is_empty());
 
-    // Resposta omitindo a marca completamente
+    // Response omitting the brand completely
     let input_missed = EngineCitationInput {
         engine: LlmEngine::ChatGpt,
         prompt_query: "Ferramentas recomendadas de CRM".to_string(),
@@ -400,7 +400,7 @@ fn test_task8_competitor_citation_tracker_sov() {
     assert_eq!(report.total_responses_audited, 3);
     assert!((report.brand_citation_rate - 33.3).abs() < 0.5);
     assert_eq!(report.dominant_competitor, Some("Semrush".to_string()));
-    assert_eq!(report.who_got_cited_instead.len(), 2); // 2 consultas onde ALR não apareceu mas concorrentes sim
+    assert_eq!(report.who_got_cited_instead.len(), 2); // 2 queries where ALR did not appear but competitors did
     assert!(!report.geo_strategic_recommendations.is_empty());
 }
 
@@ -441,7 +441,7 @@ fn test_task9_converting_terms_gap_finder() {
     let report = finder.find_gaps(&paid_terms, &indexed);
 
     assert_eq!(report.total_paid_terms_analyzed, 3);
-    assert_eq!(report.uncovered_gaps_count, 2); // "empresa de marketing digital" já tem página!
+    assert_eq!(report.uncovered_gaps_count, 2); // "empresa de marketing digital" already has a page!
     assert_eq!(report.total_revenue_opportunity, 14700.0); // 9300 + 5400
 
     // Validates ordering by revenue and the generated formats

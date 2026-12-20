@@ -34,12 +34,12 @@ $proc = Get-Process -Id 66444
 [WinRealClick]::SetForegroundWindow($proc.MainWindowHandle)
 Start-Sleep -Milliseconds 400
 
-# Clica no campo Escolher arquivo
-Write-Host "Clicando com mouse real em (742, 660)..."
+# Clicks the Escolher arquivo field
+Write-Host "Clicking with a real mouse at (742, 660)..."
 [WinRealClick]::RealClick(742, 660)
 
-# Aguarda a janela Abrir
-Write-Host "Aguardando janela 'Abrir'..."
+# Waits for the Abrir window
+Write-Host "Waiting for the 'Abrir' window..."
 $dialog = $null
 for ($i = 0; $i -lt 15; $i++) {
     Start-Sleep -Milliseconds 300
@@ -57,7 +57,7 @@ for ($i = 0; $i -lt 15; $i++) {
 }
 
 if ($dialog -ne $null) {
-    Write-Host "OK: Janela Abrir apareceu com sucesso!"
+    Write-Host "OK: Abrir window appeared successfully!"
 } else {
-    Write-Host "Janela Abrir nao apareceu."
+    Write-Host "Abrir window did not appear."
 }

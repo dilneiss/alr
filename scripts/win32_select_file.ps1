@@ -87,5 +87,5 @@ if ($abrirDialog -ne $null) {
     Write-Host "Dialog HWND: 0x$($hwndDialog.ToString('X'))"
     [WinDialogHelper]::InspectAndSelect($hwndDialog, $filePath)
 } else {
-    Write-Host "Dialog #32770 nao encontrado!"
+    Write-Host "Dialog #32770 not found!"
 }

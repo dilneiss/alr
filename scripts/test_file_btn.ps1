@@ -20,11 +20,11 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Botao de Arquivo encontrado: $($btnFile.Current.Name)"
+    Write-Host "Arquivo button found: $($btnFile.Current.Name)"
     $patterns = $btnFile.GetSupportedPatterns()
     foreach ($p in $patterns) {
         Write-Host " - Pattern: $($p.ProgrammaticName)"
     }
 } else {
-    Write-Host "Botao de Arquivo nao encontrado!"
+    Write-Host "Arquivo button not found!"
 }

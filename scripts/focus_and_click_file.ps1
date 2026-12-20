@@ -41,7 +41,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# Procura o botao de Arquivo
+# Searches for the Arquivo button
 $btnArq = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.Name -like "Arquivo (opcional):*") {
@@ -52,11 +52,11 @@ foreach ($el in $allInDoc) {
 
 if ($btnArq) {
     $r = $btnArq.Current.BoundingRectangle
-    Write-Host "Botao de Arquivo na tela: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
+    Write-Host "Arquivo button on screen: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
     
-    # Ponto de clique dentro de Escolher arquivo
+    # Click point inside Escolher arquivo
     $cx = [int]($r.X + 70)
     $cy = [int]($r.Y + ($r.Height / 2))
-    Write-Host "Clicando em ($cx, $cy)..."
+    Write-Host "Clicking at ($cx, $cy)..."
     [WinUtil2]::Click($cx, $cy)
 }

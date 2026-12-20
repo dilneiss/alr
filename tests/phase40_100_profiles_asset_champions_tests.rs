@@ -62,8 +62,8 @@ fn test_100_concurrent_profiles_initialization_and_families() {
 fn test_dynamic_ranking_from_most_promising_to_least() {
     let mut arena = StrategyArena::new();
     assert!(arena.competitors.len() >= 100 && arena.competitors.len() == 200);
-    // Configura 3 competidores com desempenhos artificiais distintos
-    // Competidor A: Excelente Sharpe (2.8) e Win Rate 75%
+    // Configures 3 competitors with distinct artificial performance
+    // Competitor A: Excellent Sharpe (2.8) and 75% Win Rate
     if let Some(c) = arena
         .competitors
         .iter_mut()
@@ -78,7 +78,7 @@ fn test_dynamic_ranking_from_most_promising_to_least() {
         c.max_drawdown_pct = 2.0;
     }
 
-    // Competidor B: Desempenho Mediano
+    // Competitor B: Median Performance
     if let Some(c) = arena
         .competitors
         .iter_mut()

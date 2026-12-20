@@ -8,7 +8,7 @@ $filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-t
 $proc = Get-Process -Id 66444
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
 
-# Procura janela Abrir dentro dos descendentes de Comet
+# Searches for the Abrir window among Comet's descendants
 $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ClassNameProperty,
     "#32770"
@@ -16,9 +16,9 @@ $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
 $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
 
 if ($abrirDialog -ne $null) {
-    Write-Host ("Janela Abrir encontrada: " + $abrirDialog.Current.Name)
+    Write-Host ("Abrir window found: " + $abrirDialog.Current.Name)
     
-    # Procura campo Edit
+    # Searches for the Edit field
     $condEdit = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Edit
@@ -26,13 +26,13 @@ if ($abrirDialog -ne $null) {
     $editBox = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condEdit)
     
     if ($editBox -ne $null) {
-        Write-Host "Campo de arquivo encontrado!"
+        Write-Host "File field found!"
         try {
             $vp = $editBox.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             $vp.SetValue($filePath)
-            Write-Host ("Caminho preenchido via ValuePattern: " + $filePath)
+            Write-Host ("Path filled in via ValuePattern: " + $filePath)
         } catch {
-            Write-Host "Tentando via SendKeys..."
+            Write-Host "Trying via SendKeys..."
             $editBox.SetFocus()
             [System.Windows.Forms.Clipboard]::SetText($filePath)
             [System.Windows.Forms.SendKeys]::SendWait("^a^v")
@@ -40,7 +40,7 @@ if ($abrirDialog -ne $null) {
         
         Start-Sleep -Milliseconds 300
         
-        # Procura botao Abrir
+        # Searches for the Abrir button
         $condBtn = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Button
@@ -56,16 +56,16 @@ if ($abrirDialog -ne $null) {
         }
         
         if ($btnConfirm -ne $null) {
-            Write-Host ("Clicando no botao: " + $btnConfirm.Current.Name)
+            Write-Host ("Clicking the button: " + $btnConfirm.Current.Name)
             $inv = $btnConfirm.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
-            Write-Host "OK: Botao Abrir acionado com sucesso!"
+            Write-Host "OK: Abrir button clicked successfully!"
         } else {
-            Write-Host "Enviando ENTER..."
+            Write-Host "Sending ENTER..."
             $editBox.SetFocus()
             [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
         }
     }
 } else {
-    Write-Host "Janela Abrir nao encontrada como descendente direto!"
+    Write-Host "Abrir window not found as a direct descendant!"
 }

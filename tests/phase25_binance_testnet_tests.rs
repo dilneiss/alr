@@ -1,5 +1,5 @@
 //! Phase 25 Integration Test Suite:
-//! Conector Oficial Binance Spot Testnet API (https://testnet.binance.vision)
+//! Official Binance Spot Testnet API Connector (https://testnet.binance.vision)
 //!
 //! Strict validations of:
 //! 1. HMAC-SHA256 cryptographic signature per the official Binance Spot API specification.
@@ -82,7 +82,7 @@ fn test_binance_hmac_tamper_detection() {
 fn test_binance_kline_json_parsing_and_chronological_ordering() {
     let raw_json = serde_json::json!([
         [
-            1680000060000i64, // t1: segundo candle
+            1680000060000i64, // t1: second candle
             "28100.00",       // open
             "28250.00",       // high
             "28050.00",       // low
@@ -96,7 +96,7 @@ fn test_binance_kline_json_parsing_and_chronological_ordering() {
             "0"               // ignore
         ],
         [
-            1680000000000i64, // t0: primeiro candle (fora de ordem propositalmente)
+            1680000000000i64, // t0: first candle (intentionally out of order)
             "28000.00",
             "28150.00",
             "27950.00",
@@ -253,14 +253,14 @@ async fn test_binance_place_order_and_lifecycle() {
     assert_eq!(limit_resp.price, 62500.0);
     assert_eq!(limit_resp.orig_qty, 0.01);
 
-    // 3. Consulta de Status
+    // 3. Status query
     let status = connector
         .check_order_status("BTCUSDT", limit_resp.order_id)
         .await
         .expect("Status da ordem deve ser verificado");
     assert_eq!(status, "FILLED");
 
-    // 4. Cancelamento de Ordem
+    // 4. Order cancellation
     let canceled = connector
         .cancel_order("BTCUSDT", limit_resp.order_id)
         .await
@@ -340,7 +340,7 @@ fn test_binance_order_response_serialization() {
     assert_eq!(deserialized.price, 3500.50);
 }
 
-/// 10. Teste do MarketSnapshot consolidado e polling na Binance Testnet
+/// 10. Consolidated MarketSnapshot and polling test on Binance Testnet
 #[tokio::test]
 async fn test_binance_poll_market_snapshot() {
     let connector = BinanceTestnetConnector::mock();

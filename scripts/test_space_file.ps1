@@ -23,20 +23,20 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Focando botao de arquivo e enviando SPACE..."
+    Write-Host "Focusing the file button and sending SPACE..."
     $btnFile.SetFocus()
     Start-Sleep -Milliseconds 150
     
-    # Inicia tarefa em background para enviar SPACE e aguardar dialogo
+    # Starts a background job to send SPACE and wait for the dialog
     $sb = {
         param($path)
         Add-Type -AssemblyName System.Windows.Forms
         Add-Type -AssemblyName UIAutomationClient
         
-        # Envia ESPAÇO para acionar o seletor de arquivos
+        # Sends SPACE to trigger the file selector
         [System.Windows.Forms.SendKeys]::SendWait(" ")
         
-        # Aguarda a janela Abrir
+        # Waits for the Abrir window
         $dlg = $null
         for ($i = 0; $i -lt 15; $i++) {
             Start-Sleep -Milliseconds 300
@@ -48,15 +48,15 @@ if ($btnFile -ne $null) {
         }
         
         if ($dlg -ne $null) {
-            Write-Output "Dialogo detectado: $($dlg.Current.Name)"
+            Write-Output "Dialog detected: $($dlg.Current.Name)"
             Start-Sleep -Milliseconds 200
             [System.Windows.Forms.Clipboard]::SetText($path)
             [System.Windows.Forms.SendKeys]::SendWait("^v")
             Start-Sleep -Milliseconds 200
             [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
-            Write-Output "Arquivo enviado no dialogo!"
+            Write-Output "File sent in the dialog!"
         } else {
-            Write-Output "Dialogo nao detectado"
+            Write-Output "Dialog not detected"
         }
     }
     

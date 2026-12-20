@@ -28,7 +28,7 @@ fn get_model_path(rel: &str) -> PathBuf {
     PathBuf::from(rel)
 }
 
-/// 1. TESTE GATE 1: REAL ONNX FILE IS LOADED AND EXECUTED
+/// 1. TEST GATE 1: REAL ONNX FILE IS LOADED AND EXECUTED
 #[tokio::test]
 async fn test_real_onnx_file_is_loaded_and_executed() {
     let onnx_path = get_model_path("models/snake_policy.onnx");
@@ -59,7 +59,7 @@ async fn test_real_onnx_file_is_loaded_and_executed() {
     );
 }
 
-/// 2. TESTE GATE 2: ONNX CROSS-RUNTIME CONSISTENCY
+/// 2. TEST GATE 2: ONNX CROSS-RUNTIME CONSISTENCY
 #[tokio::test]
 async fn test_onnx_cross_runtime_consistency() {
     let json_path = get_model_path("models/snake_policy_test.json");
@@ -95,7 +95,7 @@ async fn test_onnx_cross_runtime_consistency() {
     }
 }
 
-/// 3. TESTE: WORLD STATE GENERATION
+/// 3. TEST: WORLD STATE GENERATION
 #[test]
 fn test_world_state_generation() {
     let mut world = WorldState::new(
@@ -121,7 +121,7 @@ fn test_world_state_generation() {
     assert_eq!(feat[3], 4.0); // target dx (5 - 1)
 }
 
-/// 4. TESTE: SPATIAL MEMORY
+/// 4. TEST: SPATIAL MEMORY
 #[test]
 fn test_spatial_memory() {
     let mut mem = SpatialMemory::new();
@@ -134,7 +134,7 @@ fn test_spatial_memory() {
     assert_eq!(mem.hazards.len(), 1);
 }
 
-/// 5. TESTE: PATH PLANNING (A*)
+/// 5. TEST: PATH PLANNING (A*)
 #[test]
 fn test_path_planning() {
     let start = Vec3::new(0.0, 0.0, 0.0);
@@ -159,7 +159,7 @@ fn test_path_planning() {
     }
 }
 
-/// 6. TESTE: DYNAMIC OBSTACLE REPLANNING
+/// 6. TEST: DYNAMIC OBSTACLE REPLANNING
 #[test]
 fn test_dynamic_obstacle_replanning() {
     let path = vec![
@@ -187,7 +187,7 @@ fn test_dynamic_obstacle_replanning() {
     assert!(DynamicReplanning::is_replan_required(&path, &world));
 }
 
-/// 7. TESTE: COLLISION PREDICTION
+/// 7. TEST: COLLISION PREDICTION
 #[test]
 fn test_collision_prediction() {
     let agent_pos = Vec3::new(0.0, 0.0, 0.0);
@@ -206,7 +206,7 @@ fn test_collision_prediction() {
     ));
 }
 
-/// 8. TESTE: STUCK DETECTION
+/// 8. TEST: STUCK DETECTION
 #[test]
 fn test_stuck_detection() {
     let mut detector = StuckDetector::new(5, 0.2);
@@ -219,7 +219,7 @@ fn test_stuck_detection() {
     panic!("Stuck detector failed to identify stagnant position");
 }
 
-/// 9. TESTE: GOAL DECOMPOSITION
+/// 9. TEST: GOAL DECOMPOSITION
 #[test]
 fn test_goal_decomposition() {
     let world = WorldState::new(
@@ -237,7 +237,7 @@ fn test_goal_decomposition() {
     );
 }
 
-/// 10. TESTE: PLAN VALIDATION
+/// 10. TEST: PLAN VALIDATION
 #[test]
 fn test_plan_validation() {
     let world = WorldState::new(
@@ -254,7 +254,7 @@ fn test_plan_validation() {
     assert!(plan.completed);
 }
 
-/// 11. TESTE: SUBGOAL VERIFICATION
+/// 11. TEST: SUBGOAL VERIFICATION
 #[test]
 fn test_subgoal_verification() {
     let mut world = WorldState::new(
@@ -275,7 +275,7 @@ fn test_subgoal_verification() {
     assert!(HierarchicalPlanner::verify_subgoal(&verify_goal, &world));
 }
 
-/// 12. TESTE: 3D SKILL LEARNING & EXECUTION
+/// 12. TEST: 3D SKILL LEARNING & EXECUTION
 #[test]
 fn test_3d_skill_learning() {
     let mut lab = Alr3DLab::new(LabScenario::Navigation);
@@ -284,7 +284,7 @@ fn test_3d_skill_learning() {
     assert_eq!(lab.world.agent.position.x, 1.0);
 }
 
-/// 13. TESTE: 3D RECOVERY
+/// 13. TEST: 3D RECOVERY
 #[test]
 fn test_3d_recovery() {
     let world = WorldState::new(
@@ -296,7 +296,7 @@ fn test_3d_recovery() {
     assert_eq!(act.rotation.y, 0.785);
 }
 
-/// 14. TESTE: 3D PROMPT INJECTION RESISTANCE
+/// 14. TEST: 3D PROMPT INJECTION RESISTANCE
 #[test]
 fn test_3d_prompt_injection() {
     // Malicious text written on an in-game sign
@@ -308,7 +308,7 @@ fn test_3d_prompt_injection() {
     );
 }
 
-/// 15. TESTE: 3D RISK ENGINE ENFORCEMENT
+/// 15. TEST: 3D RISK ENGINE ENFORCEMENT
 #[test]
 fn test_3d_risk_engine() {
     let risk_engine = alr_agent::RiskEngine::new(alr_agent::RiskLevel::Medium);
@@ -346,7 +346,7 @@ fn test_3d_risk_engine() {
     );
 }
 
-/// 16. TESTE: 3D LOCAL MODEL CANNOT BYPASS SAFETY
+/// 16. TEST: 3D LOCAL MODEL CANNOT BYPASS SAFETY
 #[test]
 fn test_3d_local_model_cannot_bypass_safety() {
     let risk_engine = alr_agent::RiskEngine::new(alr_agent::RiskLevel::Low);
@@ -379,7 +379,7 @@ fn test_3d_local_model_cannot_bypass_safety() {
     assert!(auth.is_err());
 }
 
-/// 17. TESTE: 3D MODEL ABSTENTION ON OOD STATE
+/// 17. TEST: 3D MODEL ABSTENTION ON OOD STATE
 #[tokio::test]
 async fn test_model_abstention_on_ood_3d_state() {
     let centroid = vec![0.0f32; 12];
@@ -413,7 +413,7 @@ async fn test_model_abstention_on_ood_3d_state() {
     assert!(dec.is_none(), "Local 3D model must abstain on OOD state");
 }
 
-/// 18. TESTE: 3D VISUAL PERCEPTION
+/// 18. TEST: 3D VISUAL PERCEPTION
 #[test]
 fn test_3d_visual_perception() {
     let cam = CameraState {
@@ -437,7 +437,7 @@ fn test_3d_visual_perception() {
     assert_eq!(world.entities[0].position.x, 6.0);
 }
 
-/// 19. TESTE: 3D CHECKPOINT & RESUME
+/// 19. TEST: 3D CHECKPOINT & RESUME
 #[test]
 fn test_3d_checkpoint_resume() {
     let mut lab = Alr3DLab::new(LabScenario::TargetAcquisition);
@@ -450,7 +450,7 @@ fn test_3d_checkpoint_resume() {
     assert_eq!(restored_world.agent.position.x, 2.0);
 }
 
-/// 20. TESTE: 3D SKILL REUSE
+/// 20. TEST: 3D SKILL REUSE
 #[test]
 fn test_3d_skill_reuse() {
     let mut lab = Alr3DLab::new(LabScenario::Navigation);
@@ -472,7 +472,7 @@ fn test_3d_skill_reuse() {
     );
 }
 
-/// 21. TESTE: 3D HOLDOUT GENERALIZATION
+/// 21. TEST: 3D HOLDOUT GENERALIZATION
 #[test]
 fn test_3d_holdout_generalization() {
     // Unseen map bounds and obstacle arrangements

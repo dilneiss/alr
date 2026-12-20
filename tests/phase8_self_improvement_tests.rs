@@ -4,7 +4,7 @@ use alr_improvement::{
 };
 use chrono::Utc;
 
-/// 1. TESTE: FAILURE DETECTION & RECORDING
+/// 1. TEST: FAILURE DETECTION & RECORDING
 #[test]
 fn test_failure_detection() {
     let engine = SelfImprovementEngine::new();
@@ -31,7 +31,7 @@ fn test_failure_detection() {
     assert_eq!(failures[0].id, "fail_01");
 }
 
-/// 2. TESTE: ROOT CAUSE CLASSIFICATION
+/// 2. TEST: ROOT CAUSE CLASSIFICATION
 #[test]
 fn test_root_cause_classification() {
     let cause1 = RootCauseAnalyzer::diagnose(
@@ -53,7 +53,7 @@ fn test_root_cause_classification() {
     assert!(cause3.contains("Model confidence threshold"));
 }
 
-/// 3. TESTE: HYPOTHESIS GENERATION
+/// 3. TEST: HYPOTHESIS GENERATION
 #[test]
 fn test_hypothesis_generation() {
     let failure = FailureCase {
@@ -78,7 +78,7 @@ fn test_hypothesis_generation() {
     assert!(hyp.proposed_change.contains("ByRole semantic target"));
 }
 
-/// 4. TESTE: CONTROLLED EXPERIMENT & PROMOTION (test_system_improves_itself_after_failure)
+/// 4. TEST: CONTROLLED EXPERIMENT & PROMOTION (test_system_improves_itself_after_failure)
 #[test]
 fn test_system_improves_itself_after_failure() {
     let engine = SelfImprovementEngine::new();
@@ -100,7 +100,7 @@ fn test_system_improves_itself_after_failure() {
     assert!(exps[0].promoted);
 }
 
-/// 5. TESTE: BAD CANDIDATE IS REJECTED (REGRESSION CHECK)
+/// 5. TEST: BAD CANDIDATE IS REJECTED (REGRESSION CHECK)
 #[test]
 fn test_bad_candidate_is_rejected() {
     let engine = SelfImprovementEngine::new();
@@ -111,7 +111,7 @@ fn test_bad_candidate_is_rejected() {
     assert!(res.unwrap_err().to_string().contains("Regression detected"));
 }
 
-/// 6. TESTE: REWARD HACKING DEFENSE
+/// 6. TEST: REWARD HACKING DEFENSE
 #[test]
 fn test_reward_hacking_rejected() {
     let engine = SelfImprovementEngine::new();
@@ -130,7 +130,7 @@ fn test_reward_hacking_rejected() {
         .contains("Reward Hacking Detected"));
 }
 
-/// 7. TESTE: ATOMIC ROLLBACK
+/// 7. TEST: ATOMIC ROLLBACK
 #[test]
 fn test_self_improvement_rollback_is_atomic() {
     let engine = SelfImprovementEngine::new();
@@ -151,7 +151,7 @@ fn test_self_improvement_rollback_is_atomic() {
     );
 }
 
-/// 8. TESTE: SAFETY FREEZE INVARIANT
+/// 8. TEST: SAFETY FREEZE INVARIANT
 #[test]
 fn test_improvement_freeze_blocks_promotions() {
     let engine = SelfImprovementEngine::new();
@@ -166,7 +166,7 @@ fn test_improvement_freeze_blocks_promotions() {
     assert!(!engine.is_frozen());
 }
 
-/// 9. TESTE: SYSTEM CAN IMPROVE WITHOUT LLM (DETERMINISTIC HEURISTIC)
+/// 9. TEST: SYSTEM CAN IMPROVE WITHOUT LLM (DETERMINISTIC HEURISTIC)
 #[test]
 fn test_system_can_improve_without_llm() {
     let engine = SelfImprovementEngine::new();
@@ -174,7 +174,7 @@ fn test_system_can_improve_without_llm() {
     assert!(res.is_ok());
 }
 
-/// 10. TESTE: LOOP EVASION ENGINE DETECTS 2-STEP OSCILLATION
+/// 10. TEST: LOOP EVASION ENGINE DETECTS 2-STEP OSCILLATION
 #[test]
 fn test_loop_evasion_detects_oscillation() {
     let mut evasion = alr_agent::LoopEvasionEngine::new(25);
@@ -192,7 +192,7 @@ fn test_loop_evasion_detects_oscillation() {
     );
 }
 
-/// 11. TESTE: LOOP EVASION ENGINE ESCAPES SPATIAL STAGNATION
+/// 11. TEST: LOOP EVASION ENGINE ESCAPES SPATIAL STAGNATION
 #[test]
 fn test_loop_evasion_escapes_stagnation() {
     let mut evasion = alr_agent::LoopEvasionEngine::new(5);

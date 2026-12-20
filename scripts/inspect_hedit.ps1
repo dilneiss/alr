@@ -17,4 +17,4 @@ public class WinInspectEdit {
 
 $hEdit = [IntPtr]0x19F019C
 $txt = [WinInspectEdit]::GetText($hEdit)
-Write-Host "Texto atual no hEdit: '$txt'"
+Write-Host "Current text in hEdit: '$txt'"

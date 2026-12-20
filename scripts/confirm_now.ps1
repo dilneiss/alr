@@ -20,12 +20,12 @@ public class WinConfirm {
     public static void Confirm(IntPtr hDialog, IntPtr hEdit) {
         SetForegroundWindow(hDialog);
         System.Threading.Thread.Sleep(100);
-        // Envia Enter para o Edit box
+        // Sends Enter to the Edit box
         PostMessage(hEdit, WM_KEYDOWN, (IntPtr)VK_RETURN, IntPtr.Zero);
         System.Threading.Thread.Sleep(50);
         PostMessage(hEdit, WM_KEYUP, (IntPtr)VK_RETURN, IntPtr.Zero);
         System.Threading.Thread.Sleep(200);
-        // Envia WM_COMMAND com ID 1 (IDOK) para o Dialog
+        // Sends WM_COMMAND with ID 1 (IDOK) to the Dialog
         PostMessage(hDialog, WM_COMMAND, (IntPtr)1, IntPtr.Zero);
     }
 }
@@ -44,7 +44,7 @@ $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendant
 
 if ($abrirDialog -ne $null) {
     $hDialog = [IntPtr]$abrirDialog.Current.NativeWindowHandle
-    Write-Host "Enviando confirmacao para o dialogo 0x$($hDialog.ToString('X'))..."
+    Write-Host "Sending confirmation to dialog 0x$($hDialog.ToString('X'))..."
     $hEdit = [IntPtr]0x2700CCA
     [WinConfirm]::Confirm($hDialog, $hEdit)
 }

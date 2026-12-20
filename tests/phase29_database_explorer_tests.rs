@@ -66,7 +66,7 @@ fn test_sqlite_memory_tables_and_data() {
         .expect("id column missing");
     assert!(id_col.is_pk);
 
-    // Valida skill de Snake Evasion
+    // Validates the Snake Evasion skill
     let has_snake_skill = data.rows.iter().any(|r| {
         r.get("name")
             .and_then(|v| v.as_str())
@@ -184,7 +184,7 @@ fn test_database_explorer_search_filter() {
     let tmp = make_temp_dir();
     let engine = DatabaseExplorerEngine::new(&tmp);
 
-    // Busca filtrada por 'refund' em skills
+    // Filtered search for 'refund' in skills
     let filtered_skills = engine
         .get_table_data("sqlite_memory", "skills", 10, 0, Some("refund"))
         .expect("Search failed");

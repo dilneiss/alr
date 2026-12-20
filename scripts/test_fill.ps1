@@ -15,7 +15,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# 1. Preenche Nome do material
+# 1. Fills in 'Nome do material'
 $editNome = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Edit" -and $el.Current.Name -like "*Nome do material*") {
@@ -25,7 +25,7 @@ foreach ($el in $allInDoc) {
 }
 
 if ($editNome -ne $null) {
-    Write-Host "Preenchendo Nome do material..."
+    Write-Host "Filling in 'Nome do material'..."
     $vp = $null
     try {
         $vp = $editNome.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
@@ -35,20 +35,20 @@ if ($editNome -ne $null) {
     
     if ($vp -ne $null) {
         $vp.SetValue($cleanTitle)
-        Write-Host "OK: Nome do material preenchido via ValuePattern!"
+        Write-Host "OK: 'Nome do material' filled in via ValuePattern!"
     } else {
-        Write-Host "ValuePattern nao suportado, tentando Focus e SendKeys..."
+        Write-Host "ValuePattern not supported, trying Focus and SendKeys..."
         $editNome.SetFocus()
         [System.Windows.Forms.SendKeys]::SendWait("^a")
         [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE}")
         [System.Windows.Forms.SendKeys]::SendWait($cleanTitle)
-        Write-Host "OK: Nome do material preenchido via SendKeys!"
+        Write-Host "OK: 'Nome do material' filled in via SendKeys!"
     }
 } else {
-    Write-Host "Edit Nome do material nao encontrado!"
+    Write-Host "Edit 'Nome do material' not found!"
 }
 
-# 2. Localiza botao de Arquivo
+# 2. Locates the Arquivo button
 $btnArquivo = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "*Arquivo*") {
@@ -59,7 +59,7 @@ foreach ($el in $allInDoc) {
 
 if ($btnArquivo -ne $null) {
     $n = $btnArquivo.Current.Name
-    Write-Host "Botao de Arquivo encontrado: $n"
+    Write-Host "Arquivo button found: $n"
 } else {
-    Write-Host "Botao de Arquivo nao encontrado!"
+    Write-Host "Arquivo button not found!"
 }

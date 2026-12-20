@@ -23,9 +23,9 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Invocando clique no botao Arquivo..."
+    Write-Host "Invoking a click on the Arquivo button..."
     
-    # Dispara o Invoke em segundo plano
+    # Triggers Invoke in the background
     $sb = {
         param($hwnd)
         Add-Type -AssemblyName UIAutomationClient
@@ -46,7 +46,7 @@ if ($btnFile -ne $null) {
     
     $job = Start-Job -ScriptBlock $sb -ArgumentList @($proc.MainWindowHandle)
     
-    Write-Host "Aguardando janela de dialogo 'Abrir'..."
+    Write-Host "Waiting for the 'Abrir' dialog window..."
     $dialog = $null
     for ($i = 0; $i -lt 15; $i++) {
         Start-Sleep -Milliseconds 400
@@ -64,9 +64,9 @@ if ($btnFile -ne $null) {
     }
     
     if ($dialog -ne $null) {
-        Write-Host "OK: Janela de dialogo encontrada!"
+        Write-Host "OK: Dialog window found!"
         
-        # Procura o campo Edit
+        # Looks for the Edit field
         $condEdit = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Edit
@@ -74,28 +74,28 @@ if ($btnFile -ne $null) {
         $editFile = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condEdit)
         
         if ($editFile -ne $null) {
-            Write-Host "Preenchendo caminho do arquivo..."
+            Write-Host "Filling in the file path..."
             $vp = $editFile.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             $vp.SetValue($filePath)
-            Write-Host "OK: Caminho preenchido!"
+            Write-Host "OK: Path filled in!"
             
             Start-Sleep -Milliseconds 300
             
-            # Clica no botao Abrir do dialogo
+            # Clicks the dialog's Abrir button
             $condBtn = New-Object System.Windows.Automation.PropertyCondition(
                 [System.Windows.Automation.AutomationElement]::NameProperty,
                 "Abrir"
             )
             $btnAbrir = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
             if ($btnAbrir -ne $null) {
-                Write-Host "Clicando no botao Abrir da caixa de dialogo..."
+                Write-Host "Clicking the dialog's Abrir button..."
                 $invAbrir = $btnAbrir.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
                 $invAbrir.Invoke()
-                Write-Host "OK: Arquivo selecionado e confirmado!"
+                Write-Host "OK: File selected and confirmed!"
             }
         }
     } else {
-        Write-Host "Janela de dialogo Abrir nao encontrada!"
+        Write-Host "Open dialog window not found!"
     }
     
     Remove-Job -Job $job -Force -ErrorAction SilentlyContinue

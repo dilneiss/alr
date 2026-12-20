@@ -49,7 +49,7 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# 1. Preenche Nome do material
+# 1. Fills in 'Nome do material'
 $editNome = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.Name -like "*Nome do material*") {
@@ -59,17 +59,17 @@ foreach ($el in $allInDoc) {
 }
 
 if ($editNome -ne $null) {
-    Write-Host "Preenchendo Nome do material..."
+    Write-Host "Filling in 'Nome do material'..."
     try {
         $vp = [System.Windows.Automation.ValuePattern]$editNome.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $vp.SetValue($cleanTitle)
-        Write-Host "OK: Nome preenchido via ValuePattern!"
+        Write-Host "OK: Name filled in via ValuePattern!"
     } catch {
-        Write-Host "Falha no ValuePattern"
+        Write-Host "ValuePattern failed"
     }
 }
 
-# 2. Clica no botao de arquivo
+# 2. Clicks the file button
 $btnFile = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.Name -like "Arquivo (opcional):*") {
@@ -80,7 +80,7 @@ foreach ($el in $allInDoc) {
 
 if ($btnFile -ne $null) {
     $rect = $btnFile.Current.BoundingRectangle
-    # Clica dentro da área 'Escolher arquivo' (esquerda do botão)
+    # Clicks inside the 'Escolher arquivo' area (left of the button)
     $clickX = [int]($rect.X + 80)
     $clickY = [int]($rect.Y + ($rect.Height / 2))
     
@@ -88,14 +88,14 @@ if ($btnFile -ne $null) {
     $clientX = $clickX - 5
     $clientY = $clickY - 126
     
-    Write-Host "Clicando no botao de arquivo em tela ($clickX, $clickY) / cliente ($clientX, $clientY)..."
+    Write-Host "Clicking the file button at screen ($clickX, $clickY) / cliente ($clientX, $clientY)..."
     
-    # Encontra HWND do RenderWidgetHost
+    # Finds the RenderWidgetHost HWND
     $hwnd = [IntPtr]0x1190E20
     [WinDirect]::ClickHwnd($hwnd, $clientX, $clientY)
     
-    # Aguarda a janela Abrir aparecer
-    Write-Host "Aguardando janela 'Abrir'..."
+    # Waits for the Abrir window to appear
+    Write-Host "Waiting for the 'Abrir' window..."
     $dialog = $null
     for ($i = 0; $i -lt 15; $i++) {
         Start-Sleep -Milliseconds 300
@@ -113,11 +113,11 @@ if ($btnFile -ne $null) {
     }
     
     if ($dialog -ne $null) {
-        Write-Host "OK: Janela de dialogo Abrir detectada!"
+        Write-Host "OK: Open dialog window detected!"
         [WinDirect]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle)
         Start-Sleep -Milliseconds 300
         
-        # Encontra o campo de texto do nome do arquivo
+        # Finds the file name text field
         $condEdit = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Edit
@@ -126,10 +126,10 @@ if ($btnFile -ne $null) {
         if ($editFile -ne $null) {
             $vpFile = [System.Windows.Automation.ValuePattern]$editFile.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             $vpFile.SetValue($filePath)
-            Write-Host "OK: Caminho inserido no campo de texto!"
+            Write-Host "OK: Path entered in the text field!"
             Start-Sleep -Milliseconds 300
             
-            # Clica no botao Abrir do dialogo
+            # Clicks the dialog's Abrir button
             $condBtn = New-Object System.Windows.Automation.PropertyCondition(
                 [System.Windows.Automation.AutomationElement]::NameProperty,
                 "Abrir"
@@ -138,22 +138,22 @@ if ($btnFile -ne $null) {
             if ($btnAbrir -ne $null) {
                 $inv = [System.Windows.Automation.InvokePattern]$btnAbrir.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
                 $inv.Invoke()
-                Write-Host "OK: Botao Abrir clicado!"
+                Write-Host "OK: Abrir button clicked!"
             } else {
                 [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
             }
         }
     } else {
-        Write-Host "Janela Abrir nao apareceu pelo PostMessage."
+        Write-Host "Abrir window did not appear via PostMessage."
     }
 }
 
 Start-Sleep -Milliseconds 600
 
-# Verifica estado do botao de arquivo
+# Checks the file button state
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 foreach ($el in $allInDoc2) {
     if ($el.Current.Name -like "Arquivo (opcional)*") {
-        Write-Host "Novo nome do botao Arquivo: $($el.Current.Name)"
+        Write-Host "New name of the Arquivo button: $($el.Current.Name)"
     }
 }

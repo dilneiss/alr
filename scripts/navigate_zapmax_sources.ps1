@@ -19,7 +19,7 @@ Start-Sleep -Milliseconds 400
 
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
 
-# 1. Seleciona aba Zap Max
+# 1. Selects the Zap Max tab
 $condTab = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::TabItem
@@ -27,23 +27,23 @@ $condTab = New-Object System.Windows.Automation.PropertyCondition(
 $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
 foreach ($t in $tabs) {
     if ($t.Current.Name -like "*Zap Max*") {
-        Write-Host "Aba encontrada: $($t.Current.Name)"
+        Write-Host "Tab found: $($t.Current.Name)"
         $sel = [System.Windows.Automation.SelectionItemPattern]$t.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()
-        Write-Host "OK: Aba selecionada!"
+        Write-Host "OK: Tab selected!"
         break
     }
 }
 Start-Sleep -Milliseconds 500
 
-# 2. Navega para https://crm.zapmax.org/app/ai/knowledge/sources
+# 2. Navigates to https://crm.zapmax.org/app/ai/knowledge/sources
 [System.Windows.Forms.SendKeys]::SendWait("^l")
 Start-Sleep -Milliseconds 150
 [System.Windows.Forms.Clipboard]::SetText("https://crm.zapmax.org/app/ai/knowledge/sources")
 [System.Windows.Forms.SendKeys]::SendWait("^v{ENTER}")
 Start-Sleep -Seconds 3
 
-# 3. Verifica se a pagina carregou checando botao Adicionar material
+# 3. Checks whether the page loaded by looking for the Adicionar material button
 $condDoc = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::Document
@@ -64,7 +64,7 @@ foreach ($b in $allBtns) {
 }
 
 if ($foundBtn -ne $null) {
-    Write-Host "OK: Pagina Knowledge Sources carregada com sucesso! Botao: $($foundBtn.Current.Name)"
+    Write-Host "OK: Knowledge Sources page loaded successfully! Button: $($foundBtn.Current.Name)"
 } else {
-    Write-Host "Aviso: Botao Adicionar material nao encontrado ainda."
+    Write-Host "Warning: Adicionar material button not found yet."
 }

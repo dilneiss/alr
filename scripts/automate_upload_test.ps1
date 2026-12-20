@@ -55,13 +55,13 @@ for ($i = 0; $i -lt $tabs.Count; $i++) {
     if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") { # i18n-exempt: external UI or document fixture
         $sel = [System.Windows.Automation.SelectionItemPattern]$t.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()
-        Write-Host "OK: Aba Zap Max selecionada na barra de abas."
+        Write-Host "OK: Zap Max tab selected in the tab bar."
         break
     }
 }
 Start-Sleep -Milliseconds 500
 
-# 3. Localiza documento ativo
+# 3. Locates the active document
 $condDoc = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::Document
@@ -70,8 +70,8 @@ $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condD
 $doc = $docs[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# 4. PASSO 1: CLICAR EM 'DOCUMENTO'
-Write-Host "`n[Passo 1/3] Clicando na opcao 'Documento'..."
+# 4. STEP 1: CLICK ON 'DOCUMENTO'
+Write-Host "`n[Step 1/3] Clicking the 'Documento' option..."
 $btnDoc = $null
 foreach ($el in $allInDoc) {
     if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Documento*") {
@@ -96,8 +96,8 @@ if ($btnDoc -ne $null) {
 }
 Start-Sleep -Milliseconds 600
 
-# 5. PASSO 2: PREENCHER 'NOME DO MATERIAL'
-Write-Host "`n[Passo 2/3] Preenchendo 'Nome do material'..."
+# 5. STEP 2: FILL IN 'NOME DO MATERIAL'
+Write-Host "`n[Step 2/3] Filling in 'Nome do material'..."
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 $editNome = $null
 foreach ($el in $allInDoc) {
@@ -124,7 +124,7 @@ if ($editNome -ne $null) {
     Start-Sleep -Milliseconds 50
     [System.Windows.Forms.SendKeys]::SendWait("^v")
     Start-Sleep -Milliseconds 100
-    Write-Host ("OK: Nome do material preenchido com: '" + $cleanTitle + "'")
+    Write-Host ("OK: 'Nome do material' filled in with: '" + $cleanTitle + "'")
 } else {
     Write-Host "Error: Field 'Material name' not found!"
 }

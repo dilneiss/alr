@@ -698,7 +698,7 @@ fn test_playground_integration_and_reasoning_graphs() {
     assert_eq!(offload_graph[2].name, "Offload Storage");
     assert_eq!(offload_graph[4].name, "Optimized Context");
 
-    // Custo comprovadamente zero
+    // Provably zero cost
     assert_eq!(resp_cust.cost_comparison.as_ref().unwrap().alr_cost, 0.0);
     assert_eq!(resp_drone.cost_comparison.as_ref().unwrap().alr_cost, 0.0);
     assert_eq!(resp_offload.cost_comparison.as_ref().unwrap().alr_cost, 0.0);

@@ -6,7 +6,7 @@ use alr_models::{
 };
 use std::sync::Arc;
 
-/// 1. TESTE: LOCAL MODEL RUNTIME & INTEGRITY
+/// 1. TEST: LOCAL MODEL RUNTIME & INTEGRITY
 #[tokio::test]
 async fn test_local_model_runtime_and_integrity() {
     let dataset = ExperienceDataset::new("test_dataset", 1);
@@ -28,7 +28,7 @@ async fn test_local_model_runtime_and_integrity() {
     assert!(pred.latency_nanos > 0);
 }
 
-/// 2. TESTE: MODEL REGISTRY & ROLLBACK
+/// 2. TEST: MODEL REGISTRY & ROLLBACK
 #[tokio::test]
 async fn test_model_registry_and_rollback() {
     let registry = ModelRegistry::new();
@@ -79,7 +79,7 @@ async fn test_model_registry_and_rollback() {
     assert_eq!(active_after.status, ModelStatus::Active);
 }
 
-/// 3. TESTE: DATASET SPLITS & LEAKAGE DETECTION
+/// 3. TEST: DATASET SPLITS & LEAKAGE DETECTION
 #[test]
 fn test_dataset_leakage_prevention() {
     let mut dataset = ExperienceDataset::new("leak_test", 1);
@@ -98,7 +98,7 @@ fn test_dataset_leakage_prevention() {
     );
 }
 
-/// 4. TESTE: OUT-OF-DISTRIBUTION (OOD) DETECTION & ABSTENTION
+/// 4. TEST: OUT-OF-DISTRIBUTION (OOD) DETECTION & ABSTENTION
 #[test]
 fn test_out_of_distribution_abstention() {
     let centroid = vec![0.0f32; 8];
@@ -113,7 +113,7 @@ fn test_out_of_distribution_abstention() {
     assert!(is_ood2, "Distant extreme state must trigger OOD flag");
 }
 
-/// 5. TESTE: LOCAL MODEL FALLBACK WHEN UNCERTAIN / ABSTAIN
+/// 5. TEST: LOCAL MODEL FALLBACK WHEN UNCERTAIN / ABSTAIN
 #[tokio::test]
 async fn test_local_model_falls_back_when_uncertain() {
     let dataset = ExperienceDataset::new("test", 1);
@@ -150,7 +150,7 @@ async fn test_local_model_falls_back_when_uncertain() {
     );
 }
 
-/// 6. TESTE: LOCAL MODEL CANNOT BYPASS RISK ENGINE
+/// 6. TEST: LOCAL MODEL CANNOT BYPASS RISK ENGINE
 #[test]
 fn test_local_model_cannot_bypass_risk_engine() {
     let risk_engine = alr_agent::RiskEngine::new(alr_agent::RiskLevel::Medium);
@@ -186,7 +186,7 @@ fn test_local_model_cannot_bypass_risk_engine() {
     );
 }
 
-/// 7. TESTE: INCOMPATIBLE FEATURE SCHEMA IS REJECTED
+/// 7. TEST: INCOMPATIBLE FEATURE SCHEMA IS REJECTED
 #[test]
 fn test_incompatible_feature_schema_is_rejected() {
     let schema = FeatureSchema::new("test_schema", 1, 8);
@@ -199,7 +199,7 @@ fn test_incompatible_feature_schema_is_rejected() {
     );
 }
 
-/// 8. TESTE: UNVERIFIED EXPERIENCE IS NOT USED FOR TRAINING
+/// 8. TEST: UNVERIFIED EXPERIENCE IS NOT USED FOR TRAINING
 #[test]
 fn test_unverified_experience_is_not_used_for_training() {
     let mut dataset = ExperienceDataset::new("unverified_test", 1);
@@ -220,7 +220,7 @@ fn test_unverified_experience_is_not_used_for_training() {
         .count();
     assert_eq!(verified_count, 1);
 }
-/// 9. TESTE: TYPED DECISION ENGINE (JEV / LAYA PARADIGM)
+/// 9. TEST: TYPED DECISION ENGINE (JEV / LAYA PARADIGM)
 #[tokio::test]
 async fn test_typed_decision_engine_jev_laya_primitives() {
     use alr_models::{LocalTypedJudgeEngine, OnnxModelRuntime, TypedJudge, TypedQuestion};
@@ -276,7 +276,7 @@ async fn test_typed_decision_engine_jev_laya_primitives() {
     assert!(score_res.is_calibrated);
     assert!(score_res.confidence > 0.0);
 }
-/// 10. TESTE: CYCLE SAFETY SHIELD (LAYA-COREML GUARANTEED RECOVERY)
+/// 10. TEST: CYCLE SAFETY SHIELD (LAYA-COREML GUARANTEED RECOVERY)
 #[tokio::test]
 async fn test_laya_cycle_safety_shield_intervention() {
     use alr_models::{LayaGuardedSnakePolicy, LocalTypedJudgeEngine, OnnxModelRuntime};

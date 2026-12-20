@@ -105,7 +105,7 @@ fn test_lock_free_ring_buffer_concurrency() {
 /// 3. TEST: WASM SANDBOX ISOLATION AND DETERMINISTIC GAS INTERRUPTION
 #[test]
 fn test_wasm_sandbox_isolation_and_gas_metering() {
-    // Configura sandbox com cota de gas intencionalmente restrita
+    // Configures a sandbox with an intentionally tight gas quota
     let config = WasmSandboxConfig {
         max_memory_bytes: 32 * 1024 * 1024,
         max_execution_gas: 4_000, // Cota de gas pequena

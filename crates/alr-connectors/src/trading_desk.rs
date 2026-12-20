@@ -1,8 +1,8 @@
 //! Axum web server and REST endpoints for the ALR multi-asset Trading Desk
 //!
 //! Serves real-time REST APIs to the web dashboard (`static/trading_desk.html`):
-//! - GET  /                        -> Dashboard Web Interativo
-//! - GET  /trading-desk            -> Dashboard Web Interativo
+//! - GET  /                        -> Interactive Web Dashboard
+//! - GET  /trading-desk            -> Interactive Web Dashboard
 //! - GET  /api/v1/desk/status      -> Consolidated snapshot of the 7 assets, portfolio and positions
 //! - GET  /api/v1/desk/candles     -> Historical candles of one asset for 60 FPS canvas chart rendering
 //! - POST /api/v1/desk/close-position -> One-click manual position close
@@ -12,7 +12,7 @@
 //! - GET  /api/v1/desk/strategy-arena -> Multi-strategy arena state (champion vs challengers)
 //! - POST /api/v1/desk/run-backtest-90d -> Optimizer and historical backtest of up to 90 days
 //! - POST /api/v1/desk/promote-strategy -> Manual promotion of a challenger strategy to champion
-//! - GET  /api/v1/desk/trade-snapshot -> Snapshot detalhado de indicadores no momento do trade
+//! - GET  /api/v1/desk/trade-snapshot -> Detailed indicator snapshot at trade time
 
 use crate::trading::{
     asset_baseline_price, generate_synthetic_candles, BacktestReport, Candle, DeskStatusSnapshot,
@@ -240,7 +240,7 @@ pub async fn get_desk_raw_logs_handler(State(state): State<TradingDeskState>) ->
     state
         .logger
         .read_entire_log_file()
-        .unwrap_or_else(|_| "Arquivo de log ainda vazio.".to_string())
+        .unwrap_or_else(|_| "Log file is still empty.".to_string())
 }
 
 /// Handler that receives browser errors and diagnostics (client-side JS)
@@ -269,15 +269,12 @@ pub async fn set_max_trade_usd_handler(
     engine.set_max_trade_allocation_usd(req.max_usd);
     state.logger.info(
         "CONFIG",
-        &format!(
-            "Teto máximo por entrada configurado para ${:.2}",
-            req.max_usd
-        ),
+        &format!("Maximum entry size configured to ${:.2}", req.max_usd),
     );
     Json(serde_json::json!({
         "success": true,
         "max_trade_allocation_usd": req.max_usd,
-        "message": format!("Teto máximo de entrada configurado para ${:.2} com sucesso", req.max_usd)
+        "message": format!("Maximum entry size configured to ${:.2} successfully", req.max_usd)
     }))
 }
 
@@ -433,14 +430,14 @@ pub async fn get_forex_pairs_handler() -> Json<Vec<ForexPairSpecification>> {
         let decs = ForexPipCalculator::decimal_places(sym);
         let pip_val = ForexPipCalculator::pip_value_usd(sym, 100_000.0, base_p);
         let name = match sym {
-            "EUR-USD" => "Euro / Dólar Americano",
-            "GBP-USD" => "Libra Esterlina / Dólar Americano",
-            "USD-JPY" => "Dólar Americano / Iene Japonês",
-            "USD-CHF" => "Dólar Americano / Franco Suíço",
-            "AUD-USD" => "Dólar Australiano / Dólar Americano",
-            "USD-CAD" => "Dólar Americano / Dólar Canadense",
-            "EUR-GBP" => "Euro / Libra Esterlina",
-            _ => "Par de Moedas Forex",
+            "EUR-USD" => "Euro / US Dollar",
+            "GBP-USD" => "British Pound / US Dollar",
+            "USD-JPY" => "US Dollar / Japanese Yen",
+            "USD-CHF" => "US Dollar / Swiss Franc",
+            "AUD-USD" => "Australian Dollar / US Dollar",
+            "USD-CAD" => "US Dollar / Canadian Dollar",
+            "EUR-GBP" => "Euro / British Pound",
+            _ => "Forex Currency Pair",
         };
         let spread = match sym {
             "EUR-USD" => 0.8,
@@ -494,7 +491,7 @@ pub async fn post_forex_order_handler(
         "BUY" | "LONG" => OrderSide::Long,
         _ => OrderSide::Short,
     };
-    let lots = req.lots.unwrap_or(0.10); // Padrão: 1 Mini Lote (0.10)
+    let lots = req.lots.unwrap_or(0.10); // Default: 1 Mini Lot (0.10)
     let broker = req.broker.as_deref().unwrap_or("paper");
 
     let connector = match broker {
@@ -511,7 +508,7 @@ pub async fn post_forex_order_handler(
             state.logger.info(
                 "FOREX",
                 &format!(
-                    "Ordem Forex executada ({}): {} {:.2} lotes em {} @ {:.5} (Ticket: {})",
+                    "Forex order executed ({}): {} {:.2} lots on {} @ {:.5} (Ticket: {})",
                     connector.name(),
                     req.side,
                     lots,
@@ -522,14 +519,14 @@ pub async fn post_forex_order_handler(
             );
             Json(serde_json::json!({
                 "success": true,
-                "message": format!("Ordem Forex executada com sucesso via {}", connector.name()),
+                "message": format!("Forex order executed successfully via {}", connector.name()),
                 "position": pos,
                 "broker": connector.name(),
             }))
         }
         Err(e) => Json(serde_json::json!({
             "success": false,
-            "message": format!("Erro ao despachar ordem Forex: {}", e),
+            "message": format!("Error dispatching Forex order: {}", e),
         })),
     }
 }
@@ -541,12 +538,12 @@ pub async fn post_forex_config_handler(
 ) -> Json<serde_json::Value> {
     state.logger.info(
         "FOREX_CONFIG",
-        &format!("Broker Forex configurado para: {}", req.broker_type),
+        &format!("Forex broker configured for: {}", req.broker_type),
     );
     Json(serde_json::json!({
         "success": true,
         "broker_type": req.broker_type,
-        "message": format!("Gateway Forex '{}' conectado com sucesso", req.broker_type),
+        "message": format!("Forex gateway '{}' connected successfully", req.broker_type),
     }))
 }
 
@@ -565,7 +562,7 @@ pub fn create_trading_desk_router(
     create_trading_desk_router_with_logger(engine, TradingDeskLogger::default())
 }
 
-/// Cria o Router Axum com um logger customizado
+/// Creates the Axum router with a custom logger
 pub fn create_trading_desk_router_with_logger(
     engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
     logger: TradingDeskLogger,
@@ -682,7 +679,7 @@ pub fn get_trading_desk_html() -> String {
     include_str!("../../../static/trading_desk.html").to_string()
 }
 
-/// Executa o servidor HTTP Axum na porta especificada
+/// Runs the Axum HTTP server on the specified port
 /// Run the Axum HTTP server on the given port with the default logger
 pub async fn run_trading_desk_server(
     engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
@@ -691,7 +688,7 @@ pub async fn run_trading_desk_server(
     run_trading_desk_server_with_logger(engine, TradingDeskLogger::default(), port).await
 }
 
-/// Executa o servidor HTTP Axum com logger especificado
+/// Runs the Axum HTTP server with the specified logger
 pub async fn run_trading_desk_server_with_logger(
     engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
     logger: TradingDeskLogger,
@@ -731,19 +728,16 @@ mod tests {
 
         assert_eq!(
             crypto_count, 100,
-            "Deve haver exatamente 100 perfis de Cripto"
+            "There must be exactly 100 Crypto profiles"
         );
-        assert_eq!(
-            forex_count, 100,
-            "Deve haver exatamente 100 perfis de Forex"
-        );
+        assert_eq!(forex_count, 100, "There must be exactly 100 Forex profiles");
 
         // Strictly unique ID validation
         let mut ids = std::collections::HashSet::new();
         for p in &profiles {
             assert!(
                 ids.insert(&p.id),
-                "ID de estratégia duplicado detectado: {}",
+                "Duplicate strategy ID detected: {}",
                 p.id
             );
         }

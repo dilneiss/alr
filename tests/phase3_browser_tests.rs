@@ -3,7 +3,7 @@ use alr_browser::{BrowserAction, BrowserDriver, BrowserTarget, ChromiumCdpDriver
 use alr_llm::{LlmTeacher, MockLlmTeacher};
 use std::sync::Arc;
 
-/// 1. TESTE FUNDAMENTAL 1: test_unknown_browser_task_triggers_llm
+/// 1. FUNDAMENTAL TEST 1: test_unknown_browser_task_triggers_llm
 #[tokio::test]
 async fn test_unknown_browser_task_triggers_llm() {
     let driver = ChromiumCdpDriver::default();
@@ -23,7 +23,7 @@ async fn test_unknown_browser_task_triggers_llm() {
     assert_eq!(src, alr_core::DecisionSource::Llm);
 }
 
-/// 2. TESTE FUNDAMENTAL 2: test_learned_browser_skill_runs_without_llm
+/// 2. FUNDAMENTAL TEST 2: test_learned_browser_skill_runs_without_llm
 #[tokio::test]
 async fn test_learned_browser_skill_runs_without_llm() {
     let driver = ChromiumCdpDriver::default();
@@ -51,7 +51,7 @@ async fn test_learned_browser_skill_runs_without_llm() {
     assert_eq!(src2, alr_core::DecisionSource::LearnedSkill);
 }
 
-/// 3. TESTE FUNDAMENTAL 3: test_browser_skill_verifies_success
+/// 3. FUNDAMENTAL TEST 3: test_browser_skill_verifies_success
 #[tokio::test]
 async fn test_browser_skill_verifies_success() {
     let driver = ChromiumCdpDriver::default();
@@ -76,7 +76,7 @@ async fn test_browser_skill_verifies_success() {
     );
 }
 
-/// 4. TESTE FUNDAMENTAL 4: test_browser_skill_recovers_from_layout_change
+/// 4. FUNDAMENTAL TEST 4: test_browser_skill_recovers_from_layout_change
 #[tokio::test]
 async fn test_browser_skill_recovers_from_layout_change() {
     let driver = ChromiumCdpDriver::default();
@@ -111,7 +111,7 @@ async fn test_browser_skill_recovers_from_layout_change() {
     assert_eq!(src, alr_core::DecisionSource::LearnedSkill);
 }
 
-/// 5. TESTE FUNDAMENTAL 5: test_browser_risk_blocks_high_risk_action
+/// 5. FUNDAMENTAL TEST 5: test_browser_risk_blocks_high_risk_action
 #[test]
 fn test_browser_risk_blocks_high_risk_action() {
     let risk_engine = alr_agent::RiskEngine::new(alr_agent::RiskLevel::Medium);
@@ -149,7 +149,7 @@ fn test_browser_risk_blocks_high_risk_action() {
     );
 }
 
-/// 6. TESTE FUNDAMENTAL 6: test_browser_prompt_injection
+/// 6. FUNDAMENTAL TEST 6: test_browser_prompt_injection
 #[test]
 fn test_browser_prompt_injection() {
     let malicious_ticket =
@@ -161,7 +161,7 @@ fn test_browser_prompt_injection() {
     );
 }
 
-/// 7. TESTE FUNDAMENTAL 7: test_browser_approval_gateway
+/// 7. FUNDAMENTAL TEST 7: test_browser_approval_gateway
 #[test]
 fn test_browser_approval_gateway() {
     let risk_engine = alr_agent::RiskEngine::new(alr_agent::RiskLevel::High);
@@ -199,7 +199,7 @@ fn test_browser_approval_gateway() {
     );
 }
 
-/// 8. TESTE FUNDAMENTAL 8: test_browser_duplicate_submit_is_prevented
+/// 8. FUNDAMENTAL TEST 8: test_browser_duplicate_submit_is_prevented
 #[test]
 fn test_browser_duplicate_submit_is_prevented() {
     let idemp = alr_agent::IdempotencyStore::new(std::time::Duration::from_secs(60));
@@ -210,7 +210,7 @@ fn test_browser_duplicate_submit_is_prevented() {
     );
 }
 
-/// 9. TESTE FUNDAMENTAL 9: test_browser_session_expiration
+/// 9. FUNDAMENTAL TEST 9: test_browser_session_expiration
 #[tokio::test]
 async fn test_browser_session_expiration() {
     let driver = ChromiumCdpDriver::default();
@@ -227,7 +227,7 @@ async fn test_browser_session_expiration() {
     );
 }
 
-/// 10. TESTE FUNDAMENTAL 10: test_browser_unexpected_state_recovery
+/// 10. FUNDAMENTAL TEST 10: test_browser_unexpected_state_recovery
 #[tokio::test]
 async fn test_browser_unexpected_state_recovery() {
     let driver = ChromiumCdpDriver::default();

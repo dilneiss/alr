@@ -3,7 +3,7 @@ use alr_models::jev_playground::{
 };
 use std::collections::HashMap;
 
-/// 1. TESTE DO PRESET OFICIAL: NOUL AGENT GUARDRAIL
+/// 1. OFFICIAL PRESET TEST: NOUL AGENT GUARDRAIL
 #[tokio::test]
 async fn test_preset_agent_guardrail_noul_exact_match() {
     let preset = JevPlaygroundPreset::agent_guardrail();
@@ -58,7 +58,7 @@ fn test_default_engine_does_not_serve_preset_answers() {
     assert_ne!(resp.model, preset.expected_response.model);
 }
 
-/// 2. TESTE DO PRESET OFICIAL: CHOICE SUPPORT ROUTING
+/// 2. OFFICIAL PRESET TEST: CHOICE SUPPORT ROUTING
 #[tokio::test]
 async fn test_preset_support_routing_choice_exact_match() {
     let preset = JevPlaygroundPreset::support_routing();
@@ -109,7 +109,7 @@ async fn test_preset_support_routing_choice_exact_match() {
     assert_eq!(ui_decision.status, "route");
 }
 
-/// 3. TESTE DO PRESET OFICIAL: SCORE LEAD QUALIFICATION
+/// 3. OFFICIAL PRESET TEST: SCORE LEAD QUALIFICATION
 #[tokio::test]
 async fn test_preset_lead_qualification_score_exact_match() {
     let preset = JevPlaygroundPreset::lead_qualification();

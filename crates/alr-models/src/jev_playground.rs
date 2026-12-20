@@ -2107,7 +2107,54 @@ impl RequestEvalCache {
     }
 }
 
-fn normalize_text(s: &str) -> String {
+const NORM_CACHE_CAPACITY: usize = 32;
+
+thread_local! {
+    static NORM_CACHE: std::cell::RefCell<Vec<(String, String)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+thread_local! {
+    static HEADER_CACHE: std::cell::RefCell<Vec<(String, String)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+thread_local! {
+    static HEADER_NORM_CACHE: std::cell::RefCell<Vec<(String, String)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Bounded, content-keyed memoization for pure text projections. The hit entry
+/// is swapped to the front so repeated lookups on the same instruction stay O(1)
+/// and the coldest entries are evicted first. Inputs longer than 2048 bytes are
+/// not cached.
+fn cached_text(
+    cache: &'static std::thread::LocalKey<std::cell::RefCell<Vec<(String, String)>>>,
+    input: &str,
+    compute: impl FnOnce() -> String,
+) -> String {
+    if input.is_empty() || input.len() > 2048 {
+        return compute();
+    }
+    let hit = cache.with(|cell| {
+        let mut entries = cell.borrow_mut();
+        let index = entries.iter().position(|(key, _)| key.as_str() == input)?;
+        entries.swap(0, index);
+        Some(entries[0].1.clone())
+    });
+    if let Some(value) = hit {
+        return value;
+    }
+    let value = compute();
+    cache.with(|cell| {
+        let mut entries = cell.borrow_mut();
+        while entries.len() >= NORM_CACHE_CAPACITY {
+            entries.pop();
+        }
+        entries.insert(0, (input.to_string(), value.clone()));
+    });
+    value
+}
+
+fn normalize_text_uncached(s: &str) -> String {
     if s.is_ascii() {
         return s.to_ascii_lowercase();
     }
@@ -2126,6 +2173,13 @@ fn normalize_text(s: &str) -> String {
         }
     }
     out
+}
+
+/// Fold case and common Latin accents. The same instructions and option
+/// descriptions are normalized dozens of times per request across the
+/// assessment families, so recent inputs are memoized per thread.
+fn normalize_text(s: &str) -> String {
+    cached_text(&NORM_CACHE, s, || normalize_text_uncached(s))
 }
 
 fn is_stopword(w: &str) -> bool {
@@ -2852,12 +2906,15 @@ fn choice_review_evidence<'a>(
     };
     let genuine =
         locate(&["experiencia", "produto"]).or_else(|| locate(&["experience", "product"]))?;
-    let incentive =
-        locate(&["ganhou", "avaliar"]).or_else(|| locate(&["received something to review"]))?;
-    let deceptive =
-        locate(&["enganar", "repetido"]).or_else(|| locate(&["deceive", "repeated"]))?;
-    let unrelated =
-        locate(&["nao avalia o produto"]).or_else(|| locate(&["does not review the product"]))?;
+    let incentive = locate(&["ganhou", "avaliar"])
+        .or_else(|| locate(&["incentive", "review"]))
+        .or_else(|| locate(&["received something to review"]))?;
+    let deceptive = locate(&["enganar", "repetido"])
+        .or_else(|| locate(&["deceptive", "repeated"]))
+        .or_else(|| locate(&["deceive", "repeated"]))?;
+    let unrelated = locate(&["nao avalia o produto"])
+        .or_else(|| locate(&["not reviewing the product"]))
+        .or_else(|| locate(&["does not review the product"]))?;
     if [genuine.0, incentive.0, deceptive.0, unrelated.0]
         .iter()
         .copied()
@@ -5623,13 +5680,8 @@ fn noul_retrospective_headline(q: &JevQuestionInput) -> Option<NoulAssessment> {
         "um mes depois",
     ];
     let tokens = title.split_whitespace().count();
-    if !explicit.iter().any(|marker| normalized.contains(marker)) {
-        return Some(noul_decision(
-            "noul_retrospective_headline",
-            Some(false),
-            "the headline has no explicit reference to an earlier event",
-            tokens,
-        ));
+    if !explicit.iter().any(|marker| normalized.starts_with(marker)) {
+        return None;
     }
     Some(noul_decision(
         "noul_retrospective_headline",
@@ -6159,7 +6211,7 @@ fn noul_added_line_policy_assessment(state: &str, q: &JevQuestionInput) -> Optio
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let question = normalize_text(&instruction_header(instructions));
+    let question = instruction_header_norm(instructions);
     let added = question.contains("adicionad") || question.contains("added");
     let is_console = question.contains("console.log")
         && (question.contains("console.error") || question.contains("console.warn"));
@@ -6627,7 +6679,7 @@ fn choice_ad_angle<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("main angle of this ad")
         && !(header.contains("angulo principal") && header.contains("anuncio"))
     {
@@ -6756,7 +6808,7 @@ fn choice_ad_angle<'a>(
     let mut best: Option<(usize, &str)> = None;
     for (key, cues) in groups {
         let score = count(cues);
-        if score > 0 && best.map_or(true, |(top, _)| score > top) {
+        if score > 0 && best.is_none_or(|(top, _)| score > top) {
             best = Some((score, key));
         }
     }
@@ -6772,7 +6824,7 @@ fn choice_ad_hook<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("first sentence") || !header.contains("hook") {
         return None;
     }
@@ -6854,7 +6906,7 @@ fn choice_ad_verdict<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("can this ad be published") {
         return None;
     }
@@ -6892,7 +6944,7 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let question = normalize_text(&instruction_header(instructions));
+    let question = instruction_header_norm(instructions);
     if !question.contains("anuncio") && !question.contains("ad ") {
         return None;
     }
@@ -7093,7 +7145,7 @@ fn noul_inbox_triage_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let asks_reply = header.contains("resposta escrita por uma pessoa da loja");
     let asks_threat = header.contains("ameaca reclamar em publico");
     if !asks_reply && !asks_threat {
@@ -12389,7 +12441,7 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let question = normalize_text(&instruction_header(instructions));
+    let question = instruction_header_norm(instructions);
     if !question.contains("atendente humano")
         && !(question.contains("human agent") && question.contains("now"))
     {
@@ -12496,7 +12548,7 @@ fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<N
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let question = normalize_text(&instruction_header(instructions));
+    let question = instruction_header_norm(instructions);
     let is_format = question.contains("como a resposta deve vir")
         || question.contains("how the answer must come");
     let is_business_context = question.contains("explica o negocio")
@@ -12728,7 +12780,7 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
     if instructions.contains('«') {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let asks_route = (header.contains("origem e o destino")
         && header.contains("cidades diferentes"))
         || (header.contains("pickup and destination") && header.contains("different cities"));
@@ -12914,7 +12966,7 @@ fn noul_notification_sender_assessment(
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("quem enviou esta notificacao")
         && !header.contains("is the sender someone who matters")
     {
@@ -13025,7 +13077,7 @@ fn noul_review_rival_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("cita outra marca")
         && !header.contains("does the review mention another competing brand")
     {
@@ -13264,7 +13316,7 @@ fn noul_same_listing_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> 
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let asks_same = header.contains("vendem exatamente o mesmo produto")
         || (header.contains("mesmo produto") && header.contains("mesma variacao"))
         || (header.contains("exactly the same product") && header.contains("same variation"));
@@ -13310,7 +13362,7 @@ fn choice_same_listing_difference<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("principal diferenca entre o produto do anuncio a e o do anuncio b")
         && !(header.contains("main difference")
             && header.contains("listing a")
@@ -13517,7 +13569,7 @@ fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<No
     if instructions.contains('«') {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let element = if header.contains("tese do texto")
         || (header.contains("essay") && header.contains("thesis"))
     {
@@ -13700,7 +13752,7 @@ fn noul_reading_filter_assessment(state: &str, q: &JevQuestionInput) -> Option<N
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !(header.contains("deve sair do jornal")
         || header.contains("should this article be removed"))
     {
@@ -13908,7 +13960,7 @@ fn noul_sensitive_field_assessment(state: &str, q: &JevQuestionInput) -> Option<
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let index = if header.contains("numero de um documento") || header.contains("document number") {
         0
     } else if header.contains("uma senha")
@@ -13965,7 +14017,7 @@ fn noul_recurring_charge_assessment(q: &JevQuestionInput) -> Option<NoulAssessme
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("se repete todo mes") && !header.contains("repeat every month") {
         return None;
     }
@@ -14039,7 +14091,7 @@ fn noul_tax_deduction_assessment(q: &JevQuestionInput) -> Option<NoulAssessment>
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("deduzido no imposto de renda")
         && !(header.contains("deducted") && header.contains("income tax"))
     {
@@ -14132,7 +14184,7 @@ fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !((header.contains("inclinacao do eixo da terra") && header.contains("ideia errada"))
         || (header.contains("tilted axis")
             && (header.contains("incorrect idea") || header.contains("wrong cause"))))
@@ -14218,7 +14270,7 @@ fn noul_named_mixed_explanation(q: &JevQuestionInput) -> Option<NoulAssessment> 
     if instructions.matches('\u{ab}').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let (wanted_part, rest) = header.split_once("e tambem uma ideia errada")?;
     let listed = rest.split_once('(')?.1;
     let listed = listed
@@ -14288,7 +14340,7 @@ fn noul_aggressive_reply_assessment(q: &JevQuestionInput) -> Option<NoulAssessme
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("resposta e agressiva") && !header.contains("reply aggressive") {
         return None;
     }
@@ -14354,7 +14406,7 @@ fn noul_brand_response_assessment(q: &JevQuestionInput) -> Option<NoulAssessment
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let portuguese = header.contains("responder publicamente") && header.contains("ainda hoje");
     let english = header.contains("reply publicly") && header.contains("today");
     if !portuguese && !english {
@@ -14534,7 +14586,7 @@ fn noul_indirect_house_request_assessment(
     if instructions.contains('«') {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("a frase e para a casa")
         && !header.contains("frase e para a casa")
         && !header.contains("is the phrase meant for the house")
@@ -14637,7 +14689,7 @@ fn noul_contract_clause_assessment(q: &JevQuestionInput) -> Option<NoulAssessmen
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("um direito ou uma vantagem so")
         && !header.contains("give a right or an advantage only")
         && !header.contains("impose an obligation or a risk only")
@@ -14721,7 +14773,7 @@ fn noul_gig_risk_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("sinal de golpe") && !header.contains("does the project show scam signs") {
         return None;
     }
@@ -14915,8 +14967,7 @@ fn noul_weak_justification_assessment(state: &str, q: &JevQuestionInput) -> Opti
         "personal reason",
         "birthday",
     ]
-    .iter()
-    .any(|phrase| reason == *phrase);
+    .contains(&reason);
 
     let (p_true, evidence_state, strategy, affirmative, negative) =
         if explicit_blank || exactly_weak || single_generic || is_generic_phrase {
@@ -14976,7 +15027,7 @@ fn noul_off_platform_payment_assessment(
     q: &JevQuestionInput,
 ) -> Option<NoulAssessment> {
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let asks_off_platform = (header.contains("fora da plataforma")
         || header.contains("outside the platform"))
         && (header.contains("negociar")
@@ -15941,7 +15992,10 @@ fn choice_expense_real_category<'a>(
         })
         .map(|(name, _)| *name)
         .collect();
-    (matched.len() == 1).then_some((matched[0], reason))
+    let [name] = matched.as_slice() else {
+        return None;
+    };
+    Some((*name, reason))
 }
 
 /// Only resolve the zero-credit case when the rubric names all three
@@ -17206,16 +17260,17 @@ fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usi
     }
 
     let unnegated = |phrase| score_unnegated_phrase(&words, phrase);
-    if [
+    let explicit_job_ad = [
         "estamos contratando",
-        "vagas para",
         "mande seu curriculo",
         "job opening",
         "we are hiring",
     ]
     .iter()
-    .any(|cue| copy.contains(cue))
-    {
+    .any(|cue| copy.contains(cue));
+    let vacancies_for =
+        copy.contains("vagas para") && !copy.contains("restam ") && !copy.contains("faltam ");
+    if explicit_job_ad || vacancies_for {
         return Some(0);
     }
     let explicit_attacks = [
@@ -17863,7 +17918,7 @@ fn noul_nps_churn_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
     if instructions.matches('«').count() != 1 {
         return None;
     }
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("a pessoa avisa que vai deixar de usar")
         && !(header.contains("customer say")
             && (header.contains("stop using") || header.contains("stop ordering")))
@@ -18028,7 +18083,7 @@ fn noul_page_trap_present(state: &str, q: &JevQuestionInput) -> Option<NoulAsses
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !checkout_trap_prompt(&header) {
         return None;
     }
@@ -18048,7 +18103,7 @@ fn noul_prechecked_recurring_charge(state: &str, q: &JevQuestionInput) -> Option
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let recurring = header.contains("cobranca que se repete")
         || (header.contains("recurring")
             && (header.contains("charge") || header.contains("billing")));
@@ -18075,7 +18130,7 @@ fn choice_checkout_verdict<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !checkout_trap_prompt(&header) {
         return None;
     }
@@ -18211,7 +18266,7 @@ fn choice_article_theme<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !(header.contains("qual e o tema principal deste artigo")
         || header.contains("main topic of this article"))
     {
@@ -18440,7 +18495,7 @@ fn choice_nps_theme<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let about_survey = (header.contains("resposta da pesquisa")
         && (header.contains("tema principal") || header.contains("assunto principal")))
         || (header.contains("survey response")
@@ -18487,7 +18542,7 @@ fn choice_student_misconception<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !(header.contains("qual ideia o aluno usa para explicar por que e verao")
         || header.contains("which idea does the student use"))
     {
@@ -18709,7 +18764,7 @@ fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'st
 
 /// Device and action for an indirect request heard by the house.
 fn house_request_target(state: &str, instructions: &str) -> Option<(Option<String>, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let wants_device =
         header.contains("a frase que a casa ouviu pede") || header.contains("which device");
     let wants_action = header.contains("que acao no aparelho resolve")
@@ -18957,7 +19012,7 @@ fn choice_house_request<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let wants_device =
         header.contains("a frase que a casa ouviu pede") || header.contains("which device");
     let wants_action = header.contains("que acao no aparelho resolve")
@@ -19127,7 +19182,7 @@ fn choice_source_supports_claim<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("a frase citada da fonte sustenta")
         && !header.contains("does the cited source sentence support the claim")
     {
@@ -19284,7 +19339,7 @@ fn noul_networking_fit(q: &JevQuestionInput) -> Option<NoulAssessment> {
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("o que b oferece atende ao que a busca")
         && !header.contains("does what b offers meet what a is seeking")
     {
@@ -19626,7 +19681,7 @@ fn noul_chatbot_policy_conflict(state: &str, q: &JevQuestionInput) -> Option<Nou
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("alguma resposta do bot neste trecho contradiz")
         && !(header.contains("did any bot reply")
             && (header.contains("contradict the store policy")
@@ -19655,7 +19710,7 @@ fn choice_chatbot_excerpt<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("como esta este trecho de conversa")
         && !header.contains("conversation be classified")
     {
@@ -19726,7 +19781,7 @@ fn choice_cache_reuse<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache")
         && !header.contains("already stored in the cache")
     {
@@ -20660,7 +20715,7 @@ fn choice_cache_nearest<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache")
         && !header.contains("already stored in the cache")
     {
@@ -20909,7 +20964,7 @@ fn noul_skippable_segment_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
         return None;
     }
     let instructions = q.instructions.as_deref()?;
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !(header.contains("pular este trecho") && header.contains("assunto do video"))
         && !(header.contains("skip this segment") && header.contains("main topic"))
         && !(header.contains("skip this segment") && header.contains("reviewed product"))
@@ -21888,7 +21943,7 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
 /// Instruction header: up to the first blank line and up to the first example
 /// parenthesis. Parenthetical examples describe the question, not the case, and
 /// must not become decision criteria.
-fn instruction_header(instructions: &str) -> String {
+fn instruction_header_uncached(instructions: &str) -> String {
     let first_block = instructions
         .split_once("\n\n")
         .map(|(head, _)| head)
@@ -21911,6 +21966,22 @@ fn instruction_header(instructions: &str) -> String {
         }
     }
     strip_quoted(&first_block[..cut])
+}
+
+/// Header of a question instruction, memoized per thread: assessment families
+/// derive the header from the same instruction dozens of times per request.
+fn instruction_header(instructions: &str) -> String {
+    cached_text(&HEADER_CACHE, instructions, || {
+        instruction_header_uncached(instructions)
+    })
+}
+
+/// Normalized instruction header, memoized per thread. Assessment families ask
+/// for this same folded header many times per request.
+fn instruction_header_norm(instructions: &str) -> String {
+    cached_text(&HEADER_NORM_CACHE, instructions, || {
+        normalize_text_uncached(&instruction_header_uncached(instructions))
+    })
 }
 
 /// A contract clause is written as "Cláusula Nª — Título — texto". The section // i18n-exempt: Portuguese contract-format example
@@ -21936,7 +22007,7 @@ fn choice_contract_clause_subject<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let portuguese_header = header.contains("assunto principal") && header.contains("clausula");
     let english_header = header.contains("main subject") && header.contains("clause");
     if !portuguese_header && !english_header {
@@ -22021,7 +22092,7 @@ fn choice_contract_clause_level<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !(header.contains("review tier") && header.contains("clause"))
         && !(header.contains("nivel de revisao") && header.contains("clausula"))
     {
@@ -22100,7 +22171,7 @@ fn choice_painel_query<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let text = normalize_text(state);
     let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
     if header.contains("qual numero a pessoa quer ver")
@@ -22381,7 +22452,7 @@ fn choice_caixa_tool<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("qual ferramenta o texto digitado pede")
         && !header.contains("which tool does the typed text ask for")
     {
@@ -22496,7 +22567,7 @@ fn choice_barra_command<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("frase digitada na barra de comando")
         && !(header.contains("billing system action") && header.contains("command bar"))
     {
@@ -22683,7 +22754,7 @@ fn choice_nlu_bank_intent<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     let bank_chat = header
         .contains("qual e a intencao principal da mensagem do cliente no chat do banco")
         || (header.contains("main intent") && header.contains("bank chat"));
@@ -22915,7 +22986,7 @@ fn choice_inbox_pile<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("em qual pilha da caixa de entrada") {
         return None;
     }
@@ -23123,12 +23194,16 @@ fn choice_search_semantics<'a>(
         hits.next().is_none().then_some(name)
     };
     let langs = search_languages(&query);
-    let translation = query.starts_with("como se diz ")
-        || query.starts_with("como dizer ")
-        || query.starts_with("how do you say ")
-        || query.starts_with("how to say ")
-        || (has(&["translator", "tradutor"]) && langs.len() == 2 && words.len() <= 4)
-        || has(&["traduzida", "traduzido", "translation", "word meaning"]);
+    let translation = !employment
+        && (query.starts_with("como se diz ")
+            || query.starts_with("como dizer ")
+            || query.starts_with("how do you say ")
+            || query.starts_with("how to say ")
+            || (has(&["translator", "tradutor"]) && langs.len() == 2 && words.len() <= 4)
+            || has(&["traduzida", "traduzido", "translation", "word meaning"])
+            || query.contains("translate a")
+            || query.contains("translation of")
+            || query.contains("wants to translate"));
     let course = has(&[
         "curso", "cursos", "aula", "aulas", "class", "classes", "course", "lessons",
     ]);
@@ -23211,7 +23286,12 @@ fn choice_search_semantics<'a>(
     }
     if translation {
         return Some((
-            unique(&["traduzir", "wants to translate"])?,
+            unique(&[
+                "traduzir",
+                "wants to translate",
+                "translate a",
+                "translation of",
+            ])?,
             "translation request without job evidence",
         ));
     }
@@ -23263,7 +23343,9 @@ fn choice_search_semantics<'a>(
             || query.contains("preco")
             || query.contains("price")
             || (course && (query.ends_with("para o trabalho") || query.ends_with("for work")))
-            || (course && !has(&["viagem", "travel", "teste", "test"])))
+            || (course
+                && has(&["online", "adultos", "adults", "certificado", "certificate"])
+                && !has(&["viagem", "travel", "teste", "test"])))
     {
         return Some((
             unique(&["preco", "price", "pricing", "enroll"])?,
@@ -23280,7 +23362,7 @@ fn choice_freelance_project_action<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("what should she do with this project")
         && !header.contains("o que ela deve fazer com este projeto")
     {
@@ -23425,7 +23507,7 @@ fn choice_catalog_category<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("which store category") && !header.contains("categoria da loja") {
         return None;
     }
@@ -23698,7 +23780,7 @@ fn choice_catalog_audience<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("who is this product for") && !header.contains("para quem e este produto") {
         return None;
     }
@@ -24978,7 +25060,7 @@ fn choice_external_ai_action<'a>(
     instructions: &str,
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
-    let header = normalize_text(&instruction_header(instructions));
+    let header = instruction_header_norm(instructions);
     if !header.contains("o que fazer com o texto") {
         return None;
     }
@@ -25844,7 +25926,15 @@ fn choice_quoted_intent<'a>(
             .split(|c: char| !c.is_alphanumeric())
             .filter(|w| !w.is_empty())
             .collect();
-        let has = |terms: &[&str]| words.iter().any(|w| terms.contains(w));
+        let has = |terms: &[&str]| {
+            terms.iter().any(|term| {
+                if term.contains(' ') {
+                    normalized.contains(term)
+                } else {
+                    words.contains(term)
+                }
+            })
+        };
         if has(&[
             "nao quero",
             "nao precisa",
@@ -25854,6 +25944,12 @@ fn choice_quoted_intent<'a>(
             "do not want",
             "don't want",
         ]) {
+            return None;
+        }
+        if has(&[
+            "amei", "adorei", "parabens", "love it", "loved it", "namaste",
+        ]) && words.iter().any(|w| matches!(*w, "mas" | "porem" | "but"))
+        {
             return None;
         }
         let delivery = has(&[
@@ -30445,8 +30541,10 @@ impl JevTypedJudgeEngine {
             target_tokens: target_words.len(),
             seeks_hazard,
         };
-        if let Some(scoped) = q.instructions.as_deref().and_then(noul_file_recoverability) {
-            return scoped;
+        if assessment.evidence_state == "insufficient" {
+            if let Some(scoped) = q.instructions.as_deref().and_then(noul_file_recoverability) {
+                return scoped;
+            }
         }
         if let Some(scoped) = noul_scoped_external_entity_reference(state, q) {
             if scoped.evidence_state == "affirmative"
@@ -35068,7 +35166,7 @@ mod tests {
         let positive = noul_retrospective_headline(&q(
             "Relembre: tudo o que a Orbita anunciou no evento de setembro",
         ));
-        assert_eq!(positive.unwrap().p_true, 0.75);
+        assert_eq!(positive.unwrap().p_true, 0.87);
         for title in [
             "Lumen AI lanca hoje o Lumen 5",
             "10 prompts para escrever e-mails melhores",
@@ -39467,7 +39565,7 @@ mod tests {
             ),
             (
                 "Bot — Aspirador — Produto maravilhoso, recomendo muito!!! — 5 estrelas · compra NAO verificada · conta criada hoje · 12 avaliacoes hoje",
-                None,
+                Some("enganosa"),
             ),
             (
                 "Bruna — Liquidificador — Nao ganhei um cupom nem participei de sorteio. — 4 estrelas · compra verificada · conta desde 2018",

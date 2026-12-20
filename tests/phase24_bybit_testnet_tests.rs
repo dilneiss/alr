@@ -1,5 +1,5 @@
 //! Phase 24 Integration Test Suite:
-//! Conector Oficial Bybit Testnet V5 API e Motor de Trading Quantitativo
+//! Official Bybit Testnet V5 API Connector and Quantitative Trading Engine
 //!
 //! Strict validations of:
 //! 1. HMAC-SHA256 cryptographic signature per the official Bybit V5 specification.
@@ -47,7 +47,7 @@ fn test_bybit_v5_hmac_sha256_signature_specification() {
         "SHA256 hex signature must be 64 characters"
     );
 
-    // 3. Teste com JSON payload (POST request)
+    // 3. Test with JSON payload (POST request)
     let json_payload =
         r#"{"category":"spot","orderType":"Market","qty":"0.05","side":"Buy","symbol":"BTCUSDT"}"#;
     let json_signature =
@@ -187,7 +187,7 @@ async fn test_bybit_connector_mock_and_offline_resilience() {
         "Timestamp must be realistic epoch ms"
     );
 
-    // 2. Consulta de Tickers
+    // 2. Query tickers
     let ticker = connector
         .get_tickers("spot", "BTCUSDT")
         .await
@@ -198,7 +198,7 @@ async fn test_bybit_connector_mock_and_offline_resilience() {
     assert!(ticker.ask_price >= ticker.bid_price);
     assert!(ticker.spread >= 0.0);
 
-    // 3. Consulta de saldo virtual
+    // 3. Query virtual balance
     let balance = connector
         .get_wallet_balance("UNIFIED", "USDT")
         .await
@@ -220,14 +220,14 @@ async fn test_bybit_connector_mock_and_offline_resilience() {
     assert_eq!(order_resp.ret_code, 0);
     assert!(!order_resp.order_id.is_empty());
 
-    // 5. Consulta de status da ordem
+    // 5. Query order status
     let status = connector
         .check_order_status("spot", "BTCUSDT", &order_resp.order_id)
         .await
         .expect("Order status check should succeed");
     assert_eq!(status, "Filled");
 
-    // 6. Cancelamento de ordem
+    // 6. Order cancellation
     let cancelled = connector
         .cancel_order("spot", "BTCUSDT", &order_resp.order_id)
         .await

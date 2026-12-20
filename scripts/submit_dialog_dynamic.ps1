@@ -91,8 +91,8 @@ $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendant
 
 if ($abrirDialog -ne $null) {
     $hDialog = [IntPtr]$abrirDialog.Current.NativeWindowHandle
-    Write-Host "Chamando SetFileAndSubmit..."
+    Write-Host "Calling SetFileAndSubmit..."
     [WinFindEdit]::SetFileAndSubmit($hDialog, $filePath)
 } else {
-    Write-Host "Dialogo Abrir nao encontrado!"
+    Write-Host "Abrir dialog not found!"
 }

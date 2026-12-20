@@ -3,7 +3,7 @@
 //!
 //! Strict validations of:
 //! 1. Mathematical calculation of Tenkan-sen (9), Kijun-sen (26), Senkou Span A (average) and Senkou Span B (52).
-//! 2. Rompimento de Alta da Nuvem (Kumo Breakout + TK Bullish Cross).
+//! 2. Cloud Bullish Breakout (Kumo Breakout + TK Bullish Cross).
 //! 3. Bearish Protective Barrier (Falling Knife Defense): Price below the Cloud summarily blocks buys.
 //! 4. Early Exit on Kumo Breakdown: Price falling below the Cloud liquidates Long positions to stem losses.
 //! 5. Exposure and integrity of the Ichimoku data in `DeskStatusSnapshot`.
@@ -70,7 +70,7 @@ fn test_ichimoku_bullish_kumo_breakout_generates_high_conviction_buy() {
     indicators.volume_ratio = 1.45;
     indicators.is_bullish_engulfing = true;
 
-    // Configura Ichimoku com Kumo Breakout claro
+    // Configures Ichimoku with a clear Kumo Breakout
     indicators.ichimoku_tenkan = 65100.0;
     indicators.ichimoku_kijun = 64600.0;
     indicators.ichimoku_span_a = 64500.0;
