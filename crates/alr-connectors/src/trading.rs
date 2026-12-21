@@ -509,9 +509,15 @@ impl RiskRationale {
         );
 
         let st_trend = if indicators.supertrend_direction >= 0 {
-            format!("UPTREND (Bullish SuperTrend at ${:.2})", indicators.supertrend)
+            format!(
+                "UPTREND (Bullish SuperTrend at ${:.2})",
+                indicators.supertrend
+            )
         } else {
-            format!("DOWNTREND (Bearish SuperTrend at ${:.2})", indicators.supertrend)
+            format!(
+                "DOWNTREND (Bearish SuperTrend at ${:.2})",
+                indicators.supertrend
+            )
         };
 
         let bb_context = if indicators.bollinger_bandwidth < 0.035 {
@@ -2737,11 +2743,11 @@ impl CryptoTraderEngine {
             factors.push("PRICE_ACTION_BULLISH_ENGULFING (Bullish Engulfing)".to_string());
             buy_logits += 1.8 * w_engulf;
         } else if indicators.is_hammer && indicators.rsi_14 < 50.0 {
-                            factors.push("PRICE_ACTION_HAMMER (Hammer Bottom)".to_string());
+            factors.push("PRICE_ACTION_HAMMER (Hammer Bottom)".to_string());
             buy_logits += 1.6 * w_support;
         }
         if indicators.is_shooting_star && indicators.rsi_14 > 65.0 {
-                            factors.push("PRICE_ACTION_SHOOTING_STAR_TOP (Shooting Star at the Top)".to_string());
+            factors.push("PRICE_ACTION_SHOOTING_STAR_TOP (Shooting Star at the Top)".to_string());
             sell_logits += 2.5;
         } else if indicators.is_bearish_engulfing && indicators.rsi_14 > 60.0 {
             factors.push("PRICE_ACTION_BEARISH_ENGULFING (Bearish Engulfing)".to_string());
@@ -4533,7 +4539,7 @@ pub fn is_forex_symbol(asset: &str) -> bool {
             && !clean.contains("DOGE"))
 }
 
-    /// Lot type in the Forex market
+/// Lot type in the Forex market
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ForexLotType {
@@ -8932,7 +8938,7 @@ pub fn generate_paper_market_snapshot(
 // OFFICIAL BYBIT TESTNET V5 CONNECTOR (REST API & MARKET DATA)
 // ============================================================================
 
-    /// Bybit V5 market ticker
+/// Bybit V5 market ticker
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BybitTicker {
     pub symbol: String,

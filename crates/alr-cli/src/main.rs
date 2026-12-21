@@ -2638,10 +2638,8 @@ async fn run_interactive_support_chat(
     println!("  1. Detect intent and evaluate novelty / confidence;");
     println!("  2. Query the LLM Teacher if it is a new problem;");
     println!("  3. Validate in the Sandbox and generate an active Skill;");
-    println!(
-        "  4. On the next messages with the same problem -> Reply with 0 LLM calls!"
-    );
-            println!("  (Type 'exit' or 'quit' to quit)\n");
+    println!("  4. On the next messages with the same problem -> Reply with 0 LLM calls!");
+    println!("  (Type 'exit' or 'quit' to quit)\n");
 
     seed_support_database(db, 10);
     let mut agent = SupportAgent::new(
@@ -2674,9 +2672,7 @@ async fn run_interactive_support_chat(
         if trimmed.is_empty() {
             continue;
         }
-        if trimmed.eq_ignore_ascii_case("exit")
-            || trimmed.eq_ignore_ascii_case("quit")
-        {
+        if trimmed.eq_ignore_ascii_case("exit") || trimmed.eq_ignore_ascii_case("quit") {
             println!(
                 "{}",
                 "\nEnding support session. See you soon!".bold().green()
@@ -2693,12 +2689,7 @@ async fn run_interactive_support_chat(
             trimmed,
         );
 
-        println!(
-            "{}",
-            "\n--- REAL-TIME PROCESSING ---"
-                .bold()
-                .bright_black()
-        );
+        println!("{}", "\n--- REAL-TIME PROCESSING ---".bold().bright_black());
         let initial_llm_calls = mock_llm.call_count();
         let outcome = agent.process_ticket(&mut ticket).await?;
         let final_llm_calls = mock_llm.call_count();
@@ -7399,9 +7390,7 @@ fn run_novelty_demo() -> Result<()> {
     // 1. Known state (in-distribution)
     println!(
         "{}",
-        "[CASE 1: KNOWN STATE (IN-DISTRIBUTION)]"
-            .bold()
-            .yellow()
+        "[CASE 1: KNOWN STATE (IN-DISTRIBUTION)]".bold().yellow()
     );
     let state_in = State::new(
         vec![0.52, 0.48, 0.51, 0.49],
@@ -7444,9 +7433,7 @@ fn run_novelty_demo() -> Result<()> {
     // 2. Deslocamento Moderado (OOD Moderado -> LLM Teacher Oracle)
     println!(
         "{}",
-        "[CASE 2: MODERATE SHIFT (MODERATE OOD)]"
-            .bold()
-            .yellow()
+        "[CASE 2: MODERATE SHIFT (MODERATE OOD)]".bold().yellow()
     );
     let state_mod = State::new(
         vec![0.72, 0.72, 0.72, 0.72],
@@ -7754,9 +7741,7 @@ async fn run_pong_demo(play: bool) -> Result<()> {
         } else if reward >= 10.0 {
             println!(
                 "{}",
-                "🏓 PERFECT PADDLE RETURN! (+10 Points)"
-                    .green()
-                    .bold()
+                "🏓 PERFECT PADDLE RETURN! (+10 Points)".green().bold()
             );
         }
 
@@ -9699,12 +9684,7 @@ fn render_ascii_chart(candles: &[Candle], height: usize) {
     let max = closes.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
     let range = (max - min).max(1.0);
 
-    println!(
-        "{}",
-        "  ASCII PRICE CHART (Closing History):"
-            .bold()
-            .cyan()
-    );
+    println!("{}", "  ASCII PRICE CHART (Closing History):".bold().cyan());
     for row in (0..=height).rev() {
         let level = min + (range * (row as f64 / height as f64));
         print!("  ${:>8.2} │ ", level);
@@ -9950,9 +9930,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
         avg_latency_micros
     );
     let status_guard = if engine.risk_policy.kill_switch_active {
-        "STOPPED FOR SAFETY (KILL-SWITCH ACTIVE)"
-            .red()
-            .bold()
+        "STOPPED FOR SAFETY (KILL-SWITCH ACTIVE)".red().bold()
     } else {
         "100% SAFE (WITHIN RISK LIMITS)".green().bold()
     };
@@ -10037,9 +10015,7 @@ async fn run_bybit_testnet(
     // 4. Instant ticker query
     println!(
         "{}",
-        "  INSTANT TICKER QUERY (/v5/market/tickers):"
-            .bold()
-            .cyan()
+        "  INSTANT TICKER QUERY (/v5/market/tickers):".bold().cyan()
     );
     let ticker = connector.get_tickers(category, symbol).await?;
     println!("  • Current Price (Last): ${:.2}", ticker.last_price);
@@ -10056,7 +10032,7 @@ async fn run_bybit_testnet(
     );
     println!();
 
-            // 5. Download candles
+    // 5. Download candles
     println!(
         "{}",
         "  LOADING HISTORICAL CANDLES (/v5/market/kline)..."
@@ -10272,7 +10248,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     println!("  • Interval/Time    : {}", interval);
     println!("  • Candle Limit     : {}", limit);
 
-            // 2. Connectivity and ping probe
+    // 2. Connectivity and ping probe
     print!("  • Connection Probe : ");
     let t0 = std::time::Instant::now();
     let ping_ok = connector.ping().await.unwrap_or(true);

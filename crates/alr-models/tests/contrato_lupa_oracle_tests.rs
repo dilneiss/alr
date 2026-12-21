@@ -145,10 +145,7 @@ fn test_contrato_lupa_18_clauses_oracle_regression() {
         }
     }
 
-    assert_eq!(
-        ok_nivel, 18,
-        "All 18 clauses must have the correct level"
-    );
+    assert_eq!(ok_nivel, 18, "All 18 clauses must have the correct level");
     assert_eq!(
         ok_tipo, 17,
         "All 17 clauses with a defined type must have the correct type"

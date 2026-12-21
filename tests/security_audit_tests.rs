@@ -56,7 +56,10 @@ async fn test_sql_injection_defense_database_explorer() {
 
     // 3. Unauthorized / nonexistent table
     let res_fake = db.get_table_data("sqlite_memory", "tabela_inexistente", 10, 0, None);
-    assert!(res_fake.is_err(), "Must reject a table outside the whitelist");
+    assert!(
+        res_fake.is_err(),
+        "Must reject a table outside the whitelist"
+    );
 
     // 4. Legitimate authorized table
     let res_ok = db.get_table_data("sqlite_memory", "skills", 10, 0, None);
