@@ -1,7 +1,7 @@
-/* Cidade Viva — ícones em pixel-art (16×16), desenhados à mão como texto e montados em SVG com crispEdges.
-   Substituem os emojis de interface (botões, rótulos, títulos de janela). Os emojis que são CONTEÚDO
-   (os moradores, as atividades decididas pelo Jev, a categoria de um evento livre) continuam emojis.
-   Uso: Pix.svg('casa') → '<svg class="px">…</svg>'   ·   Pix.url('lupa') → 'url("data:image/svg+xml,…")' */
+/* Living City — pixel-art icons (16×16), drawn by hand as text and assembled into SVG with crispEdges.
+   They replace interface emojis (buttons, labels, window titles). Emojis that are CONTENT
+   (residents, Jev-decided activities, a free event's category) remain emojis.
+   Usage: Pix.svg('casa') → '<svg class="px">…</svg>'   ·   Pix.url('lupa') → 'url("data:image/svg+xml,…")' */
 (function () {
   'use strict';
   const PAL = {
@@ -14,7 +14,7 @@
   };
 
   const ART = {
-    // ---------------------------------------------------------------- lugares
+    // ---------------------------------------------------------------- places
     casa: [
       '................',
       '.......kk.......',
@@ -232,7 +232,7 @@
       '................',
     ],
 
-    // ---------------------------------------------------------------- eventos do modo Deus
+    // ---------------------------------------------------------------- God Mode events
     show: [
       '.............kk.',
       '............kddk',
@@ -650,7 +650,7 @@
       '................',
     ],
 
-    // ---------------------------------------------------------------- clima
+    // ---------------------------------------------------------------- weather
     sol: [
       '.......y........',
       '..y....y....y...',
@@ -742,7 +742,7 @@
       '................',
     ],
 
-    // ---------------------------------------------------------------- setas da barra de rolagem (8×8)
+    // ---------------------------------------------------------------- scrollbar arrows (8×8)
     'seta-cima': ['........', '........', '...k....', '..kkk...', '.kkkkk..', 'kkkkkkk.', '........', '........'],
     'seta-baixo': ['........', '........', 'kkkkkkk.', '.kkkkk..', '..kkk...', '...k....', '........', '........'],
     'seta-esq': ['........', '....k...', '...kk...', '..kkk...', '.kkkk...', '..kkk...', '...kk...', '....k...'],
@@ -786,12 +786,12 @@
     return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   }
 
-  // ícones usados em pseudo-elementos do CSS (topbar compartilhada, avisos): viram variáveis --px-<nome>
+  // icons used in CSS pseudo-elements (shared topbar, warnings): become --px-<name> variables
   const st = document.documentElement.style;
   for (const n of ['lupa', 'raio', 'ok', 'aviso', 'ampulheta', 'fechar']) st.setProperty('--px-' + n, url(n));
-  st.setProperty('--cur-lupa', `${url('lupa', 32)} 10 10, pointer`); // a "ferramenta de consulta" do city-builder
+  st.setProperty('--cur-lupa', `${url('lupa', 32)} 10 10, pointer`); // the city-builder "inspect tool"
 
-  // ícones que substituem os emojis de interface (lugares, eventos, clima)
+  // icons that replace interface emojis (places, events, weather)
   const LUGAR = { casa: 'casa', escritorio: 'escritorio', fabrica: 'fabrica', escola: 'escola', hospital: 'hospital', restaurante: 'restaurante', cafe: 'cafe', mercado: 'mercado', praca: 'praca', academia: 'academia', bar: 'bar', parque: 'parque' };
   const EVENTO = { show: 'show', tempestade: 'tempestade', desconto: 'desconto', gripe: 'gripe', folga: 'folga', feriado: 'feriado', livre: 'megafone' };
   function clima(c) {
@@ -805,6 +805,6 @@
 
   window.Pix = { svg, node, url, has: (n) => !!ART[n], nomes: () => Object.keys(ART), LUGAR, EVENTO, clima };
 
-  // o HTML marca onde vai cada ícone com data-px="nome"; o script roda no fim do <body>, com o DOM pronto
+  // the HTML marks where each icon goes with data-px="name"; the script runs at the end of <body>, with the DOM ready
   for (const alvo of document.querySelectorAll ? document.querySelectorAll('[data-px]') : []) alvo.innerHTML = svg(alvo.dataset.px);
 })();

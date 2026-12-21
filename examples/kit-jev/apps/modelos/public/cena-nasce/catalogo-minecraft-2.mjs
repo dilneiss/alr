@@ -1,7 +1,7 @@
-// Minecraft — lote 2: +200 coisas do jogo.
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
+// Minecraft — batch 2: +200 game things.
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
 export const MINECRAFT_2 = [
-  // ---------- criaturas e variantes (60) ----------
+  // ---------- creatures and variants (60) ----------
   ['mc_warden', 'Warden', '🦑', 230, 'frente', 'personagem', 'warden', 'wardens', 'monstro cego', 'guardião da cidade antiga'],
   ['mc_allay', 'Allay', '🧚', 80, 'frente', 'personagem', 'allay', 'allays', 'fadinha azul'],
   ['mc_frog', 'Sapo do Mangue', '🐸', 80, 'esq', 'personagem', 'sapo do mangue', 'frog', 'sapo do pântano'],
@@ -62,7 +62,7 @@ export const MINECRAFT_2 = [
   ['mc_dragon_filhote', 'Filhote de Dragão', '🐲', 150, 'esq', 'personagem', 'filhote de dragão', 'bebê dragão', 'dragonete'],
   ['mc_guardiao_mar', 'Guardião do Monumento', '🐠', 140, 'frente', 'personagem', 'guardião do monumento', 'guardião do oceano'],
 
-  // ---------- blocos e construções (85) ----------
+  // ---------- blocks and buildings (85) ----------
   ['mc_deepslate', 'Ardósia', '⬛', 100, 'frente', 'objeto', 'ardósia', 'ardosia', 'deepslate', 'pedra escura'],
   ['mc_tuff', 'Tufo', '⬜', 100, 'frente', 'objeto', 'tufo', 'tuff', 'pedra cinza'],
   ['mc_calcite', 'Calcita', '🤍', 100, 'frente', 'objeto', 'calcita', 'calcite', 'pedra branca'],
@@ -149,7 +149,7 @@ export const MINECRAFT_2 = [
   ['mc_navio_pirata_mc', 'Navio do End', '🚢', 200, 'frente', 'objeto', 'navio do end', 'end ship', 'nave roxa'],
   ['mc_portal_deserto', 'Poço do Deserto', '🕳️', 150, 'frente', 'objeto', 'poço do deserto', 'desert well', 'poço antigo'],
 
-  // ---------- itens, armas e comida (55) ----------
+  // ---------- items, weapons, and food (55) ----------
   ['mc_tridente', 'Tridente', '🔱', 90, 'frente', 'objeto', 'tridente', 'trident', 'lança do mar'],
   ['mc_besta', 'Besta', '🏹', 80, 'frente', 'objeto', 'besta', 'crossbow', 'arco de mão'],
   ['mc_maca_guerra', 'Maça Pesada', '🔨', 90, 'frente', 'objeto', 'maça pesada', 'mace', 'martelo gigante'],

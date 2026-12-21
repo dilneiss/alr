@@ -1,7 +1,7 @@
-// Mundo real — lote 2: +200 coisas que uma criança pode citar numa história.
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
+// Real world — batch 2: +200 things a child can mention in a story.
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
 export const MUNDO_REAL_2 = [
-  // ---------- bichos (58) ----------
+  // ---------- animals (58) ----------
   ['capivara', 'capivara', '🦫', 120, 'esq', 'personagem', 'capivara', 'capivaras', 'capivarinha'],
   ['tamandua', 'tamanduá', '🐜', 130, 'esq', 'personagem', 'tamanduá', 'tamandua', 'tamanduá-bandeira', 'tamanduás'],
   ['preguica', 'preguiça', '🦥', 110, 'esq', 'personagem', 'preguiça', 'preguica', 'bicho-preguiça', 'preguiças'],
@@ -61,7 +61,7 @@ export const MUNDO_REAL_2 = [
   ['leitao', 'leitão', '🐖', 90, 'esq', 'personagem', 'leitão', 'leitao', 'leitões', 'porquinho bebê'],
   ['filhote', 'filhote', '🐕', 80, 'esq', 'personagem', 'filhote', 'filhotes', 'cachorrinho bebê', 'cadelinha'],
 
-  // ---------- plantas e natureza (26) ----------
+  // ---------- plants and nature (26) ----------
   ['orquidea', 'orquídea', '🌺', 80, 'frente', 'objeto', 'orquídea', 'orquidea', 'orquídeas'],
   ['samambaia', 'samambaia', '🌿', 90, 'frente', 'objeto', 'samambaia', 'samambaias', 'planta de casa'],
   ['girassol', 'girassol', '🌻', 150, 'frente', 'objeto', 'girassol', 'girassóis', 'girossol'],
@@ -89,7 +89,7 @@ export const MUNDO_REAL_2 = [
   ['pedra_preciosa', 'pedra preciosa', '💠', 60, 'frente', 'objeto', 'pedra preciosa', 'pedras preciosas', 'joia', 'jóia'],
   ['argila', 'argila', '🟤', 70, 'frente', 'objeto', 'argila', 'barro', 'massinha'],
 
-  // ---------- roupas e acessórios (22) ----------
+  // ---------- clothes and accessories (22) ----------
   ['camiseta', 'camiseta', '👕', 80, 'frente', 'objeto', 'camiseta', 'camisetas', 'camisa', 'blusa'],
   ['calca_jeans', 'calça jeans', '👖', 90, 'frente', 'objeto', 'calça jeans', 'calca jeans', 'jeans', 'calça'],
   ['vestido', 'vestido', '👗', 100, 'frente', 'objeto', 'vestido', 'vestidos', 'vestidinho'],
@@ -113,7 +113,7 @@ export const MUNDO_REAL_2 = [
   ['cobertor', 'cobertor', '🛌', 70, 'frente', 'objeto', 'cobertor', 'cobertores', 'edredom', 'manta'],
   ['almofada', 'almofada', '🛋️', 60, 'frente', 'objeto', 'almofada', 'almofadas'],
 
-  // ---------- casa, cozinha e utensílios (40) ----------
+  // ---------- house, kitchen, and utensils (40) ----------
   ['sofa', 'sofá', '🛋️', 120, 'frente', 'objeto', 'sofá', 'sofa', 'sofás', 'sofa da sala'],
   ['poltrona', 'poltrona', '🪑', 120, 'frente', 'objeto', 'poltrona', 'poltronas', 'cadeira de balanço'],
   ['mesa', 'mesa', '🪑', 110, 'frente', 'objeto', 'mesa', 'mesas', 'mesinha', 'mesa de jantar'],
@@ -157,7 +157,7 @@ export const MUNDO_REAL_2 = [
   ['pao_de_queijo', 'pão de queijo', '🧀', 50, 'frente', 'objeto', 'pão de queijo', 'pao de queijo', 'pãozinho de queijo'],
   ['coxinha', 'coxinha', '🥟', 60, 'frente', 'objeto', 'coxinha', 'coxinhas', 'salgadinho'],
 
-  // ---------- tecnologia e instrumentos (22) ----------
+  // ---------- technology and instruments (22) ----------
   ['drone', 'drone', '🚁', 90, 'frente', 'objeto', 'drone', 'drones', 'drone que voa'],
   ['tablet', 'tablet', '📱', 70, 'frente', 'objeto', 'tablet', 'tablets', 'ipad'],
   ['fone', 'fone de ouvido', '🎧', 60, 'frente', 'objeto', 'fone de ouvido', 'fone', 'headphone', 'fones'],
@@ -181,7 +181,7 @@ export const MUNDO_REAL_2 = [
   ['peneira', 'peneira', '🥣', 70, 'frente', 'objeto', 'peneira', 'peneiras', 'coador'],
   ['funil', 'funil', '🥤', 60, 'frente', 'objeto', 'funil', 'funis', 'funil de cozinha'],
 
-  // ---------- brinquedos e esportes (18) ----------
+  // ---------- toys and sports (18) ----------
   ['bambole', 'bambolê', '⭕', 90, 'frente', 'objeto', 'bambolê', 'bambole', 'aro', 'bambolês'],
   ['pipa', 'pipa', '🪁', 100, 'frente', 'objeto', 'pipa', 'pipas', 'papagaio de papel', 'arraia voadora'],
   ['ioio', 'ioiô', '🪀', 60, 'frente', 'objeto', 'ioiô', 'ioio', 'ioiôs', 'iô-iô'],
@@ -201,7 +201,7 @@ export const MUNDO_REAL_2 = [
   ['boia', 'boia', '🛟', 80, 'frente', 'objeto', 'boia', 'boias', 'boia salva-vidas', 'flutuador'],
   ['mochila_escolar', 'mochila escolar', '🎒', 100, 'frente', 'objeto', 'mochila escolar', 'mochila de rodinha', 'mochila cheia'],
 
-  // ---------- lugares e construções (14) ----------
+  // ---------- places and buildings (14) ----------
   ['igreja', 'igreja', '⛪', 260, 'frente', 'objeto', 'igreja', 'igrejas', 'capela'],
   ['padaria', 'padaria', '🥖', 200, 'frente', 'objeto', 'padaria', 'padarias', 'panificadora'],
   ['farmacia', 'farmácia', '💊', 200, 'frente', 'objeto', 'farmácia', 'farmacia', 'drogaria'],

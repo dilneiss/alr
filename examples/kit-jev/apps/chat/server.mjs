@@ -1,7 +1,7 @@
-// Chat com Moderação ao Vivo — cada mensagem passa pelo Jev ANTES de aparecer (~350 ms, uma chamada só):
-// categoria (choice, 9 opções) + toxicidade (score 0–3) + ação (choice, 4) + 1 pergunta `noul` por regra ativa.
-// Regras escritas em português comum viram perguntas do Jev na hora. Multiusuário de verdade (SSE), histórico
-// persistido, simulação com bots roteirizados. Regras são PESSOAIS: cada visitante modera a própria visão do chat.
+// Live-Moderated Chat — every message passes through Jev BEFORE appearing (~350 ms, one call only):
+// category (choice, 9 options) + toxicity (score 0–3) + action (choice, 4) + 1 `noul` question per active rule.
+// Rules written in plain Portuguese become Jev questions on the fly. True multiuser (SSE), persisted
+// history, simulation with scripted bots. Rules are PERSONAL: each visitor moderates their own chat view.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -22,7 +22,7 @@ const SALT = (() => {
 })();
 const ROTEIRO = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'simulacao.json'), 'utf8')).roteiro;
 
-// ---------------------------------------------------------------- política (os critérios SÃO a política)
+// ---------------------------------------------------------------- policy (the criteria ARE the policy)
 const LIVE = {
   titulo: 'Live: AI for small business',
   tema: 'How small businesses can use AI in support, sales and marketing',
@@ -69,8 +69,8 @@ const PERGUNTAS_BASE = {
 };
 const CRIT_REGRA = { true: 'Violates: the message does exactly what the rule forbids', false: 'Respects: the message does not do what the rule forbids' };
 const perguntaRegra = (regra) => ({ type: 'noul', instructions: `Chat rule: "${regra}". Does the new message violate this rule? Judge by the subject and intent of the message, not by isolated words.`, criteria: CRIT_REGRA });
-// Aplicação retroativa: a mensagem vai DENTRO da pergunta (medimos: 89/90 de concordância com a avaliação individual;
-// com ids no estado o modelo trocava mensagens vizinhas).
+// Retroactive application: the message goes INSIDE the question (we measured: 89/90 agreement with individual evaluation;
+// with IDs in the state the model swapped neighboring messages).
 const perguntaRetro = (regra, texto) => ({ type: 'noul', instructions: `Chat rule: "${regra}". Does the message "${texto}" violate this rule? Judge by the subject and intent of the message, not by isolated words.`, criteria: CRIT_REGRA });
 const PERGUNTA_APELIDO = {
   type: 'noul',
@@ -78,28 +78,28 @@ const PERGUNTA_APELIDO = {
   criteria: { true: 'Inappropriate: must not appear in a public chat', false: 'Appropriate: ordinary, playful or neutral nickname' },
 };
 
-// Limiares da decisão (combinação das probabilidades do Jev)
+// Decision thresholds (combination of Jev probabilities)
 const L = {
-  regra: 0.7,          // noul da regra ≥ 0,70 → oculta na visão de quem tem a regra
-  ruim: 0.5,           // soma das categorias ruins ≥ 0,50 → oculta para todos
-  toxOculta: 1.75,     // toxicidade (0–3) ≥ 1,75 → oculta para todos
-  acaoOculta: 0.8,     // p(ocultar) + p(silenciar) ≥ 0,80 → oculta para todos
-  avisoAcao: 0.45,     // p(publicar_com_aviso) ≥ 0,45 → publica com aviso
-  avisoTox: 0.75,      // toxicidade ≥ 0,75 → publica com aviso
-  avisoRuim: 0.3,      // soma das categorias ruins ≥ 0,30 → publica com aviso
-  silenciar: 0.5,      // p(silenciar_autor_5min) ≥ 0,50 → silencia na hora
-  apelido: 0.6,        // noul de apelido impróprio ≥ 0,60 → recusa
+  regra: 0.7,          // rule noul ≥ 0.70 → hidden from the rule owner's view
+  ruim: 0.5,           // sum of bad categories ≥ 0.50 → hidden for everyone
+  toxOculta: 1.75,     // toxicity (0–3) ≥ 1.75 → hidden for everyone
+  acaoOculta: 0.8,     // p(hide) + p(mute) ≥ 0.80 → hidden for everyone
+  avisoAcao: 0.45,     // p(publicar_com_aviso) ≥ 0.45 → publish with warning
+  avisoTox: 0.75,      // toxicity ≥ 0.75 → publish with warning
+  avisoRuim: 0.3,      // sum of bad categories ≥ 0.30 → publish with warning
+  silenciar: 0.5,      // p(silenciar_autor_5min) ≥ 0.50 → mute immediately
+  apelido: 0.6,        // improper-nickname noul ≥ 0.60 → reject
 };
 const MAX_HIST = 200, MAX_MSG = 200, MAX_REGRAS = 8, MAX_REGRA_CHARS = 120, MIN_REGRA_CHARS = 4;
-const MAX_REGRAS_CHAMADA = 24;   // teto de regras (união dos espectadores conectados) numa chamada
+const MAX_REGRAS_CHAMADA = 24;   // rule cap (union of connected viewers) in one call
 const RETRO_MSGS = 40, RETRO_MAX_Q = 60;
 const MUTE_MS = 5 * 60 * 1000, JANELA_REINCIDENCIA = 3 * 60 * 1000, MODO_LENTO_MS = 1000;
 const MAX_SIM_DIA = +(process.env.CHAT_MAX_SIM_DIA || 300);
-const MAX_SSE_POR_IP = 30, MAX_SSE_TOTAL = 3000, MAX_SESSOES = 20000;   // 30/IP: operadoras móveis usam CGNAT
+const MAX_SSE_POR_IP = 30, MAX_SSE_TOTAL = 3000, MAX_SESSOES = 20000;   // 30/IP: mobile carriers use CGNAT
 const REGRAS_PADRAO_TXT = ['No promoting other channels, profiles or links', 'No partisan politics'];
 const SUGESTOES = ['No football talk', 'No movie or TV spoilers', 'No asking for payments or donations', 'No profanity', 'Only questions about AI', 'No speaking badly about competitors'];
 const RESERVADOS = ['jev', 'example channel', 'moderator', 'admin', 'youtube', 'system', 'typesafe'];
-// sem vermelho/âmbar: essas cores significam "bloqueado"/"aviso" na interface
+// no red/amber: those colors mean "blocked"/"warning" in the interface
 const CORES = ['#f472b6', '#a78bfa', '#60a5fa', '#22d3ee', '#34d399', '#a3e635', '#fdba74', '#e879f9', '#2dd4bf', '#93c5fd', '#c4b5fd', '#5eead4'];
 
 // ---------------------------------------------------------------- utilidades
@@ -161,7 +161,7 @@ function statsPublicas() {
   };
 }
 
-// ---------------------------------------------------------------- sessões (em memória; o navegador guarda sid, apelido e regras)
+// ---------------------------------------------------------------- sessions (in memory; the browser stores sid, nickname, and rules)
 const sessoes = new Map();
 function novaSessao(sid) {
   return { sid, sidh: hashSid(sid), nick: null, cor: null, regras: REGRAS_PADRAO.slice(), regrasEm: 0, clientes: new Set(), visto: Date.now(), silenciadoAte: 0, motivoSilencio: '', reincidencias: [], ultimoEnvio: 0, ultimoRetro: 0, recentes: [] };
@@ -198,8 +198,8 @@ function definirRegras(s, lista, estrito) {
   s.regras = out; s.regrasEm = Date.now();
 }
 
-// Regras avaliadas numa mensagem: as do autor primeiro, depois as padrão, depois as dos espectadores conectados
-// (deduplicadas pelo texto). Uma chamada só, qualquer que seja o número de regras (até o teto).
+// Rules evaluated on a message: the author's first, then the defaults, then those of connected viewers
+// (deduplicated by text). One call only, regardless of the number of rules (up to the cap).
 function regrasDaChamada(autor) {
   const mapa = new Map();
   const add = (r) => { if (mapa.size < MAX_REGRAS_CHAMADA && !mapa.has(r.id)) mapa.set(r.id, r); };
@@ -296,7 +296,7 @@ function descartarSilenciado(autor, texto) {
   return m;
 }
 
-// ---------------------------------------------------------------- visão por espectador
+// ---------------------------------------------------------------- per-viewer view
 function vista(m, s) {
   const mine = !!s && m.sidh === s.sidh;
   const regras = {};
@@ -314,8 +314,8 @@ function lente(s) {
   }
   return out;
 }
-// O inspetor ("Ver o que o Jev vê") mostra a chamada real. Para privacidade, regras pessoais de OUTROS espectadores
-// aparecem só como contagem, e mensagens ocultadas de outro autor aparecem mascaradas no estado.
+// The inspector ("See what Jev sees") shows the real call. For privacy, OTHER viewers' personal rules
+// appear only as a count, and hidden messages from another author appear masked in the state.
 function debugPara(ctx, s, m, dono) {
   const { state, questions, r } = ctx;
   const minhas = new Set((s ? s.regras : REGRAS_PADRAO).map((x) => x.id));
@@ -324,10 +324,10 @@ function debugPara(ctx, s, m, dono) {
   for (const [k, v] of Object.entries(questions)) {
     if (k in PERGUNTAS_BASE || minhas.has(k) || !k.startsWith('regra_')) { q[k] = v; if (r.answers?.[k]) ans[k] = r.answers[k]; } else outras++;
   }
-  if (outras) q['(privacidade)'] = `+${outras} regra(s) pessoal(is) de outros espectadores foram avaliadas nesta mesma chamada (ocultas aqui)`;
+  if (outras) q['(privacy)'] = `+${outras} personal rule(s) from other viewers were evaluated in this same call (hidden here)`;
   let st = state;
   if (!dono && !m?.bot && state.mensagens_recentes_do_autor) {
-    st = { ...state, mensagens_recentes_do_autor: state.mensagens_recentes_do_autor.map((x) => (x.status === 'publicada' || x.status === 'aviso' ? x : { texto: '••• (mensagem ocultada)', status: x.status })) };
+    st = { ...state, mensagens_recentes_do_autor: state.mensagens_recentes_do_autor.map((x) => (x.status === 'publicada' || x.status === 'aviso' ? x : { texto: '••• (message hidden)', status: x.status })) };
   }
   return { request: { model: r.model, state: st, questions: q }, response: { answers: ans, usage: r.usage }, latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, n_questions: Object.keys(questions).length, label: m ? (m.bot ? `bot · ${m.nick}` : m.nick) : undefined };
 }
@@ -352,7 +352,7 @@ const online = () => conectados().length;
 let onlineTimer = null;
 function avisarOnline() { if (onlineTimer) return; onlineTimer = setTimeout(() => { onlineTimer = null; transmitir('online', { online: online() }); }, 800); }
 
-// ---------------------------------------------------------------- retroativo: aplica regras às mensagens já publicadas
+// ---------------------------------------------------------------- retroactive: applies rules to already-published messages
 async function aplicarRegras(s, jevFn) {
   const recentes = hist.filter((m) => m.status === 'publicada' || m.status === 'aviso').slice(-RETRO_MSGS);
   const pares = [];
@@ -396,7 +396,7 @@ async function definirApelido(s, bruto, jevFn) {
   return { p: v.p, dbg };
 }
 
-// ---------------------------------------------------------------- simulação
+// ---------------------------------------------------------------- simulation
 let sim = null, simDia = { dia: '', n: 0 };
 function simPublico(run = sim, fim = false) {
   if (!run) return { rodando: false };
@@ -445,12 +445,12 @@ app.get('/api/config', () => ({
   ok: true, live: LIVE, limiares: L, max_regras: MAX_REGRAS, max_regra_chars: MAX_REGRA_CHARS, max_msg: MAX_MSG,
   regras_padrao: REGRAS_PADRAO, sugestoes: SUGESTOES, categorias: CAT_LABEL, categorias_curto: CAT_CURTO, acoes: ACAO_LABEL, toxicidade: TOX_CURTO,
   simulacao_total: ROTEIRO.length, perguntas_base: Object.keys(PERGUNTAS_BASE).length,
-  exemplo_pergunta_regra: perguntaRegra('<sua regra>'),
+  exemplo_pergunta_regra: perguntaRegra('<your rule>'),
 }));
 
 app.get('/api/stats', () => ({ ok: true, ...statsPublicas(), online: online(), sim: simPublico() }));
 
-app.post('/api/sessao', async ({ body, jev }) => {
+app.post('/api/session', async ({ body, jev }) => {
   const s = sessao(body.sid);
   let erroApelido = null, dbg = null;
   if (typeof body.apelido === 'string' && body.apelido.trim() && limparTexto(body.apelido) !== s.nick) {
@@ -469,24 +469,24 @@ app.post('/api/sessao', async ({ body, jev }) => {
   };
 }, { rate: 60 });
 
-app.post('/api/entrar', async ({ body, jev }) => {
+app.post('/api/join', async ({ body, jev }) => {
   const s = sessao(body.sid);
   const { p, dbg } = await definirApelido(s, body.apelido, jev);
   return { ok: true, apelido: s.nick, cor: s.cor, p_improprio: p, _jev: dbg || undefined };
 }, { rate: 12 });
 
-app.post('/api/regras', async ({ body, jev }) => {
+app.post('/api/rules', async ({ body, jev }) => {
   const s = sessao(body.sid);
   const antes = { regras: s.regras, regrasEm: s.regrasEm };
   definirRegras(s, body.regras, true);
   s.ultimoRetro = Date.now();
   let retro;
   try { retro = await aplicarRegras(s, jev); }
-  catch (e) { s.regras = antes.regras; s.regrasEm = antes.regrasEm; throw e; } // o Jev falhou: servidor e tela ficam com as regras de antes
+  catch (e) { s.regras = antes.regras; s.regrasEm = antes.regrasEm; throw e; } // Jev failed: server and screen keep the previous rules
   return { ok: true, regras: s.regras, lente: lente(s), retro: retro && { ...retro, _jev: undefined }, _jev: retro?._jev };
 }, { rate: 20 });
 
-app.post('/api/enviar', async ({ body, jev }) => {
+app.post('/api/send', async ({ body, jev }) => {
   const s = sessao(body.sid);
   if (!s.nick) throw new HttpError(400, 'Choose a nickname to chat.', 'sem_apelido');
   const agora = Date.now();
@@ -527,7 +527,7 @@ app.get('/api/stream', ({ query, ip, sse }) => {
   return undefined;
 });
 
-app.post('/api/simular', async ({ body }) => {
+app.post('/api/simulate', async ({ body }) => {
   const s = sessao(body.sid);
   if (sim) throw new HttpError(409, 'A simulation is already running — follow it in the chat!', 'sim_rodando');
   if (!s.clientes.size) throw new HttpError(400, 'Open the chat in this tab before running a simulation.', 'sem_conexao');
@@ -539,11 +539,11 @@ app.post('/api/simular', async ({ body }) => {
   sim = { id: crypto.randomBytes(4).toString('hex'), por: s.sidh, i: 0, vel, parar: false, bots: new Map(), inicio: Date.now(), resumo: { publicadas: 0, avisos: 0, ocultadas: 0, silenciadas: 0, custo: 0, lat: [] } };
   const run = sim;
   transmitir('sim', simPublico(run));
-  rodarSimulacao(run).catch((e) => console.error('[chat] simulação', e));
+  rodarSimulacao(run).catch((e) => console.error('[chat] simulation', e));
   return { ok: true, sim: simPublico(run) };
 }, { rate: 6 });
 
-app.post('/api/simular/parar', ({ body }) => {
+app.post('/api/simulate/stop', ({ body }) => {
   const s = sessao(body.sid);
   if (!sim) return { ok: true, sim: simPublico() };
   if (sim.por !== s.sidh) throw new HttpError(403, 'Only the person who started the simulation can stop it.', 'nao_autorizado');

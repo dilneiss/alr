@@ -20,7 +20,7 @@ const state = {
   lastExecutedTimestamp: 0,
   isActionExecuting: false,
   lastCompletedPhrase: "",
-  // Debounce & Fala
+  // Debounce & speech
   speechDebounceTimer: null,
   currentTranscript: "",
   recentTranscripts: [],
@@ -29,7 +29,7 @@ const state = {
   actionsLog: [],
 };
 
-// Elementos do DOM
+// DOM elements
 const els = {
   statusDot: document.getElementById("header-status-dot"),
   btnToggleMic: document.getElementById("btn-toggle-mic"),

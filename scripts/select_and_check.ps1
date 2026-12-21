@@ -12,7 +12,7 @@ $condTab = New-Object System.Windows.Automation.PropertyCondition(
 )
 $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
 foreach ($t in $tabs) {
-    if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") {
+    if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") { # i18n-exempt: external ZapMax UI label
         Write-Host "Tab found: $($t.Current.Name)"
         $sel = [System.Windows.Automation.SelectionItemPattern]$t.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()

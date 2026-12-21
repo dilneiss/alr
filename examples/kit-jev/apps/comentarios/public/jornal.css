@@ -1,6 +1,6 @@
-/* Comentários → Oportunidades — redação de jornal.
-   O vídeo é a pauta, os comentários chegam como despachos e o resultado é a primeira página da "Edição de hoje".
-   Papel-jornal, tinta preta e o lápis azul do editor (o Jev): o azul só aparece onde o Jev decidiu alguma coisa. */
+/* Comments → Opportunities — a newsroom.
+   The video is the story, comments arrive as dispatches, and the result is the front page of the "Today's Edition".
+   Newsprint, black ink, and the editor's blue pencil (Jev): blue only appears where Jev decided something. */
 
 @font-face { font-family: "Newsreader"; src: url("fonts/newsreader-opsz.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("fonts/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
@@ -17,11 +17,11 @@
   --lapis-claro: #9DB2EE;
   --fio: #9C968A;
   --fio-2: #C8C1B1;
-  --yt: #FF0033;              /* só no logo do YouTube */
+  --yt: #FF0033;              /* only on the YouTube logo */
   --serifa: "Newsreader", "Iowan Old Style", Georgia, serif;
   --texto: "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
-  --gut: 32px;                /* calha entre colunas */
-  /* sentimento: tinta (negativo) ↔ papel (neutro) ↔ lápis azul (positivo) */
+  --gut: 32px;                /* gutter between columns */
+  /* sentiment: ink (negative) ↔ paper (neutral) ↔ blue pencil (positive) */
   --s0: #141414; --s1: #6B665C; --s2: #D3CCBC; --s3: #9DB2EE; --s4: #1F4FD8;
   --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --ico-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E");
@@ -31,7 +31,7 @@
   --ico-seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
   --anel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M23 3.5C11.5 2.4 3.3 9.6 3.4 20.2c.1 10 7.9 16.8 17.6 16.4 9.7-.4 16-7.8 15.6-16.9C36.2 10.4 29.4 3.6 19.8 4.3c-3.9.3-6.9 1.5-9.2 3.4' fill='none' stroke='%231F4FD8' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
 
-  /* variáveis do kit compartilhado no tom do jornal (a camada escura do Jev redefine as suas mais abaixo) */
+  /* shared kit variables in the newspaper tone (the Jev dark layer overrides its own below) */
   --bg: var(--papel); --bg-elev: var(--papel-2); --bg-elev-2: var(--papel-3);
   --bg-card: transparent; --bg-card-2: var(--papel-2);
   --border: rgba(20, 20, 20, .16); --border-strong: rgba(20, 20, 20, .34); --border-hover: var(--lapis);
@@ -59,15 +59,15 @@ a:hover { color: var(--lapis); text-decoration-color: var(--lapis); }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* o traço do lápis azul (SVG): desenha-se sozinho quando aparece */
+/* the blue pencil stroke (SVG): draws itself when it appears */
 .lapis { overflow: visible; pointer-events: none; transform: rotate(var(--rot, 0deg)); }
 .lapis path { fill: none; stroke: var(--lapis); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; filter: url(#grafite); animation: risca .55s cubic-bezier(.4, .1, .3, 1) both; animation-delay: var(--d, .1s); }
 @keyframes risca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* rótulos de seção (retranca) */
+/* section labels (running heads) */
 .retranca { margin: 0 0 10px; font: 800 11.5px/1.2 var(--texto); letter-spacing: .16em; text-transform: uppercase; color: var(--tinta); }
 
-/* ---------- barra do Jev (topbar compartilhada) ---------- */
+/* ---------- Jev bar (shared topbar) ---------- */
 .jev-topbar {
   padding: 0 24px; gap: 16px;
   background: var(--papel) var(--grao);
@@ -105,7 +105,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .jev-topbar .jev-btn:hover { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
 .jev-topbar .jev-btn--ghost { border-color: transparent; text-decoration: underline; text-decoration-color: var(--fio); text-underline-offset: 4px; }
 .jev-topbar .jev-btn--ghost:hover { background: transparent; color: var(--lapis); border-color: transparent; text-decoration-color: var(--lapis); }
-/* o botão do inspetor traz um emoji no kit compartilhado: some com ele e desenha uma lupa */
+/* the inspector button brings an emoji in the shared kit: hide it and draw a magnifying glass */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -113,10 +113,10 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   -webkit-mask: var(--ico-lupa) center / contain no-repeat; mask: var(--ico-lupa) center / contain no-repeat;
 }
 
-/* ---------- página ---------- */
+/* ---------- page ---------- */
 .jornal { max-width: 1440px; padding: 30px 24px 56px; }
 
-/* cabeçalho do jornal */
+/* newspaper header */
 .cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 28px; }
 .nome {
   grid-column: 2; margin: 0; display: flex; align-items: center; justify-content: center; gap: .14em;
@@ -144,7 +144,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .folio-ed { font-family: var(--serifa); font-style: italic; font-weight: 500; font-size: 15px; letter-spacing: 0; text-transform: none; }
 .folio-fim { text-align: right; }
 
-/* pauta do dia */
+/* today's story */
 .pauta-dia { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: var(--gut); margin: 28px 0 0; }
 .pauta-texto .value { margin: 0 0 22px; max-width: 880px; font: 400 clamp(19px, 1.62vw, 24px)/1.42 var(--serifa); color: var(--tinta); text-wrap: pretty; }
 .pauta-texto .value b { font-weight: 650; }
@@ -171,7 +171,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .como li:first-child { padding-top: 2px; border-top: 0; }
 .como li b { font: 700 32px/.9 var(--serifa); color: var(--tinta); }
 
-/* pautas prontas (exemplos) */
+/* ready-made stories (examples) */
 .prontas { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--tinta); }
 .ex-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 16px; }
 .ex-head .retranca { margin: 0; }
@@ -201,7 +201,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ex.ex-ph .ex-foto { animation: espera 1.6s ease-in-out infinite; }
 .prontas .empty { grid-column: 1 / -1; }
 
-/* nota da redação (erros) */
+/* newsroom note (errors) */
 .errcard {
   display: flex; gap: 14px; align-items: flex-start; max-width: 900px; margin: 26px 0 0; padding: 14px 18px 16px;
   border-top: 3px solid var(--tinta); border-bottom: 1px solid var(--tinta); background: var(--papel-2);
@@ -214,7 +214,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .errcard b { display: block; margin: 4px 0 3px; font: 650 22px/1.2 var(--serifa); color: var(--tinta); }
 .errcard p { margin: 0; font-size: 15.5px; color: var(--tinta-2); }
 
-/* ---------- primeira página (resultado) ---------- */
+/* ---------- front page (result) ---------- */
 #res { margin-top: 40px; scroll-margin-top: calc(var(--topbar-h) + 8px); }
 .cabeca-pagina {
   display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px;
@@ -240,7 +240,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .prog::before { content: ""; position: absolute; left: -12px; top: 0; bottom: 0; border-left: 1px solid var(--fio); }
 .pbar { position: relative; height: 4px; margin: 9px 12px 2px 0; background: var(--papel-3); }
 .pbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--tinta); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
-.pbar i::after { /* a ponta do lápis azul, que escreve a linha de fechamento */
+.pbar i::after { /* the blue pencil tip, which writes the closing line */
   content: ""; position: absolute; right: -20px; top: 50%; width: 24px; height: 8px; margin-top: -4px;
   background: linear-gradient(90deg, var(--lapis) 0 58%, #E3D5B8 58% 84%, var(--lapis) 84%);
   clip-path: polygon(0 0, 58% 0, 100% 50%, 58% 100%, 0 100%); transition: opacity .4s .25s;
@@ -256,7 +256,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .acts:empty { display: none; }
 
-/* botões do jornal */
+/* newspaper buttons */
 .jornal .jev-btn {
   min-height: 38px; padding: 0 14px; gap: 8px; border-radius: 0; border: 1px solid var(--tinta);
   background: transparent; color: var(--tinta); box-shadow: none; font: 600 13.5px/1 var(--texto);
@@ -266,7 +266,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .jornal .jev-btn--ghost:hover:not(:disabled) { background: transparent; color: var(--lapis); border-color: transparent; text-decoration-color: var(--lapis); }
 .jornal .jev-btn .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* grade da primeira página */
+/* front page grid */
 .capa { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); padding-top: 22px; }
 .manchete { grid-column: 1 / span 8; min-width: 0; padding-bottom: 24px; }
 .numeros { grid-column: 9 / span 4; position: relative; min-width: 0; padding-bottom: 24px; }
@@ -275,7 +275,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .despachos { grid-column: 1 / span 8; min-width: 0; margin: 0; padding: 18px 0 24px; border-top: 1px solid var(--tinta); }
 .indice { grid-column: 9 / span 4; position: relative; min-width: 0; padding: 18px 0 24px; border-top: 1px solid var(--tinta); }
 
-/* manchete */
+/* headline */
 .chapeu { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 12px; font: 800 11.5px/1.2 var(--texto); letter-spacing: .15em; text-transform: uppercase; color: var(--tinta); }
 .chapeu-k { padding: 5px 8px 4px; background: var(--tinta); color: var(--papel); }
 .chapeu-m { font-family: var(--serifa); font-size: 15px; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--tinta-3); }
@@ -298,7 +298,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .olho-esboco::before { content: "“"; grid-row: 1 / span 3; font: 700 92px/.78 var(--serifa); color: var(--papel-3); }
 .olho-esboco .greek { height: 14px; margin: 6px 0 8px; } .greek.g4 { width: 90%; } .greek.g5 { width: 74%; } .greek.g6 { width: 56%; }
 
-/* em números */
+/* in numbers */
 .numeros .retranca { padding-bottom: 8px; border-bottom: 1px solid var(--tinta); }
 .kpi { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 7px 0 8px; border-top: 1px dotted var(--fio); }
 .kpi:first-child { border-top: 0; }
@@ -306,9 +306,9 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .kpi .k { align-self: end; font: 700 14px/1.2 var(--texto); color: var(--tinta); }
 .kpi .s { align-self: start; font: 400 12.5px/1.3 var(--texto); color: var(--tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi.foco .v { color: var(--lapis); }
-.kpi.foco .k::after { content: " · manchete"; font-weight: 400; font-style: italic; font-family: var(--serifa); color: var(--lapis); }
+.kpi.foco .k::after { content: " · headline"; font-weight: 400; font-style: italic; font-family: var(--serifa); color: var(--lapis); }
 
-/* despachos: o mosaico */
+/* dispatches: the mosaic */
 .card-h { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; margin-bottom: 14px; }
 .card-h h3 { margin: 0; font: 700 21px/1.15 var(--serifa); letter-spacing: -.008em; color: var(--tinta); }
 .card-h span { font: italic 400 14px/1.3 var(--serifa); color: var(--tinta-3); }
@@ -321,7 +321,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   transition: background .35s ease, border-color .35s ease, transform .15s ease;
 }
 .cell.pend { animation: espera 1.6s ease-in-out infinite; }
-/* edição fechada (ou suspensa): o que ficou na fila para de pulsar */
+/* edition closed (or suspended): what stayed in the queue stops pulsing */
 #res:has(.pbar.done) .cell.pend, #res:has(.pbar.done) .mosaic:empty { animation: none; }
 #res:has(.pbar.done) .mosaic:empty { opacity: .35; }
 @keyframes espera { 50% { background-color: var(--papel-3); border-color: var(--tinta-3); } }
@@ -352,7 +352,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sentlbl i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
 .despachos figcaption { margin-top: 14px; font: italic 400 13.5px/1.35 var(--serifa); color: var(--tinta-3); }
 
-/* índice por tipo */
+/* index by type */
 .types { display: flex; flex-direction: column; }
 .trow {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lb n" "tr tr"; gap: 4px 12px; align-items: baseline;
@@ -368,14 +368,14 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .trow.top .lb { font-weight: 800; }
 .trow.top .n { color: var(--tinta); }
 .trow.top .tr i { background: var(--lapis); }
-.trow.zero { opacity: .64; } /* ainda AA sobre o papel */
+.trow.zero { opacity: .64; } /* still AA on paper */
 .editorial { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--tinta); }
 .editorial .retranca { display: block; margin-bottom: 6px; }
 .summary { font: 400 16px/1.5 var(--serifa); color: var(--tinta-2); text-wrap: pretty; }
 .summary b { font-weight: 700; color: var(--tinta); }
 .summary .dim { font-style: italic; color: var(--tinta-3); }
 
-/* colunas por categoria */
+/* columns by category */
 .lists { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--gut); border-top: 3px solid var(--tinta); }
 .list { position: relative; min-width: 0; padding-bottom: 20px; }
 .list:not(:first-child)::before { content: ""; position: absolute; left: calc(var(--gut) / -2); top: 14px; bottom: 0; border-left: 1px solid var(--fio); }
@@ -412,12 +412,12 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .seeall .jev-btn { gap: 6px; }
 .seeall .jev-btn::after { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--ico-seta) center / contain no-repeat; mask: var(--ico-seta) center / contain no-repeat; }
 .empty { padding: 14px 0 6px; font: italic 400 15.5px/1.45 var(--serifa); color: var(--tinta-3); }
-/* coluna sem matéria: espaço reservado, como no jornal */
+/* column without a story: reserved space, like in a newspaper */
 .lists .empty:not(.lendo) { margin-top: 12px; padding: 14px 14px 16px; border: 1px dashed var(--fio); background: rgba(223, 216, 199, .3); }
-.lists .empty:not(.lendo)::before { content: "Espaço reservado"; display: block; margin-bottom: 6px; font: 800 9.5px/1.2 var(--texto); font-style: normal; letter-spacing: .15em; text-transform: uppercase; color: var(--tinta-3); }
+.lists .empty:not(.lendo)::before { content: "Placeholder"; display: block; margin-bottom: 6px; font: 800 9.5px/1.2 var(--texto); font-style: normal; letter-spacing: .15em; text-transform: uppercase; color: var(--tinta-3); }
 .empty.lendo::after { content: ""; display: block; height: 58px; margin-top: 12px; background: linear-gradient(var(--papel-3) 0 0) 0 0 / 100% 9px no-repeat, linear-gradient(var(--papel-3) 0 0) 0 24px / 84% 9px no-repeat, linear-gradient(var(--papel-3) 0 0) 0 48px / 60% 9px no-repeat; animation: espera 1.6s ease-in-out infinite; }
 
-/* classificados: todos os comentários */
+/* classifieds: all comments */
 .all { margin-top: 30px; }
 .all-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 11px 16px; background: var(--tinta); color: var(--papel); }
 .all-head h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
@@ -450,7 +450,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .alllist .empty { column-span: all; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
 
-/* dica do mosaico */
+/* mosaic tip */
 .tip {
   position: fixed; z-index: 80; max-width: 330px; padding: 10px 12px 11px; pointer-events: none;
   background: var(--papel); border: 1px solid var(--tinta); border-radius: 0; box-shadow: 4px 4px 0 rgba(20, 20, 20, .2);
@@ -460,7 +460,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .tip .q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0 6px; font: italic 400 15px/1.38 var(--serifa); color: var(--tinta); }
 .tip .m { font-size: 12px; color: var(--tinta-3); }
 
-/* espelho da edição (antes da primeira análise) */
+/* edition mirror (before the first analysis) */
 .espelho { margin-top: 40px; }
 #res:not([hidden]) ~ .espelho { display: none; }
 .esp-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding-top: 12px; border-top: 3px solid var(--tinta); }
@@ -479,10 +479,10 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .esp-tipo { grid-column: 9 / span 4; }
 .esp-cols { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px var(--gut); }
 
-/* entrada orquestrada */
+/* orchestrated entrance */
 .entra { animation: surge .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
 
-/* ---------- camada do Jev (inspetor, diagramas): continua escura, no tom de tinta ---------- */
+/* ---------- Jev layer (inspector, diagrams): stays dark, in ink tone ---------- */
 .jev-drawer, .jev-drawer-backdrop, .jev-dg {
   --text: #EDE8DC; --text-muted: #BBB4A6; --text-dim: #918A7C;
   --border: rgba(242, 238, 227, .12); --border-strong: rgba(242, 238, 227, .24); --border-hover: #9DB2EE;
@@ -512,7 +512,7 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radius: 0; }
 .jev-dg-scroll { border-radius: 0; }
 
-/* avisos e rodapé */
+/* notices and footer */
 .jev-toast { background: var(--papel); color: var(--tinta); border: 1px solid var(--tinta); border-radius: 0; box-shadow: 4px 4px 0 rgba(20, 20, 20, .2); font: 400 14.5px/1.45 var(--texto); }
 .jev-toast.err { border-left: 6px solid var(--tinta); }
 .jev-toast.ok { border-left: 6px solid var(--lapis); }
@@ -521,7 +521,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radiu
 .jev-footer a { color: var(--tinta-2); }
 .jev-footer .jev-text { background: none; color: var(--lapis); -webkit-text-fill-color: currentColor; }
 
-/* ---------- responsivo ---------- */
+/* ---------- responsive ---------- */
 @media (max-width: 1360px) {
   :root { --gut: 28px; }
   .cabecalho { column-gap: 20px; }
@@ -537,7 +537,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radiu
   .jev-topbar .jev-metric { padding: 1px 9px; }
 }
 @media (max-width: 1000px) {
-  /* "Todos os apps" (o kit já tira no celular): continua no rodapé */
+  /* "All apps" (the kit already hides it on mobile): stays in the footer */
   .jev-topbar > a.jev-btn--ghost { display: none; }
 }
 @media (max-width: 1180px) {
@@ -653,7 +653,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radiu
   .ftabs .jev-chip { flex: none; min-height: 44px; }
   .alllist { columns: 1; }
   .seeall .jev-btn, .more .jev-btn { min-height: 44px; }
-  .cm .ft a, .olho-by a, .vm a { padding: 12px 0; margin: -12px 0; } /* área de toque de 44 px sem mexer no desenho */
+  .cm .ft a, .olho-by a, .vm a { padding: 12px 0; margin: -12px 0; } /* 44 px touch area without changing the drawing */
   .trow { min-height: 44px; }
   .esp-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .esp-manchete, .esp-num, .esp-foto, .esp-tipo, .esp-cols { grid-column: 1 / -1; }
@@ -667,7 +667,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radiu
   .vfoto figcaption { display: none; }
   .urlbar input::placeholder { font-size: 15px; }
   .jev-topbar .jev-metric.lat { font-size: 0; gap: 3px; padding: 1px 4px 1px 2px; }
-  .jev-topbar .jev-metric.lat::before { content: "decisão"; font: 700 9px/1 var(--texto); letter-spacing: .12em; }
+  .jev-topbar .jev-metric.lat::before { content: "decision"; font: 700 9px/1 var(--texto); letter-spacing: .12em; }
   .jev-topbar .jev-metric b { font-size: 15px; }
   .jev-logo { height: 26px; padding: 0 7px 0 5px; font-size: 12px; letter-spacing: .12em; }
   .jev-topbar .jev-brand { gap: 8px; }
@@ -686,7 +686,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--lapis); color: #fff; border-radiu
   .kpis { column-gap: 12px; }
 }
 
-/* impressão: a primeira página no papel */
+/* print: the front page on paper */
 @media print {
   .pauta-dia, .prontas, .espelho, .ftabs, .all-head .jev-select, .ordem-k, #csv, .more, .acts, .tip, .seeall, .cm .ft a { display: none !important; }
   body { background: #fff; }

@@ -1,9 +1,9 @@
-// Mundo real — 200 coisas que uma criança pode citar numa história.
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
-// A altura é em unidades do palco (900 de altura): personagem ~170, objeto pequeno ~90.
-// Sem imagem em assets/: o desenho usa o emoji (baixado em assets/emoji/).
+// Real world — 200 things a child can mention in a story.
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
+// Height is in stage units (900 total): character ~170, small object ~90.
+// Without an image in assets/: the drawing uses the emoji (downloaded to assets/emoji/).
 export const MUNDO_REAL = [
-  // ---------- gente (60) ----------
+  // ---------- people (60) ----------
   ['professora', 'professora', '👩‍🏫', 176, 'frente', 'personagem', 'professora', 'professoras', 'mestre', 'tia da escola'],
   ['medico', 'médico', '👨‍⚕️', 178, 'frente', 'personagem', 'médico', 'medica', 'médica', 'doutor', 'doutora', 'médicos'],
   ['enfermeira', 'enfermeira', '👩‍⚕️', 174, 'frente', 'personagem', 'enfermeira', 'enfermeiras', 'enfermeiro'],
@@ -66,7 +66,7 @@ export const MUNDO_REAL = [
   ['domador', 'domador', '🦁', 178, 'frente', 'personagem', 'domador', 'domadora', 'treinador de animais'],
   ['guia', 'guia turístico', '🗺️', 176, 'frente', 'personagem', 'guia turístico', 'guia', 'guia de turismo'],
 
-  // ---------- animais (60) ----------
+  // ---------- animals (60) ----------
   ['porco', 'porco', '🐷', 120, 'esq', 'personagem', 'porco', 'porquinho', 'porca', 'porcos'],
   ['vaca', 'vaca', '🐄', 150, 'esq', 'personagem', 'vaca', 'vaquinha', 'vacas', 'boi'],
   ['galinha', 'galinha', '🐔', 110, 'esq', 'personagem', 'galinha', 'galinhas'],
@@ -128,7 +128,7 @@ export const MUNDO_REAL = [
   ['grilo', 'grilo', '🦗', 60, 'esq', 'personagem', 'grilo', 'grilos', 'grilinho'],
   ['libelula', 'libélula', '🪰', 70, 'esq', 'personagem', 'libélula', 'libelula', 'libélulas', 'libelinha'],
 
-  // ---------- objetos, comidas e coisas (50) ----------
+  // ---------- objects, foods, and things (50) ----------
   ['mochila', 'mochila', '🎒', 100, 'frente', 'objeto', 'mochila', 'mochilas', 'mochilinha', 'bolsa de escola'],
   ['lapis', 'lápis', '✏️', 70, 'frente', 'objeto', 'lápis', 'lapis', 'lápis de cor', 'lapiseira'],
   ['caderno', 'caderno', '📒', 84, 'frente', 'objeto', 'caderno', 'cadernos', 'livro de escola'],
@@ -181,7 +181,7 @@ export const MUNDO_REAL = [
   ['medalha', 'medalha', '🏅', 54, 'frente', 'objeto', 'medalha', 'medalhas', 'troféu', 'trofeu'],
   ['fogo', 'fogueira', '🔥', 80, 'frente', 'objeto', 'fogo de acampamento', 'fogueirinha'],
 
-  // ---------- veículos e coisas grandes (30) ----------
+  // ---------- vehicles and large things (30) ----------
   ['onibus', 'ônibus', '🚌', 150, 'esq', 'objeto', 'ônibus', 'onibus', 'ônibus escolar', 'busão'],
   ['caminhao', 'caminhão', '🚚', 140, 'esq', 'objeto', 'caminhão', 'caminhao', 'caminhões', 'caminhão de mudança'],
   ['trem', 'trem', '🚂', 150, 'esq', 'objeto', 'trem', 'trens', 'locomotiva', 'trem de ferro'],

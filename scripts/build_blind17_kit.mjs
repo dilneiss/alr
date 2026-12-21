@@ -20,7 +20,7 @@ const { montar } = await import(
 );
 
 const SELECTED = [
-  "faq-nao-inventa",
+  "faq-nao-inventa", // i18n-exempt: stable demo app ID
   "moderador-grupo",
   "golpe-ligacao",
   "roteador-ferramentas",

@@ -1,10 +1,10 @@
-// QA Adversarial — o agente. Pilota um Chromium de verdade (Playwright), monta o estado da tela,
-// pergunta ao Jev qual ação e qual valor têm mais chance de quebrar o site, executa, e roda oráculos
-// automáticos para detectar bugs. Cada achado volta ao Jev para triagem (bug real? severidade? categoria?).
+// QA Adversarial — the agent. Drives a real Chromium (Playwright), builds the screen state,
+// asks Jev which action and which value are most likely to break the site, executes it, and runs
+// automatic oracles to detect bugs. Each finding goes back to Jev for triage (real bug? severity? category?).
 import fs from 'node:fs';
 import path from 'node:path';
 
-// ---------------- vocabulário de ataque (critérios = política) ----------------
+// ---------------- attack vocabulary (criteria = policy) ----------------
 export const VALORES = {
   vazio: 'Leave the field empty and submit — reveals NaN calculations, server errors and missing required validation',
   zero: 'Type 0 — zero quantities or amounts that should not be accepted',
@@ -24,7 +24,7 @@ const AMOSTRA = {
   caracteres_especiais: '!@#$%*([{', emoji: '🔥😂🎉🐞', sql_injection: "' OR '1'='1",
   script_xss: '<script>alert(1)</script>', email_invalido: 'a@', valor_normal: null,
 };
-const NORMAIS = { cep: '01310-100', cupom: 'BEMVINDO10', email: 'cliente.teste@email.com', nome: 'Test Customer', busca: 'headphones', qtd: '2', outro: 'teste' };
+const NORMAIS = { cep: '01310-100', cupom: 'BEMVINDO10', email: 'customer.test@email.com', nome: 'Test Customer', busca: 'headphones', qtd: '2', outro: 'test' };
 
 export const ESTRATEGIAS = {
   explorar_novas_telas: 'Explore pages not visited yet (click links and menus) to increase site coverage',
@@ -49,13 +49,13 @@ const SEVERIDADES = [
   'Critical: money loss, wrong charge, duplicate order or data leak',
 ];
 
-// ---------------- oráculo de layout (rodado sob demanda na página) ----------------
+// ---------------- layout oracle (run on demand in the page) ----------------
 const OVERFLOW = `(() => {
   const de = document.documentElement;
   const scroll = de.scrollWidth - de.clientWidth;
   let pior = null;
-  // foco nos elementos de conteúdo do checkout/produto (a etiqueta é onde mora o bug de nome longo);
-  // o contador do carrinho e o menu ficam de fora para não gerar ruído auto-infligido.
+  // focus on checkout/product content elements (the label is where the long-name bug lives);
+  // the cart counter and the menu stay out to avoid self-inflicted noise.
   for (const el of document.querySelectorAll('.et-nome, .lb-etiqueta, .lb-item .nm')) {
     if (el.scrollWidth - el.clientWidth > 12) { const r = el.getBoundingClientRect(); pior = { alvo: (el.className||el.tagName).toString().slice(0,40), excesso: el.scrollWidth - el.clientWidth, texto: (el.textContent||'').trim().slice(0,60) }; break; }
   }
@@ -85,7 +85,7 @@ function categoriaCampo(nome) {
   return 'outro';
 }
 
-// snapshot dos elementos interativos visíveis (rótulo, tipo, placeholder)
+// snapshot of visible interactive elements (label, type, placeholder)
 async function inventario(page) {
   return page.evaluate(() => {
     const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < (window.innerHeight + 1200); };
@@ -115,7 +115,7 @@ async function inventario(page) {
   });
 }
 
-// ---------------- o agente ----------------
+// ---------------- the agent ----------------
 export class QaRun {
   constructor({ dir, jev, bugs, onEvent, maxSteps = 70, maxMs = 120000, base, forcarFallback = false }) {
     this.dir = dir; this.jev = jev; this.onEvent = onEvent || (() => {});
@@ -125,17 +125,17 @@ export class QaRun {
   }
   reset() {
     this.step = 0; this.cost = 0; this.jevCalls = 0; this.questions = 0;
-    this.achados = [];           // bugs confirmados pela triagem
-    this.gabaritoHit = new Set(); // ids do gabarito já casados
-    this.historico = [];         // últimas ações (texto)
-    this.testados = {};          // categoriaCampo -> Set(valores já usados)
+    this.achados = [];           // bugs confirmed by triage
+    this.gabaritoHit = new Set(); // ids of matched expected bugs
+    this.historico = [];         // recent actions (text)
+    this.testados = {};          // fieldCategory -> Set(values already used)
     this.visitadas = new Set();
-    this.cliquesBotao = {};      // rótulo -> contagem
-    this.botaoInutil = {};       // rótulo -> vezes clicado sem achar nada (para "esgotar")
-    this.campoInutil = {};       // categoria de campo -> fills sem achar nada
+    this.cliquesBotao = {};      // label -> count
+    this.botaoInutil = {};       // label -> times clicked with no finding (to "exhaust" it)
+    this.campoInutil = {};       // field category -> fills with no finding
     this.pedidosCriados = 0;
-    this.ultimoBug = 0;          // passo do último bug novo (para encerrar quando estagnar)
-    this.vistos = new Set();     // assinaturas de achados para não duplicar
+    this.ultimoBug = 0;          // step of the last new bug (to stop when stalled)
+    this.vistos = new Set();     // finding signatures to avoid duplicates
   }
 
   emit(type, data) { try { this.onEvent(type, data); } catch {} }
@@ -153,9 +153,9 @@ export class QaRun {
     } catch {
       return this.runFallback(t0);
     }
-    // usa o Chrome instalado (o Chromium do Playwright pode não estar baixado nesta máquina).
-    // Aqui é ESM: 'require' não existe, então a checagem usa o fs importado no topo — com require a lista
-    // inteira dava false e o app morria em "Executable doesn't exist ... chrome-headless-shell".
+    // use the installed Chrome (Playwright's Chromium may not be downloaded on this machine).
+    // This is ESM: 'require' does not exist, so the check uses the fs imported at the top — with require the whole
+    // list returned false and the app crashed with "Executable doesn't exist ... chrome-headless-shell".
     const CHROME = process.env.CHROME_PATH || [
           'C:/Program Files/Google/Chrome/Application/chrome.exe',
           'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
@@ -184,7 +184,7 @@ export class QaRun {
     try {
       await page.goto(this.base + '/alvo/', { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(250);
-      await this.shot(page, 'abrindo a Loja Bugada');
+      await this.shot(page, 'opening the Buggy Store');
 
       while (this.step < this.maxSteps && Date.now() - t0 < this.maxMs) {
         this.step++;
@@ -195,13 +195,13 @@ export class QaRun {
         if (!decisao) break;
         const acao = await this.executar(page, inv, decisao);
 
-        // oráculos
+        // oracles
         const overflow = await page.evaluate(OVERFLOW).catch(() => null);
         const novosConsole = consoleErros.slice(consoleAntes);
         const novaRede = rede.slice(redeAntes);
         const achadosPasso = await this.oraculos({ page, acao, novosConsole, novaRede, overflow });
 
-        // "esgotamento": ações que não rendem bug novo saem do cardápio, para o Jev não repetir em loop.
+        // "exhaustion": actions that yield no new bug leave the menu, so Jev does not repeat them in a loop.
         const rendeu = achadosPasso.length > 0;
         if (acao.tipo === 'clicar' || acao.tipo === 'clique_duplo') this.botaoInutil[acao.elemento] = rendeu ? 0 : (this.botaoInutil[acao.elemento] || 0) + 1;
         if (acao.tipo === 'preencher' && acao.cat) this.campoInutil[acao.cat] = rendeu ? 0 : (this.campoInutil[acao.cat] || 0) + 1;
@@ -212,10 +212,10 @@ export class QaRun {
         await this.shot(page, acao.resumo);
 
         if (this.gabaritoHit.size >= this.bugsGabarito.length) break; // achou tudo
-        if (this.step >= 30 && this.step - this.ultimoBug >= 16) break; // estagnou: nada novo há 16 passos
-        // detector de loop: últimas 6 ações todas "ir para o início" sem achar nada = beco sem saída
+        if (this.step >= 30 && this.step - this.ultimoBug >= 16) break; // stalled: nothing new for 16 steps
+        // loop detector: last 6 actions all "go home" with no finding = dead end
         if (this.historico.length >= 6 && this.historico.slice(-6).every((h) => h.startsWith('Go to the home page') && !h.includes('achou'))) break;
-        if (this.cost > 0.018) break; // teto de custo de segurança
+        if (this.cost > 0.018) break; // safety cost cap
       }
     } catch (e) {
       this.emit('erro_execucao', { msg: clamp(e.message, 300) });
@@ -251,13 +251,13 @@ export class QaRun {
     const fakePage = (path) => ({ url: () => this.base + path });
     let buscaStatus = 0, buscaBody = '';
     try {
-      const res = await fetch(this.base + '/alvo/api/busca');
+      const res = await fetch(this.base + '/alvo/api/search');
       buscaStatus = res.status; buscaBody = await res.text();
     } catch (e) { buscaBody = String(e.message || e); }
     if (buscaStatus >= 500) {
       await this.triagem(fakePage('/alvo/busca'), {
-        oraculo: 'http', titulo: `Server responded ${buscaStatus} at /alvo/api/busca`,
-        evidencia: `GET /alvo/api/busca → HTTP ${buscaStatus} (${clamp(buscaBody, 120)})`, assinatura: 'http5:/alvo/api/busca',
+        oraculo: 'http', titulo: `Server responded ${buscaStatus} at /alvo/api/search`,
+        evidencia: `GET /alvo/api/search → HTTP ${buscaStatus} (${clamp(buscaBody, 120)})`, assinatura: 'http5:/alvo/api/search',
       });
     }
     const sid = 'qa-' + Date.now().toString(36);
@@ -265,14 +265,14 @@ export class QaRun {
     let criados = 0;
     for (let i = 0; i < 2; i++) {
       try {
-        const res = await fetch(this.base + '/alvo/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) });
+        const res = await fetch(this.base + '/alvo/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) });
         if (res.status < 400) criados++;
       } catch { /* ignore probe errors */ }
     }
     if (criados >= 2) {
       await this.triagem(fakePage('/alvo/checkout'), {
         oraculo: 'duplicado', titulo: 'Repeated submit created duplicate orders',
-        evidencia: `POST /alvo/api/pedidos twice → ${criados} orders created for the same cart`, assinatura: 'dup:pedidos',
+        evidencia: `POST /alvo/api/orders twice → ${criados} orders created for the same cart`, assinatura: 'dup:pedidos',
       });
     }
     const rel = this.relatorio(Date.now() - t0);
@@ -280,14 +280,14 @@ export class QaRun {
     return rel;
   }
 
-  // ---- decisão do Jev: próxima ação + valores dos campos + estratégia (uma só chamada) ----
+  // ---- Jev decision: next action + field values + strategy (a single call) ----
   async decidir(page, inv) {
     const elementos = {}; const criterios = {};
     const idsCampo = [];
     const TODOS_VALORES = Object.keys(VALORES);
-    // "busca" e "newsletter" existem em todo o rodapé/topo e, ao enviar, LEVAM para outra tela.
-    // Se a tela atual tem um formulário próprio ainda por testar (cupom, CEP, nome, quantidade),
-    // escondemos os campos globais para o testador terminar o formulário local antes de sair.
+    // "search" and "newsletter" exist in every footer/header and, when submitted, TAKE you to another screen.
+    // If the current screen has its own form still untested (coupon, ZIP, name, quantity),
+    // we hide the global fields so the tester finishes the local form before leaving.
     const GLOBAIS = new Set(['busca', 'email']);
     const temLocalFresco = inv.some((e) => {
       if (tipoElemento(e.tag, e.type) !== 'campo') return false;
@@ -298,11 +298,11 @@ export class QaRun {
       const id = 'e' + (i + 1);
       const tipo = tipoElemento(e.tag, e.type);
       const cat = categoriaCampo(e.rotulo || e.name || e.placeholder);
-      // esgotados saem do cardápio — assim o Jev é empurrado para o que ainda não foi testado
+      // exhausted items leave the menu — this pushes Jev toward what has not been tested yet
       if (tipo === 'botao' && (this.botaoInutil[e.rotulo] || 0) >= 2) return;
-      if (tipo === 'campo' && this.jaTestado(cat).length >= 5) return;   // 5 valores distintos sem bug = campo aposentado
-      if (tipo === 'campo' && GLOBAIS.has(cat) && temLocalFresco) return; // termine o formulário desta tela primeiro
-      // com formulário local por testar, também escondemos os links de nav do topo (logo/carrinho/checkout)
+      if (tipo === 'campo' && this.jaTestado(cat).length >= 5) return;   // 5 distinct values with no bug = field retired
+      if (tipo === 'campo' && GLOBAIS.has(cat) && temLocalFresco) return; // finish this screen's form first
+      // with a local form still untested, also hide the top nav links (logo/cart/checkout)
       if (tipo === 'link' && temLocalFresco) {
         const p = (e.href || '').split('?')[0].replace(/\/+$/, '') || '/alvo';
         if (['/alvo', '/alvo/carrinho', '/alvo/checkout'].includes(p)) return;
@@ -317,8 +317,8 @@ export class QaRun {
       if (tipo === 'campo') idsCampo.push(id);
       if (tipo === 'botao') criterios[id + '_x2'] = `fast DOUBLE click on the button “${e.rotulo}” — to find a duplicate action/order`;
     });
-    // enquanto houver um campo NESTA tela ainda não esgotado, não oferecemos "sair da página":
-    // o testador termina de atacar o formulário atual antes de explorar outra tela.
+    // while any field ON THIS screen is not exhausted yet, we do not offer "leave the page":
+    // the tester finishes attacking the current form before exploring another screen.
     const campoLocalFresco = idsCampo.some((id) => this.jaTestado(elementos[id].cat).length < 5);
     if (!campoLocalFresco) {
       criterios.voltar = 'Go back to the previous browser page';
@@ -362,7 +362,7 @@ export class QaRun {
       const cat = elementos[id].cat;
       let v = q ? q.choice : 'valor_normal';
       const tested = new Set(this.jaTestado(cat));
-      // se o Jev repetiu um valor já testado, pula para o de maior probabilidade AINDA não testado
+      // if Jev repeated an already tested value, jump to the most likely one NOT tested yet
       if (q && tested.has(v)) {
         const novo = Object.entries(q.probabilities).sort((x, y) => y[1] - x[1]).find(([k]) => !tested.has(k));
         if (novo) v = novo[0];
@@ -377,9 +377,9 @@ export class QaRun {
     };
   }
 
-  // ---- executa a ação escolhida no navegador de verdade ----
-  // Todos os elementos são endereçados pelo índice do inventário (i), que casa com o mesmo seletor
-  // usado na varredura: rápido, determinístico e sem ambiguidade de strict mode.
+  // ---- runs the chosen action in the real browser ----
+  // All elements are addressed by their inventory index (i), which matches the same selector
+  // used in the scan: fast, deterministic and with no strict-mode ambiguity.
   async executar(page, inv, d) {
     const acao = { tipo: '', resumo: '', elemento: '', valor: '', estrategia: d.estrategia, latency_ms: d.latency_ms, cost: d.cost, top: this.topProbs(d), url: new URL(page.url()).pathname };
     const escolha = d.escolha;
@@ -391,7 +391,7 @@ export class QaRun {
       }
       const duplo = escolha.endsWith('_x2');
       const e = d.elementos[baseId];
-      const idx = Number(baseId.slice(1)) - 1;   // índice no inventário
+      const idx = Number(baseId.slice(1)) - 1;   // inventory index
       acao.elemento = e.rotulo;
 
       if (e.tipo === 'link') {
@@ -413,7 +413,7 @@ export class QaRun {
         this.marcaVisita(page);
         return acao;
       }
-      // botão
+      // button
       acao.tipo = duplo ? 'clique_duplo' : 'clicar';
       acao.resumo = (duplo ? 'Fast DOUBLE click on ' : 'Click ') + `“${e.rotulo}”`;
       this.cliquesBotao[e.rotulo] = (this.cliquesBotao[e.rotulo] || 0) + (duplo ? 2 : 1);
@@ -427,7 +427,7 @@ export class QaRun {
     }
   }
 
-  // clica o i-ésimo elemento interativo (mesma ordem do inventário). Duplo = dois cliques imediatos.
+  // clicks the i-th interactive element (same order as the inventory). Double = two immediate clicks.
   async clicarIndice(page, idx, duplo = false) {
     return page.evaluate(({ idx, duplo }) => {
       const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < (window.innerHeight + 1200); };
@@ -436,12 +436,12 @@ export class QaRun {
       if (!el) return false;
       el.scrollIntoView({ block: 'center' });
       el.click();
-      if (duplo) el.click();   // segundo disparo imediato — reproduz o "clique duplo" do usuário afobado
+      if (duplo) el.click();   // immediate second trigger — reproduces the "double click" of a rushed user
       return true;
     }, { idx, duplo }).catch(() => false);
   }
 
-  // preenche o i-ésimo elemento (campo) e submete o formulário. Retorna true se navegou.
+  // fills the i-th element (field) and submits the form. Returns true if it navigated.
   async preencherEEnviar(page, idx, texto) {
     return page.evaluate(({ idx, texto }) => {
       const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < (window.innerHeight + 1200); };
@@ -458,17 +458,17 @@ export class QaRun {
     }, { idx, texto }).catch(() => false);
   }
 
-  // espera curta: dá tempo de a navegação local (ou o handler JS) assentar antes dos oráculos.
+  // short wait: gives local navigation (or the JS handler) time to settle before the oracles.
   async settle(page, ms) { await page.waitForLoadState('domcontentloaded').catch(() => {}); await page.waitForTimeout(ms); }
 
   marcaVisita(page) { try { this.visitadas.add(new URL(page.url()).pathname); } catch {} }
 
-  // ---- oráculos: detectam sintomas; o Jev faz a triagem ----
+  // ---- oracles: detect symptoms; Jev does the triage ----
   async oraculos({ page, acao, novosConsole, novaRede, overflow }) {
     const achados = [];
     const add = async (sintoma) => { const b = await this.triagem(page, sintoma); if (b) achados.push(b); };
 
-    // 1) erros de JS não tratados (pageerror) e console.error
+    // 1) unhandled JS errors (pageerror) and console.error
     const jsVistos = new Set();
     for (const msg of novosConsole) {
       if (/favicon|net::ERR|Failed to load resource|ERR_/i.test(msg)) continue;
@@ -476,22 +476,22 @@ export class QaRun {
       if (jsVistos.has(chave)) continue; jsVistos.add(chave);
       await add({ oraculo: 'erro_js', titulo: 'Unhandled JavaScript error', evidencia: clamp(msg, 300), assinatura: 'js:' + chave });
     }
-    // 2) respostas HTTP com erro
+    // 2) HTTP error responses
     for (const r of novaRede) {
       if (r.status >= 500) await add({ oraculo: 'http', titulo: `Server responded ${r.status} at ${r.path}`, evidencia: `${r.method} ${r.path} → HTTP ${r.status}`, assinatura: 'http5:' + r.path });
       else if (r.status === 404 && r.nav) await add({ oraculo: 'http', titulo: 'Link led to a missing page (404)', evidencia: `${r.method} ${r.path} → HTTP 404`, assinatura: 'http404:' + r.path });
     }
-    // 3) texto suspeito na tela (NaN / undefined / R$ negativo)
+    // 3) suspicious text on screen (NaN / undefined / negative R$)
     const txt = await page.evaluate(() => (document.querySelector('#app')?.innerText || '')).catch(() => '');
-    if (/R\$\s*NaN|\bNaN\b/.test(txt)) await add({ oraculo: 'texto', titulo: 'Valor “NaN” aparecendo na tela', evidencia: this.trecho(txt, /R\$\s*NaN|NaN/), assinatura: 'txt:nan:' + acao.url });
-    if (/\bundefined\b/.test(txt)) await add({ oraculo: 'texto', titulo: 'Valor “undefined” aparecendo na tela', evidencia: this.trecho(txt, /undefined/), assinatura: 'txt:undef:' + acao.url });
+    if (/R\$\s*NaN|\bNaN\b/.test(txt)) await add({ oraculo: 'texto', titulo: '“NaN” value shown on screen', evidencia: this.trecho(txt, /R\$\s*NaN|NaN/), assinatura: 'txt:nan:' + acao.url });
+    if (/\bundefined\b/.test(txt)) await add({ oraculo: 'texto', titulo: '“undefined” value shown on screen', evidencia: this.trecho(txt, /undefined/), assinatura: 'txt:undef:' + acao.url });
     if (/R\$\s*-\s*[\d.]/.test(txt) || /-\s*R\$\s*[\d.]/.test(txt)) await add({ oraculo: 'texto', titulo: 'Negative money value on screen', evidencia: this.trecho(txt, /R\$\s*-|-\s*R\$/), assinatura: 'txt:neg:' + acao.url });
-    // 4) layout estourado
+    // 4) overflowing layout
     if (overflow && (overflow.elemento || overflow.scroll_horizontal > 4)) {
-      const ev = overflow.elemento ? `“${overflow.elemento.texto}” vaza ${overflow.elemento.excesso}px de ${overflow.elemento.alvo}` : `rolagem horizontal de ${overflow.scroll_horizontal}px`;
-      await add({ oraculo: 'layout', titulo: 'Layout estourou a caixa', evidencia: ev, assinatura: 'layout:' + acao.url });
+      const ev = overflow.elemento ? `“${overflow.elemento.texto}” overflows ${overflow.elemento.excesso}px from ${overflow.elemento.alvo}` : `horizontal scroll of ${overflow.scroll_horizontal}px`;
+      await add({ oraculo: 'layout', titulo: 'Layout overflowed its box', evidencia: ev, assinatura: 'layout:' + acao.url });
     }
-    // 5) aceitou uma entrada que deveria recusar (validação fraca) — ex.: e-mail "a@"
+    // 5) accepted input that should have been rejected (weak validation) — e.g. email "a@"
     if (acao.tipo === 'preencher' && ['email_invalido'].includes(acao.valor)) {
       const st = await page.evaluate(() => {
         const ok = [...document.querySelectorAll('.lb-status.ok')].map((e) => e.textContent.trim()).filter(Boolean);
@@ -500,26 +500,26 @@ export class QaRun {
       }).catch(() => ({ ok: '', err: '' }));
       if (st.ok && !st.err) await add({ oraculo: 'aceitou_invalido', titulo: 'Invalid input was accepted without complaint', evidencia: `Sent “${clamp(acao.valorTexto, 40)}” in field ${acao.cat} and the site replied: “${st.ok}”`, assinatura: 'aceitou:' + acao.cat + ':' + acao.valor });
     }
-    // 6) pedido duplicado
-    if (acao.tipo === 'clique_duplo' || acao.elemento === 'Finalizar pedido') {
-      const criados = novaRede.filter((r) => r.method === 'POST' && r.path === '/alvo/api/pedidos' && r.status < 400).length;
-      if (criados >= 2) await add({ oraculo: 'duplicado', titulo: 'Um clique gerou pedidos duplicados', evidencia: `${criados} pedidos criados de uma vez em /alvo/api/pedidos`, assinatura: 'dup:pedidos' });
+    // 6) duplicate order
+    if (acao.tipo === 'clique_duplo' || acao.elemento === 'Place order') {
+      const criados = novaRede.filter((r) => r.method === 'POST' && r.path === '/alvo/api/orders' && r.status < 400).length;
+      if (criados >= 2) await add({ oraculo: 'duplicado', titulo: 'One click created duplicate orders', evidencia: `${criados} orders created at once on /alvo/api/orders`, assinatura: 'dup:pedidos' });
     }
     return achados;
   }
 
   trecho(txt, re) { const m = txt.match(re); if (!m) return clamp(txt, 120); const i = Math.max(0, m.index - 40); return '…' + clamp(txt.slice(i, i + 120).replace(/\s+/g, ' '), 120) + '…'; }
 
-  // ---- triagem pelo Jev: é bug real? severidade? categoria? ----
+  // ---- Jev triage: is it a real bug? severity? category? ----
   async triagem(page, sintoma) {
     if (this.vistos.has(sintoma.assinatura)) return null;
     this.vistos.add(sintoma.assinatura);
     const questions = {
-      bug_real: { type: 'noul', instructions: 'Does this symptom observed during an automated test indicate a REAL BUG in the site (wrong, unintentional behavior)? External network errors, trivial warnings or the test itself do not count.', criteria: { true: 'É um defeito real que atrapalha o usuário ou mostra dado errado', false: 'Não é bug: ruído, aviso irrelevante ou comportamento esperado' } },
-      severidade: { type: 'score', instructions: 'Qual a gravidade deste bug para uma loja virtual?', criteria: SEVERIDADES },
-      categoria: { type: 'choice', instructions: 'Em que categoria este bug se encaixa melhor?', criteria: CATEGORIAS },
+      bug_real: { type: 'noul', instructions: 'Does this symptom observed during an automated test indicate a REAL BUG in the site (wrong, unintentional behavior)? External network errors, trivial warnings or the test itself do not count.', criteria: { true: 'It is a real defect that gets in the user’s way or shows wrong data', false: 'Not a bug: noise, irrelevant warning or expected behavior' } },
+      severidade: { type: 'score', instructions: 'How severe is this bug for an online store?', criteria: SEVERIDADES },
+      categoria: { type: 'choice', instructions: 'Which category fits this bug best?', criteria: CATEGORIAS },
     };
-    const state = { contexto: 'QA automatizado de uma loja virtual', oraculo: sintoma.oraculo, sintoma: sintoma.titulo, evidencia: clamp(sintoma.evidencia, 300), pagina: new URL(page.url()).pathname };
+    const state = { contexto: 'Automated QA of an online store', oraculo: sintoma.oraculo, sintoma: sintoma.titulo, evidencia: clamp(sintoma.evidencia, 300), pagina: new URL(page.url()).pathname };
     let r;
     try { r = await this.jev({ state, questions }); }
     catch (e) { return null; }

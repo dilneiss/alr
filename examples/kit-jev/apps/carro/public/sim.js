@@ -1,15 +1,15 @@
-/* Carro Autônomo — mundo, física, sensores e placar (sem DOM; roda no navegador e no Node).
-   Unidades: metros, segundos, m/s. Coordenadas do mundo: x para a direita, y para baixo (como o canvas).
-   A avenida é um circuito fechado (retângulo de cantos arredondados) percorrido no sentido horário, 2 faixas no mesmo
-   sentido. Cada veículo é descrito por (s, d): s = distância ao longo da avenida, d = deslocamento lateral
-   (d > 0 = à direita de quem dirige). Faixa 0 = esquerda (externa), faixa 1 = direita (interna).
-   Quem decide o comportamento do carro do Jev é o Jev (via app.js → servidor → gateway). Aqui fica só o
-   "controlador de baixo nível": executa o comando (acelerar/manter/frear/trocar de faixa) com suavidade, e o
-   freio de emergência determinístico (tempo até colisão < 0,7 s), que é contado como intervenção. */
+/* Autonomous Car — world, physics, sensors and scoreboard (no DOM; runs in the browser and in Node).
+   Units: meters, seconds, m/s. World coordinates: x to the right, y downward (like the canvas).
+   The avenue is a closed loop (rectangle with rounded corners) driven clockwise, 2 lanes in the same
+   direction. Each vehicle is described by (s, d): s = distance along the avenue, d = lateral offset
+   (d > 0 = to the driver's right). Lane 0 = left (outer), lane 1 = right (inner).
+   Jev decides how Jev's car behaves (via app.js → server → gateway). This file only holds the
+   "low-level controller": it executes the command (accelerate/hold/brake/change lane) smoothly, plus the
+   deterministic emergency brake (time to collision < 0.7 s), which counts as an intervention. */
 (function (root) {
   'use strict';
 
-  // ------------------------------------------------------------------ utilidades
+  // ------------------------------------------------------------------ utilities
   const TAU = Math.PI * 2;
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -25,12 +25,12 @@
     };
   }
 
-  // ------------------------------------------------------------------ pista
-  const W = 420, H = 240, R = 55;          // retângulo da linha central da avenida e raio das curvas
-  const LANE_D = [-1.75, 1.75];            // centro das faixas (0 = esquerda, 1 = direita)
-  const ROAD = 3.5;                        // meia largura do asfalto
-  const CURB = 3.9;                        // meio-fio
-  const WALK = 7.8;                        // fim da calçada
+  // ------------------------------------------------------------------ track
+  const W = 420, H = 240, R = 55;          // centerline rectangle of the avenue and corner radius
+  const LANE_D = [-1.75, 1.75];            // lane centers (0 = left, 1 = right)
+  const ROAD = 3.5;                        // half-width of the asphalt
+  const CURB = 3.9;                        // curb
+  const WALK = 7.8;                        // end of the sidewalk
   const segs = [];
   (function build() {
     let s = 0;
@@ -72,16 +72,16 @@
   const sTop = (x) => x - R;
   const sBot = (x) => segs[4].s0 + (W - R - x);
 
-  // ------------------------------------------------------------------ elementos fixos do mundo
-  const X_RUA = 230;                     // rua transversal (vertical) que cruza a avenida em cima e embaixo
+  // ------------------------------------------------------------------ fixed world elements
+  const X_RUA = 230;                     // cross street (vertical) that crosses the avenue at top and bottom
   const LIMITE = 50;                     // km/h
   const LIGHT_DEFS = [
-    // off: fase inicial (s). O sinal 1 foi calibrado para ficar amarelo quando o carro se aproxima na largada.
+    // off: initial phase (s). Light 1 was calibrated to turn yellow as the car approaches at the start.
     { nome: 'Traffic Light 1', si: sTop(X_RUA), g: 12, y: 3, r: 9, off: 2.5 },
     { nome: 'Traffic Light 2', si: sBot(X_RUA), g: 13, y: 3, r: 12, off: 11 },
   ];
-  const BOX = 4.8;                       // meia largura da rua transversal (caixa do cruzamento)
-  const CW_W = 4;                        // largura da faixa de pedestres (ao longo de s)
+  const BOX = 4.8;                       // half-width of the cross street (intersection box)
+  const CW_W = 4;                        // crosswalk width (along s)
   const LIGHTS_BASE = LIGHT_DEFS.map((l, i) => ({ id: i, ...l, stop: l.si - BOX - CW_W - 2.2, cw: l.si - BOX - 1 - CW_W / 2 }));
   const CROSSWALKS = [
     { id: 0, s: LIGHTS_BASE[0].cw, light: 0 },
@@ -119,12 +119,12 @@
   ];
   const PED_COLORS = ['#f472b6', '#60a5fa', '#fbbf24', '#34d399', '#f87171', '#a78bfa', '#fb923c', '#e5e7eb', '#22d3ee'];
 
-  // ------------------------------------------------------------------ parâmetros do controlador do carro do Jev
+  // ------------------------------------------------------------------ Jev car controller parameters
   const EGO = { len: 4.6, wid: 1.9 };
-  const A_ACC = 2.5, V_MAX = 25;          // aceleração (m/s²) e velocidade máxima física (m/s = 90 km/h)
-  const EBRAKE = 9;                        // freio de emergência (m/s²)
+  const A_ACC = 2.5, V_MAX = 25;          // acceleration (m/s²) and physical top speed (m/s = 90 km/h)
+  const EBRAKE = 9;                        // emergency brake (m/s²)
   const TTC_EMERG = 0.7, TTC_QUASE = 1.3;  // s
-  const LINK_TIMEOUT = 1.6;                // s sem decisão nova → freia por segurança (falha de comunicação)
+  const LINK_TIMEOUT = 1.6;                // s without a new decision → brakes for safety (link failure)
 
   class Sim {
     constructor(seed) { this.reset(seed == null ? 7 : seed); }
@@ -163,7 +163,7 @@
     emit(kind, icon, text, extra) { this.events.push({ t: this.t, kind, icon, text, ...(extra || {}) }); if (this.events.length > 200) this.events.shift(); }
     once(key, ttl) { const last = this._flags.get(key); if (last != null && this.t - last < ttl) return false; this._flags.set(key, this.t); return true; }
 
-    // ---------------------------------------------------------------- semáforos
+    // ---------------------------------------------------------------- traffic lights
     _updateLights() {
       for (const l of this.lights) {
         const cyc = l.g + l.y + l.r, tc = (((this.t + l.off) % cyc) + cyc) % cyc;
@@ -173,24 +173,24 @@
         else if (tc < l.g + l.y) { l.cor = 'amarelo'; l.ha = tc - l.g; l.resta = l.g + l.y - tc; }
         else { l.cor = 'vermelho'; l.ha = tc - l.g - l.y; l.resta = cyc - tc; }
         l.fase = fase;
-        // cruzamento: verde para a rua transversal só com a avenida no vermelho (1 s de "todos vermelhos" em cada ponta)
+        // intersection: green for the cross street only while the avenue is red (1 s of "all red" at each end)
         l.cruz = l.cor === 'vermelho' && l.ha > 1.2 && l.resta > 3.5 ? 'verde' : 'vermelho';
         if (prev !== l.cor && l.cor === 'vermelho') this._onRed(l);
       }
     }
     _onRed(l) {
-      // pedestres aproveitam o vermelho para atravessar (deixa a parada no sinal mais viva)
+      // pedestrians use the red phase to cross (keeps the stop at the light livelier)
       const cw = CROSSWALKS[l.id];
       const dEgo = rel(this.ego.s, cw.s);
       if (dEgo > -20 && dEgo < 170) { const n = 1 + (this.rnd() < 0.6 ? 1 : 0); for (let i = 0; i < n; i++) this._spawnPed(cw, { delay: 1.3 + i * 0.9 + this.rnd() * 0.6 }); }
     }
-    lightFor(s) { // próximo sinal cuja linha de parada está à frente de s (até 130 m)
+    lightFor(s) { // next light whose stop line is ahead of s (up to 130 m)
       let best = null, bd = 1e9;
       for (const l of this.lights) { const d = fwd(s, l.stop); if (d < 130 && d < bd) { bd = d; best = l; } }
       return best ? { l: best, d: bd } : null;
     }
 
-    // ---------------------------------------------------------------- pedestres
+    // ---------------------------------------------------------------- pedestrians
     _spawnPed(cw, o) {
       o = o || {};
       if (this.peds.length >= 12) return null;
@@ -205,17 +205,17 @@
       return p;
     }
     pedBlocks(p, laneD) {
-      // quem espera num semáforo aguarda o sinal dele; quem espera numa faixa sem semáforo tem preferência
+      // someone waiting at a light waits for its signal; someone waiting at a crosswalk with no light has priority
       if (p.st === 'wait') return p.wantsCross !== false && (p.cw == null || CROSSWALKS[p.cw].light == null) && this.t - p.t0 >= p.delay;
       if (p.st !== 'cross') return false;
       return p.dir < 0 ? p.d > laneD - 1.95 : p.d < laneD + 1.95;
     }
-    crosswalkBlock(front, laneD, range) { // travessia bloqueada mais próxima à frente (faixas + quem atravessa fora da faixa)
+    crosswalkBlock(front, laneD, range) { // nearest blocked crossing ahead (crosswalks + jaywalkers)
       let best = null;
       const consider = (cs, width, peds, cw) => {
         const dist = fwd(front, cs - width / 2);
         if (dist > range && dist < LEN - 3) return;
-        const dd = dist > LEN - 3 ? dist - LEN : dist; // já em cima da travessia
+        const dd = dist > LEN - 3 ? dist - LEN : dist; // already on the crossing
         if (dd < -width) return;
         let st = null;
         for (const p of peds) if (this.pedBlocks(p, laneD)) { if (p.st === 'cross') { st = 'a'; break; } if (dd < 65) st = st || 'e'; }
@@ -225,7 +225,7 @@
       for (const p of this.peds) if (p.cw == null) consider(p.s0, 2, [p], { id: 'p' + p.id, s: p.s0, jay: true });
       return best;
     }
-    _approachTimes(cw) { // menor tempo de chegada de um veículo à faixa (s) e se há veículo parado perto
+    _approachTimes(cw) { // shortest time for a vehicle to reach the crosswalk (s) and whether a vehicle is stopped nearby
       let tmin = 1e9, stoppedNear = false;
       for (const v of this._vehicles()) {
         const dist = fwd(v.s + v.len / 2, cw.s - CW_W / 2);
@@ -277,9 +277,9 @@
       this.peds = this.peds.filter((p) => p.st !== 'gone');
     }
 
-    // ---------------------------------------------------------------- veículos
+    // ---------------------------------------------------------------- vehicles
     _vehicles() { return [this.ego, ...this.npcs]; }
-    _dAt(v, sObj) { // posição lateral planejada do veículo quando ele estiver em sObj
+    _dAt(v, sObj) { // planned lateral position of the vehicle when it reaches sObj
       if (!v.lc) return v.d;
       const u = clamp(fwd(v.lc.s0, sObj) / v.lc.len, 0, 1);
       return lerp(LANE_D[v.lc.from], LANE_D[v.lc.to], smooth(u));
@@ -287,7 +287,7 @@
     _laneOf(v) { return v.lc ? v.lc.to : v.lane; }
     _occupies(v, lane) { return Math.abs(v.d - LANE_D[lane]) < 1.7 || (v.lc && (v.lc.to === lane || v.lc.from === lane)); }
 
-    // Checagem de segurança para trocar de faixa (a mesma usada nos sensores para dizer se "dá para entrar").
+    // Safety check for changing lanes (the same one sensors use to report whether it is "clear to enter").
     gate(v, target) {
       const lcLen = clamp(v.v * 2.1, 14, 32);
       for (const o of this._vehicles()) {
@@ -314,7 +314,7 @@
       v.lc = { from: v.lane, to, s0: v.s, len: clamp(v.v * 2.1, v.v < 3 ? 11 : 14, 32) };
     }
 
-    // Líder (o que está à frente no caminho) para o modelo de motorista inteligente (IDM) dos carros comuns.
+    // Leader (what is ahead on the path) for the intelligent driver model (IDM) of ordinary cars.
     _leaderNpc(n) {
       let gap = 1e9, vl = 0, what = null;
       const front = n.s + n.len / 2;
@@ -354,7 +354,7 @@
         const sStar = S0 + Math.max(0, n.v * T + (n.v * dv) / (2 * Math.sqrt(A * B)));
         let acc = A * (1 - Math.pow(n.v / n.v0, 4) - Math.pow(sStar / Math.max(0.2, gap), 2));
         n.acc = clamp(acc, -9, A);
-        // desvio de obstáculo parado na própria faixa
+        // avoid a stopped obstacle in the vehicle's own lane
         if (!n.lc) {
           const lane = n.lane;
           let blocked = false;
@@ -366,7 +366,7 @@
             if (clear) this._startLc(n, n.pref);
           }
         }
-        if (n.lc && n.v < 1.2 && n.acc < 0.8) n.acc = Math.max(n.acc, 0.8); // precisa andar para completar a troca
+        if (n.lc && n.v < 1.2 && n.acc < 0.8) n.acc = Math.max(n.acc, 0.8); // must move to complete the lane change
       }
       for (const n of this.npcs) {
         n.a = n.acc;
@@ -375,7 +375,7 @@
         n.brake = n.a < -0.6 || n.v < 0.3;
         this._advanceLc(n);
       }
-      // carros criados pelo botão "carro lento" somem quando ficam bem para trás
+      // cars spawned by the "slow car" button disappear when they fall far behind
       this.npcs = this.npcs.filter((n) => !(n.slow && rel(this.ego.s, n.s) < -260) && !(n.slow && this.t - n.born > 150));
     }
     _advanceLc(v) {
@@ -387,7 +387,7 @@
       if (u >= 1) { v.lane = v.lc.to; v.d = dTo; v.lc = null; v.yaw = 0; v.lcEnd = this.t; }
     }
 
-    // ---------------------------------------------------------------- tráfego da rua transversal (cenário)
+    // ---------------------------------------------------------------- cross-street traffic (scenery)
     _updateCross(dt) {
       for (let i = 0; i < this.lights.length; i++) {
         const l = this.lights[i];
@@ -395,7 +395,7 @@
         this._crossTimer[i] -= dt;
         if (near && l.cruz === 'verde' && this._crossTimer[i] <= 0 && this.cross.filter((c) => c.li === i).length < 6) {
           this._crossTimer[i] = 1.6 + this.rnd() * 2.2;
-          const dir = this.rnd() < 0.5 ? 1 : -1; // +1 = descendo (y cresce)
+          const dir = this.rnd() < 0.5 ? 1 : -1; // +1 = going down (y increases)
           const kinds = ['sedan', 'hatch', 'suv', 'taxi', 'van'];
           const kind = kinds[Math.floor(this.rnd() * kinds.length)];
           const k = CAR_KINDS[kind];
@@ -406,8 +406,8 @@
       }
       for (const c of this.cross) {
         const l = this.lights[c.li];
-        const rel0 = (c.y - c.y0) * c.dir; // negativo antes do centro da avenida
-        const stopAt = -(ROAD + 3.2) - c.len / 2; // antes da faixa de pedestres da transversal
+        const rel0 = (c.y - c.y0) * c.dir; // negative before the avenue center
+        const stopAt = -(ROAD + 3.2) - c.len / 2; // before the cross-street crosswalk
         const busy = this._boxBusy(c.li);
         if (!c.passed && rel0 > stopAt - 0.05 && l.cruz === 'verde' && !busy) c.passed = true;
         let acc;
@@ -421,7 +421,7 @@
           if (g > 0 && g < 14) acc = Math.min(acc, clamp((Math.max(0, (g - 2.5) * 1.2) - c.v) * 2.2, -8, 2.6));
         }
         c.a = acc; c.v = Math.max(0, c.v + acc * dt); c.y += c.dir * c.v * dt; c.brake = acc < -0.5 || c.v < 0.3;
-        c.dAv = (c.y - c.y0) * (c.li === 0 ? 1 : -1); // posição lateral na avenida (mesmo referencial d)
+        c.dAv = (c.y - c.y0) * (c.li === 0 ? 1 : -1); // lateral position on the avenue (same d reference)
       }
       this.cross = this.cross.filter((c) => (c.y - c.y0) * c.dir < 80);
     }
@@ -431,8 +431,8 @@
       return false;
     }
 
-    // ---------------------------------------------------------------- carro do Jev
-    // Alvos à frente no caminho planejado → desaceleração necessária para parar/igualar velocidade.
+    // ---------------------------------------------------------------- Jev's car
+    // Targets ahead on the planned path → deceleration needed to stop/match speed.
     _targets() {
       const e = this.ego, front = e.s + e.len / 2, out = [];
       const lf = this.lightFor(front);
@@ -466,7 +466,7 @@
       }
       return { a: best, tgt };
     }
-    // Perigos no caminho planejado: tempo até colisão (TTC) — usado pelo freio de emergência e pelo contador de quase-acidentes.
+    // Hazards on the planned path: time to collision (TTC) — used by the emergency brake and the near-miss counter.
     _hazards() {
       const e = this.ego, hz = [];
       for (const o of this.npcs) {
@@ -485,12 +485,12 @@
         if (p.st !== 'cross') continue;
         const ds = rel(e.s, p.s); if (ds <= 0 || ds > 90) continue;
         const dPath = this._dAt(e, p.s);
-        const toward = (dPath - p.d) * p.dir > 0; // indo em direção ao nosso caminho
+        const toward = (dPath - p.d) * p.dir > 0; // heading toward our path
         if (Math.abs(p.d - dPath) > e.wid / 2 + (toward ? 1.4 : 0.5)) continue;
         const gap = ds - e.len / 2 - 0.4;
         hz.push({ key: 'p' + p.id, what: 'pedestrian', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: p });
       }
-      for (const c of this.cross) { // carros da rua transversal (só cruzam o caminho se o carro do Jev invadir o cruzamento)
+      for (const c of this.cross) { // cross-street cars (only cross the path if Jev's car enters the intersection)
         if (c.dAv == null) continue;
         const ds = rel(e.s, c.sc); if (ds <= 0 || ds > 60) continue;
         if (Math.abs(c.dAv - this._dAt(e, c.sc)) > (c.len + e.wid) / 2 + 0.2) continue;
@@ -544,7 +544,7 @@
       return { ok: true };
     }
 
-    _laneBlockedAhead(lane) { // o que bloqueia a faixa à frente (para descrever a manobra no diário)
+    _laneBlockedAhead(lane) { // what blocks the lane ahead (to describe the maneuver in the log)
       const e = this.ego;
       for (const c of this.cones) { const ds = rel(e.s, c.s); if (ds > 0 && ds < 80 && Math.abs(c.d - LANE_D[lane]) < 1.6) return 'obstaculo'; }
       for (const o of this.npcs) { const ds = rel(e.s, o.s); if (ds > 0 && ds < 70 && this._occupies(o, lane) && (o.v < e.v - 1.2 || o.v < limitAt(e.s) / KMH - 3.3)) return 'carro'; }
@@ -564,18 +564,18 @@
           case 'acelerar': aDes = A_ACC * (1 - Math.pow(e.v / V_MAX, 4)); break;
           case 'manter': aDes = 0; break;
           case 'frear_suave':
-            // o Jev mandou reduzir: o controlador calcula a curva — alivia (freio motor) enquanto o alvo está longe e
-            // segue a desaceleração exata para parar/igualar velocidade no ponto certo quando ela passa de 1,2 m/s²
+            // Jev asked to slow down: the controller computes the curve — it eases off (engine braking) while the target is far and
+            // follows the exact deceleration to stop/match speed at the right point when it exceeds 1.2 m/s²
             if (!tgt) aDes = -1.5;
             else if (tgt.dist < 3 && tgt.v === 0) aDes = -Math.min(3.6, Math.max(aReq, 0.8));
             else aDes = -(aReq < 1.2 ? 0.4 : Math.min(3.6, aReq));
             break;
           case 'frear_forte': aDes = -clamp(1.3 * aReq, 4, 8); break;
-          default: aDes = 0; // trocas de faixa: mantém a velocidade durante a manobra
+          default: aDes = 0; // lane changes: keep the speed during the maneuver
         }
       }
       if (e.lc && e.v < 2 && !e.emerg && (!c || c.acao !== 'frear_forte')) aDes = Math.max(aDes, 1.1);
-      // freio de emergência (rede de segurança determinística)
+      // emergency brake (deterministic safety net)
       const hz = this._hazards();
       let minTtc = 1e9, worst = null;
       for (const h of hz) { if (h.gap < 1.2 && e.v > 0.3) h.ttc = Math.min(h.ttc, 0.1); if (h.ttc < minTtc) { minTtc = h.ttc; worst = h; } }
@@ -598,7 +598,7 @@
         else aDes = Math.min(aDes, -Math.min(3.6, Math.max(aReq, 0.8)));
       }
       e.aDes = aDes;
-      // resposta do "pedal": frenagem rápida, aceleração progressiva
+      // "pedal" response: fast braking, progressive acceleration
       const da = aDes - e.a;
       e.a += da < 0 ? Math.max(da, -30 * dt) : Math.min(da, 7 * dt);
       e.v += e.a * dt;
@@ -612,7 +612,7 @@
       e.cmdAge += dt;
     }
 
-    // ---------------------------------------------------------------- colisões e eventos
+    // ---------------------------------------------------------------- collisions and events
     _collisions() {
       const e = this.ego;
       for (const o of this.npcs) {
@@ -651,7 +651,7 @@
     _events() {
       const e = this.ego, front = wrap(e.s + e.len / 2), prev = this._prevFront;
       const moved = fwd(prev, front);
-      // passagem pela linha de parada dos semáforos
+      // crossing the traffic-light stop line
       for (const l of this.lights) {
         if (moved < 30 && fwd(prev, l.stop) <= moved && fwd(prev, l.stop) > 0) {
           if (l.cor === 'vermelho') { this.stats.avancos++; this.emit('avanco', '⚠️', `Ran the ${l.nome.toLowerCase()} on red`); }
@@ -659,7 +659,7 @@
         }
       }
       this._prevFront = front;
-      // parada no vermelho
+      // stop on red
       if (e.v < 0.3) {
         const lf = this.lightFor(front);
         if (lf && lf.l.cor === 'vermelho' && lf.d < 18 && this.once(`red:${lf.l.id}:${lf.l.fase}`, 60)) {
@@ -670,7 +670,7 @@
         if (cb && cb.d < 16 && this.once('ped:' + cb.cw.id, 14)) this.emit('pedestre', '🚶', 'Stopped to let the pedestrian cross');
         for (const c of this.cones) { const ds = rel(e.s, c.s) - (c.len + e.len) / 2; if (ds > 0 && ds < 14 && Math.abs(c.d - e.d) < 2 && this.once('stopc:' + c.id, 20)) this.emit('obstaculo', '🛑', c.fixed ? 'Stopped before the roadwork, waiting for the next lane to clear' : 'Stopped before the cone, waiting for the next lane to clear'); }
       }
-      // ultrapassagens e desvios
+      // overtakes and lane changes
       for (const o of this.npcs) {
         const r = rel(e.s, o.s), p = this._prevRel.get(o.id);
         if (p != null && p > 0 && r <= 0 && Math.abs(e.d - o.d) > 2 && o.v < e.v) { this.stats.ultrapassagens++; this.emit('ultrapassagem', '🏁', `Overtook ${o.slow ? 'the slow car' : o.kind === 'bus' ? 'the bus' : 'a slower car'}`); }
@@ -684,7 +684,7 @@
         }
         this._prevRel.set('c' + c.id, r);
       }
-      // zona escolar
+      // school zone
       const inZone = limitAt(e.s) !== LIMITE;
       if (inZone && !this._inZone) {
         const kmh = e.v * KMH, z = ZONES[0];
@@ -692,7 +692,7 @@
       }
       if (!inZone && this._inZone) this.emit('zona', '🏁', 'Left the school zone: limit returns to 50 km/h');
       this._inZone = inZone;
-      // limpeza de cones soltos já ultrapassados
+      // clean up loose cones already passed
       this.cones = this.cones.filter((c) => c.fixed || !(c.passedAt && this.t - c.passedAt > 25) && !(rel(e.s, c.s) < -150));
       this.fx = this.fx.filter((f) => this.t - f.t < 1.6);
     }
@@ -708,7 +708,7 @@
       this._events();
     }
 
-    // ---------------------------------------------------------------- ações do usuário
+    // ---------------------------------------------------------------- user actions
     canDropAt(s, d) {
       if (Math.abs(d) > ROAD + 0.4) return { ok: false, why: 'Click on the avenue asphalt.' };
       const lane = d < 0 ? 0 : 1;
@@ -756,7 +756,7 @@
         this.emit('usuario', '🚶', `A pedestrian will cross at the crosswalk, ${Math.round(bd)} m ahead`);
         return { ok: true, dist: bd };
       }
-      // longe de qualquer faixa: alguém atravessa fora da faixa, à frente do carro
+      // away from any crosswalk: someone crosses outside the crosswalk, ahead of the car
       for (let gap = Math.max(minD, 55); gap < 120; gap += 6) {
         const s = wrap(front + gap);
         if (this.lights.some((l) => Math.abs(rel(l.si, s)) < BOX + 8)) continue;
@@ -788,14 +788,14 @@
       return { ok: false, why: 'No free space ahead right now.' };
     }
 
-    // ---------------------------------------------------------------- sensors for Jev (só números e enumerações)
-    // tau: latência esperada (s). A velocidade enviada é a prevista para quando a decisão chegar (compensação de latência).
+    // ---------------------------------------------------------------- sensors for Jev (numbers and enums only)
+    // tau: expected latency (s). The speed sent is the predicted speed when the decision arrives (latency compensation).
     sensors(tau) {
       const e = this.ego, lane = this._laneOf(e), front = e.s + e.len / 2;
       const lim = limitAt(e.s), nl = nextLimit(e.s, 110);
       const vPred = Math.max(0, e.v + e.a * clamp(tau || 0, 0, 0.6));
       const out = { v: +(vPred * KMH).toFixed(1), lim, faixa: lane, mud: e.lc ? e.lc.to : null, mudm: e.lc ? e.lc.why || null : null, tlc: e.lc ? null : +(this.t - (e.lcEnd ?? -999)).toFixed(1), plim: nl ? { lim: nl.lim, d: Math.round(nl.d) } : null, fr: null, ped: null, obs: null, sem: null, viz: [null, null] };
-      const aheadIn = (ln) => { // carro mais próximo à frente e atrás na faixa ln
+      const aheadIn = (ln) => { // nearest car ahead and behind in lane ln
         let fr = null, at = null;
         for (const o of this.npcs) {
           if (!this._occupies(o, ln)) continue;
@@ -822,7 +822,7 @@
       return out;
     }
 
-    // ---------------------------------------------------------------- ajudas para o render e o teste
+    // ---------------------------------------------------------------- helpers for the renderer and the test
     egoPose() { const e = this.ego; const p = pose(e.s, e.d); return { x: p.x, y: p.y, h: p.h + e.yaw }; }
     lightState(i) { return this.lights[i]; }
   }

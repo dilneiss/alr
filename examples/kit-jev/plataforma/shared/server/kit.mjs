@@ -1,8 +1,8 @@
-// Kit de servidor compartilhado por todos os apps do Jev Apps (Node 22, zero dependências).
+// Shared server kit for all Jev Apps (Node 22, zero dependencies).
 // Uso:
 //   import { createApp } from '../../shared/server/kit.mjs';
 //   const app = createApp({ name: 'golpe', publicDir: new URL('./public/', import.meta.url) });
-//   app.post('/api/analisar', async ({ body, jev, ip }) => { const r = await jev({ state, questions }); return { ... , _jev: r.debug }; });
+//   app.post('/api/analyze', async ({ body, jev, ip }) => { const r = await jev({ state, questions }); return { ... , _jev: r.debug }; });
 //   app.start(4112);
 import http from 'node:http';
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ export function clientIp(req) {
   return req.socket.remoteAddress || '';
 }
 
-// Limitador simples por chave (token bucket), para rotas do próprio app.
+// Simple per-key rate limiter (token bucket) for the app's own routes.
 const buckets = new Map();
 export function rateLimit(key, perMinute, burst = Math.max(5, Math.ceil(perMinute / 4))) {
   const now = Date.now();
@@ -44,7 +44,7 @@ export function rateLimit(key, perMinute, burst = Math.max(5, Math.ceil(perMinut
 }
 setInterval(() => { const cut = Date.now() - 900000; for (const [k, b] of buckets) if (b.at < cut) buckets.delete(k); }, 120000).unref();
 
-// JEV_DEBUG_FULL=1 (só em execução local, para capturar exemplos dos diagramas) devolve o estado e as respostas inteiros
+// JEV_DEBUG_FULL=1 (local runs only, to capture diagram examples) returns the full state and answers
 const DEBUG_FULL = !!process.env.JEV_DEBUG_FULL;
 function trimForDebug(v, max = 6000) {
   const s = JSON.stringify(v);
@@ -52,7 +52,7 @@ function trimForDebug(v, max = 6000) {
   return { _truncado: true, preview: s.slice(0, max) + '…' };
 }
 
-// Chamada ao Jev via gateway. Retorna { answers, latency_ms, cost, usage, model, cached, debug }.
+// Jev call through the gateway. Returns { answers, latency_ms, cost, usage, model, cached, debug }.
 export async function callJev({ app, state, questions, ip = '', cache = false, model }) {
   const t0 = performance.now();
   let r, j;
@@ -68,9 +68,9 @@ export async function callJev({ app, state, questions, ip = '', cache = false, m
     });
     j = await r.json();
   } catch (e) {
-    throw new HttpError(502, 'Gateway do Jev indisponível: ' + e.message, 'gateway_down');
+    throw new HttpError(502, 'Jev gateway unavailable: ' + e.message, 'gateway_down');
   }
-  if (!j.ok) throw new HttpError(r.status === 429 ? 429 : 502, j.error?.message || 'Falha no Jev', j.error?.code || 'jev_error');
+  if (!j.ok) throw new HttpError(r.status === 429 ? 429 : 502, j.error?.message || 'Jev failure', j.error?.code || 'jev_error');
   const out = {
     answers: j.answers, latency_ms: j.latency_ms, total_ms: Math.round(performance.now() - t0), cost: j.cost, usage: j.usage, model: j.model, cached: j.cached,
   };
@@ -109,19 +109,19 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
     return new Promise((resolve, reject) => {
       let size = 0, grande = false; const chunks = [];
       req.on('data', c => {
-        if (grande) return; // já estourou: o resto é descartado sem guardar
+        if (grande) return; // already exceeded: the rest is discarded without storing
         size += c.length;
         if (size <= maxBody) { chunks.push(c); return; }
-        // responde o 413 ANTES de fechar: com req.destroy() na hora, o cliente via só a conexão cortada
+        // sends the 413 BEFORE closing: calling req.destroy() right away made the client see only a cut connection
         grande = true; chunks.length = 0;
         if (res && !res.headersSent) { res.setHeader('Connection', 'close'); res.once('finish', () => req.destroy()); }
-        reject(new HttpError(413, 'Conteúdo grande demais'));
+        reject(new HttpError(413, 'Content too large'));
       });
       req.on('end', () => {
         if (grande) return;
         const raw = Buffer.concat(chunks).toString('utf8');
         if (!raw) return resolve({});
-        try { resolve(JSON.parse(raw)); } catch { reject(new HttpError(400, 'JSON inválido')); }
+        try { resolve(JSON.parse(raw)); } catch { reject(new HttpError(400, 'Invalid JSON')); }
       });
       req.on('error', reject);
     });
@@ -135,9 +135,9 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
 
   function serveFile(res, file, req) {
     fs.stat(file, (err, st) => {
-      if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Não encontrado'); }
+      if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
       const ext = path.extname(file).toLowerCase();
-      // HTML, JS, CSS e JSON são revalidados a cada visita (ETag): publicar um app nunca deixa arquivo velho no navegador
+      // HTML, JS, CSS, and JSON are revalidated on every visit (ETag): publishing an app never leaves a stale file in the browser
       const revalida = ['.html', '.js', '.mjs', '.css', '.json'].includes(ext);
       const etag = `W/"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
       if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag, 'Cache-Control': revalida ? 'no-cache' : 'public, max-age=300' }); return res.end(); }
@@ -170,7 +170,7 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
     const url = new URL(req.url, 'http://localhost');
     let pathname;
     try { pathname = decodeURIComponent(url.pathname); }
-    catch { return sendJson(res, 400, { ok: false, error: 'Endereço inválido', code: 'bad_request' }); } // % malformado
+    catch { return sendJson(res, 400, { ok: false, error: 'Invalid address', code: 'bad_request' }); } // malformed %
     const ip = clientIp(req);
     try {
       if (pathname === '/healthz') return sendJson(res, 200, { ok: true, app: name });
@@ -182,13 +182,13 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
           jev: (o) => callJev({ app: name, ip, ...o }),
           sse: () => sse(req, res),
         };
-        if (m.r.opts.rate && !rateLimit(`${name}:${pathname}:${ip}`, m.r.opts.rate)) throw new HttpError(429, 'Calma! Muitas requisições seguidas. Tente de novo em alguns segundos.', 'rate_limited');
+        if (m.r.opts.rate && !rateLimit(`${name}:${pathname}:${ip}`, m.r.opts.rate)) throw new HttpError(429, 'Slow down! Too many requests in a row. Try again in a few seconds.', 'rate_limited');
         const out = await m.r.handler(ctx);
         if (out === undefined || res.headersSent || res.writableEnded) return;
         return sendJson(res, 200, out);
       }
-      if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 404, { ok: false, error: 'rota não encontrada' });
-      // qual app é este (o botão “Arquitetura” do jev-kit.js usa quando o hostname não diz — ex.: localhost)
+      if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 404, { ok: false, error: 'route not found' });
+      // which app this is (the "Architecture" button in jev-kit.js uses it when the hostname does not say — e.g. localhost)
       if (pathname === '/_jev/app.json') return sendJson(res, 200, { ok: true, app: name });
       if (pathname.startsWith('/_jev/')) {
         const f = safeJoin(SHARED_UI, pathname.slice(6));
@@ -198,14 +198,14 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
         let f = safeJoin(pub, pathname === '/' ? 'index.html' : pathname);
         if (f && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
         if (f && fs.existsSync(f)) return serveFile(res, f, req);
-        // SPA fallback: rotas sem extensão caem no index.html
+        // SPA fallback: routes without an extension fall back to index.html
         if (!path.extname(pathname)) return serveFile(res, path.join(pub, 'index.html'), req);
       }
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Não encontrado');
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found');
     } catch (e) {
       const status = e.status || 500;
       if (status >= 500) console.error(`[${name}]`, e);
-      sendJson(res, status, { ok: false, error: e.message || 'erro', code: e.code || 'error' });
+      sendJson(res, status, { ok: false, error: e.message || 'error', code: e.code || 'error' });
     }
   });
   server.keepAliveTimeout = 65000;
@@ -223,7 +223,7 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
   };
 }
 
-// Utilidades pequenas que vários apps usam
+// Small helpers used by several apps
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 export function top(probabilities) {
   return Object.entries(probabilities || {}).sort((a, b) => b[1] - a[1]);

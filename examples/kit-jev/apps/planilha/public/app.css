@@ -285,13 +285,13 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-tab.imp.active .ix { background: var(--green); color: var(--paper); border-style: solid; }
 @keyframes ppCarimboMini { from { transform: scale(1.8) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---------- a folha ---------- */
+/* ---------- the sheet ---------- */
 .pp-sheet, .pp-import {
   background: var(--paper) var(--grao);
   border: 1px solid var(--rule-3); border-top: 0;
   box-shadow: 0 1px 0 rgba(26, 29, 27, .05), 0 22px 44px -30px rgba(26, 29, 27, .4);
 }
-/* filete duplo da borda superior (as abas encostam nele; a aba ativa o cobre) */
+/* double top-border rule (tabs touch it; the active tab covers it) */
 .pp-sheet > .pp-bar::after, .pp-import::after {
   content: ""; position: absolute; left: -1px; right: -1px; top: 0; height: 4px;
   border-top: 1px solid var(--green); border-bottom: 1px solid var(--green); pointer-events: none; z-index: 1;
@@ -334,7 +334,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-export .ico { width: 15px; height: 15px; color: var(--green); }
 .pp-export:hover .ico { color: inherit; }
 
-/* ---------- Σ: a linha de totais (contador ao vivo) ---------- */
+/* ---------- Σ: the totals row (live counter) ---------- */
 .pp-status {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px;
   min-height: 62px; padding: 9px 16px 10px calc(var(--margin-x) + 16px);
@@ -388,7 +388,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-filters .jev-chip .ico:not(.rm) { width: 13px; height: 13px; color: var(--green); }
 .pp-filters b { color: var(--ink); font-family: var(--mono); }
 
-/* ------------------------------------------------------------------ a grade (pauta verde) */
+/* ------------------------------------------------------------------ the grid (green ruled paper) */
 .pp-gridwrap { position: relative; overflow: auto; overscroll-behavior: contain; background: transparent; border: 0; border-radius: 0; }
 @media (max-width: 760px), (max-height: 639px) { .pp-gridwrap { height: 64vh; min-height: 340px; } }
 .pp-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; min-width: 100%; font: 400 12.5px/1.3 var(--mono); color: var(--ink); }
@@ -543,7 +543,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-grid tr:nth-child(3n+2) .stamp { --rot: 1.5deg; }
 .pp-grid tr:nth-child(4n) .stamp { --rot: -.5deg; }
 .pp-grid tr:nth-child(7n) .stamp { --rot: 2.5deg; }
-/* pendente: hachura de grafite (preenchendo) e pontilhado (na fila) */
+/* pending: graphite hatch (filling) and dots (queued) */
 .sk { display: inline-block; width: 68%; height: 10px; vertical-align: middle; border-radius: 1px; opacity: .8;
   background: repeating-linear-gradient(118deg, rgba(110, 117, 111, .6) 0 1.2px, transparent 1.2px 4.6px);
   animation: ppRabisco .55s steps(3) infinite; }
@@ -572,7 +572,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 }
 @keyframes ppMarca { 0% { transform: scaleX(0); opacity: 1; } 12% { transform: scaleX(1); opacity: 1; } 55% { opacity: .95; } 100% { transform: scaleX(1); opacity: 0; } }
 
-/* ------------------------------------------------------------------ menu da coluna (tira de papel) */
+/* ------------------------------------------------------------------ column menu (paper strip) */
 .pp-menu {
   position: fixed; z-index: 80; min-width: 250px; max-width: 320px; max-height: min(460px, 70vh); overflow: auto; padding: 6px;
   background: var(--paper); border: 1px solid var(--rule-3); border-top: 4px double var(--green); border-radius: 3px;
@@ -590,7 +590,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-menu hr { border: 0; border-top: 1px solid var(--rule-2); margin: 5px 4px; }
 .pp-menu .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(26, 29, 27, .15); }
 
-/* ------------------------------------------------------------------ painel da linha = ficha pautada */
+/* ------------------------------------------------------------------ row panel = ruled card */
 .pp-panel {
   position: fixed; top: var(--topbar-h); right: 0; bottom: 0; width: min(440px, 100vw); z-index: 60;
   display: flex; flex-direction: column; background: var(--paper) var(--grao);
@@ -679,7 +679,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-grid td.pp-carrega { padding: 26px 20px; color: var(--muted); font: italic 500 13px var(--mono); white-space: normal; }
 .pp-grid td.pp-carrega .jev-spinner { margin-right: 8px; }
 
-/* ------------------------------------------------------------------ entrada orquestrada */
+/* ------------------------------------------------------------------ orchestrated input */
 @media (prefers-reduced-motion: no-preference) {
   .pp-hero h1 { animation: ppSobe .6s cubic-bezier(.2, .7, .2, 1) backwards; }
   .pp-h1::after { animation: ppTotal .8s .35s cubic-bezier(.6, 0, .2, 1) backwards; }

@@ -78,7 +78,7 @@ fn test_systemone_api_choice_noul_score() {
         temperature: 1.0,
     };
 
-    let resp = engine.ask(&req).expect("SystemOne ask deve suceder");
+    let resp = engine.ask(&req).expect("SystemOne ask must succeed");
 
     // Latency budget: sub-millisecond. A single cold sample conflates first-call
     // initialization, lazy allocation and scheduler noise with the actual CPU
@@ -422,7 +422,7 @@ fn test_all_5_domain_decision_cases() {
         vertical_speed_mps: -2.0,
         battery_percent: 45.0,
         gps_satellites: 10,
-        obstacle_distance_meters: 0.8, // Menos de 2 metros!
+        obstacle_distance_meters: 0.8, // Fewer than 2 meters!
         wind_speed_kmh: 15.0,
     };
     let eval_crash = drone.evaluate(&crash_imminent).unwrap();
@@ -558,9 +558,9 @@ async fn test_background_tasks_and_wakeup_notification() {
         .submit_task(
             "agent_01",
             "heavy_model_eval",
-            "Avaliação de 10k amostras",
+            "Evaluation of 10k samples",
             50,
-            "Acurácia: 99.8%",
+            "Accuracy: 99.8%",
         )
         .expect("Background task submission must succeed");
 
@@ -576,9 +576,9 @@ async fn test_background_tasks_and_wakeup_notification() {
     assert_eq!(notif.task_id, receipt.task_id);
     assert_eq!(notif.agent_id, "agent_01");
     assert_eq!(notif.state, BackgroundTaskState::Completed);
-    assert_eq!(notif.result_summary, "Acurácia: 99.8%");
+    assert_eq!(notif.result_summary, "Accuracy: 99.8%");
 
-    // Estado final da tarefa no registro
+    // Final task state in the record
     let record = manager.get_task_status(&receipt.task_id).unwrap();
     assert_eq!(record.state, BackgroundTaskState::Completed);
 }
@@ -651,20 +651,20 @@ fn test_playground_integration_and_reasoning_graphs() {
     let customer_preset = presets
         .iter()
         .find(|p| p.id == "jev_customer_workflow")
-        .expect("Preset jev_customer_workflow deve estar registrado no playground");
+        .expect("Preset jev_customer_workflow must be registered in the playground");
     assert_eq!(customer_preset.badge, "choice");
     assert_eq!(customer_preset.category, "JEV Domain Cases");
 
     let drone_preset = presets
         .iter()
         .find(|p| p.id == "jev_drone_safety")
-        .expect("Preset jev_drone_safety deve estar registrado no playground");
+        .expect("Preset jev_drone_safety must be registered in the playground");
     assert_eq!(drone_preset.badge, "choice");
 
     let offload_preset = presets
         .iter()
         .find(|p| p.id == "agentscope_tool_offload")
-        .expect("Preset agentscope_tool_offload deve estar registrado no playground");
+        .expect("Preset agentscope_tool_offload must be registered in the playground");
     assert_eq!(offload_preset.badge, "noul");
 
     // Evaluation and reasoning timeline (pipeline DAG)

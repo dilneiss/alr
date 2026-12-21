@@ -15,8 +15,8 @@
 <rect x="336.6666666666667" y="74.0" width="190" height="79" rx="14" fill="rgba(167,139,250,.12)" stroke="#a78bfa" stroke-width="1.6"/>
 <text x="431.6666666666667" y="95.0" text-anchor="middle" fill="#f3f4f6" font-size="13.5" font-weight="800">Studio app</text>
 <text x="431.6666666666667" y="113.0" text-anchor="middle" fill="#aeb5c2" font-size="11.5">excerpts: description × command</text>
-<text x="431.6666666666667" y="128.0" text-anchor="middle" fill="#aeb5c2" font-size="11.5">/api/decidir · /api/rota</text>
-<text x="431.6666666666667" y="143.0" text-anchor="middle" fill="#aeb5c2" font-size="11.5">/api/comando</text>
+<text x="431.6666666666667" y="128.0" text-anchor="middle" fill="#aeb5c2" font-size="11.5">/api/decide · /api/route</text>
+<text x="431.6666666666667" y="143.0" text-anchor="middle" fill="#aeb5c2" font-size="11.5">/api/command</text>
 <rect x="617.3333333333334" y="44.0" width="262" height="186" rx="18" fill="#22d3ee" opacity=".22" filter="url(#glow-estudio)"/>
 <rect x="617.3333333333334" y="44.0" width="262" height="186" rx="18" fill="#0b1220"/>
 <rect x="617.3333333333334" y="44.0" width="262" height="186" rx="18" fill="url(#jf-estudio)" stroke="url(#jg-estudio)" stroke-width="2.6"/>

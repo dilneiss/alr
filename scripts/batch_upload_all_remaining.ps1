@@ -254,5 +254,5 @@ foreach ($item in $remaining) {
 }
 
 Write-Host "`n========================================================================"
-Write-Host "LOTE CONCLUIDO! ALL DOCUMENTS WERE UPLOADED SUCCESSFULLY."
+Write-Host "BATCH COMPLETE! ALL DOCUMENTS WERE UPLOADED SUCCESSFULLY."
 Write-Host "========================================================================"

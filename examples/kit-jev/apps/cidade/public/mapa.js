@@ -1,13 +1,13 @@
-/* Cidade Viva — mapa em canvas (sem bibliotecas).
-   Mundo em "unidades" 960×600. Camada estática (grama, ruas, prédios) desenhada uma vez por tamanho de tela;
-   a cada quadro: água, fumaça, moradores caminhando pelas ruas, luz do dia/noite, clima, luzes e rótulos. */
+/* Live City — canvas map (no libraries).
+   World in "units" 960×600. Static layer (grass, streets, buildings) drawn once per screen size;
+   every frame: water, smoke, residents walking the streets, day/night light, weather, lights, and labels. */
 (function () {
   'use strict';
   const WW = 960, WH = 600;
   const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif';
   const UI_FONT = '"Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif';
 
-  // ------------------------------------------------------------------ geometria
+  // ------------------------------------------------------------------ geometry
   const ROADS = {
     H1: { h: true, c: 180, from: 0, to: WW, w: 22, side: 6 },
     H2: { h: true, c: 410, from: 0, to: WW, w: 22, side: 6 },
@@ -32,7 +32,7 @@
     }
   })();
 
-  // Lugares. rect = prédio; area = onde os moradores ficam visíveis; ways = portões → rua.
+  // Places. rect = building; area = where residents are visible; ways = gates → street.
   const PLACES = {
     escola: { nome: 'School', emoji: '🏫', rect: [282, 22, 140, 106], label: [398, 26], hidden: true, ways: [{ gate: [352, 128], via: [], road: 'H1', at: 352 }] },
     escritorio: { nome: 'Office', emoji: '🏢', rect: [548, 8, 92, 130], label: [594, 16], hidden: true, ways: [{ gate: [594, 138], via: [], road: 'H1', at: 594 }] },
@@ -52,7 +52,7 @@
   const FOUNTAIN = [385, 305];
   const POND = [425, 532, 54, 28];
 
-  // ------------------------------------------------------------------ utilidades
+  // ------------------------------------------------------------------ utilities
   function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function hstr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -60,7 +60,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
-  // ------------------------------------------------------------------ grafo de ruas
+  // ------------------------------------------------------------------ street graph
   const NODES = new Map(); // "x,y" -> {p, adj: [[key, w]]}
   function key(p) { return Math.round(p[0]) + ',' + Math.round(p[1]); }
   (function buildGraph() {
@@ -99,7 +99,7 @@
     return out;
   }
 
-  // ------------------------------------------------------------------ vagas (onde cada um fica)
+  // ------------------------------------------------------------------ slots (where each one stays)
   function gridSlots(x0, y0, x1, y1, sx, sy, filter, seed) {
     const pts = [];
     for (let y = y0; y <= y1 + 0.01; y += sy) for (let x = x0; x <= x1 + 0.01; x += sx) {
@@ -118,26 +118,26 @@
     academia: gridSlots(800, 298, 944, 372, 16, 16, null, 6),
     mercado: gridSlots(566, 526, 716, 548, 15, 14, null, 7),
   };
-  // no show a plateia se forma de frente para o palco, mas deixando um vão para os músicos aparecerem
+  // at the show the audience forms facing the stage, but leaving a gap for the musicians to appear
   const SLOTS_SHOW = [...SLOTS.praca.filter((p) => p[1] >= 264), ...SLOTS.praca.filter((p) => p[1] < 264)]
     .sort((a, b) => (a[1] < 264) - (b[1] < 264) || dist(a, [STAGE[0], STAGE[1] + 44]) - dist(b, [STAGE[0], STAGE[1] + 44]));
 
-  // ------------------------------------------------------------------ estado
+  // ------------------------------------------------------------------ state
   let canvas, ctx, box, dpr = 1, k = 1, cssW = 0, cssH = 0, staticLayer = null;
   const sprites = new Map();
-  let people = new Map();     // id -> pessoa
+  let people = new Map();     // id -> person
   let perfis = {}, atividades = {}, cb = {};
   let world = { hora: 12, t: 0, recebidoEm: 0, segPorHora: 4, clima: { cond: 'sol', temp: 22 }, eventos: [], ocupacao: {} };
   let selected = null, hoverId = null, hoverPlace = null;
-  const venueSlots = {}; // lugar -> Map(id -> slotIndex)
-  const puffs = [];       // emojis flutuando (chegadas)
+  const venueSlots = {}; // place -> Map(id -> slotIndex)
+  const puffs = [];       // floating emojis (arrivals)
   let rain = [], clouds = [], smoke = [], notes = [], flash = 0, nextFlash = 0, thinkUntil = 0, wave = 0;
 
   const isHouse = (l) => /^c\d\d$/.test(l || '');
   const placeOf = (l) => (isHouse(l) ? HOUSES.find((h) => h.id === l) : PLACES[l]);
   const hiddenPlace = (l) => isHouse(l) || !!(PLACES[l] && PLACES[l].hidden);
 
-  // ------------------------------------------------------------------ sprites de emoji
+  // ------------------------------------------------------------------ emoji sprites
   function sprite(emoji, units) {
     const px = Math.max(8, Math.round(units * k));
     const ck = emoji + '|' + px;
@@ -160,23 +160,23 @@
     else g.drawImage(s, x - wu / 2, y - wu / 2, wu, wu);
   }
 
-  // ------------------------------------------------------------------ camada estática
+  // ------------------------------------------------------------------ static layer
   function renderStatic() {
     staticLayer = document.createElement('canvas');
     staticLayer.width = Math.round(WW * k); staticLayer.height = Math.round(WH * k);
     const g = staticLayer.getContext('2d');
     g.setTransform(k, 0, 0, k, 0, 0);
-    // grama com textura
+    // grass with texture
     g.fillStyle = '#7dbd62'; g.fillRect(0, 0, WW, WH);
     for (let i = 0; i < 2600; i++) {
       const x = Math.floor(hash(i) * WW / 3) * 3, y = Math.floor(hash(i + 9999) * WH / 3) * 3;
       g.fillStyle = hash(i + 7) > 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(20,60,20,.09)';
       g.fillRect(x, y, 3, 3);
     }
-    // parque (grama mais escura) e jardim
+    // park (darker grass) and garden
     g.fillStyle = '#6cb057'; g.fillRect(266, 426, 238, 174);
     g.fillStyle = '#74b85e'; g.fillRect(0, 426, 234, 174);
-    // ruas: calçadas, asfalto, faixas
+    // streets: sidewalks, asphalt, lanes
     const rs = Object.values(ROADS);
     for (const r of rs) {
       g.fillStyle = r.res ? '#b9b3a6' : '#b8bec8';
@@ -187,10 +187,10 @@
       g.fillStyle = r.res ? '#5a5f69' : '#474c57';
       if (r.h) g.fillRect(r.from, r.c - r.w / 2, r.to - r.from, r.w); else g.fillRect(r.c - r.w / 2, r.from, r.w, r.to - r.from);
     }
-    // meio-fio
+    // curb
     g.fillStyle = 'rgba(0,0,0,.18)';
     for (const r of rs) { if (r.h) { g.fillRect(r.from, r.c - r.w / 2 - 1, r.to - r.from, 1); g.fillRect(r.from, r.c + r.w / 2, r.to - r.from, 1); } else { g.fillRect(r.c - r.w / 2 - 1, r.from, 1, r.to - r.from); g.fillRect(r.c + r.w / 2, r.from, 1, r.to - r.from); } }
-    // faixas centrais tracejadas (evitando cruzamentos)
+    // dashed center lines (avoiding intersections)
     const inter = []; for (const v of ['V1', 'V2', 'V3']) for (const h of ['H1', 'H2']) inter.push([ROADS[v].c, ROADS[h].c]);
     inter.push([250, 80], [250, 282]);
     const nearInter = (x, y) => inter.some(([ix, iy]) => Math.abs(x - ix) < 20 && Math.abs(y - iy) < 20);
@@ -203,12 +203,12 @@
         if (r.h) g.fillRect(x, y - 1, 9, 2); else g.fillRect(x - 1, y, 2, 9);
       }
     }
-    // faixas de pedestre
+    // crosswalks
     g.fillStyle = 'rgba(255,255,255,.85)';
     for (const [ix, iy] of inter.slice(0, 6)) {
       for (let i = -9; i <= 9; i += 4) { g.fillRect(ix + i - 1, iy - 11 - 7, 2, 6); g.fillRect(ix + i - 1, iy + 11 + 1, 2, 6); g.fillRect(ix - 11 - 7, iy + i - 1, 6, 2); g.fillRect(ix + 11 + 1, iy + i - 1, 6, 2); }
     }
-    // caminhos de pedra das casas e lugares até a rua
+    // stone paths from houses and places to the street
     g.fillStyle = '#d8d0bf';
     for (const h of HOUSES) { const w = h.ways[0]; const rp = roadPt(w.road, w.at); g.fillRect(w.gate[0] - 3, w.gate[1], 6, Math.abs(rp[1] - w.gate[1]) - (ROADS[w.road].w / 2)); }
 
@@ -216,9 +216,9 @@
     for (const h of HOUSES) drawHouse(g, h);
     drawEscola(g); drawEscritorio(g); drawCafe(g); drawHospital(g); drawPraca(g); drawRestaurante(g); drawBar(g);
     drawAcademia(g); drawParque(g); drawMercado(g); drawFabrica(g);
-    // árvores soltas
+    // scattered trees
     for (const t of [[918, 222, 13], [944, 252, 11], [921, 270, 10], [276, 146, 9], [496, 146, 8]]) tree(g, t[0], t[1], t[2]);
-    // postes
+    // poles
     for (const [x, y] of LAMPS) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 1, y - 1, 2, 3); g.fillStyle = '#4b5563'; g.fillRect(x - 1, y - 9, 2, 9); g.fillStyle = '#fef3c7'; g.beginPath(); g.arc(x, y - 10, 2.2, 0, 7); g.fill(); }
   }
   const LAMPS = [[40, 165], [160, 165], [330, 165], [446, 165], [620, 165], [730, 165], [830, 165], [940, 165],
@@ -255,7 +255,7 @@
     g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 2, y + h.h - 2, w - 4, 2);
     roof(g, x, y, w, 30, h.roof);
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x + 4, y + 13, w - 8, 1.5);
-    g.fillStyle = shade(h.roof, -0.3); g.fillRect(x + w - 13, y + 3, 6, 9); // chaminé
+    g.fillStyle = shade(h.roof, -0.3); g.fillRect(x + w - 13, y + 3, 6, 9); // chimney
     g.fillStyle = '#7a4b2a'; g.fillRect(x + w / 2 - 4, y + h.h - 13, 8, 13);
     g.fillStyle = '#e8c07a'; g.fillRect(x + w / 2 + 2, y + h.h - 7, 1.5, 1.5);
     g.fillStyle = '#8fc8ee'; g.fillRect(x + 6, wallY + 5, 9, 8); g.fillRect(x + w - 15, wallY + 5, 9, 8);
@@ -277,12 +277,12 @@
     windowsRow(g, x + 2, y + 70, w - 4, 7, 11, 11, '#8fc8ee');
     g.fillStyle = '#6b4226'; g.fillRect(x + w / 2 - 9, y + h - 20, 18, 20);
     sign(g, x + w / 2, y + 90 - 26, 'SCHOOL', '#1e3a8a', '#fff');
-    // quadra
+    // court
     g.fillStyle = 'rgba(15,30,15,.25)'; g.fillRect(436, 20, 62, 104);
     g.fillStyle = '#d9824f'; g.fillRect(432, 16, 62, 104);
     g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.strokeRect(436, 20, 54, 96);
     g.beginPath(); g.moveTo(436, 68); g.lineTo(490, 68); g.stroke(); g.beginPath(); g.arc(463, 68, 9, 0, 7); g.stroke();
-    // mastro
+    // mast
     g.fillStyle = '#9ca3af'; g.fillRect(290, 132, 1.5, 26); g.fillStyle = '#16a34a'; g.fillRect(291.5, 132, 12, 8); g.fillStyle = '#facc15'; g.beginPath(); g.moveTo(297.5, 133); g.lineTo(302, 136); g.lineTo(297.5, 139); g.lineTo(293, 136); g.fill();
     PLACES.escola.windows = [[x + 6, y + 70, w - 12, 11]];
   }
@@ -314,7 +314,7 @@
     awning(g, x + 2, y + 32, w - 4, '#6f4128', '#f5e9d6');
     g.fillStyle = '#8fc8ee'; g.fillRect(x + 8, y + 46, 22, 11); g.fillRect(x + w - 30, y + 46, 22, 11);
     g.fillStyle = '#5b3a24'; g.fillRect(x + w / 2 - 5, y + h - 13, 10, 13);
-    // varanda com mesinhas
+    // porch with small tables
     g.fillStyle = '#d9c8a8'; g.fillRect(x, y + h + 4, w, 42);
     g.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < 6; i++) g.fillRect(x, y + h + 4 + i * 7, w, 1);
     for (const [tx, ty] of [[x + 16, y + h + 14], [x + 42, y + h + 30], [x + 68, y + h + 14]]) { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(tx + 1, ty + 1.5, 4.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(tx, ty, 4.5, 0, 7); g.fill(); }
@@ -332,7 +332,7 @@
     windowsRow(g, x + 2, y + 90, w - 4, 9, 10, 8, '#93c5fd');
     g.fillStyle = '#dc2626'; g.fillRect(x + w / 2 - 16, y + h - 20, 32, 5);
     g.fillStyle = '#60a5fa'; g.fillRect(x + w / 2 - 9, y + h - 15, 18, 15);
-    // ambulância
+    // ambulance
     const ax = 902, ay = 138; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(ax + 2, ay + 3, 34, 16);
     g.fillStyle = '#fff'; g.fillRect(ax, ay, 34, 16); g.fillStyle = '#ef4444'; g.fillRect(ax, ay + 7, 34, 3); g.fillStyle = '#93c5fd'; g.fillRect(ax + 26, ay + 2, 6, 5);
     g.fillStyle = '#ef4444'; g.fillRect(ax + 8, ay + 1, 5, 4);
@@ -344,12 +344,12 @@
     g.fillStyle = 'rgba(120,100,70,.12)';
     for (let i = x; i < x + w; i += 14) g.fillRect(i, y, 1, h);
     for (let j = y; j < y + h; j += 14) g.fillRect(x, j, w, 1);
-    // canteiros nas bordas
+    // flowerbeds at the edges
     g.fillStyle = '#5da956';
     g.fillRect(x, y, w, 6); g.fillRect(x, y + h - 6, 100, 6); g.fillRect(x + 130, y + h - 6, 100, 6);
     g.fillRect(x, y, 6, 100); g.fillRect(x, y + 124, 6, 66); g.fillRect(x + w - 6, y, 6, 100); g.fillRect(x + w - 6, y + 124, 6, 66);
     for (let i = 0; i < 40; i++) { g.fillStyle = ['#f472b6', '#facc15', '#fb923c', '#fff'][i % 4]; const px = x + 4 + hash(i + 50) * (w - 8); g.fillRect(px, y + 2 + (i % 2) * 2, 2, 2); }
-    // coreto (palco)
+    // bandstand (stage)
     const [sx, sy] = STAGE;
     g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(sx + 3, sy + 5, 34, 17, 0, 0, 7); g.fill();
     g.fillStyle = '#b08968'; g.beginPath(); g.ellipse(sx, sy + 2, 34, 16, 0, 0, 7); g.fill();
@@ -357,13 +357,13 @@
     g.fillStyle = '#f8fafc'; g.beginPath(); g.moveTo(sx - 30, sy - 4); g.lineTo(sx, sy - 22); g.lineTo(sx + 30, sy - 4); g.closePath(); g.fill();
     g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(sx - 30, sy - 4); g.lineTo(sx, sy - 22); g.lineTo(sx, sy - 4); g.closePath(); g.fill();
     g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(sx - 30, sy - 4, 60, 2);
-    // chafariz
+    // fountain
     const [fx, fy] = FOUNTAIN;
     g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(fx + 3, fy + 4, 27, 0, 7); g.fill();
     g.fillStyle = '#b9aa8a'; g.beginPath(); g.arc(fx, fy, 27, 0, 7); g.fill();
     g.fillStyle = '#4fb0e0'; g.beginPath(); g.arc(fx, fy, 22, 0, 7); g.fill();
     g.fillStyle = '#b9aa8a'; g.beginPath(); g.arc(fx, fy, 6, 0, 7); g.fill();
-    // bancos e árvores
+    // benches and trees
     g.fillStyle = '#8b5a3c'; for (const [bx, by, bw, bh] of [[292, 262, 4, 22], [474, 262, 4, 22], [330, 360, 22, 4], [418, 360, 22, 4]]) g.fillRect(bx, by, bw, bh);
     for (const [tx, ty] of [[286, 214], [484, 214], [288, 376], [482, 376]]) tree(g, tx, ty, 11);
   }
@@ -416,26 +416,26 @@
   }
   function drawParque(g) {
     const [x, y, w, h] = PLACES.parque.area;
-    // caminhos
+    // paths
     g.strokeStyle = '#d8c79c'; g.lineWidth = 8; g.lineCap = 'round';
     g.beginPath(); g.moveTo(385, y); g.quadraticCurveTo(380, 470, POND[0] - 30, POND[1] - 30); g.stroke();
     g.beginPath(); g.moveTo(x, 520); g.quadraticCurveTo(330, 540, POND[0] - POND[2] - 6, POND[1] + 4); g.stroke();
     g.beginPath(); g.moveTo(x + w, 520); g.quadraticCurveTo(490, 500, POND[0] + POND[2] + 4, POND[1] - 6); g.stroke();
     g.beginPath(); g.ellipse(POND[0], POND[1], POND[2] + 12, POND[3] + 12, 0, 0, 7); g.stroke();
-    // lago
+    // lake
     g.fillStyle = '#9fd18b'; g.beginPath(); g.ellipse(POND[0], POND[1], POND[2] + 4, POND[3] + 4, 0, 0, 7); g.fill();
     const gr = g.createRadialGradient(POND[0] - 10, POND[1] - 8, 4, POND[0], POND[1], POND[2]);
     gr.addColorStop(0, '#7cc8ef'); gr.addColorStop(1, '#3b8fc4');
     g.fillStyle = gr; g.beginPath(); g.ellipse(POND[0], POND[1], POND[2], POND[3], 0, 0, 7); g.fill();
     g.fillStyle = '#6fbf6a'; g.beginPath(); g.ellipse(POND[0] + 20, POND[1] + 6, 6, 4, 0, 0, 7); g.fill();
-    // flores
+    // flowers
     for (let i = 0; i < 70; i++) { g.fillStyle = ['#f472b6', '#facc15', '#fff', '#a78bfa'][i % 4]; g.fillRect(x + 4 + hash(i + 300) * (w - 8), y + 4 + hash(i + 600) * (h - 8), 2, 2); }
     g.fillStyle = '#8b5a3c'; for (const [bx, by] of [[346, 540], [460, 470]]) g.fillRect(bx, by, 18, 4);
     for (const [tx, ty] of TREES_PARK) tree(g, tx, ty, 12 + hash(tx) * 4);
   }
   function drawMercado(g) {
     const [x, y, w, h] = PLACES.mercado.rect;
-    // estacionamento
+    // parking lot
     g.fillStyle = '#5b6170'; g.fillRect(548, 516, 192, 80);
     g.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 9; i++) g.fillRect(556 + i * 20, 562, 1.5, 28);
     const cars = [['#ef4444', 560], ['#3b82f6', 600], ['#f5f5f4', 660], ['#10b981', 700]];
@@ -458,7 +458,7 @@
     shadow(g, x, y, w, h);
     g.fillStyle = '#b5533c'; g.fillRect(x + 2, y + 50, w - 4, h - 50);
     g.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 8; i++) g.fillRect(x + 2, y + 54 + i * 6, w - 4, 1);
-    // telhado dente de serra
+    // sawtooth roof
     for (let i = 0; i < 6; i++) {
       const sx = x + i * (w / 6), sw = w / 6;
       g.fillStyle = '#8a939e'; g.beginPath(); g.moveTo(sx, y + 52); g.lineTo(sx, y + 14); g.lineTo(sx + sw, y + 52); g.closePath(); g.fill();
@@ -468,13 +468,13 @@
     windowsRow(g, x + 2, y + 62, w - 4, 8, 10, 10, '#fcd34d');
     g.fillStyle = '#4b5563'; g.fillRect(x + w / 2 - 16, y + h - 26, 32, 26);
     g.fillStyle = 'rgba(255,255,255,.15)'; for (let i = 0; i < 5; i++) g.fillRect(x + w / 2 - 16, y + h - 24 + i * 5, 32, 1);
-    // chaminé
+    // chimney
     g.fillStyle = '#9a3f2c'; g.fillRect(x + w - 34, y - 10, 14, 30); g.fillStyle = '#f8fafc'; g.fillRect(x + w - 34, y - 4, 14, 3); g.fillStyle = '#ef4444'; g.fillRect(x + w - 34, y + 3, 14, 3);
     PLACES.fabrica.windows = [[x + 8, y + 62, w - 16, 10]];
     PLACES.fabrica.chimney = [x + w - 27, y - 12];
   }
   function drawJardim(g) {
-    // jardim de entrada da cidade com lago, parquinho e placa
+    // city entrance garden with lake, playground, and sign
     g.fillStyle = '#9fd18b'; g.beginPath(); g.ellipse(70, 520, 44, 24, 0, 0, 7); g.fill();
     g.fillStyle = '#4fa6d8'; g.beginPath(); g.ellipse(70, 520, 38, 19, 0, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(52, 512, 12, 1.5); g.fillRect(74, 526, 14, 1.5);
@@ -482,7 +482,7 @@
     g.fillStyle = '#ef4444'; g.fillRect(146, 480, 3, 26); g.fillRect(146, 480, 22, 3); g.fillStyle = '#3b82f6'; g.beginPath(); g.moveTo(168, 480); g.lineTo(186, 506); g.lineTo(182, 508); g.lineTo(165, 483); g.fill();
     g.fillStyle = '#6b7280'; g.fillRect(196, 478, 2, 26); g.fillRect(214, 478, 2, 26); g.fillRect(196, 478, 20, 2);
     g.fillStyle = '#f59e0b'; g.fillRect(199, 496, 6, 3); g.fillRect(208, 498, 6, 3);
-    // placa
+    // sign
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(40, 452, 128, 26);
     g.fillStyle = '#8b5a3c'; g.fillRect(52, 470, 3, 16); g.fillRect(150, 470, 3, 16);
     g.fillStyle = '#a0693f'; rr(g, 36, 446, 128, 26, 5); g.fill();
@@ -491,7 +491,7 @@
     for (let i = 0; i < 50; i++) { g.fillStyle = ['#f472b6', '#facc15', '#fff'][i % 3]; g.fillRect(6 + hash(i + 900) * 220, 432 + hash(i + 1200) * 160, 2, 2); }
   }
 
-  // ------------------------------------------------------------------ pessoas
+  // ------------------------------------------------------------------ people
   function novaPessoa(p) {
     return { id: p.id, emoji: p.emoji, x: 0, y: 0, alpha: 0, place: null, path: null, hidden: true, off: (hstr(p.id) - 0.5) * 12, bubble: null, atv: null, g: 0, lastProbTop: null };
   }
@@ -511,7 +511,7 @@
     return P.ways[0].gate;
   }
   function assignSlots(occ) {
-    // occ: lugar -> [ids]; mantém quem ficou, dá vagas livres a quem chegou
+    // occ: place -> [ids]; keeps whoever stayed, gives free slots to whoever arrived
     for (const l of Object.keys(SLOTS)) {
       const ids = (occ[l] || []).slice().sort();
       const m = venueSlots[l] || (venueSlots[l] = new Map());
@@ -562,7 +562,7 @@
     return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), d];
   }
 
-  // ------------------------------------------------------------------ atualização a partir do servidor
+  // ------------------------------------------------------------------ update from the server
   function setSnapshot(snap) {
     perfis = Object.fromEntries(snap.perfis.map((p) => [p.id, p]));
     atividades = snap.atividades;
@@ -608,7 +608,7 @@
       pe.g = row.g;
       const mudouAtv = pe.atv !== row.a;
       pe.atv = row.a;
-      // multidão: só parte dos balões aparece, para não virar uma mancha branca
+      // crowd: only some balloons appear, so it does not become a white blob
       const lotado = (occ[row.l] || []).length >= 7 && hstr(row.id + ':' + tHora) > 0.42;
       const dest = hiddenPlace(row.l) ? doorOf(row.l) : slotPos(row.l, row.id);
       if (pe.place !== row.l) {
@@ -631,7 +631,7 @@
   function pensando() { thinkUntil = performance.now() + 900; wave = performance.now(); }
   function puff(emoji, at) { if (!emoji) return; puffs.push({ emoji, x: at[0] + (Math.random() - 0.5) * 10, y: at[1] - 8, t0: performance.now() }); if (puffs.length > 60) puffs.shift(); }
 
-  // ------------------------------------------------------------------ quadro
+  // ------------------------------------------------------------------ frame
   const LUZ = [[0, [8, 12, 40, 0.58]], [4.5, [8, 12, 40, 0.58]], [5.5, [60, 40, 90, 0.4]], [6.3, [255, 140, 80, 0.16]], [7.5, [255, 210, 160, 0.04]], [8, [0, 0, 0, 0]],
     [16.5, [0, 0, 0, 0]], [17.3, [255, 170, 70, 0.1]], [18.2, [220, 100, 70, 0.22]], [19, [70, 40, 100, 0.4]], [20, [12, 16, 48, 0.54]], [24, [8, 12, 40, 0.58]]];
   function luz(h) {
@@ -660,7 +660,7 @@
     const cond = world.clima.cond;
     const ev = (t) => world.eventos.find((e) => e.tipo === t);
 
-    // água do chafariz e do lago
+    // fountain and lake water
     const tt = now / 1000;
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
     for (let i = 0; i < 3; i++) { const r = 7 + ((tt * 9 + i * 5) % 15); g.globalAlpha = 1 - (r - 7) / 15; g.beginPath(); g.arc(FOUNTAIN[0], FOUNTAIN[1], r, 0, 7); g.stroke(); }
@@ -668,7 +668,7 @@
     g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 6; i++) { const a = tt * 2 + i; g.fillRect(FOUNTAIN[0] + Math.cos(a) * 3 - 0.8, FOUNTAIN[1] - 4 - Math.abs(Math.sin(a * 1.3)) * 5, 1.6, 1.6); }
     for (let i = 0; i < 5; i++) { const a = hash(i + 40) * 6.28; const s = (Math.sin(tt * 1.5 + i * 2) + 1) / 2; g.fillStyle = `rgba(255,255,255,${0.15 + s * 0.4})`; g.fillRect(POND[0] + Math.cos(a) * POND[2] * 0.6, POND[1] + Math.sin(a) * POND[3] * 0.5, 5, 1); }
 
-    // palco do show
+    // show stage
     const show = ev('show');
     if (show) {
       for (let i = 0; i < 3; i++) {
@@ -685,7 +685,7 @@
       if (Math.random() < dt * 3) notes.push({ x: STAGE[0] + (Math.random() - 0.5) * 50, y: STAGE[1] - 10, t0: now, e: Math.random() < 0.5 ? '🎵' : '🎶' });
     }
 
-    // pessoas (ordenadas por y)
+    // people (sorted by y)
     const list = [];
     for (const pe of people.values()) {
       if (pe.path) {
@@ -722,7 +722,7 @@
       pe.drawY = pe.y - 9 + bob;
     }
 
-    // fumaça da fábrica e das casas
+    // factory and house smoke
     const fab = PLACES.fabrica.chimney;
     if (fab && !ev('folga') && Math.random() < dt * 2.5) smoke.push({ x: fab[0], y: fab[1], t0: now, r: 3 + Math.random() * 2 });
     for (const h of HOUSES) if (h.cooking && Math.random() < dt * 1.2) smoke.push({ x: h.x + h.w - 10, y: h.y + 2, t0: now, r: 2 });
@@ -733,7 +733,7 @@
       g.beginPath(); g.arc(s.x + a * 18 + Math.sin(a * 6) * 3, s.y - a * 38, s.r + a * 7, 0, 7); g.fill();
     }
 
-    // nuvens (sombras)
+    // clouds (shadows)
     const nNuv = cond === 'sol' ? 2 : cond === 'nublado' ? 6 : 7;
     while (clouds.length < nNuv) clouds.push({ x: Math.random() * WW, y: Math.random() * WH, r: 70 + Math.random() * 90, v: 6 + Math.random() * 8 });
     if (clouds.length > nNuv) clouds.length = nNuv;
@@ -744,14 +744,14 @@
       g.fillStyle = gr; g.beginPath(); g.ellipse(c.x, c.y, c.r, c.r * 0.6, 0, 0, 7); g.fill();
     }
 
-    // luz do dia / noite + clima
+    // day/night light + weather
     const L = luz(hv);
     if (L[3] > 0.001) { g.fillStyle = `rgba(${L[0] | 0},${L[1] | 0},${L[2] | 0},${L[3]})`; g.fillRect(0, 0, WW, WH); }
     if (cond === 'chuva') { g.fillStyle = 'rgba(25,35,60,.16)'; g.fillRect(0, 0, WW, WH); }
     if (cond === 'tempestade') { g.fillStyle = 'rgba(10,15,35,.3)'; g.fillRect(0, 0, WW, WH); }
     if (world.clima.frio) { g.fillStyle = 'rgba(160,200,255,.08)'; g.fillRect(0, 0, WW, WH); }
 
-    // luzes (aditivas)
+    // lights (additive)
     if (noite > 0.05) {
       g.save(); g.globalCompositeOperation = 'lighter';
       const acesos = litPlaces();
@@ -772,7 +772,7 @@
     }
     if (PLACES.bar && noite > 0.3 && litPlaces().bar) sign(g, PLACES.bar.rect[0] + 42, PLACES.bar.rect[1] + 26, 'BAR', 'rgba(20,10,20,.8)', '#f9a8d4');
 
-    // chuva
+    // rain
     const nChuva = cond === 'chuva' ? 160 : cond === 'tempestade' ? 320 : 0;
     while (rain.length < nChuva) rain.push({ x: Math.random() * (WW + 200) - 100, y: Math.random() * WH, v: 380 + Math.random() * 260, l: 8 + Math.random() * 8 });
     if (rain.length > nChuva) rain.length = nChuva;
@@ -787,22 +787,22 @@
       if (flash > 0) { g.fillStyle = `rgba(230,235,255,${flash * 0.55})`; g.fillRect(0, 0, WW, WH); flash = Math.max(0, flash - dt * 3.2); }
     }
 
-    // notas musicais
+    // musical notes
     for (let i = notes.length - 1; i >= 0; i--) { const n = notes[i]; const a = (now - n.t0) / 2200; if (a >= 1) { notes.splice(i, 1); continue; } drawEmoji(g, n.e, n.x + Math.sin(a * 8) * 6, n.y - a * 50, 11, 1 - a); }
-    // chegadas (emoji subindo da porta)
+    // arrivals (emoji rising from the door)
     for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; const a = (now - p.t0) / 1400; if (a >= 1) { puffs.splice(i, 1); continue; } drawEmoji(g, p.emoji, p.x, p.y - a * 22, 12, a < 0.2 ? a * 5 : 1 - (a - 0.2) / 0.8); }
 
-    // zzz das casas e fogão
+    // zzz from houses and stove
     for (const h of HOUSES) {
       if (h.sleeping) { const a = (tt * 0.6 + h.n * 0.37) % 1; drawEmoji(g, '💤', h.x + h.w - 8 + a * 6, h.y + 4 - a * 14, 11, Math.sin(a * Math.PI)); }
     }
 
-    // balões dos moradores (sempre legíveis: depois da luz)
+    // resident balloons (always readable: after the light)
     for (const pe of list) {
       const topo = (pe.drawY ?? pe.y - 9);
       if (pe.g && !pe.path) drawEmoji(g, '🤒', pe.x + 9, topo - 6, 9, pe.alpha);
       if (thinking && !pe.path) {
-        // "…" animado: o morador está esperando a decisão do Jev
+        // animated "…": the resident is waiting for Jev's decision
         const bx = pe.x, by = topo - 16;
         g.globalAlpha = pe.alpha;
         g.fillStyle = 'rgba(239,239,231,.96)'; rr(g, bx - 10, by - 6.5, 20, 13, 6.5); g.fill();
@@ -825,7 +825,7 @@
       g.globalAlpha = 1;
     }
 
-    // onda de "pensamento" quando o Jev é chamado
+    // "thought" wave when Jev is called
     const wv = (now - wave) / 900;
     if (wv >= 0 && wv < 1) {
       g.strokeStyle = `rgba(255,255,255,${0.55 * (1 - wv)})`; g.lineWidth = 3 * (1 - wv) + 1;
@@ -932,7 +932,7 @@
     g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + 0.5);
   }
 
-  // ------------------------------------------------------------------ entrada (mouse/toque)
+  // ------------------------------------------------------------------ input (mouse/touch)
   function toWorld(ev) {
     const r = canvas.getBoundingClientRect();
     return [(ev.clientX - r.left) / r.width * WW, (ev.clientY - r.top) / r.height * WH];

@@ -1,6 +1,6 @@
-// Comentários → Oportunidades — cole o link de um vídeo do YouTube: o app baixa até 300 comentários (YouTube Data API v3)
-// e o Jev classifica todos em lotes de 20 (4 perguntas por comentário), em paralelo, com o resultado chegando ao vivo.
-// Leads, perguntas sem resposta do canal, pedidos de vídeo e spam saem das probabilidades — todo texto da tela é nosso.
+// Comments → Opportunities — paste a YouTube video link: the app downloads up to 300 comments (YouTube Data API v3)
+// and Jev classifies all of them in batches of 20 (4 questions per comment), in parallel, with results arriving live.
+// Leads, unanswered questions, video requests and spam come out of the probabilities — all screen text is ours.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,37 +18,37 @@ const YT = criarCliente(YT_CHAVE);
 
 const TTL = 60 * 60 * 1000;             // cache of comments and analysis per video: 1 h
 const cacheValido = (base) => Boolean(base) && (!YT_CHAVE || Date.now() - base.at <= TTL); // without a YouTube key, cached examples stay usable
-const LOTE = 20;                        // comentários por chamada (4 perguntas cada = 80 perguntas)
-const PARALELO = 6;                     // chamadas simultâneas por análise
-const MAX_ANALISES = 4;                 // análises novas rodando ao mesmo tempo no servidor (as demais esperam na fila)
-const MAX_TEXTO_JEV = 500;              // caracteres de cada comentário enviados ao Jev
-// canal cujos vídeos recentes viram exemplos (opcional): YOUTUBE_CANAL_ID=UC... no /etc/jev-kit/comentarios.env
+const LOTE = 20;                        // comments per call (4 questions each = 80 questions)
+const PARALELO = 6;                     // simultaneous calls per analysis
+const MAX_ANALISES = 4;                 // new analyses running at the same time on the server (the others wait in the queue)
+const MAX_TEXTO_JEV = 500;              // characters of each comment sent to Jev
+// channel whose recent videos become examples (optional): YOUTUBE_CANAL_ID=UC... in /etc/jev-kit/comentarios.env
 const UPLOADS_CANAL = (process.env.YOUTUBE_CANAL_ID || '').trim().replace(/^UC/, 'UU');
 const VIDEO_INSPIRACAO = 'f6We53TnkbU';
 
-// ---------------- perguntas ao Jev ----------------
-// Medido (80 comentários reais, PT e EN): cada opção de um `choice` custa ~20 tokens por comentário, com descrição longa
-// ou curta; a concordância com critérios longos foi 85–92% no tipo e 95–97% no "merece resposta". Ficaram critérios curtos.
+// ---------------- questions to Jev ----------------
+// Measured (80 real comments, PT and EN): each option of a `choice` costs ~20 tokens per comment, with a long
+// or short description; agreement with long criteria was 85–92% on type and 95–97% on "deserves a reply". Short criteria stayed.
 const TIPOS = {
-  pergunta: 'pergunta ou pedido de ajuda',
-  elogio: 'elogio ou agradecimento',
-  critica_construtiva: 'crítica respeitosa ou sugestão de melhoria',
-  reclamacao: 'reclamação ou raiva, sem sugestão',
-  pedido_de_conteudo: 'pede um vídeo ou tema novo',
-  intencao_de_compra: 'quer comprar, assinar ou contratar; pergunta preço ou link',
-  compartilha_experiencia: 'conta experiência ou dá opinião',
-  piada_meme: 'piada, meme ou ironia',
-  spam_golpe: 'spam, golpe, autopromoção ou bot',
-  outro: 'outro',
+  pergunta: 'question or request for help',
+  elogio: 'praise or thanks',
+  critica_construtiva: 'respectful criticism or suggestion for improvement',
+  reclamacao: 'complaint or anger, with no suggestion',
+  pedido_de_conteudo: 'asks for a video or a new topic',
+  intencao_de_compra: 'wants to buy, subscribe or hire; asks for price or link',
+  compartilha_experiencia: 'shares an experience or gives an opinion',
+  piada_meme: 'joke, meme or irony',
+  spam_golpe: 'spam, scam, self-promotion or bot',
+  outro: 'other',
 };
-const SENTIMENTO = ['muito negativo', 'negativo', 'neutro', 'positivo', 'muito positivo'];
+const SENTIMENTO = ['very negative', 'negative', 'neutral', 'positive', 'very positive'];
 function perguntasPara(ids) {
   const q = {};
   for (const id of ids) {
-    q[id + '_tipo'] = { type: 'choice', instructions: `Tipo do comentário ${id}`, criteria: TIPOS };
-    q[id + '_resp'] = { type: 'noul', instructions: `${id} merece resposta do criador (pergunta real, pedido de ajuda, problema ou interesse em comprar)?` };
-    q[id + '_compra'] = { type: 'noul', instructions: `O autor de ${id} quer comprar, assinar, contratar ou entrar em curso/comunidade, ou pede preço/link?` };
-    q[id + '_sent'] = { type: 'score', instructions: `Sentimento de ${id}`, criteria: SENTIMENTO };
+    q[id + '_tipo'] = { type: 'choice', instructions: `Type of comment ${id}`, criteria: TIPOS };
+    q[id + '_resp'] = { type: 'noul', instructions: `Does ${id} deserve a reply from the creator (real question, request for help, problem or interest in buying)?` };
+    q[id + '_compra'] = { type: 'noul', instructions: `Does the author of ${id} want to buy, subscribe, hire or join a course/community, or ask for a price/link?` };
+    q[id + '_sent'] = { type: 'score', instructions: `Sentiment of ${id}`, criteria: SENTIMENTO };
   }
   return q;
 }
@@ -99,28 +99,28 @@ function itemPolitica(comentarioId, comentario, fallback) {
     _jev: fallback?._jev,
   };
 }
-// O inspetor da página tem limite de tamanho: mostramos a chamada real com a amostra dos 3 primeiros comentários do lote
-// (perguntas e respostas completas) e o total do resto, em vez de um texto cortado no meio.
+// The page inspector has a size limit: we show the real call with the first 3 comments of the batch as a sample
+// (full questions and answers) plus the total of the rest, instead of text cut in the middle.
 function debugLegivel(r, ids, questions, label) {
   const amostra = ids.slice(0, 3), sufixos = ['_tipo', '_resp', '_compra', '_sent'];
   const q = {}, a = {};
   for (const id of amostra) for (const s of sufixos) { q[id + s] = questions[id + s]; a[id + s] = r.answers[id + s]; }
   const resto = Object.keys(questions).length - Object.keys(q).length;
   if (resto > 0) {
-    q['…'] = `+ ${resto} perguntas iguais para ${ids[3]}…${ids.at(-1)} (4 por comentário)`;
-    a['…'] = `+ ${resto} respostas no mesmo formato`;
+    q['…'] = `+ ${resto} identical questions for ${ids[3]}…${ids.at(-1)} (4 per comment)`;
+    a['…'] = `+ ${resto} answers in the same format`;
   }
   return { ...r.debug, label, request: { ...r.debug.request, questions: q }, response: { ...r.debug.response, answers: a } };
 }
 const limpar = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXTO_JEV);
 
-// ---------------- arquivos ----------------
+// ---------------- files ----------------
 const ID_OK = /^[A-Za-z0-9_-]{11}$/;
 const arqVideo = (id) => path.join(PASTA.videos, id + '.json');
 const arqAnalise = (id) => path.join(PASTA.analises, id + '.json');
 function lerJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } }
 function gravarJson(f, obj) { const tmp = `${f}.${process.pid}.${Date.now()}.tmp`; fs.writeFileSync(tmp, JSON.stringify(obj)); fs.renameSync(tmp, f); }
-// limpeza: apaga caches com mais de 6 h
+// cleanup: deletes caches older than 6 h
 setInterval(() => {
   const corte = Date.now() - 6 * 3600e3;
   if (!YT_CHAVE) return;
@@ -138,8 +138,8 @@ function comentariosParaTela(base) {
   return base.comentarios.map((c) => ({ id: c.id, autor: c.autor, texto: c.texto.slice(0, 1200), likes: c.likes, respostas: c.respostas, respondido_canal: c.respondido_canal, publicado: c.publicado, do_canal: c.do_canal }));
 }
 
-// ---------------- execução compartilhada ----------------
-// Se duas pessoas pedem o mesmo vídeo ao mesmo tempo, a segunda assiste à MESMA análise (sem pagar de novo).
+// ---------------- shared execution ----------------
+// If two people ask for the same video at the same time, the second one watches the SAME analysis (without paying again).
 const runs = new Map();
 class Run {
   constructor(id) { this.id = id; this.eventos = []; this.subs = new Set(); this.acabou = false; this.abortado = false; }
@@ -153,7 +153,7 @@ class Run {
   }
 }
 let ativos = 0; const fila = [];
-const MAX_FILA = 40;                   // acima disso, pede para tentar de novo (memória e conexões limitadas)
+const MAX_FILA = 40;                   // above this, asks to try again (limited memory and connections)
 class Lotado extends Error { constructor() { super('The server is full of analyses right now. Try again in a minute — ready-made examples open instantly.'); this.code = 'lotado'; } }
 async function vaga(run) {
   if (ativos < MAX_ANALISES) { ativos++; return; }
@@ -236,7 +236,7 @@ function eventosDoCache(id) {
   ];
 }
 
-// ---------------- exemplos ----------------
+// ---------------- examples ----------------
 const EXEMPLOS_SEMENTE = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'exemplos.json'), 'utf8'));
 let exemplosMem = null;
 async function exemplos() {
@@ -245,33 +245,33 @@ async function exemplos() {
   const disco = lerJson(f);
   if (disco && Date.now() - disco.at < 12 * 3600e3) { exemplosMem = disco; return disco.lista; }
   try {
-    if (!UPLOADS_CANAL) throw new Error('sem YOUTUBE_CANAL_ID: ficam os exemplos da lista');
+    if (!UPLOADS_CANAL) throw new Error('no YOUTUBE_CANAL_ID: keeping the list examples');
     const ups = await YT.uploads(UPLOADS_CANAL, 300);
     const recentes = ups.filter((v) => v.duracao_s > 180 && v.n_comentarios >= 60).sort((a, b) => b.n_comentarios - a.n_comentarios).slice(0, 3);
     const insp = await YT.video(VIDEO_INSPIRACAO);
     const lista = [...recentes.map((v) => ({ ...v, selo: 'from your channel' })), { ...insp, selo: 'the video that introduced Jev' }];
-    if (lista.length < 2) throw new Error('poucos exemplos');
+    if (lista.length < 2) throw new Error('too few examples');
     exemplosMem = { at: Date.now(), lista };
     gravarJson(f, exemplosMem);
     return lista;
   } catch (e) {
-    console.warn('[comentarios] exemplos: usando lista semente —', e.message);
+    console.warn('[comentarios] examples: using seed list —', e.message);
     exemplosMem = { at: Date.now() - 11 * 3600e3, lista: EXEMPLOS_SEMENTE }; // tenta de novo em ~1 h
     return EXEMPLOS_SEMENTE;
   }
 }
 
-// ---------------- rotas ----------------
+// ---------------- routes ----------------
 const app = createApp({ name: 'comentarios', publicDir: new URL('./public/', import.meta.url) });
 
-app.get('/api/exemplos', async () => {
+app.get('/api/examples', async () => {
   const lista = await exemplos();
   const visiveis = YT_CHAVE ? lista : lista.filter((v) => lerJson(arqVideo(v.id)));
   return { ok: true, exemplos: visiveis.map((v) => ({ id: v.id, titulo: v.titulo, canal: v.canal, n_comentarios: v.n_comentarios, views: v.views, publicado: v.publicado, selo: v.selo })) };
 });
 app.get('/api/stats', () => ({ ok: true, ...stats }));
 
-// miniatura via servidor (sem requisições da página para fora e com cache em disco)
+// thumbnail through the server (no outbound requests from the page, with disk cache)
 app.get('/api/thumb/:id', async ({ params, res }) => {
   const id = params.id;
   if (!ID_OK.test(id)) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return void res.end('invalid id'); }
@@ -285,7 +285,7 @@ app.get('/api/thumb/:id', async ({ params, res }) => {
       buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > 0 && buf.length < 400_000) fs.writeFile(f, buf, () => {});
     } catch {
-      // sem miniatura no YouTube: devolve um marcador neutro (evita erro 404 no console da página)
+      // no thumbnail on YouTube: return a neutral placeholder (avoids a 404 error in the page console)
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#1a1d29"/><path d="M140 70v40l35-20z" fill="#3b4052"/></svg>';
       res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=600' }); return void res.end(svg);
     }
@@ -294,9 +294,9 @@ app.get('/api/thumb/:id', async ({ params, res }) => {
   res.end(buf);
 }, { rate: 240 });
 
-// Análise em streaming (NDJSON: um evento JSON por linha). Erros de uso chegam como evento {ev:"erro"} com HTTP 200,
-// para a página mostrar a mensagem amigável sem poluir o console.
-app.post('/api/analisar', async ({ body, res, ip, jev }) => {
+// Streaming analysis (NDJSON: one JSON event per line). Usage errors arrive as an {ev:"erro"} event with HTTP 200,
+// so the page shows the friendly message without polluting the console.
+app.post('/api/analyze', async ({ body, res, ip, jev }) => {
   res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
   const send = (e) => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify(e) + '\n'); };
   const fim = () => { if (!res.writableEnded) res.end(); };
@@ -325,4 +325,4 @@ app.post('/api/analisar', async ({ body, res, ip, jev }) => {
 }, { rate: 30 });
 
 app.start(+(process.env.PORT || 4113));
-exemplos().catch(() => {}); // pré-aquece a lista de exemplos (a 1ª montagem consulta ~300 uploads do canal)
+exemplos().catch(() => {}); // pre-warms the example list (the first build fetches ~300 channel uploads)

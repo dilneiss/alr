@@ -1,5 +1,5 @@
-// audio-minecraft.js — Síntese procedural de efeitos sonoros estilo Minecraft via Web Audio API.
-// 100% offline, sem carregar arquivos .mp3 ou .wav externos.
+// audio-minecraft.js — Procedural synthesis of Minecraft-style sound effects via the Web Audio API.
+// 100% offline, with no external .mp3 or .wav files.
 
 let ctx = null;
 
@@ -17,7 +17,7 @@ function getContexto() {
 }
 
 /**
- * Ruído branco filtrado para cliques percussivos de bloco de madeira/pedra
+ * Filtered white noise for percussive wood/stone block clicks
  */
 export function tocarSomBloco({ mudo = false, volume = 0.22 } = {}) {
   if (mudo) return;
@@ -57,7 +57,7 @@ export function tocarSomBloco({ mudo = false, volume = 0.22 } = {}) {
 }
 
 /**
- * Som clássico de "pop" (coletar orbe de XP ou item que cai)
+ * Classic "pop" sound (collecting an XP orb or a dropped item)
  */
 export function tocarSomPop({ mudo = false, volume = 0.28 } = {}) {
   if (mudo) return;
@@ -86,7 +86,7 @@ export function tocarSomPop({ mudo = false, volume = 0.28 } = {}) {
 }
 
 /**
- * Som retrô de dano / impacto (onda quadrada percussiva)
+ * Retro damage/impact sound (percussive square wave)
  */
 export function tocarSomDano({ mudo = false, volume = 0.25 } = {}) {
   if (mudo) return;
@@ -115,7 +115,7 @@ export function tocarSomDano({ mudo = false, volume = 0.25 } = {}) {
 }
 
 /**
- * Arpejo brilhante de "Level Up" ao concluir uma história
+ * Bright "Level Up" arpeggio when a story is completed
  */
 export function tocarSomLevelUp({ mudo = false, volume = 0.24 } = {}) {
   if (mudo) return;
@@ -124,7 +124,7 @@ export function tocarSomLevelUp({ mudo = false, volume = 0.24 } = {}) {
 
   try {
     const t0 = c.currentTime;
-    const notas = [523.25, 659.25, 783.99, 1046.50]; // Dó, Mi, Sol, Dó agudo
+    const notas = [523.25, 659.25, 783.99, 1046.50]; // C, E, G, high C
     notas.forEach((freq, idx) => {
       const notaInicio = t0 + idx * 0.07;
       const dur = 0.16;

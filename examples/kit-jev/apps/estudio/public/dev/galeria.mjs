@@ -1,8 +1,8 @@
 // Review gallery for the new pieces (carousels, email and ads), built from REAL Jev decisions
-// gravadas em public/dev/fixtures/. Caminhos relativos: funciona no app publicado (https://jev-estudio…/dev/galeria.html,
+// recorded in public/dev/fixtures/. Relative paths: works in the published app (https://jev-estudio…/dev/galeria.html,
 // behind the login) and locally (python3 -m http.server 5300 --directory apps/estudio → /public/dev/galeria.html).
 // Parameters: ?peca=site|carrossel|email|anuncios&modo=painel|ampliado|exportavel&fix=burger,cafe&o=q:id&todos=q&mobile=1
-// window.__galeriaPronta vira true quando tudo foi desenhado (para screenshots com Playwright).
+// window.__galeriaPronta becomes true when everything has been drawn (for Playwright screenshots).
 import { montar } from '../js/contexto.mjs';
 import { fontFaceCSS } from '../js/marca.mjs';
 import { META } from '../lib/perguntas.mjs';
@@ -17,7 +17,7 @@ const PAINEL = { carrossel: [184, null], email: [291, 490], anuncios: [281, 266]
 
 const mod = await import(`../js/${PECA}.mjs`);
 const st = document.createElement('style');
-const FONTES = new URL('../fonts/', location.href).pathname; // /fonts/ no app, /public/fonts/ no servidor local
+const FONTES = new URL('../fonts/', location.href).pathname; // /fonts/ in the app, /public/fonts/ on the local server
 st.textContent = fontFaceCSS(FONTES);
 document.head.append(st);
 
@@ -87,7 +87,7 @@ for (const { f, O, extra } of casos) {
   for (const fn of ['ativarCarrosseis', 'ativarEmail', 'ativarAnuncios']) if (mod[fn]) mod[fn](caixa);
 }
 await document.fonts.ready;
-// sites: espera os iframes carregarem e medirem a altura
+// sites: waits for the iframes to load and measure their height
 await Promise.all([...document.querySelectorAll('iframe')].map((f) => new Promise((r) => { if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.childElementCount) r(); else f.addEventListener('load', () => setTimeout(r, 400), { once: true }); setTimeout(r, 4000); })));
 await new Promise((r) => setTimeout(r, 300));
 window.__galeriaPronta = true;

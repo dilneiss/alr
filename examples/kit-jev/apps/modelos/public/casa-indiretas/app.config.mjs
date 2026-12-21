@@ -77,7 +77,7 @@ export default {
     tituloChecklist: 'Was it meant for the house?',
     velocidade: 0.85,
     pausa: 4200,
-    comecarVazio: true,   // abre com a casa em repouso e a caixa vazia: a primeira frase é sua
+    comecarVazio: true,   // opens with the house at rest and the box empty: the first sentence is yours
   },
 
   decisoes: [
@@ -135,7 +135,7 @@ export default {
     else faixa = `<span style="font-size:22px">✅</span><div><b>${alvo.icone} ${alvo.nome}: ${esc(novo)}</b><div style="font-size:12.5px;color:var(--mj-mudo)">The house understood the hint (${Math.round(confD * 100)}% confidence).</div></div>`;
     const corFaixa = !ouviu ? 'var(--mj-acento)' : !comigo ? 'var(--mj-dim)' : perguntar ? 'var(--mj-medio)' : 'var(--mj-bom)';
     const tile = (id) => {
-      const a = { ...APARELHOS[id], ...casa[id] };   // nome e ícone fixos; ligado e estado como a casa está agora
+      const a = { ...APARELHOS[id], ...casa[id] };   // fixed name and icon; on/off and state as the house is now
       const eleito = comigo && id === d.choice;
       const acao = eleito && !perguntar;
       const ligado = acao ? !['desligar', 'fechar'].includes(ac.choice) : a.ligado;

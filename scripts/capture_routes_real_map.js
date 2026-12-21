@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Starting Puppeteer to capture screenshot do Otimizador de Rotas em Mapa Real...");
+    console.log("Starting Puppeteer to capture the Routes Optimizer real-map screenshot...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox']
@@ -14,7 +14,7 @@ async function capture() {
     console.log("Navigating to the Playground...");
     await page.goto('http://localhost:3000', { waitUntil: 'networkidle2', timeout: 30000 });
 
-    console.log("Clicando na aba de Otimizador de Rotas...");
+    console.log("Clicking the Routes Optimizer tab...");
     await page.click('.mode-btn[data-view="routes"]');
 
     // Wait for Leaflet to load the map tiles and mount the container.
@@ -25,7 +25,7 @@ async function capture() {
     // Capture the initial route in São Paulo. // i18n-exempt: Brazilian city proper name
     const outputPath1 = path.join(__dirname, '..', 'static', 'playground-routes-hero.png');
     await page.screenshot({ path: outputPath1 });
-    console.log("Screenshot inicial salvo em:", outputPath1);
+    console.log("Initial screenshot saved to:", outputPath1);
 
     // Now simulate changing the ZIP code to Rio de Janeiro (20040-002).
     console.log("Testing ZIP-code search: 20040-002 (Av. Rio Branco, Rio de Janeiro)..."); // i18n-exempt: Brazilian address fixture
@@ -42,7 +42,7 @@ async function capture() {
 
     const outputPath2 = path.join(__dirname, '..', 'static', 'playground-routes-repositioned.png');
     await page.screenshot({ path: outputPath2 });
-    console.log("Screenshot reposicionado em 20040-002 salvo em:", outputPath2);
+    console.log("Repositioned screenshot at 20040-002 saved to:", outputPath2);
 
     await browser.close();
     console.log("Captures completed successfully!");

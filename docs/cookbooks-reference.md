@@ -632,8 +632,8 @@ print(semantic_find(lines, "Quanto vai receber por mês?"))
 async function semanticFindLine(lines: string[], query: string) {
   const doc = lines.map((l, i) => `[L${i+1}] ${l}`).join("\n");
   const criteria: Record<string, string> = {};
-  lines.forEach((_, i) => criteria[`L${i+1}`] = `Linha ${i+1}`);
-  criteria["none"] = "Nenhuma linha";
+  lines.forEach((_, i) => criteria[`L${i+1}`] = `Line ${i+1}`);
+  criteria["none"] = "No line";
 
   const resp = await fetch("http://localhost:3000/v1/systemone", {
     method: "POST",
@@ -641,7 +641,7 @@ async function semanticFindLine(lines: string[], query: string) {
     body: JSON.stringify({
       state: `Query: ${query}\n${doc}`,
       questions: {
-        picked: { type: "choice", instructions: "Selecione a linha", criteria }
+        picked: { type: "choice", instructions: "Select the line", criteria }
       }
     })
   });
@@ -1008,7 +1008,7 @@ async function selectSkillFromCatalog(query: string, skillsMap: Record<string, s
       questions: {
         picked: {
           type: "choice",
-          instructions: "Selecione a skill",
+          instructions: "Select the skill",
           criteria: skillsMap
         }
       }
@@ -1108,16 +1108,16 @@ print(align_schema_field("vl_desconto", "15.50", ["total_discount", "gross_amoun
 ### TypeScript
 ```typescript
 async function alignField(src: string, sample: string, candidates: string[]) {
-  const criteria: Record<string, string> = { none: "Nenhum" };
-  candidates.forEach(c => criteria[c] = `Campo ${c}`);
+  const criteria: Record<string, string> = { none: "None" };
+  candidates.forEach(c => criteria[c] = `Field ${c}`);
 
   const res = await fetch("http://localhost:3000/v1/systemone", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      state: `Origem: ${src} (ex: ${sample})`,
+      state: `Source: ${src} (e.g. ${sample})`,
       questions: {
-        dest: { type: "choice", instructions: "Mapeamento", criteria }
+        dest: { type: "choice", instructions: "Mapping", criteria }
       }
     })
   });

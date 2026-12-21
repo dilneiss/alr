@@ -1,10 +1,10 @@
-// Site que Lê Intenções — a página de vendas descrita em public/dados/site.json, em que QUASE TUDO começa fechado.
-// O visitante escolhe o que abrir, e cada abertura (qual seção, qual item, quanto tempo ficou, o que buscou, que pergunta
-// abriu) é um sinal forte do que ele quer. A cada evento que importa, o navegador resume o comportamento e o Jev responde
-// de 7 a 9 perguntas numa única chamada: quem é o visitante, o que ele quer, a próxima seção FECHADA que vale abrir, qual
-// item destacar na lista que ele está vendo, a objeção do momento, por onde começar, que depoimento se parece com ele e o
-// que a página deve fazer agora. As opções de "próxima" e "destaque" são montadas a cada chamada com o que ainda está
-// fechado e o que está na tela. Todo o conteúdo e a política (perfis, interesses, objeções) vêm do site.json.
+// Intent-Reading Site — the sales page described in public/dados/site.json, where ALMOST EVERYTHING starts closed.
+// The visitor chooses what to open, and each opening (which section, which item, how long they stayed, what they searched, which question
+// they opened) is a strong signal of what they want. On every important event, the browser summarizes behavior and Jev answers
+// 7 to 9 questions in a single call: who the visitor is, what they want, the next CLOSED section worth opening, which
+// item to highlight in the list they are viewing, the current objection, where to start, which testimonial resembles them, and what
+// the page should do now. The "next" and "highlight" options are built on every call from what is still
+// closed and what is on screen. All content and policy (profiles, interests, objections) come from site.json.
 import fs from 'node:fs';
 import { createApp, HttpError } from '../../shared/server/kit.mjs';
 
@@ -16,24 +16,24 @@ const UM = (t) => DO_TIPO(t)[0] || null;
 const TRILHAS = UM('trilhas'), OFERTA = UM('oferta'), FAQ = UM('faq'), DEPO = UM('depoimentos');
 const CONV = SITE.conversao, J = SITE.jev;
 
-// {n:<id>} = quantos itens a seção tem; {total:<id>} = soma de n das trilhas (o navegador faz o mesmo)
+// {n:<id>} = how many items the section has; {total:<id>} = sum of n across tracks (the browser does the same)
 const contar = (s) => (['trilhas', 'lista', 'depoimentos', 'faq'].includes(s.tipo) ? s.itens.length : s.tipo === 'espacos' ? s.cards.length : 0);
 const preencher = (t) => String(t || '')
   .replace(/\{n:([a-z0-9_]+)\}/g, (m, id) => (POR_ID[id] ? String(contar(POR_ID[id])) : m))
   .replace(/\{total:([a-z0-9_]+)\}/g, (m, id) => (POR_ID[id] ? String(POR_ID[id].itens.reduce((a, x) => a + x.n, 0)) : m));
 
 // ---------------------------------------------------------------------------------------------------------------
-// O que existe na página
+// What exists on the page
 // ---------------------------------------------------------------------------------------------------------------
-export const SECOES = Object.fromEntries(SEC.map((s) => [s.id, preencher(s.jev)]));   // o que tem dentro + para quem vale mais
+export const SECOES = Object.fromEntries(SEC.map((s) => [s.id, preencher(s.jev)]));   // what it contains + who it is most valuable for
 export const SECAO_INFO = Object.fromEntries(SEC.map((s) => [s.id, [s.emoji, s.nome]]));
 const IDS_SECAO = Object.keys(SECOES);
 
-// seções que são listas de itens: o Jev escolhe o que destacar dentro delas (opções montadas a cada chamada)
+// sections that are item lists: Jev chooses what to highlight inside them (options built on every call)
 const curto = (t, n) => { t = String(t || ''); return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[,;:—-]+$/, '') + '…'; };
 const opcao = (s, x) => {
   if (s.tipo === 'trilhas') return `${x.nome} (${x.n} ${x.n === 1 ? s.unidade[0] : s.unidade[1]}): ${x.frase} ${curto(x.desc, 150)}`;
-  if (s.tipo === 'depoimentos') return `${x.nome}${x.papel ? ', ' + x.papel : ''}: “${x.texto}”${s.exemplo ? ' (exemplo)' : ''}`;
+  if (s.tipo === 'depoimentos') return `${x.nome}${x.papel ? ', ' + x.papel : ''}: “${x.texto}”${s.exemplo ? ' (example)' : ''}`;
   const base = `${x.nome}${x.frase ? ' — ' + x.frase.replace(/[.!…]+$/, '') : ''}`;
   if (s.formato === 'icones') return `${x.nome} (${x.rotulo}): ${curto(x.desc, 150)}`;
   return s.itens.length <= 20 ? `${base}: ${curto(x.desc, 150)}` : x.grupo ? `${base} (${x.grupo})` : base;
@@ -42,13 +42,13 @@ const LISTAS = Object.fromEntries(SEC.filter((s) => ['trilhas', 'lista', 'depoim
 const NOMES_ITEM = Object.fromEntries(SEC.filter((s) => LISTAS[s.id]).map((s) => [s.id, Object.fromEntries(s.itens.map((x) => [String(x.id), x.nome]))]));
 
 // ---------------------------------------------------------------------------------------------------------------
-// Perguntas ao Jev — os critérios são a política de personalização (escritos no site.json, seção 3.4)
+// Questions to Jev — the criteria are the personalization policy (written in site.json, section 3.4)
 // ---------------------------------------------------------------------------------------------------------------
 const PERFIS = { ...Object.fromEntries(J.perfis.map((p) => [p.id, preencher(p.criterio)])), indefinido: 'Cannot tell yet: opened little or nothing, or opened unrelated things' };
 const PERFIL_INFO = { ...Object.fromEntries(J.perfis.map((p) => [p.id, [p.emoji, p.rotulo]])), indefinido: ['🧭', 'Still exploring'] };
 const INTERESSES = Object.fromEntries(J.interesses.map((x) => [x.id, preencher(x.criterio)]));
 const INTERESSE_INFO = Object.fromEntries(J.interesses.map((x) => [x.id, [x.emoji, x.rotulo]]));
-// cada objeção aponta para a resposta REAL do FAQ do site.json
+// each objection points to the REAL answer in the site.json FAQ
 export const OBJECOES = {
   nenhuma: ['No apparent objection: explores or reads without doubt signals, or is already deciding', null],
   ...Object.fromEntries(J.objecoes.map((o) => [o.id, [preencher(o.criterio), o.faq]])),
@@ -89,14 +89,14 @@ function perguntas(s) {
       criteria: ACOES,
     },
     trilha: { type: 'choice', instructions: TRILHAS.pergunta, criteria: Object.fromEntries(LISTAS[TRILHAS.id]) },
-    // com 1 depoimento só não há o que escolher (uma choice precisa de 2 opções): a pergunta não existe
+    // with only 1 testimonial there is nothing to choose (a choice needs 2 options): the question does not exist
     depoimento: DEPO && DEPO.itens.length >= 2 ? { type: 'choice', instructions: 'Which testimonial comes from someone most similar to this visitor?', criteria: Object.fromEntries(LISTAS[DEPO.id]) } : undefined,
     prob_entrar: { type: 'noul', instructions: `Will this visitor ${CONV.acao} on this visit?`, criteria: { true: `Will ${CONV.acao} on this visit`, false: `Will not ${CONV.acao} on this visit` } },
   };
   if (!q.depoimento) delete q.depoimento;
-  // com todas as seções já abertas não sobra "próxima" para escolher (uma choice precisa de 2+ opções): a pergunta sai
+  // with all sections already open there is no "next" left to choose (a choice needs 2+ options): the question is omitted
   if (!fechadas.length) delete q.proxima;
-  // destaque: só quando ele está dentro de uma lista aberta com 2 itens ou mais (as opções são os itens dessa lista)
+  // highlight: only when it is inside an open list with 2 or more items (the options are the items in that list)
   if (s.lista_em_foco && LISTAS[s.lista_em_foco] && LISTAS[s.lista_em_foco].length >= 2) {
     const vistos = s.itens.filter((i) => i.secao === s.lista_em_foco).map((i) => NOMES_ITEM[s.lista_em_foco][i.id]).filter(Boolean);
     q.destaque = {
@@ -109,7 +109,7 @@ function perguntas(s) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Validação do resumo enviado pelo navegador (nunca confie no cliente) e montagem do estado
+// Validation of the summary sent by the browser (never trust the client) and state assembly
 // ---------------------------------------------------------------------------------------------------------------
 const num = (v, max) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n * 10) / 10)) : 0; };
 const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
@@ -127,7 +127,7 @@ function limpar(raw) {
   const itens = arr(s.itens).map((i) => obj(i)).filter((i) => LISTAS[i.secao] && NOMES_ITEM[i.secao][String(i.id)]).slice(-14).map((i) => ({
     secao: i.secao, id: String(i.id), acao: oneOf(i.acao, ACOES_ITEM, 'abriu'), s: num(i.s, 3600),
   }));
-  const sub = obj(s.subitens); // trilha → bloco abertos (texto curto)
+  const sub = obj(s.subitens); // path → open blocks (short text)
   return {
     t: num(s.t, 36000),
     secao_atual: oneOf(s.secao_atual, [...IDS_SECAO, 'topo'], 'topo'),
@@ -280,7 +280,7 @@ function sitePolitica(s, q, a) {
   sNoul(a, 'prob_entrar', engajamento);
 }
 
-app.post('/api/decidir', async ({ body, jev }) => {
+app.post('/api/decide', async ({ body, jev }) => {
   if (!body || !body.sinais || typeof body.sinais !== 'object') throw new HttpError(400, 'Behavior summary is missing.');
   const s = limpar(body.sinais);
   const q = perguntas(s);

@@ -1,5 +1,5 @@
-/* Carro Autônomo — renderizador canvas 2D (60 fps): cidade à noite vista de cima, câmera que segue o carro do Jev
-   girando com ele, prédios em 2,5D com paralaxe, faróis, semáforos que brilham, caminho planejado e caixas de percepção. */
+/* Autonomous Car — 2D canvas renderer (60 fps): city at night seen from above, camera that follows Jev's car
+   and turns with it, 2.5D buildings with parallax, headlights, glowing traffic lights, planned path and perception boxes. */
 (function () {
   'use strict';
   const S = window.CarroSim;
@@ -12,7 +12,7 @@
   };
   const ACAO_COR = { acelerar: '#3aa0ff', manter: '#dfe7f2', frear_suave: '#ffb020', frear_forte: '#ff5a4e', mudar_para_esquerda: '#34d27b', mudar_para_direita: '#34d27b' };
 
-  // ------------------------------------------------------------------ mundo decorativo (determinístico)
+  // ------------------------------------------------------------------ decorative world (deterministic)
   const rnd = S.rng(20260923);
   const sdLoop = (x, y) => {
     const qx = Math.abs(x - W / 2) - (W / 2 - R), qy = Math.abs(y - H / 2) - (H / 2 - R);
@@ -70,12 +70,12 @@
       if (Math.abs(px - X_RUA) < BOX + 5.5) continue;
       if (((px - POND.x) / (POND.rx + 5)) ** 2 + ((py - POND.y) / (POND.ry + 5)) ** 2 < 1) continue;
       if (Math.hypot(px - PLAZA.x, py - PLAZA.y) < PLAZA.r + 7) continue;
-      if (Math.abs(py - 124) < 3.2 && px > PLAZA.x) continue; // caminho até a faixa de pedestres da direita
-      if (Math.abs(py - 119) < 3.2 && px < POND.x) continue;  // caminho até a faixa da esquerda
+      if (Math.abs(py - 124) < 3.2 && px > PLAZA.x) continue; // path to the right crosswalk
+      if (Math.abs(py - 119) < 3.2 && px < POND.x) continue;  // path to the left crosswalk
       if (rnd() < 0.3) continue;
       TREES.push({ x: px, y: py, r: 2.2 + rnd() * 2.6, v: Math.floor(rnd() * 3), a: rnd() * 6.28 });
     }
-    // árvores de calçada ao longo da avenida
+    // sidewalk trees along the avenue
     for (let s = 6; s < S.LEN; s += 17) {
       for (const side of [-1, 1]) {
         const ss = s + (side > 0 ? 8 : 0);
@@ -129,7 +129,7 @@
     return c;
   }
 
-  const PPM = 26; // pixels por metro nos sprites de carro
+  const PPM = 26; // pixels per meter in car sprites
   function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16); let r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
@@ -141,9 +141,9 @@
     const c = mkCanvas(cw, ch), g = c.getContext('2d');
     g.translate(cw / 2, ch / 2); g.scale(PPM, PPM);
     const L = len, Wd = wid, hl = L / 2, hw = Wd / 2;
-    // sombra
+    // shadow
     g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, -hl + 0.15, -hw + 0.12, L, Wd, 0.55); g.fill();
-    // carroceria com volume
+    // car body with volume
     const body = g.createLinearGradient(0, -hw, 0, hw);
     body.addColorStop(0, shade(color, -0.45)); body.addColorStop(0.22, shade(color, 0.05)); body.addColorStop(0.5, shade(color, 0.22)); body.addColorStop(0.78, shade(color, 0.05)); body.addColorStop(1, shade(color, -0.45));
     g.fillStyle = body; rr(g, -hl, -hw, L, Wd, kind === 'bus' ? 0.35 : 0.6); g.fill();
@@ -169,14 +169,14 @@
       g.fillStyle = glass; g.beginPath(); g.moveTo(rs, -hw * 0.68); g.lineTo(re, -hw * 0.74); g.lineTo(re, hw * 0.74); g.lineTo(rs, hw * 0.68); g.closePath(); g.fill();
       g.fillStyle = shade(color, van ? 0.18 : 0.12); rr(g, rs, -hw * 0.7, we - rs, Wd * 0.7, 0.25); g.fill();
       g.fillStyle = glass; g.fillRect(rs + 0.1, -hw * 0.74, we - rs - 0.2, 0.12); g.fillRect(rs + 0.1, hw * 0.74 - 0.12, we - rs - 0.2, 0.12);
-      if (kind === 'taxi') { g.fillStyle = '#fff7d6'; rr(g, -hl * 0.3, -0.32, 0.55, 0.64, 0.08); g.fill(); g.fillStyle = '#111'; g.font = '700 0.28px sans-serif'; g.save(); g.translate(-hl * 0.02, 0); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TÁXI', 0, 0); g.restore(); }
+      if (kind === 'taxi') { g.fillStyle = '#fff7d6'; rr(g, -hl * 0.3, -0.32, 0.55, 0.64, 0.08); g.fill(); g.fillStyle = '#111'; g.font = '700 0.28px sans-serif'; g.save(); g.translate(-hl * 0.02, 0); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TAXI', 0, 0); g.restore(); }
     }
-    // espelhos, faróis e lanternas
+    // mirrors, headlights and taillights
     g.fillStyle = shade(color, -0.2); g.fillRect(hl * 0.3, -hw - 0.14, 0.22, 0.16); g.fillRect(hl * 0.3, hw - 0.02, 0.22, 0.16);
     g.fillStyle = '#fff4cf'; rr(g, hl - 0.2, -hw + 0.12, 0.16, 0.42, 0.06); g.fill(); rr(g, hl - 0.2, hw - 0.54, 0.16, 0.42, 0.06); g.fill();
     g.fillStyle = '#5c1111'; rr(g, -hl + 0.03, -hw + 0.1, 0.14, 0.46, 0.05); g.fill(); rr(g, -hl + 0.03, hw - 0.56, 0.14, 0.46, 0.05); g.fill();
     if (ego) {
-      // faixas do Jev, sensor LIDAR, sensores laterais
+      // Jev stripes, LIDAR sensor, side sensors
       const gr = g.createLinearGradient(-hl, 0, hl, 0); gr.addColorStop(0, '#2f8df2'); gr.addColorStop(1, '#74bdff');
       g.fillStyle = gr; g.fillRect(-hl + 0.2, -0.16, L - 0.45, 0.07); g.fillRect(-hl + 0.2, 0.09, L - 0.45, 0.07);
       g.fillStyle = '#0b0f1a'; g.beginPath(); g.arc(-hl * 0.2, 0, 0.36, 0, 6.283); g.fill();
@@ -186,7 +186,7 @@
     return { c, w: cw / PPM, h: ch / PPM };
   }
 
-  // ------------------------------------------------------------------ renderizador
+  // ------------------------------------------------------------------ renderer
   class Renderer {
     constructor(canvas, sim) {
       this.cv = canvas;
@@ -195,7 +195,7 @@
       this.cam = { x: 0, y: 0, a: 0, m: 82 };
       this.anchor = 0.7;
       this.time = 0;
-      this.decision = null;       // última decisão do Jev (para cores)
+      this.decision = null;       // latest Jev decision (used for colors)
       this.sprites = new Map();
       this.fx = [];
       this.G = {
@@ -225,25 +225,25 @@
       P.curbOut = loop(CURB - 0.2); P.curbIn = loop(-(CURB - 0.2));
       P.park = loop(-WALK);
       P.walkOut = loop(WALK); P.walkIn = loop(-WALK);
-      // ruas da cidade
+      // city streets
       P.streets = new Path2D(); P.streetWalks = new Path2D(); P.streetLines = new Path2D();
       for (const s of STREETS) {
         P.streets.rect(s.x, s.y, s.w, s.h);
         if (s.w < s.h) { P.streetWalks.rect(s.x - 3, s.y, s.w + 6, s.h); }
         else { P.streetWalks.rect(s.x, s.y - 3, s.w, s.h + 6); }
       }
-      // linha dupla amarela da transversal (fora da avenida)
+      // double yellow line of the cross street (outside the avenue)
       const yl = new Path2D();
       for (const [a, b] of [[Y0, -WALK - 1], [WALK + 1, H - WALK - 1], [H + WALK + 1, Y1]]) { yl.rect(X_RUA - 0.28, a, 0.14, b - a); yl.rect(X_RUA + 0.14, a, 0.14, b - a); }
       P.crossYellow = yl;
-      // faixas de pedestres da avenida
+      // avenue crosswalks
       const zebra = new Path2D();
       const rectSD = (path, s0, s1, d0, d1) => {
         const a = pose(s0, d0), b = pose(s1, d0), c = pose(s1, d1), d = pose(s0, d1);
         path.moveTo(a.x, a.y); path.lineTo(b.x, b.y); path.lineTo(c.x, c.y); path.lineTo(d.x, d.y); path.closePath();
       };
       for (const cw of S.CROSSWALKS) for (let d = -3.3; d < 3.3; d += 0.9) rectSD(zebra, cw.s - CW_W / 2, cw.s + CW_W / 2, d, d + 0.48);
-      // faixas de pedestres da transversal (dos dois lados da avenida, em cima e embaixo)
+      // cross-street crosswalks (on both sides of the avenue, top and bottom)
       for (const l of S.LIGHTS) {
         const c = pose(l.si, 0); const up = l.id === 0 ? -1 : 1;
         for (const side of [-1, 1]) {
@@ -253,19 +253,19 @@
         void up;
       }
       P.zebra = zebra;
-      // linhas de parada
+      // stop lines
       const stops = new Path2D();
       for (const l of S.LIGHTS) rectSD(stops, l.stop - 0.25, l.stop + 0.25, -ROAD + 0.1, ROAD - 0.1);
       for (const l of S.LIGHTS) { const c = pose(l.si, 0); for (const side of [-1, 1]) { const y = c.y + side * (WALK + 5.6); const x0 = side < 0 ? X_RUA - BOX + 0.2 : X_RUA + 0.2; stops.rect(x0, y - 0.2, BOX - 0.4, 0.4); } }
       P.stops = stops;
-      // obras
+      // roadwork
       const rw = S.ROADWORK; const rwp = new Path2D(); rectSD(rwp, rw.s0, rw.s1, 0.05, ROAD - 0.1); P.roadwork = rwp;
       const hatch = new Path2D();
       for (let s = rw.s0; s < rw.s1 - 1; s += 1.6) { const a = pose(s, 0.3), b = pose(s + 1.4, ROAD - 0.3); hatch.moveTo(a.x, a.y); hatch.lineTo(b.x, b.y); }
       P.roadworkHatch = hatch;
-      // zona escolar (asfalto tingido)
+      // school zone (tinted asphalt)
       const z = S.ZONES[0]; const zp = new Path2D(); rectSD(zp, z.s0, z.s1, -ROAD, ROAD); P.zone = zp;
-      // caminhos do parque
+      // park paths
       const paths = new Path2D();
       paths.ellipse(POND.x, POND.y, POND.rx + 4, POND.ry + 4, 0, 0, 6.283);
       P.parkPaths = paths;
@@ -334,13 +334,13 @@
       this._vignette();
     }
 
-    // ---------------------------------------------------------------- camadas
+    // ---------------------------------------------------------------- layers
     _ground() {
       const ctx = this.ctx, P = this.P;
       ctx.fillStyle = COL.lot; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
       ctx.fillStyle = COL.walk; ctx.fill(P.streetWalks);
       ctx.fillStyle = COL.park; ctx.fill(P.park);
-      // lago
+      // pond
       const g = ctx.createRadialGradient(POND.x - 10, POND.y - 8, 4, POND.x, POND.y, POND.rx);
       g.addColorStop(0, '#12314d'); g.addColorStop(1, COL.pond);
       ctx.fillStyle = '#16241c'; ctx.beginPath(); ctx.ellipse(POND.x, POND.y, POND.rx + 1.2, POND.ry + 1.2, 0, 0, 6.283); ctx.fill();
@@ -348,7 +348,7 @@
       ctx.strokeStyle = 'rgba(120,190,255,.10)'; ctx.lineWidth = 0.35;
       for (let i = 0; i < 4; i++) { const t = (this.time * 0.25 + i / 4) % 1; ctx.globalAlpha = 1 - t; ctx.beginPath(); ctx.ellipse(POND.x + 12, POND.y + 4, 3 + t * 14, 2 + t * 9, 0, 0, 6.283); ctx.stroke(); }
       ctx.globalAlpha = 1;
-      // caminhos e praça
+      // paths and plaza
       ctx.strokeStyle = COL.path; ctx.lineWidth = 3; ctx.stroke(P.parkPaths);
       ctx.fillStyle = COL.path; ctx.fill(P.parkStraight);
       ctx.fillStyle = '#1e2724'; ctx.beginPath(); ctx.arc(PLAZA.x, PLAZA.y, PLAZA.r, 0, 6.283); ctx.fill();
@@ -356,7 +356,7 @@
       ctx.strokeStyle = 'rgba(125,211,252,.45)'; ctx.lineWidth = 0.3;
       for (let i = 0; i < 3; i++) { const t = (this.time * 0.5 + i / 3) % 1; ctx.globalAlpha = 1 - t; ctx.beginPath(); ctx.arc(PLAZA.x, PLAZA.y, 1 + t * 4.2, 0, 6.283); ctx.stroke(); }
       ctx.globalAlpha = 1;
-      // quadra da escola
+      // school block
       const sc = SCHOOL;
       ctx.fillStyle = '#123b2c'; ctx.fillRect(sc.x + 29, sc.y + 4, 14, 26);
       ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 0.18; ctx.strokeRect(sc.x + 30, sc.y + 5, 12, 24); ctx.beginPath(); ctx.moveTo(sc.x + 30, sc.y + 17); ctx.lineTo(sc.x + 42, sc.y + 17); ctx.stroke();
@@ -370,25 +370,25 @@
       ctx.strokeStyle = COL.walkEdge; ctx.lineWidth = 0.3; ctx.stroke(P.walkOut); ctx.stroke(P.walkIn);
       ctx.strokeStyle = COL.asphalt; ctx.lineWidth = ROAD * 2 + 0.3; ctx.stroke(P.loop);
       ctx.fillStyle = COL.asphalt; ctx.fill(P.streets);
-      // zona escolar
+      // school zone
       ctx.fillStyle = 'rgba(250,204,21,.07)'; ctx.fill(P.zone);
-      // meio-fio
+      // curb
       ctx.strokeStyle = COL.curb; ctx.lineWidth = 0.35; ctx.stroke(P.curbOut); ctx.stroke(P.curbIn);
-      // marcas
+      // markings
       ctx.setLineDash([3, 5]); ctx.strokeStyle = COL.lane; ctx.lineWidth = 0.16; ctx.stroke(P.loop);
       ctx.setLineDash([]); ctx.strokeStyle = COL.edge; ctx.lineWidth = 0.13; ctx.stroke(P.edgeOut); ctx.stroke(P.edgeIn);
-      // cruzamentos (cobre as marcas) + linha amarela da transversal
+      // intersections (covers the markings) + cross-street yellow line
       for (const l of S.LIGHTS) { const c = pose(l.si, 0); ctx.fillStyle = COL.asphalt2; ctx.fillRect(X_RUA - BOX, c.y - WALK, BOX * 2, WALK * 2); }
       for (const s of STREETS) if (!s.cross) { ctx.fillStyle = COL.asphalt; ctx.fillRect(s.x, s.y, s.w, s.h); }
       ctx.fillStyle = COL.yellow; ctx.fill(P.crossYellow);
       ctx.fillStyle = COL.zebra; ctx.fill(P.zebra);
       ctx.fillStyle = 'rgba(245,248,255,.9)'; ctx.fill(P.stops);
-      // pintura da zona escolar e setas
+      // school-zone paint and arrows
       this._paintText(S.ZONES[0].s0 + 8, 'ESCOLA', '#facc15', 1.6);
       this._paintText(S.ZONES[0].s0 + 14, '30', '#facc15', 3.2);
       this._paintText(S.ZONES[0].s0 + 21, 'DEVAGAR', '#facc15', 1.25);
       for (const s of [70, 250, 560, 690]) for (const d of LANE_D) this._arrow(s, d);
-      // placas de velocidade
+      // speed signs
       for (const sg of SIGNS) this._sign(sg.s, sg.lim);
     }
     _paintText(s, txt, color, size) {
@@ -429,7 +429,7 @@
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
 
-    // caminho planejado do carro do Jev (faixa colorida pela decisão atual)
+    // planned path of Jev's car (strip colored by the current decision)
     _path() {
       const sim = this.sim, e = sim.ego, ctx = this.ctx;
       const acao = e.emerg ? 'frear_forte' : (e.cmd && e.cmd.acao) || 'manter';
@@ -469,7 +469,7 @@
       const blink = Math.sin(this.time * 7) > 0;
       if (blink) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7; for (const s of [rw.s0 + 0.5, rw.s1 - 0.5]) { const p = pose(s, 1.8); ctx.drawImage(this.G.amber, p.x - 3, p.y - 3, 6, 6); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       const t = pose(rw.s0 + 4.5, 1.9);
-      ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.h + Math.PI / 2); ctx.scale(0.1, 0.1); ctx.fillStyle = 'rgba(253,186,116,.9)'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OBRAS', 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.h + Math.PI / 2); ctx.scale(0.1, 0.1); ctx.fillStyle = 'rgba(253,186,116,.9)'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ROADWORK', 0, 0); ctx.restore();
     }
     _barrier(s, d0, d1) {
       const ctx = this.ctx, a = pose(s, d0), b = pose(s, d1);
@@ -497,7 +497,7 @@
         if (c.fixed) continue;
         const p = pose(c.s, c.d); if (!this.visible(p.x, p.y, 6)) continue;
         const age = sim.t - (c.t || 0);
-        if (age < 1.6) { // anel de "soltou o cone"
+        if (age < 1.6) { // "cone dropped" ring
           ctx.strokeStyle = `rgba(251,146,60,${(1 - age / 1.6) * 0.9})`; ctx.lineWidth = 0.25;
           ctx.beginPath(); ctx.arc(p.x, p.y, 1.5 + age * 5, 0, 6.283); ctx.stroke();
         }
@@ -546,7 +546,7 @@
         ctx.drawImage(sp, v.len / 2 - 0.6, -Wd / 2, L, Wd);
         ctx.restore();
       }
-      // brilho do carro do Jev
+      // glow of Jev's car
       const ep = this.sim.egoPose();
       ctx.globalAlpha = 0.55; ctx.drawImage(this.G.cyan, ep.x - 6, ep.y - 6, 12, 12);
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -557,13 +557,13 @@
         const v = o.v, sp = this.sprite(v.kind, o.ego ? '#e6edf7' : v.color, v.len, v.wid, o.ego);
         ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.h);
         ctx.drawImage(sp.c, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
-        if (o.ego) { // LIDAR girando
+        if (o.ego) { // LIDAR spinning
           const a = this.time * 7;
           ctx.strokeStyle = 'rgba(58,160,255,.95)'; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.moveTo(-v.len * 0.1, 0); ctx.lineTo(-v.len * 0.1 + Math.cos(a) * 0.34, Math.sin(a) * 0.34); ctx.stroke();
         }
         ctx.restore();
       }
-      // luzes de freio e setas (aditivo)
+      // brake lights and turn signals (additive)
       ctx.globalCompositeOperation = 'lighter';
       for (const o of list) {
         const v = o.v;
@@ -587,11 +587,11 @@
         const base = pose(l.si - BOX + 0.6, CURB + 0.9);
         if (!this.visible(base.x, base.y, 30)) continue;
         const col = l.cor === 'vermelho' ? 'red' : l.cor === 'amarelo' ? 'amber' : 'green';
-        // brilho no asfalto junto à linha de parada
+        // glow on the asphalt next to the stop line
         const gp = pose(l.stop - 2, 0);
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2; ctx.drawImage(this.G[col], gp.x - 9, gp.y - 9, 18, 18); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-        // poste e braço sobre a pista (altura ~6 m)
-        const hs = l.si - BOX + 0.6; // cabeças sobre a entrada do cruzamento, depois da faixa de pedestres
+        // pole and arm over the lane (height ~6 m)
+        const hs = l.si - BOX + 0.6; // heads over the intersection entrance, after the crosswalk
         const armEnd = pose(hs, -2.6);
         const b2 = this.lean(base.x, base.y, 6), a2 = this.lean(armEnd.x, armEnd.y, 6);
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.28; ctx.lineCap = 'round';
@@ -601,8 +601,8 @@
           ctx.save(); ctx.translate(hq.x, hq.y); ctx.rotate(hp.h);
           ctx.fillStyle = '#0b1020'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 0.08; rrPath(ctx, -1.35, -0.48, 2.7, 0.96, 0.24); ctx.fill(); ctx.stroke();
           const cols = { vermelho: ['#ef4444', 0.82], amarelo: ['#facc15', 0], verde: ['#22c55e', -0.82] };
-          for (const [nome, [c, x]] of Object.entries(cols)) {
-            ctx.fillStyle = l.cor === nome ? c : 'rgba(148,163,184,.16)';
+          for (const [colorName, [c, x]] of Object.entries(cols)) {
+            ctx.fillStyle = l.cor === colorName ? c : 'rgba(148,163,184,.16)';
             ctx.beginPath(); ctx.arc(x, 0, 0.3, 0, 6.283); ctx.fill();
           }
           ctx.restore();
@@ -612,7 +612,7 @@
           ctx.drawImage(this.G[col], gx - 3, gy - 3, 6, 6);
           ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         }
-        // semáforos da transversal (fase inversa)
+        // cross-street traffic lights (inverse phase)
         const c = pose(l.si, 0);
         for (const side of [-1, 1]) {
           const x = X_RUA + side * (BOX + 1.2), y = c.y + side * (WALK + 5.8);
@@ -665,7 +665,7 @@
           const lf = 0.62 + 0.2 * (n[0] * -0.6 + n[1] * -0.8);
           ctx.fillStyle = `rgb(${Math.round(20 * lf + 6)},${Math.round(26 * lf + 8)},${Math.round(40 * lf + 12)})`;
           ctx.beginPath(); ctx.moveTo(base[i][0], base[i][1]); ctx.lineTo(base[j][0], base[j][1]); ctx.lineTo(top[j][0], top[j][1]); ctx.lineTo(top[i][0], top[i][1]); ctx.closePath(); ctx.fill();
-          // janelas: grade de andares × colunas projetada na parede (só onde a parede aparece bem)
+          // windows: floor × column grid projected onto the wall (only where the wall is clearly visible)
           const projH = Math.hypot(top[i][0] - base[i][0], top[i][1] - base[i][1]);
           if (projH < 1.3) continue;
           const floors = Math.max(1, Math.min(Math.round(b.ht / 3.4), Math.floor(projH / 0.5)));
@@ -684,7 +684,7 @@
           ctx.fillStyle = `rgba(${b.win},.92)`; ctx.fill(bright);
           ctx.fillStyle = `rgba(${b.win},.42)`; ctx.fill(dim);
         }
-        // telhado
+        // roof
         ctx.fillStyle = b.roof; ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(160,175,200,.28)'; ctx.lineWidth = 0.25; ctx.stroke();
         const tx = top[0][0], ty = top[0][1], tw = top[1][0] - tx, th = top[3][1] - ty;
@@ -705,7 +705,7 @@
       }
     }
 
-    // ---------------------------------------------------------------- percepção (o que os sensores estão vendo)
+    // ---------------------------------------------------------------- perception (what the sensors are seeing)
     perceive() {
       const sim = this.sim, e = sim.ego, lane = sim._laneOf(e), out = [];
       let lead = null;
@@ -766,7 +766,7 @@
         ctx.restore();
         void tgtWhat;
       }
-      // pulso de radar a partir do carro
+      // radar pulse from the car
       const ep = this.sim.egoPose();
       const t = (this.time % 1.6) / 1.6;
       ctx.strokeStyle = `rgba(58,160,255,${0.28 * (1 - t)})`; ctx.lineWidth = 0.18;
@@ -783,11 +783,11 @@
         if (it.kind === 'sinal' && it.dist < 6) continue;
         const d = Math.max(0, Math.round(it.dist));
         let label;
-        if (it.kind === 'carro') label = `CARRO ${d} m · ${Math.round(it.obj.v * 3.6)} km/h`;
+        if (it.kind === 'carro') label = `CAR ${d} m · ${Math.round(it.obj.v * 3.6)} km/h`;
         else if (it.kind === 'cone') label = `CONES ${d} m`;
-        else if (it.kind === 'obras') label = `OBRAS ${d} m`;
-        else if (it.kind === 'pedestre') label = `${it.n > 1 ? it.n + ' PEDESTRES' : 'PEDESTRE'}${it.obj.st === 'wait' ? ' ESPERANDO' : ''} ${d} m`;
-        else label = `SINAL ${it.obj.cor.toUpperCase()} ${d} m`;
+        else if (it.kind === 'obras') label = `ROADWORKS ${d} m`;
+        else if (it.kind === 'pedestre') label = `${it.n > 1 ? it.n + ' PEDESTRIANS' : 'PEDESTRIAN'}${it.obj.st === 'wait' ? ' WAITING' : ''} ${d} m`;
+        else label = `SIGNAL ${it.obj.cor.toUpperCase()} ${d} m`;
         const sp = this.w2s(it.b.x, it.b.y);
         const hw = (Math.max(it.b.l, it.b.w) / 2) * this.z;
         const tw = ctx.measureText(label).width + 16;
@@ -833,7 +833,7 @@
       ctx.fillStyle = this._vg; ctx.fillRect(0, 0, this.w, this.h);
     }
 
-    // clique na tela → ponto da avenida
+    // screen click → avenue point
     pickRoad(px, py) { const w = this.s2w(px, py); const p = S.project(w.x, w.y); return p ? { ...p, x: w.x, y: w.y } : null; }
     worldToScreen(x, y) { return this.w2s(x, y); }
   }
@@ -841,11 +841,11 @@
   function rrPath(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
 
-  // ------------------------------------------------------------------ minimapa
+  // ------------------------------------------------------------------ minimap
   function drawMinimap(cv, sim) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = cv.clientWidth, h = cv.clientHeight;
-    if (w < 60 || h < 40) return; // oculto (celular)
+    if (w < 60 || h < 40) return; // hidden (mobile)
     if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

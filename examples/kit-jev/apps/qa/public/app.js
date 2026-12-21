@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const HOST = location.host;
 
-  // ---------- ícones da interface, em traço de nanquim (no lugar dos emojis) ----------
+  // ---------- interface icons, in ink line (instead of emojis) ----------
   const svgi = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICO = {
     link: svgi('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"/>'),
@@ -23,7 +23,7 @@
   const SEV_COR = ['var(--sev0)', 'var(--sev1)', 'var(--sev2)', 'var(--sev3)'];
   const SEV_TXT = ['cosmetic', 'moderate', 'severe', 'critical'];
 
-  // ---------- taxonomia: a categoria que o Jev escolhe na triagem vira a espécie do espécime ----------
+  // ---------- taxonomy: the category Jev chooses in triage becomes the specimen's species ----------
   const ESPECIE = {
     crash_js: ['Exceptio javascriptica', 'besouro'],
     erro_servidor: ['Servitor quingentus', 'mariposa'],
@@ -34,14 +34,14 @@
     duplicidade: ['Duplicata gemina', 'joaninhas'],
     outro_problema: ['Incertae sedis', 'gorgulho'],
   };
-  // onde o alfinete atravessa o tórax (em % da figura); as joaninhas gêmeas levam um alfinete cada
+  // where the pin crosses the thorax (as % of the figure); twin ladybugs each get one pin
   const ALVO_PINO = {
     besouro: [[52.5, 34]], mariposa: [[51.5, 36]], percevejo: [[52.5, 42]], mosca: [[52, 38.5]],
     libelula: [[51.5, 27]], formiga: [[51.5, 38]], joaninhas: [[30.5, 45], [72.5, 45]], gorgulho: [[52, 32]],
   };
   const PINO_SVG = '<svg viewBox="0 0 12 38" aria-hidden="true" focusable="false"><path d="M6 8v30" stroke="#8E918F" stroke-width="1.3" stroke-linecap="round"/><path d="M6.6 9v28" stroke="rgba(255,255,255,.6)" stroke-width=".5"/><circle cx="6" cy="6" r="4.8" fill="#C4302B" stroke="#8E1F1B" stroke-width=".7"/><circle cx="4.5" cy="4.4" r="1.5" fill="rgba(255,255,255,.78)"/></svg>';
 
-  // ---------- ilustrações dos espécimes (vista dorsal, nanquim com aguada) ----------
+  // ---------- specimen illustrations (dorsal view, ink with wash) ----------
   const TINTA = '#1C1B19';
   const espelho = (s) => s + `<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
   const pernas = (d, w = 1.5) => `<path d="${d}" fill="none" stroke="${TINTA}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -86,7 +86,7 @@
       elipse(50, 24, 9.2, 6.6, '#6B4A2F') + elipse(44, 23.2, 4.3, 5, '#9E3B23', 1) + elipse(56, 23.2, 4.3, 5, '#9E3B23', 1) +
       elipse(50, 38.5, 8, 8.6, '#3B2A1D') + traco('M47 33 L47 43 M53 33 L53 43', 'rgba(244,240,228,.45)', 1) +
       elipse(50, 60.5, 9, 13, '#5A4632') + traco('M41.5 56 Q50 59.5 58.5 56 M41.8 64 Q50 67.5 58.2 64', TINTA, .9),
-    // Layoutus fractus: as asas passam da caixa (de propósito)
+    // Layoutus fractus: wings extend past the box (on purpose)
     libelula: () =>
       espelho(
         forma('M54 23.5 C66 17 90 15 104 19.5 C104.5 24.5 94 26.5 80 26.8 C69 27.2 60.5 27.6 54 28 Z', 'rgba(31,78,156,.12)', .9) +
@@ -97,7 +97,7 @@
       elipse(50, 15, 6.8, 4.8, '#1F4E9C') + '<circle cx="46.2" cy="14" r="2.6" fill="#163A77"/><circle cx="53.8" cy="14" r="2.6" fill="#163A77"/>' +
       elipse(50, 27, 4.6, 6.2, '#1F4E9C') + forma('M48 33 L52 33 L51.5 93 Q50 96.5 48.5 93 Z', '#2A5CAE', 1.1) +
       traco('M48.2 40 L51.8 40 M48.3 47 L51.7 47 M48.4 54 L51.6 54 M48.5 61 L51.5 61 M48.6 68 L51.4 68 M48.7 75 L51.3 75 M48.8 82 L51.2 82 M48.9 88 L51.1 88', 'rgba(244,240,228,.7)', .8),
-    // Nexus perditus: uma antena partida (o link quebrado)
+    // Nexus perditus: one broken antenna (the broken link)
     formiga: () =>
       espelho(pernas('M54 36 L64 30 L70 21.5', 1.3) + pernas('M54.5 41 L66.5 44 L75 39.5', 1.3) + pernas('M54 45 L64 56 L72.5 66.5', 1.3)) +
       traco('M47 18.5 L42 10 L33.5 12.5', TINTA, 1.3) + traco('M53 18.5 L57.2 11.2', TINTA, 1.3) + traco('M59.4 9.6 L64.8 13.4', TINTA, 1.3) +
@@ -105,7 +105,7 @@
       elipse(50, 24, 7, 7, '#3B2A1D') + traco('M47.2 17.6 Q45 13.8 46.8 11.4 M52.8 17.6 Q55 13.8 53.2 11.4', TINTA, 1.1) +
       elipse(50, 39, 4.6, 7.6, '#4E3421') + elipse(50, 50.2, 2.5, 3, '#4E3421', 1.1) + elipse(50, 65.5, 9.2, 12.3, '#3B2A1D') +
       traco('M43 60 Q50 62.5 57 60 M42.5 67 Q50 69.5 57.5 67', 'rgba(244,240,228,.35)', 1),
-    // Duplicata gemina: duas joaninhas idênticas (o pedido em dobro)
+    // Duplicata gemina: two identical ladybugs (the duplicate request)
     joaninhas: () => {
       const p = pernas('M8.5 -4 L14 -8.5', 1.2) + pernas('M10 2 L16 3', 1.2) + pernas('M8.5 8 L13 13.5', 1.2);
       const uma = p + `<g transform="scale(-1 1)">${p}</g>` +
@@ -116,7 +116,7 @@
         '<path d="M-7.5 -6 Q-9.5 -1 -8 3" fill="none" stroke="rgba(255,248,230,.55)" stroke-width="1.4" stroke-linecap="round"/>';
       return `<g transform="translate(29 50) scale(1.3)">${uma}</g><g transform="translate(71 50) scale(1.3)">${uma}</g>`;
     },
-    // Incertae sedis: gorgulho de focinho comprido
+    // Incertae sedis: weevil with a long snout
     gorgulho: () =>
       espelho(pernas('M56 34 L66 30 L72 21', 1.4) + pernas('M60 48 L72 50 L78.5 45.5', 1.4) + pernas('M60 60 L70 70 L74.5 80.5', 1.4) +
         traco('M51.6 12 L57 9.5 L62.5 13.5', TINTA, 1.1) + `<ellipse cx="63" cy="14.3" rx="1.6" ry="2" fill="${TINTA}"/>`) +
@@ -124,7 +124,7 @@
       `<circle cx="50" cy="21" r="4.6" fill="#6B4A2F" stroke="${TINTA}" stroke-width="1.2"/>` +
       elipse(50, 31.5, 8.2, 7, '#8C6645') + elipse(50, 57.5, 13.2, 20.5, '#B08A5A') + traco('M50 38.5 L50 77.5') +
       traco('M44.5 42 Q42.5 57 45 72 M55.5 42 Q57.5 57 55 72', 'rgba(28,27,25,.35)', .9, 'stroke-dasharray="1.2 2.2"'),
-    // bandeja vazia: o contorno à espera do espécime
+    // empty tray: the outline waiting for the specimen
     vazio: () =>
       '<g fill="none" stroke="rgba(28,27,25,.44)" stroke-width="1.3" stroke-dasharray="2.6 2.8" stroke-linecap="round">' +
       '<ellipse cx="50" cy="23" rx="6.5" ry="5"/><path d="M39 29 Q50 24.5 61 29 L63 38 Q50 41.5 37 38 Z"/>' +
@@ -137,7 +137,7 @@
   const pips = (sev, cls) => `<span class="${cls}" role="img" aria-label="severidade: ${SEV_TXT[sev]}" title="severidade: ${SEV_TXT[sev]}" style="--sc:${SEV_COR[sev]}">` +
     [0, 1, 2, 3].map((i) => `<i${i <= sev ? ' class="on"' : ''}></i>`).join('') + '</span>';
 
-  // data da coleta à moda das etiquetas de museu (mês em romanos)
+  // collection date in museum-label style (month in Roman numerals)
   const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const hoje = new Date();
   $('fichaData').textContent = `collected ${hoje.getDate()}.${ROMANO[hoje.getMonth()]}.${hoje.getFullYear()}`;
@@ -146,7 +146,7 @@
   let total = 9, maxSteps = 70, maxMs = 120000;
   let startTs = 0, timer = null, rodando = false, custoAtual = 0;
   const bugsVistos = new Set();
-  // as bandejas nascem de /api/info; o que chegar antes pela transmissão espera por elas
+  // trays are born from /api/info; whatever arrives first via the stream waits for them
   let bandejasProntas = false;
   const filaBandejas = [];
   const naBandeja = (fn) => (bandejasProntas ? fn() : filaBandejas.push(fn));
@@ -163,7 +163,7 @@
     if (on) { startTs = Date.now(); if (timer) clearInterval(timer); timer = setInterval(tickTime, 100); }
     else if (timer) { clearInterval(timer); timer = null; }
   }
-  // o tempo na ficha é sempre em segundos (o fmt.ms do kit só troca para segundos acima de 10 s)
+  // time on the card is always in seconds (the kit's fmt.ms only switches to seconds above 10 s)
   const segundos = (ms) => (Math.max(0, ms) / 1000).toFixed(1) + ' s';
   function tickTime() { if (startTs) $('kTime').textContent = segundos(Date.now() - startTs); }
 
@@ -236,7 +236,7 @@
     const v = $('view'); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash');
   }
 
-  // o espécime é alfinetado na bandeja do bug plantado; achados extras ganham bandeja nova (sp. nov.)
+  // the specimen is pinned in the tray of the planted bug; extra findings get a new tray (sp. nov.)
   function alfinetar(b, quieto, quando) {
     let t = b.gabarito !== false ? document.querySelector('.pchip[data-id="' + CSS.escape(b.id) + '"]') : null;
     if (!t) t = document.querySelector('.tray.extra[data-bug="' + CSS.escape(b.id) + '"]');
@@ -259,7 +259,7 @@
   function addBug(d, modo) {
     const b = d.bug;
     const quieto = modo === 'replay';
-    // momento da coleta no relógio da ficha; quem entra no meio recebe os achados já feitos de uma vez (< 1,5 s): sem horário
+    // collection moment on the card clock; whoever joins midway receives findings already made at once (< 1.5 s): no timestamp
     const decorrido = startTs ? Date.now() - startTs : 0;
     const quando = !quieto && rodando && decorrido >= 1500 ? segundos(decorrido) : '';
     naBandeja(() => alfinetar(b, quieto, quando));
@@ -294,14 +294,14 @@
     setRunning(false);
     $('caption').hidden = true; $('rec').hidden = true;
     const p = r.placar || {};
-    // quem chega depois de um teste recebe só o relatório: a gaveta e o registro são montados a partir dele
+    // whoever arrives after a test receives only the report: the drawer and the record are built from it
     if (!bugsVistos.size && Array.isArray(r.bugs) && r.bugs.length) {
       r.bugs.forEach((b) => addBug({ bug: b, placar: p }, 'replay'));
       const vazio = $('log').firstElementChild;
       if (vazio && vazio.classList.contains('empty-log')) vazio.textContent = 'Step-by-step notes only appear live. Run a new test to see each decision by Jev.';
     }
     const seg = ((r.duracao_ms || 0) / 1000).toFixed(1);
-    if (r.duracao_ms != null) $('kTime').textContent = seg + ' s'; // a ficha fecha com a duração oficial do relatório
+    if (r.duracao_ms != null) $('kTime').textContent = seg + ' s'; // the card closes with the official duration from the report
     const f = $('final');
     f.className = 'final show';
     f.innerHTML = `
@@ -319,7 +319,7 @@
     $('obsIdle').textContent = 'Run complete. See the capture report.';
   }
 
-  // ---------- controle ----------
+  // ---------- control ----------
   $('run').addEventListener('click', async () => {
     if (rodando) return;
     try {
@@ -327,10 +327,10 @@
       if (r.status === 'iniciado') { resetBoard(); setRunning(true); toast('Test started! Jev has taken control of the browser.', 'ok'); }
       else if (r.status === 'na_fila') { setRunning(true); toast('A test is already running. You joined the queue (position ' + r.posicao + ') and are watching the current run.'); }
       else { setRunning(true); toast('A test is already running — follow it live below.'); }
-    } catch (e) { /* toast já exibido */ }
+    } catch (e) { /* toast already shown */ }
   });
 
-  // ---------- carga inicial: as bandejas da gaveta, uma por bug plantado ----------
+  // ---------- initial load: the drawer trays, one per planted bug ----------
   api('/api/info', undefined, { silent: true }).then((info) => {
     total = info.bugsTotais; maxSteps = info.maxSteps; maxMs = info.maxMs;
     $('scoreT').textContent = '/' + total;
@@ -339,13 +339,13 @@
     soltarFila();
   }).catch(() => soltarFila());
 
-  // ---------- transmissão ao vivo ----------
+  // ---------- live stream ----------
   sse('/api/stream', {
     estado: (d) => {
       if (d.bugsTotais) { total = d.bugsTotais; $('scoreT').textContent = '/' + total; }
       const wasRunning = rodando;
       if (d.rodando && !wasRunning) { setRunning(true); }
-      if (!d.rodando && wasRunning) { /* fim trata */ }
+      if (!d.rodando && wasRunning) { /* handled at the end */ }
       $('runline').innerHTML = d.rodando
         ? '<span class="jev-spinner"></span> test in progress'
         : (d.fila ? `${d.fila} in queue` : '');

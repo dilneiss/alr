@@ -4,7 +4,7 @@
 
 const CAMISAS = ['#1e3a8a', '#0f766e', '#a16207', '#4d7c0f', '#9a3412', '#6b21a8', '#be185d', '#334155', '#0e7490', '#b45309', '#3f6212', '#1d4ed8', '#7e22ce', '#155e75', '#854d0e', '#047857'];
 
-// o rosto de cada reação; o código "carrega" a expressão quando a reação é forte ou se repete
+// each reaction face; the code "loads" the expression when the reaction is strong or repeats
 const ROSTO = { rindo: '😂', empolgado: '🤩', convencido: '😌', curioso: '🤔', neutro: '😐', cetico: '🤨', confuso: '😵‍💫', entediado: '🥱', incomodado: '😠' };
 const ADJ = {
   rindo: ['laughing', 'laughing', 'laughing', 'laughing'],
@@ -31,11 +31,11 @@ const DEMO = [
   'So subscribe, hit the bell and comment below what your business is.',
 ];
 
-// geometria do auditório (em unidades do tamanho do assento da primeira fila)
-const PASSO = 1.04;   // distância entre assentos vizinhos
-const SOBE = 0.6;     // quanto cada fileira de trás sobe em relação à da frente
-const ALT = 1.05;     // altura do assento / largura
-const ARCO = 0.12;    // as pontas da fileira descem (a fileira faz curva em volta do palco)
+// auditorium geometry (in units of the front row seat size)
+const PASSO = 1.04;   // distance between neighboring seats
+const SOBE = 0.6;     // how much each row behind rises relative to the one in front
+const ALT = 1.05;     // seat height / width
+const ARCO = 0.12;    // the row ends drop (the row curves around the stage)
 
 const palavras = (t) => (String(t).match(/[\p{L}\p{N}]+/gu) || []).length;
 const limpa = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -60,7 +60,7 @@ export async function montar(api) {
   const BAL = spec.baloes || {};
   const reduz = ui.reduzMovimento;
 
-  // ---------- estado ----------
+  // ---------- state ----------
   let plateia = spec.plateias[0];
   let gente = [];            // { p: ficha, no, rosto, reacao, prob, emoji, fileira, xn }
   let frases = [];           // { n, texto, pronta, tipo, gancho, cont, com, contra, saldo, reacoes: { id: reacao } }
@@ -69,10 +69,10 @@ export async function montar(api) {
   let relatorioAberto = false, fichaAberta = null, barra = null;
   const ultimoSom = {};
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   const raiz = el('div', { class: 'pl' });
 
-  // topo: plateia escolhida, termômetro e "% com você"
+  // top: chosen audience, thermometer, and "% with you"
   const btEscolha = el('button', { class: 'pl-escolha', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', title: 'Change the audience' });
   const menu = el('div', { class: 'pl-menu', role: 'menu', 'aria-label': 'Ready-made audiences', hidden: true });
   const escolhaWrap = el('div', { class: 'pl-escolha-wrap' }, [btEscolha, menu]);
@@ -89,7 +89,7 @@ export async function montar(api) {
   const comBox = el('div', { class: 'pl-com' }, [comNum, el('span', { class: 't' }, ['with', el('br'), 'you']), comDelta]);
   const barraTopo = el('div', { class: 'pl-barra' }, [escolhaWrap, el('div', { class: 'pl-termo' }, [termoT, barraTermo]), comBox]);
 
-  // o auditório
+  // the auditorium
   const fileiras = el('div', { class: 'pl-fileiras' });
   const camadaBaloes = el('div', { class: 'pl-baloes', 'aria-hidden': 'true' });
   const camadaEfeitos = el('div', { class: 'pl-efeitos', 'aria-hidden': 'true' });
@@ -113,7 +113,7 @@ export async function montar(api) {
     fitaWrap,
   ]);
 
-  // embaixo: a curva da fala e os botões
+  // below: the speech curve and the buttons
   const svgNS = 'http://www.w3.org/2000/svg';
   const curvaSvg = document.createElementNS(svgNS, 'svg');
   curvaSvg.setAttribute('class', 'pl-curva-svg'); curvaSvg.setAttribute('aria-hidden', 'true');
@@ -130,14 +130,14 @@ export async function montar(api) {
   const vozSlot = el('div', { class: 'pl-voz' });
   const avisoSr = el('p', { class: 'pl-sr', 'aria-live': 'polite' });
 
-  // cortinas que fecham para o relatório e para trocar de plateia
+  // curtains that close for the report and for changing audience
   const relatorio = el('div', { class: 'pl-relatorio', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Audience report', hidden: true });
   const panos = [el('div', { class: 'pl-pano esq', 'aria-hidden': 'true' }), el('div', { class: 'pl-pano dir', 'aria-hidden': 'true' })];
 
   raiz.append(barraTopo, sala, baixo, vozSlot, ...panos, relatorio, avisoSr);
   area.append(raiz);
 
-  // ---------- plateia: assentos ----------
+  // ---------- audience: seats ----------
   function desenharEscolha() {
     btEscolha.replaceChildren(
       el('span', { class: 'ic', text: plateia.icone }),
@@ -167,7 +167,7 @@ export async function montar(api) {
   function montarAssentos() {
     fecharFicha();
     fileiras.replaceChildren();
-    // mistura as pessoas (sempre do mesmo jeito) para os grupos não ficarem juntos; plateia pequena fica na ordem
+    // shuffles people (always the same way) so groups do not sit together; small audience stays in order
     const ordem = plateia.grandes ? plateia.pessoas.slice() : plateia.pessoas.slice().sort((a, b) => hash(a.id + plateia.id) - hash(b.id + plateia.id));
     gente = ordem.map((p, i) => {
       const rosto = el('span', { class: 'pl-rosto', 'aria-hidden': 'true', text: ROSTO.neutro });
@@ -190,9 +190,9 @@ export async function montar(api) {
 
   const sobe = () => (plateia.grandes ? 0.78 : SOBE);
 
-  // escolhe quantas fileiras (2 a 6) deixam os rostos maiores na área disponível
+  // chooses how many rows (2 to 6) make faces larger in the available area
   function distribuir(n, r) {
-    const inclina = n <= 12 ? 0.5 : 0.12;   // plateia pequena: fileira de trás bem maior, para ninguém ficar atrás de ninguém
+    const inclina = n <= 12 ? 0.5 : 0.12;   // small audience: back row much larger, so nobody is behind anyone
     const w = Array.from({ length: r }, (_, i) => 1 + inclina * (r - 1 - i));
     const soma = w.reduce((a, b) => a + b, 0);
     const base = w.map((x) => (n * x) / soma);
@@ -207,7 +207,7 @@ export async function montar(api) {
     for (let r = 2; r <= 8; r++) {
       if (r > n || (n > 12 && r < 3)) continue;
       const cont = distribuir(n, r);
-      if (n >= 4 && cont.some((c) => c < 2)) continue;   // ninguém sozinho numa fileira
+      if (n >= 4 && cont.some((c) => c < 2)) continue;   // nobody alone in a row
       const sMin = r === 2 ? 0.86 : r === 3 ? 0.74 : 0.62;
       const s = cont.map((_, i) => sMin + ((1 - sMin) * i) / (r - 1));
       const larg = Math.max(...cont.map((c, i) => c * s[i] * PASSO));
@@ -221,19 +221,19 @@ export async function montar(api) {
   function posicionar() {
     const W = sala.clientWidth, H = sala.clientHeight;
     if (!W || !H || !gente.length) return;
-    const L = Math.round(limita(W * 0.065, 16, 104));      // cortinas laterais
-    const T = Math.round(limita(H * 0.1, 24, 54));          // bambinela (a cortina de cima)
-    const S = Math.round(limita(H * 0.14, 44, 74));         // chão do palco
-    const folga = Math.round(limita(H * 0.08, 22, 48));     // espaço para os balões da última fileira
+    const L = Math.round(limita(W * 0.065, 16, 104));      // side curtains
+    const T = Math.round(limita(H * 0.1, 24, 54));          // valance (the top curtain)
+    const S = Math.round(limita(H * 0.14, 44, 74));         // stage floor
+    const folga = Math.round(limita(H * 0.08, 22, 48));     // space for the last row's balloons
     sala.style.setProperty('--cl', L + 'px'); sala.style.setProperty('--ct', T + 'px'); sala.style.setProperty('--cs', S + 'px');
     const aw = W - 2 * L - 12, ah = H - T - S - folga - 6;
     const lay = escolherLayout(gente.length, aw, ah);
     if (!lay) return;
-    // sobrou altura (tela estreita)? as fileiras se afastam, como numa arquibancada, em vez de ficar tudo espremido embaixo
+    // spare height (narrow screen)? rows spread apart, like bleachers, instead of everything squeezed below
     const somaS = lay.s.slice(0, -1).reduce((a, x) => a + x, 0);
     const passoV = somaS ? Math.min(1.05, sobe() + Math.max(0, ah - lay.alt * lay.u) / (lay.u * somaS)) : sobe();
     const alturaPx = (lay.alt + (passoV - sobe()) * somaS) * lay.u;
-    let y = T + folga + Math.max(0, ah - alturaPx);          // a plateia encosta no palco
+    let y = T + folga + Math.max(0, ah - alturaPx);          // the audience touches the stage
     let k = 0;
     lay.cont.forEach((c, i) => {
       const w = lay.u * lay.s[i];
@@ -258,7 +258,7 @@ export async function montar(api) {
   }
   new ResizeObserver(() => posicionar()).observe(sala);
 
-  // ---------- voz ----------
+  // ---------- voice ----------
   function novaBarra() {
     if (barra) barra.parar();
     barra = api.voz.barraVoz({
@@ -266,21 +266,21 @@ export async function montar(api) {
       dica: 'Press the microphone and speak to the audience, sentence by sentence',
       placeholder: 'Or type a sentence and press Enter',
       onTexto: (_, parcial) => {
-        // com o microfone, quando a próxima frase começa a linha esquece a anterior (mostra só a frase atual)
+        // with the microphone, when the next sentence starts the line forgets the previous one (shows only the current sentence)
         if (limparAoFalar && parcial && barra.ouvindo) { limparAoFalar = false; barra.limpar(); }
       },
       onFrase: (f) => aoFecharFrase(f),
       onPausa: (_, { parcial }) => aoPausar(parcial),
     });
     vozSlot.replaceChildren(barra.no);
-    // exemplo clicado ou Enter no campo: a rodada anterior sai da linha antes da frase nova entrar
+    // clicked example or Enter in the field: the previous round leaves the line before the new sentence enters
     barra.no.addEventListener('click', (e) => { if (e.target.closest('.mj-voz-ex') && !barra.ouvindo) barra.limpar(); }, true);
     barra.no.addEventListener('keydown', (e) => {
       const c = e.target.closest('.mj-voz-campo');
       if (!c || e.key !== 'Enter' || !c.value.trim()) return;
       const v = c.value; barra.limpar(); c.value = v;
     }, true);
-    // quando a pessoa desliga o microfone depois de falar, o botão "Encerrar" chama atenção
+    // when the person turns off the microphone after speaking, the "Finish" button draws attention
     new MutationObserver(() => { btFim.classList.toggle('chama', !barra.ouvindo && frases.filter((f) => f.pronta).length >= 3 && !relatorioAberto); })
       .observe(barra.no, { attributes: true, attributeFilter: ['class'] });
   }
@@ -289,7 +289,7 @@ export async function montar(api) {
     let t = limpa(f);
     if (!t) return;
     if (fragmento) { t = limpa(fragmento + ' ' + t); fragmento = ''; }
-    if (palavras(t) < 3) { fragmento = t; return; }   // "Brincadeira!" sozinho espera a frase seguinte
+    if (palavras(t) < 3) { fragmento = t; return; }   // "Joke!" alone waits for the next sentence
     ultimaParcial = '';
     limparAoFalar = true;
     avaliarFrase(t);
@@ -298,13 +298,13 @@ export async function montar(api) {
   function aoPausar(parcial) {
     const t = limpa((fragmento ? fragmento + ' ' : '') + (parcial || ''));
     const n = palavras(t);
-    if (n < 9) return;                                     // frase longa: reage também nas pausas
+    if (n < 9) return;                                     // long sentence: reacts also at pauses
     if (ultimaParcial && t.startsWith(ultimaParcial) && n - palavras(ultimaParcial) < 5) return;
     ultimaParcial = t;
     avaliarParcial(t);
   }
 
-  // humor que dura uma frase: manda a reação anterior de quem MUDOU de reação na última frase pronta
+  // humor that lasts one sentence: sends the previous reaction of whoever CHANGED reaction in the last finished sentence
   function memoria() {
     const prontas = frases.filter((f) => f.pronta);
     const a = prontas[prontas.length - 1], b = prontas[prontas.length - 2];
@@ -314,7 +314,7 @@ export async function montar(api) {
     return m;
   }
 
-  // ---------- chamadas ao Jev ----------
+  // ---------- Jev calls ----------
   async function avaliarFrase(texto) {
     fecharRelatorio(true);
     const f = { n: frases.length + 1, texto, pronta: false };
@@ -323,7 +323,7 @@ export async function montar(api) {
     const meu = ++seq, v = versao;
     emVoo++;
     let r = null;
-    try { r = await api.jev('reagir', { plateia: plateia.id, frase: texto, anteriores, antes: memoria() }, `frase ${f.n}`); } catch { r = null; } finally { emVoo--; }
+    try { r = await api.jev('reagir', { plateia: plateia.id, frase: texto, anteriores, antes: memoria() }, `sentence ${f.n}`); } catch { r = null; } finally { emVoo--; }
     if (v !== versao) return;
     if (!r) { frases.splice(frases.indexOf(f), 1); frases.forEach((x, i) => { x.n = i + 1; }); return; }
     Object.assign(f, resumir(r), { pronta: true });
@@ -338,7 +338,7 @@ export async function montar(api) {
     const meu = ++seq, v = versao;
     emVoo++;
     let r = null;
-    try { r = await api.jev('reagir', { plateia: plateia.id, frase: texto, anteriores, parcial: true, antes: memoria() }, 'pausa'); } catch { r = null; } finally { emVoo--; }
+    try { r = await api.jev('reagir', { plateia: plateia.id, frase: texto, anteriores, parcial: true, antes: memoria() }, 'pause'); } catch { r = null; } finally { emVoo--; }
     if (!r || v !== versao || meu < seqAplicado) return;
     seqAplicado = meu;
     aplicar(r, { final: false });
@@ -361,7 +361,7 @@ export async function montar(api) {
     return { cont, com, contra, saldo: com - contra, tipo, gancho };
   }
 
-  // ---------- a plateia reage ----------
+  // ---------- the audience reacts ----------
   function rostoDe(g, r, p, anterior) {
     if (r === 'rindo') return p >= 0.9 || anterior === 'rindo' ? '🤣' : '😂';
     if (r === 'entediado') return anterior === 'entediado' ? '😴' : '🥱';
@@ -396,7 +396,7 @@ export async function montar(api) {
       REACOES.filter((x) => res.cont[x.id]).sort((a, b) => res.cont[b.id] - res.cont[a.id]).slice(0, 4).map((x) => `${res.cont[x.id]} ${adj(x.id, 'm', res.cont[x.id] > 1)}`).join(', ') + '.';
   }
 
-  // cada rosto troca com um pulo; o atraso cresce do palco para o fundo, como uma onda
+  // each face changes with a hop; delay grows from stage to back, like a wave
   function onda(lista) {
     const v = versao;
     for (const g of lista) {
@@ -425,7 +425,7 @@ export async function montar(api) {
     const n = gente.length;
     const estreita = sala.clientWidth < 620;
     const K = final ? limita(Math.round(n / 7), 3, estreita ? 3 : 6) : estreita ? 1 : 2;
-    // cota de balões por reação: proporcional a quantos reagiram assim (as maiores reações sempre falam)
+    // balloon quota per reaction: proportional to how many reacted that way (the biggest reactions always speak)
     const porR = {};
     for (const g of gente) if (g.reacao !== 'neutro') (porR[g.reacao] ||= []).push(g);
     const ordemR = Object.keys(porR).sort((a, b) => porR[b].length - porR[a].length);
@@ -435,9 +435,9 @@ export async function montar(api) {
     let soma = 0;
     for (const [r, x] of base) { cota[r] = Math.floor(x); soma += cota[r]; }
     base.slice().sort((a, b) => (b[1] % 1) - (a[1] % 1)).forEach(([r]) => { if (soma < K) { cota[r]++; soma++; } });
-    // a 2ª e a 3ª maiores reações também falam (se têm 2 pessoas ou mais)
+    // the 2nd and 3rd biggest reactions also speak (if they have 2 people or more)
     for (const r of ordemR.slice(1, 3)) if (!cota[r] && porR[r].length >= 2 && cota[ordemR[0]] > 1) { cota[ordemR[0]]--; cota[r] = 1; }
-    // dentro de cada reação: quem acabou de mudar e quem tem mais certeza falam primeiro
+    // within each reaction: whoever just changed and whoever is most certain speak first
     for (const r of ordemR) porR[r].sort((a, b) => (b.prob + (mudaram.includes(b) ? 0.3 : 0) + Math.random() * 0.25) - (a.prob + (mudaram.includes(a) ? 0.3 : 0) + Math.random() * 0.25));
     const fila = [];
     for (let rodada = 0; rodada < K; rodada++) for (const r of ordemR) if ((cota[r] || 0) > rodada) fila.push(...porR[r].slice(rodada * 3, rodada * 3 + 3).map((g) => ({ g, r, rodada })));
@@ -461,7 +461,7 @@ export async function montar(api) {
       const cx = ra.left - rs.left + ra.width / 2;
       const x = limita(cx - bw / 2, L + 4, rs.width - L - 4 - bw);
       let y = ra.top - rs.top - bh + ra.height * 0.04, embaixo = false;
-      if (y < T + 18) { y = ra.bottom - rs.top - ra.height * 0.12; embaixo = true; }   // última fileira: o balão vai embaixo
+      if (y < T + 18) { y = ra.bottom - rs.top - ra.height * 0.12; embaixo = true; }   // last row: the balloon goes below
       const caixa = { x, y, w: bw, h: bh };
       if (y + bh > rs.height - S || colocados.some((c) => bate(c, caixa))) { b.remove(); usados.delete(texto); continue; }
       colocados.push(caixa); feitos[r] = (feitos[r] || 0) + 1;
@@ -475,22 +475,22 @@ export async function montar(api) {
     }
   }
 
-  // ondas da plateia inteira: risos, caras feias, aplausos, interrogações, sono… e grilos quando a piada não pega
+  // whole-audience waves: laughter, frowns, applause, question marks, sleep… and crickets when the joke does not land
   function efeitos(res, final) {
     const n = gente.length || 1, c = res.cont, f = (k) => c[k] / n;
     const de = (k) => gente.filter((g) => g.reacao === k);
-    if (f('rindo') >= 0.35) { particulas(de('rindo'), ['HA', 'HAHA', 'KKK', '😂', 'HA'], '#fde047'); tocarSom('risada', () => { som.risada(); som.aplauso(0.35); }); }
-    if (f('incomodado') >= 0.35) { particulas(de('incomodado'), ['💢', 'UUU', '😤', 'ei!'], '#f87171'); tocarSom('vaia', () => som.erro()); }
+    if (f('rindo') >= 0.35) { particulas(de('rindo'), ['HA', 'HAHA', 'LOL', '😂', 'HA'], '#fde047'); tocarSom('risada', () => { som.risada(); som.aplauso(0.35); }); }
+    if (f('incomodado') >= 0.35) { particulas(de('incomodado'), ['💢', 'BOO', '😤', 'hey!'], '#f87171'); tocarSom('vaia', () => som.erro()); }
     if (f('convencido') + f('empolgado') >= 0.4) { particulas(de('convencido').concat(de('empolgado')), ['👏', '👏', '✨', '👍'], '#86efac'); tocarSom('palmas', () => som.aplauso(0.75)); }
-    if (f('confuso') >= 0.35) particulas(de('confuso'), ['?', '??', '❓', 'hã?'], '#93c5fd');
+    if (f('confuso') >= 0.35) particulas(de('confuso'), ['?', '??', '❓', 'huh?'], '#93c5fd');
     if (f('entediado') >= 0.3) particulas(de('entediado'), ['z', 'Zz', '💤'], '#d6d3d1');
-    if (f('cetico') >= 0.4) particulas(de('cetico'), ['hmm', 'sei…', '🤨'], '#c4b5fd');
+    if (f('cetico') >= 0.4) particulas(de('cetico'), ['hmm', 'I dunno…', '🤨'], '#c4b5fd');
     if (final && res.tipo === 'piada' && f('rindo') < 0.15) grilos();
   }
   function tocarSom(chave, fn) {
     const agora = Date.now();
     if (ultimoSom[chave] && agora - ultimoSom[chave] < 2500) return;
-    ultimoSom[chave] = agora; try { fn(); } catch { /* sem áudio */ }
+    ultimoSom[chave] = agora; try { fn(); } catch { /* no audio */ }
   }
   function particulas(lista, textos, cor) {
     if (reduz || !lista.length) return;
@@ -525,7 +525,7 @@ export async function montar(api) {
         gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.05, t + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
         o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + 0.06);
       }
-    } catch { /* sem áudio */ }
+    } catch { /* no audio */ }
   }
 
   function clima(res) {
@@ -538,7 +538,7 @@ export async function montar(api) {
     return 'calmo';
   }
 
-  // ---------- termômetro, placa e curva ----------
+  // ---------- thermometer, sign, and curve ----------
   function termometro(res, final) {
     const n = gente.length || 1;
     for (const r of REACOES) {
@@ -579,7 +579,7 @@ export async function montar(api) {
   }
 
   function corSaldo(s) {
-    // −1 vermelho · 0 cinza · +0,5 dourado · +1 verde
+    // −1 red · 0 gray · +0.5 gold · +1 green
     const stops = [[-1, [239, 68, 68]], [0, [161, 161, 170]], [0.5, [251, 191, 36]], [1, [74, 222, 128]]];
     for (let i = 1; i < stops.length; i++) {
       if (s <= stops[i][0]) {
@@ -605,7 +605,7 @@ export async function montar(api) {
     const y = (c) => padT + (1 - c) * (H - padT - padB);
     const pts = vis.map((f, i) => [padX + i * passo, y(f.com)]);
     const ns = (tag, at) => { const n = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(at)) n.setAttribute(k, v); return n; };
-    // grade: 50%
+    // grid: 50%
     curvaSvg.append(ns('line', { x1: 0, x2: W, y1: y(0.5), y2: y(0.5), class: 'meio' }));
     if (pts.length > 1) {
       let d = `M${pts[0][0]},${pts[0][1]}`;
@@ -636,7 +636,7 @@ export async function montar(api) {
     curvaDica.style.left = limita(x - 150, 0, Math.max(0, curvaBox.clientWidth - 300)) + 'px';
   }
 
-  // ---------- ficha de uma pessoa ----------
+  // ---------- person card ----------
   function abrirFicha(g) {
     fecharFicha(true);
     fichaAberta = g;
@@ -677,7 +677,7 @@ export async function montar(api) {
     if (fichaAberta && !e.target.closest('.pl-ficha') && !e.target.closest('.pl-assento')) fecharFicha(true);
   });
 
-  // ---------- relatório ----------
+  // ---------- report ----------
   function perdas(prontas) {
     const eventos = [];
     prontas.forEach((f, k) => {
@@ -786,7 +786,7 @@ export async function montar(api) {
     if (!rapido) btFim.focus({ preventScroll: true });
   }
 
-  // ---------- trocar de plateia e recomeçar ----------
+  // ---------- change audience and restart ----------
   async function trocarPlateia(id) {
     alternarMenu(false);
     const nova = spec.plateias.find((p) => p.id === id);
@@ -823,13 +823,13 @@ export async function montar(api) {
     desenharCurva();
   }
 
-  // ---------- começo ----------
+  // ---------- start ----------
   desenharEscolha();
   montarAssentos();
   novaBarra();
   recomecar(true);
 
-  // ---------- demonstração ----------
+  // ---------- demo ----------
   async function esperarJev(sinal) {
     await sleep(150, sinal);
     for (let i = 0; i < 50 && emVoo > 0; i++) await sleep(100, sinal);

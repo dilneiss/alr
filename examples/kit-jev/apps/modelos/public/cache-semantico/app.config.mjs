@@ -39,9 +39,9 @@ export default {
 
   decisoes: [
     {
-      id: 'mesma', tipo: 'choice', titulo: 'Resposta guardada',
+      id: 'mesma', tipo: 'choice', titulo: 'Stored answer',
       pergunta: 'Can this new question use a response ALREADY STORED in the cache, without changing anything? Choose a stored question only if the stored answer answers the new question completely. If the new question asks for something else (another deadline, another payment method, another detail, another situation), choose "new".',
-      // as raias saem do contexto: uma por pergunta guardada + "nova"
+      // the lanes come from the context: one per stored question + "new"
       opcoes: (ctx) => [
         ...ctx.cache.map((c, i) => ({ id: c.id, rotulo: c.curto, icone: ICONES[i] || '💾', cor: CORES[i] || '#94a3b8', desc: `stored question: "${c.pergunta}" — stored answer: "${c.resposta}"` })),
         { id: 'nova', rotulo: 'New → LLM', icone: '✨', cor: '#22d3ee', desc: 'no stored answer fits completely: the question asks for other information, another case or another detail, and goes to the LLM' },

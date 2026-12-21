@@ -1,6 +1,6 @@
-// Modelos do Jev — um servidor só para todos os apps-modelo (jev.<seu domínio>/m/<id>/).
-// Cada app é um arquivo public/<id>/app.config.mjs; o motor (public/_motor/) monta a tela e este servidor
-// monta as perguntas a partir do modelo e chama o Jev pelo gateway (a chave fica só no gateway).
+// Jev Models — one server for all model apps (jev.<your domain>/m/<id>/).
+// Each app is one file public/<id>/app.config.mjs; the engine (public/_motor/) builds the screen and this server
+// builds the questions from the model and calls Jev through the gateway (the key stays only in the gateway).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,12 +8,12 @@ import { createApp, callJev, HttpError } from '../../shared/server/kit.mjs';
 import { montar, conferirModelo, ErroEntrada } from './lib/decidir.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-let NUMEROS = {};   // número de cada modelo no catálogo do kit (numeros.json)
-try { NUMEROS = JSON.parse(fs.readFileSync(path.join(DIR, 'numeros.json'), 'utf8')); } catch { /* sem números: o hub numera */ }
+let NUMEROS = {};   // each model's number in the kit catalog (numeros.json)
+try { NUMEROS = JSON.parse(fs.readFileSync(path.join(DIR, 'numeros.json'), 'utf8')); } catch { /* no numbers: the hub numbers them */ }
 const PUB = path.join(DIR, 'public');
 const app = createApp({ name: 'modelos', publicDir: new URL('./public/', import.meta.url), maxBody: 120_000 });
 
-// ---------- carrega e confere os modelos (recarrega quando o arquivo muda: dá para criar e editar sem reiniciar) ----------
+// ---------- loads and checks the models (reloads when the file changes: create and edit without restarting) ----------
 const modelos = new Map();
 const problemas = {};
 const versao = {};
@@ -25,12 +25,12 @@ async function carregar(id) {
   try {
     const spec = (await import(pathToFileURL(arq).href + '?v=' + st.mtimeMs)).default;
     const p = conferirModelo(spec);
-    if (spec.id !== id) p.push(`id "${spec.id}" diferente da pasta "${id}"`);
+    if (spec.id !== id) p.push(`id "${spec.id}" differs from folder "${id}"`);
     if (p.length) problemas[id] = p; else delete problemas[id];
     modelos.set(id, spec);
     return spec;
   } catch (e) {
-    problemas[id] = ['não carregou: ' + e.message]; modelos.delete(id);
+    problemas[id] = ['did not load: ' + e.message]; modelos.delete(id);
     return null;
   }
 }
@@ -40,7 +40,7 @@ async function carregarTodos() {
   for (const id of [...modelos.keys()]) if (!ids.includes(id)) modelos.delete(id);
 }
 await carregarTodos();
-console.log(`[modelos] ${modelos.size} modelos carregados` + (Object.keys(problemas).length ? `; com problemas: ${Object.keys(problemas).join(', ')}` : ''));
+console.log(`[models] ${modelos.size} models loaded` + (Object.keys(problemas).length ? `; with problems: ${Object.keys(problemas).join(', ')}` : ''));
 for (const [id, p] of Object.entries(problemas)) console.log(`  · ${id}: ${p.join(' | ')}`);
 
 function resumo(spec) {
@@ -57,16 +57,16 @@ app.get('/catalogo.json', async () => (await carregarTodos(), {
 }));
 app.get('/_problemas.json', async () => (await carregarTodos(), { ok: true, problemas }));
 
-// /<id> sem barra no fim: redireciona para /<id>/ (endereço relativo, funciona atrás do /m/ do Caddy)
+// /<id> without trailing slash: redirects to /<id>/ (relative address, works behind Caddy's /m/)
 app.get(/^\/(?<id>[a-z0-9-]+)$/, async ({ params, res }) => {
-  if (!(await carregar(params.id))) throw new HttpError(404, 'App não encontrado');
+  if (!(await carregar(params.id))) throw new HttpError(404, 'App not found');
   res.writeHead(301, { Location: `${params.id}/` }); res.end();
 });
 
-app.post('/:id/api/decidir', async ({ params, body, ip }) => {
+app.post('/:id/api/decide', async ({ params, body, ip }) => {
   const spec = await carregar(params.id);
-  if (!spec) throw new HttpError(404, 'App não encontrado');
-  if (problemas[params.id]) throw new HttpError(503, 'Este app ainda está em montagem.');
+  if (!spec) throw new HttpError(404, 'App not found');
+  if (problemas[params.id]) throw new HttpError(503, 'This app is still being built.');
   let m;
   try { m = montar(spec, body || {}); }
   catch (e) { if (e instanceof ErroEntrada) throw new HttpError(400, e.message, 'bad_request'); throw e; }

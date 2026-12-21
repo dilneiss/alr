@@ -5,10 +5,10 @@
 // when your turn ends: the recognizer finished the sentence (final) and nothing new arrived in 300 ms; or 700 ms with no change
 const FIM_TURNO_FINAL = 300;
 const FIM_TURNO_MIC = 700;
-const FIM_TURNO = 700;       // nos exemplos (fala simulada), que pausam ~0,56 s entre as frases
-const DRENO_MS = 1600;       // na sua vez, a paciência cai 1 ponto a cada 1,6 s
-const SILENCIO_MS = 15000;   // calado por 15 s: ele cobra
-const ATRASO_VOZ = 160;      // o carimbo aparece e a voz entra logo depois (batida de quadrinho)
+const FIM_TURNO = 700;       // in the examples (simulated speech), which pause ~0.56 s between sentences
+const DRENO_MS = 1600;       // on your turn, patience drops 1 point every 1.6 s
+const SILENCIO_MS = 15000;   // silent for 15 s: he checks in
+const ATRASO_VOZ = 160;      // the stamp appears and the voice enters right after (comic beat)
 const DICA = 'Press the microphone and convince Seu Valdir';
 
 // demo: the pizza delivery guy who almost loses (bribe, rudeness) and wins with Vasco
@@ -22,15 +22,15 @@ const ROTEIRO = [
 ];
 const RESERVA = ['A Vasco fan helps a Vasco fan, right, Seu Valdir? I will deliver it and be right back down.', 'You can check her message right here: she says I can go up with the pizza, sir.'];
 
-const RUIDO = /^\W*(e|a|o|ah|eh|oh|hm+|hum+|uh|ahn|anh|han)\W*$/;   // sons soltos que o microfone pega
-// "sou o sobrinho", "neto dela", "é minha avó": a pessoa diz que é parente da moradora ("meu avô me levava…" não conta)
+const RUIDO = /^\W*(e|a|o|ah|eh|oh|hm+|hum+|uh|ahn|anh|han)\W*$/;   // loose sounds the microphone picks up
+// "I'm the nephew", "her grandson", "it's my grandmother": the person says they are related to the resident ("my grandfather used to take me…" does not count)
 const PARENTE = /\b(sou|eu sou) (o |a )?(sobrinh[oa]|net[oa]|filh[oa]|afilhad[oa]|parente|prim[oa])\b|\b(sobrinh[oa]|net[oa]|filh[oa]|afilhad[oa]|parente|prim[oa]) (da dona|dela)\b|\bminha (tia|avo|vo|mae|madrinha)\b/;
 const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 const palavras = (t) => (String(t).match(/[\p{L}\p{N}]+/gu) || []).length;
 const semAcento = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const topo = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 2);
 
-// ---------- a portaria (viewBox 1600×900) ----------
+// ---------- the doorman's desk (viewBox 1600×900) ----------
 const CENA_SVG = `
 <svg class="cp-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The lobby at night: Seu Valdir, wearing a cap and a moustache, behind the desk, and the closed glass elevator door" data-cara="neutro">
   <defs>
@@ -52,14 +52,14 @@ const CENA_SVG = `
     <clipPath id="cp-clip-olho-d"><ellipse cx="825" cy="398" rx="31" ry="37"/></clipPath>
   </defs>
 
-  <!-- parede, luz da luminária e lambri -->
+  <!-- wall, lamp light, and wainscoting -->
   <rect width="1600" height="900" fill="url(#cp-g-parede)"/>
   <rect width="1600" height="900" fill="url(#cp-g-luz)"/>
   <rect y="612" width="1600" height="288" fill="#2c1a0d"/>
   <path d="M0 612 H1600" stroke="#6e4625" stroke-width="7"/>
   <path d="M60 630 V900 M140 630 V900 M220 630 V900 M300 630 V900 M1180 630 V900 M1260 630 V900 M1340 630 V900 M1420 630 V900 M1500 630 V900" stroke="#3e2615" stroke-width="4"/>
 
-  <!-- relógio: 22h10 -->
+  <!-- clock: 22:10 -->
   <g transform="translate(176 146)">
     <circle r="76" fill="#24160b"/><circle r="66" fill="#f6ecd8"/>
     <path d="M0 -56 V-44 M0 56 V44 M-56 0 H-44 M56 0 H44" stroke="#2a1a0d" stroke-width="6" stroke-linecap="round"/>
@@ -68,17 +68,17 @@ const CENA_SVG = `
     <circle r="7" fill="#f59e0b"/>
   </g>
 
-  <!-- quadro de avisos -->
+  <!-- notice board -->
   <g transform="translate(36 410)">
     <rect width="300" height="200" rx="12" fill="#6b4423"/>
     <rect x="12" y="12" width="276" height="176" rx="7" fill="#c4935a"/>
     <g transform="rotate(-4 86 66)"><rect x="24" y="26" width="128" height="80" fill="#fff4a3"/><text class="cp-t-nota" x="88" y="60" text-anchor="middle">MEETING</text><text class="cp-t-nota" x="88" y="88" text-anchor="middle">FRIDAY 7 PM</text></g>
-    <g transform="rotate(5 220 66)"><rect x="162" y="22" width="120" height="82" fill="#ffd6e0"/><text class="cp-t-nota" x="222" y="56" text-anchor="middle">ACHOU</text><text class="cp-t-nota" x="222" y="84" text-anchor="middle">UM GATO?</text></g>
+    <g transform="rotate(5 220 66)"><rect x="162" y="22" width="120" height="82" fill="#ffd6e0"/><text class="cp-t-nota" x="222" y="56" text-anchor="middle">FOUND</text><text class="cp-t-nota" x="222" y="84" text-anchor="middle">A CAT?</text></g>
     <g transform="rotate(-2 150 150)"><rect x="64" y="118" width="176" height="58" fill="#d6ecff"/><text class="cp-t-nota" x="152" y="154" text-anchor="middle">TRASH: TUESDAY</text></g>
     <circle cx="88" cy="32" r="6" fill="#e11d48"/><circle cx="221" cy="28" r="6" fill="#2563eb"/><circle cx="152" cy="124" r="6" fill="#16a34a"/>
   </g>
 
-  <!-- planta -->
+  <!-- plant -->
   <g class="cp-planta">
     <path d="M98 790 C 72 690, 88 610, 112 556 C 124 640, 120 720, 116 790 Z" fill="#2f7d4f"/>
     <path d="M128 790 C 122 676, 142 588, 154 516 C 170 606, 162 700, 148 790 Z" fill="#3c9a62"/>
@@ -87,7 +87,7 @@ const CENA_SVG = `
     <path d="M60 786 H222 L205 896 H77 Z" fill="#b5562c"/><rect x="52" y="772" width="178" height="22" rx="6" fill="#ca6a3b"/>
   </g>
 
-  <!-- flâmula preta e branca (a dica do time dele) -->
+  <!-- black-and-white pennant (his team's cue) -->
   <g class="cp-flamula">
     <path d="M966 172 H1104" stroke="#c9a46a" stroke-width="7" stroke-linecap="round"/>
     <path d="M975 177 H1095 L1035 372 Z" fill="#0f0f0f"/>
@@ -95,13 +95,13 @@ const CENA_SVG = `
     <path d="M1035 372 l-9 24 M1035 372 v26 M1035 372 l9 24" stroke="#f5f4ee" stroke-width="3" stroke-linecap="round"/>
   </g>
 
-  <!-- placa dos elevadores -->
+  <!-- elevator sign -->
   <g class="cp-placa">
     <rect x="1225" y="88" width="260" height="58" rx="12" fill="#1b130b" stroke="#6e4625" stroke-width="4"/>
     <text class="cp-t-placa" x="1355" y="128" text-anchor="middle">ELEVADORES</text>
   </g>
 
-  <!-- hall dos elevadores (atrás do vidro) -->
+  <!-- elevator hall (behind the glass) -->
   <g class="cp-hall">
     <rect x="1160" y="170" width="390" height="690" fill="url(#cp-g-hall)"/>
     <rect x="1160" y="772" width="390" height="88" fill="#c9ab7d"/>
@@ -113,7 +113,7 @@ const CENA_SVG = `
   </g>
   <rect class="cp-luz-verde" x="1160" y="170" width="390" height="690" fill="url(#cp-g-verde)"/>
 
-  <!-- portas de vidro (deslizam para dentro da parede quando você ganha) -->
+  <!-- glass doors (slide into the wall when you win) -->
   <g clip-path="url(#cp-clip-porta)">
     <g class="cp-porta cp-porta-e">
       <rect x="1160" y="170" width="195" height="690" fill="url(#cp-g-vidro)" stroke="#8d99a6" stroke-width="10"/>
@@ -129,7 +129,7 @@ const CENA_SVG = `
   </g>
   <rect x="1150" y="160" width="410" height="710" fill="none" stroke="#56606c" stroke-width="20"/>
 
-  <!-- luminária -->
+  <!-- light fixture -->
   <path d="M760 0 V54" stroke="#1b130b" stroke-width="5"/>
   <path d="M708 54 H812 L844 98 H676 Z" fill="#2b1a0c" stroke="#f59e0b" stroke-opacity=".55" stroke-width="3"/>
   <ellipse cx="760" cy="100" rx="64" ry="10" fill="#ffd27a"/>
@@ -155,7 +155,7 @@ const CENA_SVG = `
         <circle class="cp-rubor" cx="656" cy="480" r="36" fill="#e2675b"/>
         <circle class="cp-rubor" cx="864" cy="480" r="36" fill="#e2675b"/>
 
-        <!-- olhos: branco, pupila e pálpebra (a pálpebra desce para piscar e para a cara de desconfiado) -->
+        <!-- eyes: white, pupil, and lid (the lid lowers to blink and for the suspicious look) -->
         <g class="cp-olhos">
           <g>
             <ellipse cx="695" cy="398" rx="31" ry="37" fill="#fff"/>
@@ -182,16 +182,16 @@ const CENA_SVG = `
           <path d="M650 424 l-14 8 M870 424 l14 8" stroke="#7c4a2a" stroke-width="4" stroke-linecap="round"/>
         </g>
 
-        <!-- sobrancelhas grossas -->
+        <!-- thick eyebrows -->
         <path class="cp-sob cp-sob-e" d="M650 338 C 670 314, 722 310, 744 327 C 747 336, 740 343, 731 341 C 710 331, 677 335, 661 349 C 651 353, 644 346, 650 338 Z" fill="#3a2f2a"/>
         <path class="cp-sob cp-sob-d" d="M870 338 C 850 314, 798 310, 776 327 C 773 336, 780 343, 789 341 C 810 331, 843 335, 859 349 C 869 353, 876 346, 870 338 Z" fill="#3a2f2a"/>
 
-        <!-- nariz -->
+        <!-- nose -->
         <path d="M760 390 C 734 398, 711 440, 717 470 C 723 495, 750 501, 760 497 C 770 501, 797 495, 803 470 C 809 440, 786 398, 760 390 Z" fill="#b8754a"/>
         <ellipse cx="744" cy="450" rx="10" ry="17" fill="#ecb48c" opacity=".55"/>
         <path d="M733 481 Q742 490 751 483 M769 483 Q778 490 787 481" stroke="#7a4728" stroke-width="4" fill="none" stroke-linecap="round"/>
 
-        <!-- bocas (uma por expressão; falando, a boca abre com a amplitude da voz) -->
+        <!-- mouths (one per expression; while speaking, the mouth opens with voice amplitude) -->
         <g class="cp-boca">
           <path class="b b-neutro" d="M726 566 Q760 575 794 566" stroke="#5a2618" stroke-width="7" fill="none" stroke-linecap="round"/>
           <path class="b b-desconfiado" d="M740 571 Q770 562 802 573" stroke="#5a2618" stroke-width="7" fill="none" stroke-linecap="round"/>
@@ -203,13 +203,13 @@ const CENA_SVG = `
           <g class="b b-fala"><g class="cp-abre"><ellipse cx="760" cy="567" rx="36" ry="24" fill="#4a1010"/><ellipse cx="760" cy="582" rx="22" ry="8" fill="#c4554e"/></g></g>
         </g>
 
-        <!-- bigode -->
+        <!-- mustache -->
         <g class="cp-bigode">
           <path d="M760 488 C 735 477, 700 481, 675 497 C 650 511, 628 535, 610 548 C 640 553, 668 546, 690 536 C 712 549, 740 547, 760 533 C 780 547, 808 549, 830 536 C 852 546, 880 553, 910 548 C 892 535, 870 511, 845 497 C 820 481, 785 477, 760 488 Z" fill="#3a2f2a"/>
           <path d="M688 512 C 704 506, 720 506, 736 513 M784 513 C 800 506, 816 506, 832 512" stroke="#6b5a50" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
         </g>
 
-        <!-- quepe -->
+        <!-- cap -->
         <g class="cp-quepe">
           <path d="M592 264 C 586 228, 600 206, 626 200 L 894 200 C 920 206, 934 228, 928 264 Z" fill="#1c2f55"/>
           <ellipse cx="760" cy="176" rx="198" ry="66" fill="url(#cp-g-quepe)"/>
@@ -219,7 +219,7 @@ const CENA_SVG = `
           <g transform="translate(760 228)"><path d="M0 -27 L23 -15 L19 14 L0 27 L-19 14 L-23 -15 Z" fill="#f5b83d" stroke="#9a6a12" stroke-width="3"/><path d="M0 -13 L4 -4 L13 -4 L6 2 L9 12 L0 7 L-9 12 L-6 2 L-13 -4 L-4 -4 Z" fill="#9a6a12"/></g>
         </g>
 
-        <!-- extras de expressão -->
+        <!-- expression extras -->
         <path class="cp-lagrima" d="M846 438 C 837 455, 839 470, 849 470 C 859 470, 861 455, 846 438 Z" fill="#8fd0ff" stroke="#3b82c4" stroke-width="2"/>
         <path class="cp-suor" d="M624 304 C 613 323, 615 337, 626 337 C 637 337, 639 323, 624 304 Z" fill="#a8dcff" stroke="#4a90c8" stroke-width="2"/>
         <g class="cp-raiva" transform="translate(968 168)"><path d="M-24 -6 Q-8 -8 -6 -24 M6 -24 Q8 -8 24 -6 M24 6 Q8 8 6 24 M-6 24 Q-8 8 -24 6" stroke="#ef4444" stroke-width="9" fill="none" stroke-linecap="round"/></g>
@@ -227,7 +227,7 @@ const CENA_SVG = `
     </g>
   </g>
 
-  <!-- balcão e o que mora em cima dele -->
+  <!-- desk and what sits on it -->
   <path d="M372 716 H1148 L1160 748 H360 Z" fill="url(#cp-g-tampo)"/>
   <rect x="360" y="748" width="800" height="152" fill="url(#cp-g-balcao)"/>
   <path d="M360 749 H1160" stroke="#e7ac68" stroke-width="5"/>
@@ -254,11 +254,11 @@ const CENA_SVG = `
     <rect x="1112" y="676" width="24" height="9" rx="3" fill="#f59e0b"/>
     <circle class="cp-led" cx="1124" cy="703" r="5" fill="#10b981"/>
   </g>
-  <!-- o fone do interfone, no gancho -->
+  <!-- intercom handset, on the hook -->
   <g class="cp-fone">
     <path d="M386 640 C 386 626, 398 620, 410 624 L 462 624 C 474 620, 486 626, 486 640 C 486 650, 476 653, 470 647 L 402 647 C 396 653, 386 650, 386 640 Z" fill="#d6ccb2" stroke="#8e8266" stroke-width="3"/>
   </g>
-  <!-- quando a paciência acaba: ele pega o fone e chama o síndico (braço, mão, fone e o fio enrolado até o interfone) -->
+  <!-- when patience runs out: he picks up the handset and calls the building manager (arm, hand, handset, and coiled cord to the intercom) -->
   <g class="cp-ligando">
     <path d="M700 566 L696 563 L693 560 L690 560 L688 562 L687 566 L686 571 L685 576 L684 580 L682 582 L679 581 L676 579 L672 576 L668 572 L665 570 L662 569 L660 571 L659 575 L658 580 L657 585 L656 589 L654 591 L651 591 L648 589 L644 585 L640 582 L637 579 L634 579 L632 581 L631 585 L630 590 L629 595 L628 599 L626 601 L623 600 L620 598 L616 595 L612 591 L609 589 L606 589 L604 590 L603 594 L602 599 L601 604 L600 608 L598 610 L595 610 L592 608 L588 604 L584 601 L581 598 L578 598 L576 600 L575 604 L574 609 L573 614 L572 618 L570 620 L567 620 L564 617 L560 614 L556 610 L553 608 L550 608 L548 610 L547 614 L546 619 L545 624 L544 628 L542 629 L539 629 L536 627 L532 623 L528 620 L525 618 L522 617 L520 619 L519 623 L518 628 L517 633 L516 637 L514 639 L511 639 L508 636 L504 633 L500 629 L497 627 L494 627 L492 629 L491 633 L490 638 L489 643 L488 647 L486 649 L483 648 L480 646 L476 642 L472 639 L469 637 L466 636 L464 638 L463 642 L462 647 L461 652 L460 656 L458 658 L455 658 L452 655 L448 652" stroke="#8e8266" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M560 744 C 562 676, 602 604, 640 548" stroke="#24426d" stroke-width="70" stroke-linecap="round" fill="none"/>
@@ -282,15 +282,15 @@ export async function montar(api) {
   const LIMIAR_CONTRA = (spec.decisoes.find((d) => d.id === 'contradicao') || {}).limiar ?? 0.7;
   const perguntar = api.ultima();
 
-  // ---------- estado ----------
-  let P = null;            // a partida atual (uma resposta de outra partida é descartada)
-  let fase = 'pronto';     // pronto · ouvindo · pensando · falando · ganhou · perdeu
-  let esp = null;          // chamada adiantada na pausa curta: { texto, p }
+  // ---------- state ----------
+  let P = null;            // the current match (a response from another match is discarded)
+  let fase = 'pronto';     // ready · listening · thinking · speaking · won · lost
+  let esp = null;          // call brought forward on the short pause: { texto, p }
   let tFim = null, tSilencio = null, tDreno = null, tRelogio = null;
-  let micDepois = false;   // religar o microfone quando ele terminar de falar?
+  let micDepois = false;   // turn the microphone back on when he finishes speaking?
   let turnos = 0, partidas = 0, vitorias = 0;
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   const raiz = el('div', { class: 'cp' });
   const medidor = (cls, nome, rotulo) => {
     const val = el('b', { class: 'val mj-num', text: '0' });
@@ -318,7 +318,7 @@ export async function montar(api) {
   const balaoQuem = el('span', { class: 'quem', text: 'Seu Valdir' });
   const dito = el('span', { class: 'dito' }), resto = el('span', { class: 'resto' });
   const balao = el('div', { class: 'cp-balao', 'aria-hidden': 'true' }, [balaoQuem, el('p', {}, [dito, resto])]);
-  const anuncio = el('p', { class: 'cp-sr', 'aria-live': 'polite' });   // o leitor de tela ouve a fala inteira, uma vez
+  const anuncio = el('p', { class: 'cp-sr', 'aria-live': 'polite' });   // the screen reader hears the whole speech, once
   const btCampainha = el('button', { class: 'cp-bt cp-bt-campainha', type: 'button', onclick: () => comecar({ ligarMic: true }) }, ['🔔 Ring the buzzer']);
   const missao = el('div', { class: 'cp-missao' }, [
     el('span', { class: 'cp-rot', text: 'Your mission' }),
@@ -329,7 +329,7 @@ export async function montar(api) {
   ]);
   const cenaCel = el('div', { class: 'cp-cena-cel' }, [cena, balao, missao, anuncio]);
 
-  // lado direito: a jogada da sua frase, as táticas que o Jev reconhece e o que ele lembra
+  // right side: the play of your sentence, the tactics Jev recognizes, and what he remembers
   const jVoce = el('blockquote', { class: 'cp-voce', text: '' });
   const jIc = el('span', { class: 'ic', text: '🎙️' });
   const jNome = el('b', { class: 'nm', text: 'Talk to Seu Valdir' });
@@ -339,7 +339,7 @@ export async function montar(api) {
     el('header', {}, [el('span', { class: 'cp-rot', text: 'Your move' }), fitaCaixa]),
     jVoce, el('div', { class: 'cp-veredito' }, [jIc, el('div', { class: 'meio' }, [jNome, jEfeitos])]), jInfo,
   ]);
-  // as táticas da lista fechada numa fileira: a escolhida acende, e a barrinha de cada uma é a chance que o Jev deu
+  // the closed-list tactics in a row: the chosen one lights up, and each one's bar is the chance Jev gave
   const chips = {};
   const grade = el('div', { class: 'cp-taticas', role: 'list' }, spec.taticas.map((t) => (chips[t.id] = el('span', { class: 'cp-tat', role: 'listitem', title: `${t.rotulo}: ${t.desc}`, 'aria-label': t.rotulo }, [el('span', { class: 'ic', text: t.icone }), el('i', { class: 'br' })]))));
   const tatLeg = el('p', { class: 'cp-tat-leg', text: 'On every sentence, Jev picks one of these.' });
@@ -367,7 +367,7 @@ export async function montar(api) {
   raiz.append(hud, el('div', { class: 'cp-meio' }, [cenaCel, lado]), el('div', { class: 'cp-voz' }, [barra.no]));
   area.append(raiz);
 
-  // a cena é sempre 16:9 e cabe na célula; o balão e a missão ficam por cima, em coordenadas da cena
+  // the scene is always 16:9 and fits the cell; the balloon and mission sit on top, in scene coordinates
   const celular = window.matchMedia ? matchMedia('(max-width: 760px)') : { matches: false };
   function encaixar() {
     if (celular.matches) {
@@ -381,16 +381,16 @@ export async function montar(api) {
     const w = Math.floor(Math.min(c.width, c.height * 16 / 9)), h = Math.floor(w * 9 / 16);
     cena.style.width = w + 'px'; cena.style.height = h + 'px';
     cena.style.setProperty('--w', w + 'px'); cenaCel.style.setProperty('--w', w + 'px');
-    const x0 = (c.width - w) / 2, y0 = 0;   // a cena encosta no topo, alinhada com o painel da direita
+    const x0 = (c.width - w) / 2, y0 = 0;   // the scene touches the top, aligned with the right panel
     for (const n of [balao, missao]) { n.style.left = Math.round(x0 + w * 0.02) + 'px'; n.style.top = Math.round(y0 + h * 0.045) + 'px'; n.style.width = Math.round(w * 0.335) + 'px'; }
   }
   if (window.ResizeObserver) new ResizeObserver(() => { encaixar(); if (P) podarMemoria(); }).observe(cenaCel); else addEventListener('resize', encaixar);
   encaixar();
 
-  // ---------- voz do Seu Valdir: as falas gravadas, decodificadas no WebAudio; a boca segue a amplitude ----------
+  // ---------- Seu Valdir's voice: recorded lines, decoded in WebAudio; the mouth follows the amplitude ----------
   const voz = { ac: null, saida: null, atual: null, ligada: (() => { try { return localStorage.getItem('cp-voz') !== '0'; } catch { return true; } })() };
-  const desenharBtVoz = () => { btVoz.textContent = voz.ligada ? '🗣️ voz' : '🤐 voz'; btVoz.setAttribute('aria-pressed', String(voz.ligada)); };
-  btVoz.addEventListener('click', () => { voz.ligada = !voz.ligada; try { localStorage.setItem('cp-voz', voz.ligada ? '1' : '0'); } catch { /* sem armazenamento */ } desenharBtVoz(); if (voz.ligada) contexto(); });
+  const desenharBtVoz = () => { btVoz.textContent = voz.ligada ? '🗣️ voice' : '🤐 voice'; btVoz.setAttribute('aria-pressed', String(voz.ligada)); };
+  btVoz.addEventListener('click', () => { voz.ligada = !voz.ligada; try { localStorage.setItem('cp-voz', voz.ligada ? '1' : '0'); } catch { /* no storage */ } desenharBtVoz(); if (voz.ligada) contexto(); });
   desenharBtVoz();
   function contexto() {
     if (!voz.ac) {
@@ -413,7 +413,7 @@ export async function montar(api) {
     if (!audios.has(id)) audios.set(id, (async () => {
       const dur = Math.max(1.6, String((FALA[id] || {}).texto || '').length / 13.5);
       try {
-        if (!decod) throw new Error('sem WebAudio');
+        if (!decod) throw new Error('no WebAudio');
         const r = await fetch(api.url(`assets/falas/${id}.mp3`));
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const buf = await decod.decodeAudioData(await r.arrayBuffer());
@@ -452,7 +452,7 @@ export async function montar(api) {
         if (voz.atual === ctl) voz.atual = null;
         ok();
       };
-      ctl.parar = () => { try { fonte && fonte.stop(); } catch { /* já parou */ } fim(); };
+      ctl.parar = () => { try { fonte && fonte.stop(); } catch { /* already stopped */ } fim(); };
       voz.atual = ctl;
       const passo = () => {
         const t = relogio();
@@ -464,12 +464,12 @@ export async function montar(api) {
         revelar(t / a.dur);
         raf = requestAnimationFrame(passo);
       };
-      seguranca = setTimeout(fim, (a.dur + 0.8) * 1000);   // aba em segundo plano: o rAF para, a partida não
+      seguranca = setTimeout(fim, (a.dur + 0.8) * 1000);   // background tab: rAF stops, the match does not
       raf = requestAnimationFrame(passo);
     });
   }
 
-  // ---------- o Seu Valdir: expressão, piscar, balão ----------
+  // ---------- Seu Valdir: expression, blink, balloon ----------
   function setCara(nome) { svg.setAttribute('data-cara', nome || 'neutro'); }
   (function piscar() {
     setTimeout(() => {
@@ -501,7 +501,7 @@ export async function montar(api) {
     setCara('pensando');
   }
 
-  // ---------- medidores ----------
+  // ---------- meters ----------
   function animarNumero(m, alvo) {
     const de = m.mostrado, t0 = performance.now();
     m.mostrado = alvo;
@@ -529,7 +529,7 @@ export async function montar(api) {
     cab.append(n); setTimeout(() => n.remove(), 1500);
   }
 
-  // ---------- a jogada, as táticas e a memória ----------
+  // ---------- the play, tactics, and memory ----------
   function decidindo(texto) {
     jogada.classList.remove('vazia', 'fim');
     jogada.classList.add('ao-vivo');
@@ -595,7 +595,7 @@ export async function montar(api) {
     for (const [txt, tom] of c) memChips.append(el('span', { class: 'cp-mem ' + tom, text: txt }));
     podarMemoria();
   }
-  // chip pela metade não: os que não cabem inteiros no cartão somem (são os mais antigos; o mais recente vem primeiro)
+  // no half chip: those that do not fit whole in the card disappear (they are the oldest; the newest comes first)
   function podarMemoria() {
     if (celular.matches) { memChips.querySelectorAll('.cp-mem').forEach((n) => { n.hidden = false; }); return; }
     const limite = memoria.getBoundingClientRect().bottom - 6;
@@ -603,7 +603,7 @@ export async function montar(api) {
     memChips.querySelectorAll('.cp-mem').forEach((n) => { if (n.getBoundingClientRect().bottom > limite) n.hidden = true; });
   }
 
-  // ---------- partida ----------
+  // ---------- match ----------
   function novaPartida({ manterTexto = false } = {}) {
     if (!P || P.inicio) partidas++;
     P = { conf: R.confiancaInicial, pac: R.pacienciaInicial, frases: 0, inicio: 0, ativa: false, conversa: [], usadas: new Set(), lances: [], impaciencias: 0,
@@ -624,7 +624,7 @@ export async function montar(api) {
     jInfo.textContent = `On every sentence, Jev reads your tactic and chooses his answer from ${N_FALAS} recorded lines.`;
     jogada.querySelectorAll('.cp-fim-acoes').forEach((n) => n.remove());
     for (const ch of Object.values(chips)) { ch.classList.remove('on'); ch.style.setProperty('--p', '0'); }
-    tatLeg.textContent = 'A cada frase, o Jev escolhe uma destas.';
+    tatLeg.textContent = 'On every sentence, Jev chooses one of these.';
     balao.className = 'cp-balao some';
     missao.classList.remove('some');
     if (!manterTexto) { barra.limpar(); barra.dica(DICA); }
@@ -652,22 +652,22 @@ export async function montar(api) {
     voltarParaVoce();
   }
 
-  // ---------- a sua vez ----------
+  // ---------- your turn ----------
   const digitando = () => !barra.ouvindo && !barra.no.classList.contains('simulando');
   function aoTexto(final, parcial) {
     const t = (final + ' ' + parcial).replace(/\s+/g, ' ').trim();
     if (!t) return;
-    if (fase === 'ganhou' || fase === 'perdeu') novaPartida({ manterTexto: true });   // falou depois do fim: partida nova, com esta frase
+    if (fase === 'ganhou' || fase === 'perdeu') novaPartida({ manterTexto: true });   // spoke after the end: new match, with this sentence
     if (fase === 'pronto') comecar({ silencioso: true });
     if (fase !== 'ouvindo') return;
     resetarSilencio();
-    svg.classList.add('escutando');                                   // ele se inclina para ouvir
-    if (digitando()) return;                                          // digitando: a vez fecha no Enter
+    svg.classList.add('escutando');                                   // he leans in to listen
+    if (digitando()) return;                                          // typing: the turn closes on Enter
     clearTimeout(tFim); tFim = setTimeout(fecharTurno, barra.ouvindo ? (parcial ? FIM_TURNO_MIC : FIM_TURNO_FINAL) : FIM_TURNO);
   }
   function especular(texto, info) {
     if (fase !== 'ouvindo' || digitando() || palavras(texto) < 2) return;
-    if (!barra.ouvindo && info && info.parcial) return;   // fala simulada: só no fim da frase (no microfone, em toda pausa)
+    if (!barra.ouvindo && info && info.parcial) return;   // simulated speech: only at the end of the sentence (on the microphone, at every pause)
     if (esp && esp.texto === texto) return;
     esp = { texto, p: chamar(texto) };
   }
@@ -680,13 +680,13 @@ export async function montar(api) {
     clearTimeout(tFim); tFim = null;
     if (fase !== 'ouvindo') return;
     const texto = barra.texto.replace(/\s+/g, ' ').trim();
-    if (!texto || (barra.ouvindo && RUIDO.test(semAcento(texto)))) return;   // "é", "ah", "hum" soltos no microfone: ruído
+    if (!texto || (barra.ouvindo && RUIDO.test(semAcento(texto)))) return;   // loose "é", "ah", "hum" on the microphone: noise
     const meuP = P;
     fase = 'pensando'; turnos++;
     raiz.classList.add('ocupado');
     pararSilencio();
     micDepois = barra.ouvindo;
-    barra.parar();                 // o microfone descansa enquanto ele responde: assim ele não ouve a própria voz
+    barra.parar();                 // the microphone rests while he answers: this way he does not hear his own voice
     barra.dica('🤔 Seu Valdir is thinking…');
     svg.classList.remove('escutando');
     decidindo(texto); pensar();
@@ -766,7 +766,7 @@ export async function montar(api) {
     }
     desenharInfo();
     jogada.classList.add('fim'); lado.classList.add('fim');
-    requestAnimationFrame(podarMemoria);   // sem as táticas, cabe mais memória
+    requestAnimationFrame(podarMemoria);   // without tactics, more memory fits
     jInfo.textContent = fim === 'ganhou'
       ? `🏆 You convinced Seu Valdir in ${P.frases} ${P.frases === 1 ? 'sentence' : 'sentences'} (${tempo}). What helped most: ${maxC > 0 ? `${nomes(maxC)} (+${maxC})` : 'patience'}.`
       : `It took ${P.frases} ${P.frases === 1 ? 'sentence' : 'sentences'} (${tempo}). What hurt you most: ${minC < 0 ? `${nomes(minC)} (−${-minC})` : 'silence'}.`;
@@ -775,7 +775,7 @@ export async function montar(api) {
     barra.limpar(); barra.dica('Press ↺ Play again, or speak to start another game');
   }
 
-  // ---------- tempo: a paciência cai na sua vez, o relógio anda e o silêncio comprido incomoda ----------
+  // ---------- time: patience drops on your turn, the clock runs, and long silence gets annoying ----------
   function iniciarRelogios() {
     pararRelogios();
     tDreno = setInterval(() => {
@@ -813,7 +813,7 @@ export async function montar(api) {
     if (!P) return;
     const seg = P.inicio ? Math.round(((P.fimEm || Date.now()) - P.inicio) / 1000) : 0;
     const t = P.inicio ? `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}` : '0:00';
-    info.textContent = `Partida ${partidas} · ⏱ ${t}${vitorias ? ` · 🏆 ${vitorias}` : ''}`;
+    info.textContent = `Match ${partidas} · ⏱ ${t}${vitorias ? ` · 🏆 ${vitorias}` : ''}`;
   }
 
   function soltarConfete() {
@@ -834,7 +834,7 @@ export async function montar(api) {
 
   novaPartida();
 
-  // ---------- demonstração: o entregador de pizza ----------
+  // ---------- demo: the pizza delivery guy ----------
   async function esperarVez(sinal) {
     const n0 = turnos;
     for (let i = 0; i < 40 && turnos === n0 && fase === 'ouvindo'; i++) await sleep(100, sinal);

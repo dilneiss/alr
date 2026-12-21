@@ -1,8 +1,8 @@
-// jev.js — a camada do Jev. Pergunta ao Jev (POST /api/decidir) no ritmo certo e aplica cada resposta em duas camadas:
-//  • contínua (não interrompe): porta recomendada + chip "Próximo para você", portas fechadas que se reorganizam,
-//    "Para você" dentro da lista aberta, "Your path", chamada sob medida, inclusos que combinam, Jev lens;
-//  • de ação (interrompe pouco): guiar, destacar item, responder a dúvida, montar a trilha, mostrar depoimento,
-//    convidar e segurar a exit — no max. 1 a cada 10 s, sem repetir em 25 s, nunca com o pagamento/contato aberto.
+// jev.js — the Jev layer. Asks Jev (POST /api/decide) at the right pace and applies each answer in two layers:
+//  • continuous (does not interrupt): recommended door + "Next for you" chip, closed doors that rearrange,
+//    "For you" inside the open list, "Your path", tailored call to action, matching inclusions, Jev lens;
+//  • action (interrupts little): guide, highlight item, answer the doubt, build the path, show testimonial,
+//    invite and hold the exit — at most 1 every 10 s, no repeats within 25 s, never with payment/contact open.
 import {
   S, $, $$, html, raw, el, ICON, ICONE_SEC, now, RM, EASE, on, emit, pct, nomeSecao, emojiSecao, item, nomeItem, SEC, OFERTA,
   FAQ, faqItem, PRECO, precoTxt, comPreco, FORM, preencher, juntar, reordenar, fracaoVisivel, celular, novaVisitaEstado,
@@ -14,9 +14,9 @@ const J = () => window.JevKit;
 const LAB = (grupo, k) => { const x = S.CFG && S.CFG[grupo] && S.CFG[grupo][k]; return x ? (Array.isArray(x) ? x : x.rotulo) : ['', k]; };
 const lab = (grupo, k) => { const [e, t] = LAB(grupo, k); return `${e} ${t}`.trim(); };
 
-// ------------------------------------------------------------------ laço de decisão
+// ------------------------------------------------------------------ decision loop
 const L = { emVoo: false, pendente: false, desde: 0, timer: 0, ultimaEnvio: -1e9, ultimaChave: '', seq: 0, pausaAte: 0, chamadas: 0, perguntas: 0, erros: 0, custo: 0 };
-const TETO = 300; // teto de chamadas por visita (segurança de custo)
+const TETO = 300; // call cap per visit (cost safety)
 
 on('pedir', ({ urgente }) => pedir(urgente));
 export function pedir(urgente) {
@@ -26,16 +26,16 @@ export function pedir(urgente) {
 }
 function agendar(atraso) {
   clearTimeout(L.timer);
-  const teto = L.desde + 2400 - now(); // debounce de ~700 ms, mas nunca segura um evento por mais de ~2,4 s
+  const teto = L.desde + 2400 - now(); // ~700 ms debounce, but never holds an event for more than ~2.4 s
   let t = Math.min(atraso, Math.max(0, teto));
-  t = Math.max(t, L.ultimaEnvio + 1500 - now(), L.pausaAte - now(), 0); // mínimo de 1,5 s entre chamadas
+  t = Math.max(t, L.ultimaEnvio + 1500 - now(), L.pausaAte - now(), 0); // at least 1.5 s between calls
   L.timer = setTimeout(enviar, t);
 }
 async function enviar() {
   if (!L.pendente || L.emVoo) return;
   if (document.hidden) return; // volta no visibilitychange
   const s = sinais(), k = chave(s);
-  if (k === L.ultimaChave) { L.pendente = false; return; } // nada mudou: não chama
+  if (k === L.ultimaChave) { L.pendente = false; return; } // nothing changed: do not call
   if (L.chamadas >= TETO) { L.pendente = false; lenteStatus('This visit’s limit has been reached', 'erro'); return; }
   L.pendente = false; L.emVoo = true; L.ultimaEnvio = now(); L.ultimaChave = k; L.chamadas++;
   const visita = S.visita;
@@ -43,13 +43,13 @@ async function enviar() {
   S.enviados.push(s);
   if (S.enviados.length > 60) S.enviados.shift();
   try {
-    const r = await J().api('/api/decidir', { sinais: s }, { silent: true, label: S.simulando ? 'simulation' : 'visitor' });
+    const r = await J().api('/api/decide', { sinais: s }, { silent: true, label: S.simulando ? 'simulation' : 'visitor' });
     L.erros = 0;
     if (visita === S.visita) aplicar(r, s);
   } catch (e) {
     L.erros++;
     L.ultimaChave = '';
-    const semVerba = !!e && (e.code === 'budget_exhausted' || e.code === 'no_credits'); // orçamento do dia acabou: pausa longa
+    const semVerba = !!e && (e.code === 'budget_exhausted' || e.code === 'no_credits'); // daily budget is gone: long pause
     L.pausaAte = now() + (semVerba ? 60000 : e && (e.status === 429 || e.code === 'rate_limited') ? 8000 : Math.min(15000, 2500 * L.erros));
     lenteStatus(semVerba ? 'Jev’s demo budget ran out for today' : e && e.status === 429 ? 'Too many readings in a row; pausing' : 'Jev is unavailable; trying again', 'erro');
   } finally {
@@ -60,7 +60,7 @@ async function enviar() {
 setInterval(() => { if (!L.emVoo && !document.hidden && S.D && chave(sinais()) !== L.ultimaChave) pedir(false); }, 6000); // tique extra
 document.addEventListener('visibilitychange', () => { if (!document.hidden && L.pendente) agendar(0); });
 
-// ------------------------------------------------------------------ registro das adaptações (Raio-X, resumo das simulações, testes)
+// ------------------------------------------------------------------ adaptation log (X-ray, simulation summary, tests)
 function adaptou(tipo, txt, extra) {
   const a = { visita: S.visita, t: Math.round((now() - S.t0) / 1000), tipo, txt, ...(extra || {}) };
   S.adaptacoes.push(a);
@@ -69,7 +69,7 @@ function adaptou(tipo, txt, extra) {
   emit('adaptou', a);
 }
 
-// ------------------------------------------------------------------ aplicar uma decisão
+// ------------------------------------------------------------------ apply a decision
 let ULT = null;
 function aplicar(r, s) {
   ULT = r;
@@ -97,7 +97,7 @@ function aplicar(r, s) {
   emit('decisao', reg);
 }
 
-// ------------------------------------------------------------------ Jev lens (painel fixo e recolhível)
+// ------------------------------------------------------------------ Jev lens (fixed collapsible panel)
 function montarLente() {
   $('#lente').innerHTML = String(html`<div class="lente-cab">
       <span class="lente-marca"><span class="jev-marca">${ICON('brilho')} Jev lens</span></span>
@@ -157,7 +157,7 @@ function lente(r) {
   if (pill) pill.textContent = `${e} ${t} ${pct(r.perfil.p)}`;
 }
 
-// ------------------------------------------------------------------ mapa da página (espelha a ordem real das portas)
+// ------------------------------------------------------------------ page map (mirrors the real order of the doors)
 function montarMapa() {
   $('#mapa').innerHTML = String(html`<div class="mapa-cab"><span class="kicker">${ICON('mapa')} Your page</span><span class="mapa-nota" id="mapaNota">${S.SECOES.length} doors · original order</span></div>
     <ol class="mapa-lista" id="mapaLista">${S.SECOES.map((id) => html`<li class="mapa-it" data-m="${id}"><button type="button" data-ir="${id}">${ICONE_SEC(id)}<span>${nomeSecao(id)}</span><em class="mapa-tag"></em></button></li>`)}</ol>`);
@@ -180,7 +180,7 @@ function atualizarMapa(animar) {
   }
 }
 
-// ------------------------------------------------------------------ dúvida do momento (contínua): a pergunta do FAQ ganha selo; fora da tela, um chip
+// ------------------------------------------------------------------ current doubt (continuous): the FAQ question gets a badge; off-screen, a chip
 const DUV = { fid: null, p: 0, rot: '', logadas: new Set(), vistas: new Set(), visivel: false };
 function duvida(r) {
   const ob = r.objecao;
@@ -216,7 +216,7 @@ function atualizarChipDuvida(forcar) {
   const it = DUV.fid && document.getElementById('f-' + DUV.fid);
   const respostaNaTela = it && it.classList.contains('aberto') && fracaoVisivel(it) > 0.3;
   const cartaoObj = !$('#cartao').hidden && $('#cartao').dataset.tipo === 'objecao';
-  if (DUV.fid && (respostaNaTela || cartaoObj)) DUV.vistas.add(DUV.fid); // já viu a resposta oficial: o chip não insiste
+  if (DUV.fid && (respostaNaTela || cartaoObj)) DUV.vistas.add(DUV.fid); // already saw the official reply: the chip does not insist
   const modal = $('#checkout').open || $('#dlgSaida').open;
   const mostrar = !!DUV.fid && !DUV.vistas.has(DUV.fid) && !modal;
   if (DUV.fid) {
@@ -245,7 +245,7 @@ function cartaoObjecao(fid, p, rot, porAcao) {
   return f;
 }
 
-// ------------------------------------------------------------------ porta recomendada + chip "Próximo para você"
+// ------------------------------------------------------------------ recommended door + "Next for you" chip
 let REC = null; // { id, p, motivo }
 function portaRecomendada(r) {
   const pr = r.proxima, id = pr.escolha;
@@ -255,7 +255,7 @@ function portaRecomendada(r) {
     if (!REC) setRec(id, pr.p);
     else if (REC.id !== id) {
       const atual = (pr.ranking.find((x) => x.id === REC.id) || { p: 0 }).p;
-      if (pr.p > atual + 0.05) setRec(id, pr.p); // troca só com folga (não pisca)
+      if (pr.p > atual + 0.05) setRec(id, pr.p); // switches only with margin (does not flicker)
     } else { REC.p = pr.p; atualizarSeloRec(); }
   } else if (REC && id === 'nenhuma' && pr.p >= 0.5) limparRec(true);
 }
@@ -294,7 +294,7 @@ function limparRec(contaIgnorou) {
   atualizarChip(true);
   atualizarMapa(false);
 }
-// quando a pessoa abre a porta sugerida
+// when the person opens the suggested door
 on('secao', ({ id, aberta, origem }) => {
   if (!aberta) return;
   const sec = $('#s-' + id);
@@ -303,7 +303,7 @@ on('secao', ({ id, aberta, origem }) => {
     sec.classList.remove('rec');
     seloDe(sec, 'aceitou');
     setTimeout(() => { if (!sec.classList.contains('rec')) seloDe(sec, null); }, 3200);
-    adaptou('aceitou', `You opened Jev’s suggestion: ${nomeSecao(id)}${origem === 'jev' ? ' (pelo chip)' : ''}`);
+    adaptou('aceitou', `You opened Jev’s suggestion: ${nomeSecao(id)}${origem === 'jev' ? ' (from the chip)' : ''}`);
     REC = null;
     atualizarChip(true);
   } else if (sec.classList.contains('subiu')) { sec.classList.remove('subiu'); seloDe(sec, null); }
@@ -326,7 +326,7 @@ function atualizarChip(forcar) {
   let mostrar = false, baixo = true;
   if (REC && !modal) {
     const sec = $('#s-' + REC.id), f = fracaoVisivel(sec);
-    mostrar = CHIP.visivel ? f < 0.45 : f < 0.2; // histerese: não pisca na borda da tela
+    mostrar = CHIP.visivel ? f < 0.45 : f < 0.2; // hysteresis: does not flicker at the screen edge
     baixo = sec.getBoundingClientRect().top > window.innerHeight / 2;
   }
   if (CHIP.modo === 'guiar' && now() > CHIP.ate) CHIP.modo = 'normal';
@@ -341,11 +341,11 @@ function atualizarChip(forcar) {
   }
 }
 
-// ------------------------------------------------------------------ portas fechadas que se reorganizam (só abaixo da tela)
+// ------------------------------------------------------------------ closed doors that rearrange (only below the screen)
 let ultimaReorg = -1e9;
 function reorganizar(r) {
   if (now() - ultimaReorg < 8000) return;
-  if (!S.SECOES.some((id) => S.sec[id].vezes > 0)) return; // só depois de a pessoa abrir alguma coisa
+  if (!S.SECOES.some((id) => S.sec[id].vezes > 0)) return; // only after the person opens something
   const rank = r.proxima.ranking.filter((x) => x.id !== 'nenhuma' && x.p >= 0.02).map((x) => x.id);
   if (rank.length < 2) return;
   const cont = $('#portas');
@@ -354,7 +354,7 @@ function reorganizar(r) {
     const id = p.dataset.sec;
     if (S.sec[id].aberta) return false;
     if (p.matches(':hover') || p.contains(document.activeElement) || p.querySelector('.sim-hover')) return false;
-    return p.getBoundingClientRect().top > H + 4; // inteira abaixo da tela: nunca mexe no que a pessoa está vendo
+    return p.getBoundingClientRect().top > H + 4; // fully below the screen: never touches what the person is seeing
   });
   if (moviveis.length < 2) return;
   const pos = (p) => { const i = rank.indexOf(p.dataset.sec); return i < 0 ? 100 + S.SECOES.indexOf(p.dataset.sec) : i; };
@@ -371,8 +371,8 @@ function reorganizar(r) {
   atualizarMapa(true);
   $('#mapaNota').textContent = 'reorganized for you';
   const nomes = subiram.map((id) => `${emojiSecao(id)} ${nomeSecao(id)}`);
-  aviso(html`${ICON('reorg')}<span><b>The page has been rearranged for you.</b> ${nomes.length ? html`${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : ''}</span>${ICON('baixo')}`);
-  adaptou('reorg', nomes.length ? `The page was rearranged: ${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : 'The page was rearranged: nova ordem das portas fechadas', { ordem: [...cont.children].map((p) => p.dataset.sec) });
+  aviso(html`${ICON('reorg')}<span><b>The page has been rearranged for you.</b> ${nomes.length ? html`${juntar(nomes)} moved up` : ''}</span>${ICON('baixo')}`);
+  adaptou('reorg', nomes.length ? `The page was rearranged: ${juntar(nomes)} moved up` : 'The page was rearranged: new order of the closed doors', { ordem: [...cont.children].map((p) => p.dataset.sec) });
 }
 let avisoTm;
 function aviso(conteudo) {
@@ -384,7 +384,7 @@ function aviso(conteudo) {
   avisoTm = setTimeout(() => { a.hidden = true; }, 5200);
 }
 
-// ------------------------------------------------------------------ "Para você" dentro da lista aberta
+// ------------------------------------------------------------------ "For you" inside the open list
 function pinsDaLista(r) {
   const d = r.destaque;
   if (!d || !d.secao || !d.ranking || !d.ranking.length) return;
@@ -392,8 +392,8 @@ function pinsDaLista(r) {
   const atuais = S.pins[d.secao] || [];
   const mesmo = novos.length === atuais.length && novos.every((n) => atuais.some((a) => a.id === n.id));
   let pins = novos;
-  if (mesmo) pins = atuais.map((a) => ({ id: a.id, p: (novos.find((n) => n.id === a.id) || a).p })); // mesmo conjunto: só atualiza os %
-  else if (atuais.length && novos[0].p < 0.2) return; // decisão fraca não derruba o que já estava bem escolhido
+  if (mesmo) pins = atuais.map((a) => ({ id: a.id, p: (novos.find((n) => n.id === a.id) || a).p })); // same set: only update the %
+  else if (atuais.length && novos[0].p < 0.2) return; // a weak decision does not drop what was already well chosen
   const antes = atuais.map((x) => x.id).join();
   S.pins[d.secao] = pins;
   const Lz = lista(d.secao);
@@ -408,7 +408,7 @@ let TRILHA = null; // { chaves: {k: html} }
 const TRI = () => SEC(S.TIPO.trilhas);
 const DEPO = () => (S.TIPO.depoimentos ? SEC(S.TIPO.depoimentos) : null);
 function itemParaExperimentar() {
-  const L = S.D.jev.sua_trilha.experimente;   // listas "para experimentar" (ids de seções do tipo lista)
+  const L = S.D.jev.sua_trilha.experimente;   // "things to try" lists (ids of list-type sections)
   const destacados = new Set();
   for (const dd of S.decisoes) { const x = dd.destaque; if (x && L.includes(x.secao) && x.ranking && x.ranking[0]) destacados.add(x.secao + '|' + x.ranking[0].id); }
   for (let i = S.itens.length - 1; i >= 0; i--) { const x = S.itens[i]; if (x.abriu && destacados.has(x.secao + '|' + x.id)) return { secao: x.secao, id: x.id }; }
@@ -428,10 +428,10 @@ function suaTrilha(r, forcar) {
   const prox = REC ? REC.id : r.proxima.escolha !== 'nenhuma' && r.proxima.escolha && !S.sec[r.proxima.escolha].aberta ? r.proxima.escolha : null;
   const duv = st.duvidas.map((id) => html`<button type="button" class="mt-link" data-ir="${id}" data-origem="jev">${nomeSecao(id)}</button>`);
   const passos = [
-    { k: 'comece', rot: 'Comece por', corpo: html`<button type="button" class="mt-link" data-ir="${tri.id}" data-item="${tr.id}" data-origem="jev">${tr.nome}</button><span class="mt-sub">${tr.n} ${tr.n === 1 ? tri.unidade[0] : tri.unidade[1]}</span>` },
-    { k: 'experimente', rot: st.rotulo_experimente || 'Experimente', corpo: exp ? html`<button type="button" class="mt-link" data-ir="${exp.secao}" data-item="${exp.id}" data-origem="jev">${nomeItem(exp.secao, exp.id)}</button><span class="mt-sub">${nomeSecao(exp.secao)}</span>`
+    { k: 'comece', rot: 'Start with', corpo: html`<button type="button" class="mt-link" data-ir="${tri.id}" data-item="${tr.id}" data-origem="jev">${tr.nome}</button><span class="mt-sub">${tr.n} ${tr.n === 1 ? tri.unidade[0] : tri.unidade[1]}</span>` },
+    { k: 'experimente', rot: st.rotulo_experimente || 'Try it', corpo: exp ? html`<button type="button" class="mt-link" data-ir="${exp.secao}" data-item="${exp.id}" data-origem="jev">${nomeItem(exp.secao, exp.id)}</button><span class="mt-sub">${nomeSecao(exp.secao)}</span>`
       : html`<button type="button" class="mt-link" data-ir="${st.experimente_padrao.secao}" data-origem="jev">${preencher(st.experimente_padrao.texto)}</button>` },
-    { k: 'duvidas', rot: 'Get answers', corpo: html`${duv.length > 1 ? html`${duv[0]} e ${duv[1]}` : duv[0]}` },
+    { k: 'duvidas', rot: 'Get answers', corpo: html`${duv.length > 1 ? html`${duv[0]} and ${duv[1]}` : duv[0]}` },
     { k: 'proximo', rot: 'Your next step', corpo: prox ? html`<button type="button" class="mt-link" data-ir="${prox}" data-origem="jev">${ICONE_SEC(prox)} ${nomeSecao(prox)}</button>` : html`<button type="button" class="mt-link" data-cta="trilha">${comPreco(S.D.conversao.cta)}</button>` },
   ];
   const box = $('#minhaTrilha');
@@ -465,7 +465,7 @@ function suaTrilha(r, forcar) {
   return true;
 }
 
-// ------------------------------------------------------------------ chamada sob medida (o botão fixo): o "cta" do interesse escolhido
+// ------------------------------------------------------------------ tailored call to action (the fixed button): the chosen interest's "cta"
 function textoCTA(r) {
   const d = S.D, padrao = d.conversao.cta;
   const it = d.jev.interesses.find((x) => x.id === r.interesse.escolha);
@@ -475,7 +475,7 @@ function textoCTA(r) {
   const g = OFERTA().garantia;
   if ((it.cta.includes('{item}') && !ult) || (it.cta.includes('{dias}') && !g)) return padrao;
   const txt = preencher(it.cta.replace('{trilha}', `${tr.pelo} ${tr.curto}`).replace('{item}', ult ? nomeItem(ult.secao, ult.id) : '').replace('{dias}', g ? String(g.dias) : ''));
-  return txt.length > 42 ? padrao : txt; // não coube no botão: vale o padrão
+  return txt.length > 42 ? padrao : txt; // does not fit the button: use the default
 }
 function montarCTA() {
   const v = OFERTA(), cta = S.D.conversao.cta;
@@ -493,7 +493,7 @@ function chamada(r) {
   if (mudou && txt !== padrao) adaptou('cta', `Custom call to action: “${comPreco(txt)}” (wants ${LAB('interesses', r.interesse.escolha)[1].toLowerCase()})`, { texto: txt });
 }
 
-// ------------------------------------------------------------------ oferta: inclusos que combinam sobem e brilham (regras do site.json)
+// ------------------------------------------------------------------ offer: matching inclusions move up and glow (site.json rules)
 let incluiChave = '';
 function inclusos(r, forcar) {
   if (!S.sec[S.TIPO.oferta].aberta || !r) return;
@@ -514,11 +514,11 @@ function inclusos(r, forcar) {
   if (pts.length) adaptou('inclui', `In the offer, ${pts.length} relevant item${pts.length === 1 ? '' : 's'} moved up for you: ${pts.map((i) => inc[i].texto).slice(0, 2).join('; ')}…`);
 }
 
-// ------------------------------------------------------------------ prova sob medida: na oferta aberta, o depoimento de alguém parecido
+// ------------------------------------------------------------------ tailored proof: in the open offer, the testimonial of someone similar
 let provaAtual = '';
-const quemDepo = (dep, ex) => html`<span class="cartao-quem"><span class="av">${dep.nome[0]}</span><span><b>${dep.nome}</b>${dep.papel ? `, ${dep.papel}` : ''}</span>${ex ? html`<em class="tag-exemplo">exemplo</em>` : ''}</span>`;
+const quemDepo = (dep, ex) => html`<span class="cartao-quem"><span class="av">${dep.nome[0]}</span><span><b>${dep.nome}</b>${dep.papel ? `, ${dep.papel}` : ''}</span>${ex ? html`<em class="tag-exemplo">example</em>` : ''}</span>`;
 const quemTxt = (dep) => `${dep.nome}${dep.papel ? ', ' + dep.papel : ''}`;
-// com 2 ou mais depoimentos, o Jev escolhe o mais parecido; com 1 só, não há escolha: ele aparece sem "like you"
+// with 2 or more testimonials, Jev chooses the most similar one; with only 1, there is no choice: it appears without "like you"
 const depoEscolhido = (r) => { const dp = DEPO(); if (!dp) return null; if (dp.itens.length === 1) return { dep: dp.itens[0], p: null }; const d = r && r.depoimento; const dep = d && dp.itens.find((x) => x.id === d.escolha); return dep ? { dep, p: d.p } : null; };
 const kickerDepo = (dp, p) => (p == null ? (dp.exemplo ? 'Sample testimonial' : 'Testimonial') : `${dp.exemplo ? 'Someone from the sample' : 'Someone'} like you`);
 function provaSobMedida(r) {
@@ -537,7 +537,7 @@ function provaSobMedida(r) {
 }
 on('secao', ({ id, aberta }) => { if (id === S.TIPO.oferta && aberta) { provaAtual = ''; setTimeout(() => provaSobMedida(ULT), 80); } });
 
-// ------------------------------------------------------------------ camada de ação (a política)
+// ------------------------------------------------------------------ action layer (the policy)
 const POL = { minP: 0.5, intervalo: 10000, repetir: 25000, saida: 60000 };
 const AT = { ultima: -1e9, por: {}, saida: -1e9 };
 function politicaAcao(r) {
@@ -551,7 +551,7 @@ function politicaAcao(r) {
     if (t - AT.saida < POL.saida) return 'segurar_saida: already shown less than 60 s ago';
   } else {
     if (t - AT.ultima < POL.intervalo) return `${a}: less than 10 s since the last action`;
-    if (t - (AT.por[a] || -1e9) < POL.repetir) return `${a}: repetido em menos de 25 s`;
+    if (t - (AT.por[a] || -1e9) < POL.repetir) return `${a}: repeated in less than 25 s`;
   }
   const feito = (ACOES[a] || (() => false))(r);
   if (!feito) return `${a}: nothing to apply it to right now`;
@@ -559,7 +559,7 @@ function politicaAcao(r) {
   if (a === 'segurar_saida') AT.saida = t;
   S.guia.acoes = [...S.guia.acoes.filter((x) => x !== a), a];
   S.guia.ultimaEm = t;
-  return `${a} ${pct(p)}: APLICADA`;
+  return `${a} ${pct(p)}: APPLIED`;
 }
 
 const CART = { tm: 0, pausado: false, ate: 0 };
@@ -592,7 +592,7 @@ const ACOES = {
       batuta(sec.querySelector('.porta-acao'));
       sec.classList.add('guiada');
       setTimeout(() => sec.classList.remove('guiada'), 7000);
-      const bal = el(String(html`<div class="balao-guia" role="status">${ICON('brilho')}<span>Based on what you opened, this looks right for you</span><button type="button" data-ir="${id}" data-origem="jev">Abrir</button></div>`));
+      const bal = el(String(html`<div class="balao-guia" role="status">${ICON('brilho')}<span>Based on what you opened, this looks right for you</span><button type="button" data-ir="${id}" data-origem="jev">Open</button></div>`));
       sec.querySelectorAll('.balao-guia').forEach((x) => x.remove());
       sec.appendChild(bal);
       if (!RM()) bal.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 500, easing: EASE, fill: 'backwards' });
@@ -618,9 +618,9 @@ const ACOES = {
       card.appendChild(b);
       setTimeout(() => { b.remove(); card.classList.remove('pulso-jev'); }, 6500);
     } else {
-      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} For you in ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>At the top of the list, ${pct(pins[0].p)} chance of being what you are looking for.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">Ver ${nome}</button>`, 10000);
+      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} For you in ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>At the top of the list, ${pct(pins[0].p)} chance of being what you are looking for.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">View ${nome}</button>`, 10000);
     }
-    adaptou('acao:destacar_item', `Destacou ${nome} em ${nomeSecao(secao)} (${pct(pins[0].p)})`, { secao, id: pins[0].id });
+    adaptou('acao:destacar_item', `Highlighted ${nome} in ${nomeSecao(secao)} (${pct(pins[0].p)})`, { secao, id: pins[0].id });
     return true;
   },
   responder_objecao(r) {
@@ -649,7 +649,7 @@ const ACOES = {
     cartao('prova', html`<span class="cartao-kicker">${ICON('balao')} ${kickerDepo(dp, p)}</span>
       <blockquote class="cartao-cit">“${dep.texto}”</blockquote>
       ${quemDepo(dep, dp.exemplo)}`, 14000);
-    adaptou('acao:mostrar_prova', `Mostrou o ${dp.exemplo ? 'exemplo de depoimento' : 'depoimento'} de ${quemTxt(dep)}`, { depoimento: dep.id });
+    adaptou('acao:mostrar_prova', `Showed the ${dp.exemplo ? 'sample testimonial' : 'testimonial'} from ${quemTxt(dep)}`, { depoimento: dep.id });
     return true;
   },
   convidar() {
@@ -690,7 +690,7 @@ const ACOES = {
   },
 };
 
-// a batuta: uma linha de luz sai da Jev lens (ou do pé da tela) e aponta para o botão Abrir da porta
+// the baton: a line of light leaves the Jev lens (or the bottom of the screen) and points to the door's Open button
 function batuta(alvo) {
   if (!alvo || RM()) return;
   const svg = $('#batuta');
@@ -710,11 +710,11 @@ function batuta(alvo) {
   svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 2600, easing: 'linear' }).onfinish = () => { svg.classList.remove('on'); svg.innerHTML = ''; };
 }
 
-// cliques nos cartões, na exit e na folha do celular
+// clicks on the cards, the exit, and the mobile sheet
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (!t || !t.closest) return;
-  if (t.closest('[data-fecha-cartao]')) { fecharCartao(); evento('fechou o aviso do Jev'); return; }
+  if (t.closest('[data-fecha-cartao]')) { fecharCartao(); evento('closed the Jev notice'); return; }
   const ob = t.closest('[data-objecao]');
   if (ob) {
     const sim = ob.dataset.objecao === 'sim';
@@ -734,7 +734,7 @@ document.addEventListener('click', (e) => {
 }, true);
 $('#dlgSaida').addEventListener('click', (e) => { if (e.target === $('#dlgSaida')) $('#dlgSaida').close(); });
 
-// ------------------------------------------------------------------ folha do celular (lente + trilha + mapa)
+// ------------------------------------------------------------------ mobile sheet (lens + path + map)
 function folha(abrir) {
   const tr = $('#trilho'), f = $('#folha'), b = $('#docaJev');
   const on = abrir == null ? !tr.classList.contains('aberto') : abrir;
@@ -745,7 +745,7 @@ function folha(abrir) {
 $('#folha').addEventListener('click', () => folha(false));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#trilho').classList.contains('aberto')) folha(false); if (!$('#raiox').hidden) fecharRaiox(); } });
 
-// ------------------------------------------------------------------ Full X-ray (gaveta)
+// ------------------------------------------------------------------ Full X-ray (drawer)
 function abrirRaiox() {
   const rx = $('#raiox');
   rx.hidden = false; $('#raioxFundo').hidden = false;
@@ -775,7 +775,7 @@ function renderRaiox(ja) {
     <p class="rx-explica">The page does not decide anything on its own. For each useful signal, it sends Jev a summary of what you opened, read, and searched. Jev answers ${r ? r.n_perguntas : 8} typed questions in one call with probabilities. The page changes only what those answers recommend.</p>
     ${r ? html`
     <section class="rx-sec"><h4>How Jev sees you</h4><div class="rx-2">
-      <div><span class="rx-rot">Perfil</span>${raw(bars(r.perfil.probabilidades, labs('perfis'), 4))}</div>
+      <div><span class="rx-rot">Profile</span>${raw(bars(r.perfil.probabilidades, labs('perfis'), 4))}</div>
       <div><span class="rx-rot">What you want now</span>${raw(bars(r.interesse.probabilidades, labs('interesses'), 4))}</div></div></section>
     <section class="rx-sec"><h4>Next section worth opening</h4>${raw(bars(rankObj(r.proxima.ranking), Object.fromEntries(S.SECOES.concat('nenhuma').map((id) => [id, id === 'nenhuma' ? 'None' : `${emojiSecao(id)} ${nomeSecao(id)}`])), 6))}
       <p class="rx-nota">A section is recommended only at 30% or higher. ${REC ? `Now: ${nomeSecao(REC.id)}.` : 'Now: none.'}</p></section>
@@ -814,7 +814,7 @@ on('tique', () => {
   atualizarMapa(false);
 });
 
-// ------------------------------------------------------------------ nova visita: desfaz tudo o que o Jev montou
+// ------------------------------------------------------------------ new visit: undoes everything Jev built
 export function novaVisita() {
   clearTimeout(L.timer);
   Object.assign(L, { emVoo: false, pendente: false, ultimaChave: '', pausaAte: 0, chamadas: 0, perguntas: 0, custo: 0, erros: 0 });
@@ -840,7 +840,7 @@ export function novaVisita() {
   emit('nova-visita', { visita: S.visita });
 }
 
-// ------------------------------------------------------------------ início
+// ------------------------------------------------------------------ start
 export function montarJev() {
   S.enviados = [];
   montarLente();

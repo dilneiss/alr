@@ -5,7 +5,7 @@
 // [system+context][conversation] reused by llama.cpp’s cache; (3) WARM-UP: when the model is idle,
 // we process the prefix of the next likely answer, so the 1st word comes out in ~0.5 s instead of ~5 s.
 // Up to FAST_LLM_PARALLEL generations at the same time (the server needs the same -np). Measured on KVM8 with question B arriving
-// 1,2 s depois de A: 1 por vez → a 1ª palavra de B sai 3,5–5,2 s depois (espera A acabar); 2 em paralelo → ~1,4 s, cada uma
+// 1.2 s after A: 1 at a time → the 1st word of B comes out 3.5–5.2 s later (waits for A to finish); 2 in parallel → ~1.4 s, each one
 // at ~12 tok/s instead of ~21 (still faster than reading). Short queue, no per-use cost.
 const BASE = (process.env.FAST_LLM_URL || 'http://127.0.0.1:8089/v1').replace(/\/$/, '');
 const MODEL = process.env.FAST_LLM_MODEL || 'qwen3-4b';
@@ -53,8 +53,8 @@ const erro = (msg, status, code) => Object.assign(new Error(msg), { status, code
 
 // Processes only the prefix (max_tokens 1) to leave it in the cache. On every utterance: 1 warm-up, only with the model idle.
 // With { todas: true } (app start, new context): in every free slot — measured, a slot that was not warmed up reads
-// o prompt de sistema inteiro de novo (6,8 s em vez de 0,6 s). Aquecer todas a cada fala foi medido e REJEITADO (venda
-// em 2×: pior caso 5,2 s × 2,8 s aquecendo 1): as duas vagas ficavam ocupadas e o llama.cpp demora a largar o cancelado.
+// the whole system prompt again (6.8 s instead of 0.6 s). Warming all slots on every utterance was measured and REJECTED (cost
+// 2×: worst case 5.2 s × 2.8 s warming 1): both slots stayed busy and llama.cpp is slow to release the cancelled one.
 // A real answer that arrives in the middle cancels the warm-up. Returns the completion promise (or null if it did not run).
 export function aquecer(messages, { todas = false } = {}) {
   if (fila.length) return null;
@@ -153,7 +153,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
       },
     };
     if (ativos - aquecimentos.size >= PARALELO && onFila) onFila(fila.length + 1);
-    // cancelado enquanto ainda esperava na fila: sai da fila e avisa (sem isso a promessa ficaria pendurada)
+    // cancelled while still waiting in the queue: leaves the queue and notifies (otherwise the promise would hang)
     if (signal) signal.addEventListener('abort', () => {
       const i = fila.indexOf(item);
       if (i >= 0) { fila.splice(i, 1); cancelado = true; reject(erro('Cancelled.', 499, 'cancelado')); }

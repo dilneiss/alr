@@ -153,7 +153,7 @@ mod tests {
         let type_act = BrowserAction::type_text(
             BrowserTarget::id("email-input"),
             "user@test.com",
-            "Preenche campo de e-mail",
+            "Preenche campo de e-mail", // i18n-exempt: Portuguese browser-command fixture
         );
         assert!(!type_act.is_mutation);
         match type_act.kind {

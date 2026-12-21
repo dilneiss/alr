@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Starting Puppeteer to capture screenshot do Playground QA...");
+    console.log("Starting Puppeteer to capture the Playground QA screenshot...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu']
@@ -24,13 +24,13 @@ console.log("Navigating to http://localhost:3000...");
 
     const outPathPng = path.join(__dirname, '..', 'static', 'playground-qa-automation.png');
     await page.screenshot({ path: outPathPng, type: 'png' });
-    console.log(`✓ Screenshot PNG salvo em: ${outPathPng}`);
+    console.log(`✓ PNG screenshot saved to: ${outPathPng}`);
 
     await browser.close();
     console.log("Capture completed successfully!");
 }
 
 capture().catch(err => {
-    console.error("Error ao capturar screenshot:", err);
+    console.error("Error capturing screenshot:", err);
     process.exit(1);
 });

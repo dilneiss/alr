@@ -1,32 +1,32 @@
-/* Busca que Entende — redesign "catálogo de loja de departamentos dos anos 70 (reembolso postal)".
-   Capa do catálogo com o pedido, página de índice com os 120 artigos por departamento e dois balcões lado a lado.
-   Assinatura: etiquetas de preço com furo e barbante marcando a relevância que o Jev deu a cada produto. */
+/* Search That Understands — "1970s department store catalog (mail-order)" redesign.
+   Catalog cover with the order, index page with 120 items by department, and two counters side by side.
+   Signature: price tags with hole and string marking the relevance Jev gave each product. */
 
-/* ------------------------------------------------------------------ fontes (servidas pelo app) */
+/* ------------------------------------------------------------------ fonts (served by the app) */
 @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-vf.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("fonts/figtree-vf.woff2") format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("fonts/figtree-vf-italic.woff2") format("woff2"); font-weight: 300 900; font-style: italic; font-display: swap; }
 
 /* ------------------------------------------------------------------ tokens */
 :root {
-  --paper: #FFFDF7;        /* branco de catálogo */
+  --paper: #FFFDF7;        /* catalog white */
   --paper-2: #F8F1E3;
   --paper-3: #F1E6D0;
-  --kraft: #D9C3A0;        /* papel pardo */
+  --kraft: #D9C3A0;        /* kraft paper */
   --kraft-2: #EADCC4;
   --kraft-3: #BFA27A;
-  --ink: #1F1B16;          /* tinta */
+  --ink: #1F1B16;          /* ink */
   --ink-2: #574E44;
   --ink-3: #766B5F;
-  --tomato: #E4472B;       /* acento principal */
-  --tomato-tag: #D43D1E;   /* etiqueta "perfeito" (texto branco AA) */
-  --tomato-ink: #B8381F;   /* tomate para texto pequeno */
+  --tomato: #E4472B;       /* primary accent */
+  --tomato-tag: #D43D1E;   /* "perfect" tag (AA white text) */
+  --tomato-ink: #B8381F;   /* tomato for small text */
   --tomato-tint: #F8D8CD;
   --mustard: #F2B32C;
   --mustard-2: #F8D57E;
   --mustard-tint: #FBEAC0;
   --mustard-ink: #855B00;
-  --petrol: #11787A;       /* o balconista que entende */
+  --petrol: #11787A;       /* the understanding clerk */
   --petrol-deep: #0B5A5C;
   --petrol-tint: #D3E9E5;
   --rule: rgba(31, 27, 22, .13);
@@ -35,7 +35,7 @@
   --sans: "Figtree", ui-sans-serif, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
 
-  /* variáveis do design system compartilhado, no tom do catálogo */
+  /* shared design system variables, in the catalog tone */
   --bg: var(--paper);
   --bg-elev: var(--paper-2);
   --bg-card: var(--paper);
@@ -60,7 +60,7 @@
 /* ------------------------------------------------------------------ base */
 html { background: var(--paper); }
 body { background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans); font-feature-settings: "kern"; }
-/* anula o degradê radial e a grade do tema escuro; no lugar, a fibra do papel */
+/* cancels the dark theme's radial gradient and grid; in their place, the paper fiber */
 body::before {
   z-index: -2; opacity: 1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -73,13 +73,13 @@ a { color: var(--petrol-deep); }
 h1, h2, h3 { font-family: var(--display); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-/* ------------------------------------------------------------------ topbar (camada do Jev, no tom do catálogo) */
+/* ------------------------------------------------------------------ topbar (Jev layer, in the catalog tone) */
 .jev-topbar {
   height: var(--topbar-h); padding: 0 24px; gap: 14px;
   background: var(--paper); border-bottom: 2px solid var(--ink);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.jev-topbar::after { /* a faixa tricolor dos anos 70 */
+.jev-topbar::after { /* the 70s tricolor strip */
   content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 9px; pointer-events: none;
   background: linear-gradient(var(--tomato) 0 3px, var(--mustard) 3px 6px, var(--petrol) 6px 9px);
   transform-origin: left center;
@@ -113,7 +113,7 @@ h1, h2, h3 { font-family: var(--display); }
 .jev-topbar .jev-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 .jev-topbar .jev-btn--ghost { box-shadow: none; border-color: transparent; background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .jev-topbar .jev-btn--ghost:hover { background: var(--paper-2); text-decoration-color: var(--tomato); }
-/* "Ver o que o Jev vê": o emoji do botão compartilhado vira um ícone desenhado (o texto continua no DOM) */
+/* "See what Jev sees": the shared button emoji becomes a drawn icon (the text stays in the DOM) */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13.5px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -125,7 +125,7 @@ h1, h2, h3 { font-family: var(--display); }
 .jev-footer a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--tomato-ink); }
 
-/* ------------------------------------------------------------------ camada escura do Jev (inspetor, diagramas): continua escura e legível */
+/* ------------------------------------------------------------------ Jev dark layer (inspector, diagrams): stays dark and readable */
 .jev-drawer, .jev-dg {
   --bg-card: rgba(255, 248, 235, .045); --bg-card-2: rgba(255, 248, 235, .075);
   --border: rgba(255, 248, 235, .12); --border-strong: rgba(255, 248, 235, .22); --border-hover: rgba(242, 179, 44, .75);
@@ -153,7 +153,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .jev-toast.ok { box-shadow: 4px 4px 0 var(--petrol); border-color: var(--ink); }
 .jev-spinner { border-color: var(--rule-2); border-top-color: var(--tomato); }
 
-/* ------------------------------------------------------------------ grade da página */
+/* ------------------------------------------------------------------ page grid */
 .jev-shell { padding: 26px 24px 52px; }
 .layout {
   display: grid; align-items: start; gap: 26px 20px;
@@ -166,7 +166,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .panel-jev { grid-area: jev; }
 .mtabs { display: none; }
 
-/* ------------------------------------------------------------------ CAPA */
+/* ------------------------------------------------------------------ COVER */
 .cover {
   position: relative; display: grid; align-items: start; gap: 18px 28px;
   grid-template-columns: 350px minmax(0, 1fr) 314px;
@@ -189,7 +189,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .cover h1 .w { display: inline-block; }
 .cover h1 .w2 { font: italic 600 .34em/1 var(--sans); letter-spacing: 0; vertical-align: 1.05em; margin-left: .06em; color: var(--ink-2); }
 .cover h1 .w3 { position: relative; color: var(--tomato); padding-bottom: .1em; }
-.cover h1 .w3::after { /* sublinhado tricolor */
+.cover h1 .w3::after { /* tricolor underline */
   content: ""; position: absolute; left: .03em; right: -.1em; bottom: -.02em; height: .12em; border-radius: 99px;
   background: linear-gradient(var(--tomato) 0 33.3%, var(--mustard) 33.3% 66.6%, var(--petrol) 66.6%);
   transform-origin: left center;
@@ -198,7 +198,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .cover .value { margin: 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 .cover .value b { color: var(--ink); font-weight: 700; }
 
-/* o pedido */
+/* the order */
 .field-label {
   display: block; margin: 0 0 9px;
   font: 800 11.5px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2);
@@ -249,12 +249,12 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 #chips .jev-chip.active { background: var(--mustard); box-shadow: 1px 1px 0 var(--ink); transform: translate(1px, 1px); }
 #chips .jev-chip.active .chip-ph { background: var(--paper); }
 
-/* o cupom que o Jev preenche + o recibo */
+/* the coupon Jev fills in + the receipt */
 .slip {
   position: relative; margin-top: 2px; padding: 16px 17px 14px;
   background: var(--paper-2); border: 2px dashed var(--ink-3); border-radius: 16px;
 }
-.slip::before { /* tesoura no picotado */
+.slip::before { /* scissors on the perforation */
   content: ""; position: absolute; top: -12px; left: 20px; width: 24px; height: 22px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1B16' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M8.2 8.2 20 20M8.2 15.8 20 4'/%3E%3C/svg%3E") center / 17px no-repeat;
 }
 .understood { display: flex; flex-direction: column; gap: 5px; }
@@ -283,7 +283,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .rc-line b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rc-calls { cursor: help; text-decoration: underline dotted var(--rule-2); text-underline-offset: 3px; }
 
-/* ------------------------------------------------------------------ PÁGINA DE ÍNDICE (o catálogo inteiro) */
+/* ------------------------------------------------------------------ INDEX PAGE (the whole catalog) */
 .index-page {
   --cell: 22px;
   position: relative; padding: 16px 16px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px;
@@ -330,7 +330,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .legend .ov i { width: 16px; height: 16px; border-radius: 4px; background: var(--kraft-2) repeating-linear-gradient(135deg, transparent 0 3px, rgba(31, 27, 22, .42) 3px 4.3px); box-shadow: inset 0 0 0 1px var(--rule-2); }
 .cat-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
 
-/* ------------------------------------------------------------------ ETIQUETA DE PREÇO (assinatura): furo + barbante */
+/* ------------------------------------------------------------------ PRICE TAG (signature): hole + string */
 .ptag, .mtag { position: relative; display: inline-flex; vertical-align: middle; }
 .tag {
   --h: 30px; --tip: 12px;
@@ -338,11 +338,11 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
   background: var(--ink); clip-path: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%); border-radius: 0 6px 6px 0;
   color: var(--fg, var(--ink)); font: 800 13.5px/1 var(--display); letter-spacing: .005em; white-space: nowrap;
 }
-.tag::before { /* o papel da etiqueta (o preto em volta vira o contorno) */
+.tag::before { /* the tag paper (the black around it becomes the outline) */
   content: ""; position: absolute; inset: 2px 2px 2px 2.8px; background: var(--fill, var(--paper)); border-radius: 0 4.5px 4.5px 0;
   clip-path: polygon(calc(var(--tip) - 1.2px) 0, 100% 0, 100% 100%, calc(var(--tip) - 1.2px) 100%, 0 50%);
 }
-.tag::after { /* o furo com o anel de reforço */
+.tag::after { /* the hole with the reinforcement ring */
   content: ""; position: absolute; left: calc(var(--tip) - 1px); top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
   background: var(--hole, var(--paper)); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 3.5px var(--ring, rgba(255, 253, 247, .75));
 }
@@ -362,7 +362,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .mtag .tag::after { width: 5.5px; height: 5.5px; margin-top: -2.75px; left: calc(var(--tip) - .5px); box-shadow: 0 0 0 1.3px var(--ink), 0 0 0 2.8px var(--ring, rgba(255, 253, 247, .75)); }
 .mtag .twine { left: -19.5px; top: -16px; width: 30px; height: 28.7px; stroke-width: 1.3; }
 
-/* ------------------------------------------------------------------ OS DOIS BALCÕES */
+/* ------------------------------------------------------------------ THE TWO COUNTERS */
 .counter {
   --hole: var(--paper); --dim: var(--ink-3);
   position: relative; min-width: 0; padding: 0 18px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: 22px;
@@ -380,7 +380,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .counter--old .sign { background: var(--paper); color: var(--ink); }
 .sign .strings { position: absolute; left: 0; bottom: 100%; width: 100%; height: 26px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 .sign .strings path { vector-effect: non-scaling-stroke; }
-.sign::before { /* o prego */ content: ""; position: absolute; left: 50%; top: -32px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--ink); box-shadow: inset -2px -2px 0 rgba(255, 255, 255, .25); }
+.sign::before { /* the nail */ content: ""; position: absolute; left: 50%; top: -32px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--ink); box-shadow: inset -2px -2px 0 rgba(255, 255, 255, .25); }
 .sign-k { font: 800 10.5px/1.1 var(--sans); letter-spacing: .18em; text-transform: uppercase; opacity: .9; }
 .sign h3 { margin: 0; font: 800 18px/1.1 var(--display); letter-spacing: -.012em; white-space: nowrap; }
 .counter-head .sub { margin: 0 0 2px; font: italic 500 14px/1.35 var(--sans); color: var(--ink-2); }
@@ -392,7 +392,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .bell.ring { animation: ring .95s ease backwards; }
 .bell.ring .ding { animation: ding .95s ease backwards; }
 
-/* selos */
+/* stamps */
 .layout .jev-badge {
   gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
   font: 700 11.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase;
@@ -403,7 +403,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .layout .jev-badge.mid { background: var(--mustard); color: var(--ink); }
 .layout .jev-badge.low { background: var(--tomato-tint); color: #9C2C17; border-color: #9C2C17; }
 .layout .jev-badge .jev-spinner { border-color: rgba(11, 90, 92, .25); border-top-color: var(--petrol-deep); }
-/* adesivo-estrela com as boas opções do Jev */
+/* star sticker with Jev's good picks */
 .layout #jevcount {
   position: absolute; z-index: 3; top: -30px; right: -12px; width: 84px; height: 84px; padding: 0 9px; border: 0; border-radius: 0;
   display: grid; place-content: center; text-align: center; white-space: normal;
@@ -415,7 +415,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .layout #jevcount.low { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 2.0 L57.1 9.6 L66.4 4.9 L70.5 14.5 L80.9 13.2 L81.4 23.6 L91.6 26.0 L88.5 36.0 L97.3 41.7 L91.0 50.0 L97.3 58.3 L88.5 64.0 L91.6 74.0 L81.4 76.4 L80.9 86.8 L70.5 85.5 L66.4 95.1 L57.1 90.4 L50.0 98.0 L42.9 90.4 L33.6 95.1 L29.5 85.5 L19.1 86.8 L18.6 76.4 L8.4 74.0 L11.5 64.0 L2.7 58.3 L9.0 50.0 L2.7 41.7 L11.5 36.0 L8.4 26.0 L18.6 23.6 L19.1 13.2 L29.5 14.5 L33.6 4.9 L42.9 9.6Z' fill='%23D9C3A0' stroke='%231F1B16' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .layout #jevcount.pop { animation: sticker .55s cubic-bezier(.2, 1.5, .4, 1) backwards; }
 
-/* as linhas do catálogo */
+/* the catalog rows */
 .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; transition: opacity .2s ease; }
 .results.stale { opacity: .45; }
 .res {
@@ -435,7 +435,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .thumb[data-bd="3"] { --bd: var(--kraft-2); }
 .thumb .ph { font-size: 31px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(31, 27, 22, .16)); }
 .counter--old .thumb { --bd: var(--paper-2); }
-.counter--old .thumb .ph { filter: grayscale(1) contrast(1.1); opacity: .85; } /* o catálogo antigo, em preto e branco */
+.counter--old .thumb .ph { filter: grayscale(1) contrast(1.1); opacity: .85; } /* the old catalog, in black and white */
 .thumb .n {
   position: absolute; left: -9px; top: -9px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px;
   background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font: 800 12px/20px var(--display); text-align: center;
@@ -458,7 +458,7 @@ dialog.jev-ch .jev-ch-abas button[aria-selected="true"] { border-bottom-color: v
 .kwmeta { grid-area: rel; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-left: 8px; }
 .kwscore { font: 600 11.5px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 
-/* estados vazios e avisos */
+/* empty states and notices */
 .placeholder {
   display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 16px; row-gap: 5px; align-items: start;
   margin-top: 16px; padding: 20px 20px 21px; border: 2px dashed var(--rule-2); border-radius: 16px;
@@ -477,7 +477,7 @@ li.none { list-style: none; background: var(--paper); }
 .overbudget b { color: var(--ink); }
 .overbudget svg { position: absolute; left: 13px; top: 12px; width: 24px; height: 24px; fill: var(--kraft); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 
-/* dica do índice */
+/* index tip */
 .tip {
   position: fixed; z-index: 80; pointer-events: none; max-width: 290px; padding: 10px 13px 12px;
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink);
@@ -489,7 +489,7 @@ li.none { list-style: none; background: var(--paper); }
 .tip .tj { display: flex; align-items: center; gap: 9px; margin-top: 9px; padding-left: 4px; }
 .tip .acima { display: block; margin-top: 6px; font-weight: 700; color: var(--tomato-ink); }
 
-/* ------------------------------------------------------------------ movimento */
+/* ------------------------------------------------------------------ motion */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes stamp { 0% { opacity: 0; transform: scale(1.25); } 60% { opacity: 1; transform: scale(.98); } 100% { transform: none; } }
 @keyframes stripes { from { transform: scaleX(0); } }
@@ -503,8 +503,8 @@ li.none { list-style: none; background: var(--paper); }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes metricflash { 0% { background: var(--mustard-2); border-color: var(--ink); } 100% { background: var(--paper); } }
 
-/* entrada orquestrada: só enquanto a página entra (o JS tira a classe "entrando" depois),
-   para um painel que volta a aparecer (abas do celular, janela redimensionada) não repetir a entrada */
+/* orchestrated entrance: only while the page enters (JS removes the "entrando" class afterward),
+   so a panel that appears again (phone tabs, resized window) does not repeat the entrance */
 .entrando .cover .kicker { animation: rise .6s var(--ease) backwards; }
 .entrando .cover h1 .w { animation: rise .75s var(--ease) backwards; }
 .entrando .cover h1 .w1 { animation-delay: 70ms; }
@@ -518,7 +518,7 @@ li.none { list-style: none; background: var(--paper); }
 .entrando .counter--jev { animation: rise .7s var(--ease) 610ms backwards; }
 .entrando .dep { animation: rise .5s var(--ease) backwards; animation-delay: calc(560ms + var(--r, 0) * 38ms); }
 
-/* ------------------------------------------------------------------ responsivo */
+/* ------------------------------------------------------------------ responsive */
 @media (max-width: 1319px) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cover cover" "kw jev" "cat cat"; }
   .cover { grid-template-columns: 330px minmax(0, 1fr) 300px; gap: 18px 26px; }
@@ -533,14 +533,14 @@ li.none { list-style: none; background: var(--paper); }
   .cat-note { grid-area: note; align-self: start; }
 }
 @media (max-width: 1100px) {
-  .jev-metrics .jev-metric.opt { display: none; } /* no tablet fica só a latência, como o kit faz no celular */
+  .jev-metrics .jev-metric.opt { display: none; } /* on tablet only latency remains, as the kit does on mobile */
   .jev-topbar { gap: 10px; }
   .cover { grid-template-columns: minmax(0, 1fr) minmax(280px, .85fr); grid-template-areas: "title slip" "order order"; }
   .index-page { grid-template-columns: 1fr; grid-template-areas: "head" "mosaic" "legend" "note"; }
   .mosaic { columns: 2; }
 }
 @media (max-width: 900px) {
-  /* coluna única: flex (não grade), para os painéis escondidos pelas abas não deixarem vão */
+  /* single column: flex (not grid), so panels hidden by tabs do not leave a gap */
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
   .cover { display: contents; }
   .cover-title { order: 1; } .cover-order { order: 2; } .mtabs { order: 3; } .slip { order: 4; }
@@ -636,10 +636,10 @@ li.none { list-style: none; background: var(--paper); }
   .sign h3 { font-size: 17px; }
 }
 @media (max-width: 360px) {
-  .jev-topbar .jev-metrics { display: none; } /* o título do app cabe inteiro; o tempo continua no recibo */
+  .jev-topbar .jev-metrics { display: none; } /* the app title fits whole; time remains on the receipt */
 }
 
-/* ------------------------------------------------------------------ impressão */
+/* ------------------------------------------------------------------ print */
 @media print {
   body::before, .mtabs, .tip, .bell { display: none !important; }
   .layout { grid-template-columns: 1fr; grid-template-areas: "cover" "jev" "kw" "cat"; }

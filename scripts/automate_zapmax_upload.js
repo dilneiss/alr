@@ -1,9 +1,9 @@
 /**
  * ALR Desktop Automation: Zap Max Knowledge Sources Uploader
  * 
- * Maps all documents de D:\herd\lojacelulares\docs\whatsapp-agent,
+ * Maps all documents from D:\herd\lojacelulares\docs\whatsapp-agent,
  * finds the starting point (15-comissoes-vendedores-tecnicos / comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md), // i18n-exempt: existing Portuguese knowledge-file path
- * conecta ao navegador Comet via Chrome DevTools Protocol (CDP),
+ * connects to the Comet browser via Chrome DevTools Protocol (CDP),
  * opens the modal "Adicionar material", ensures the type is "Documento", // i18n-exempt: external ZapMax UI labels
  * fills in the cleaned title and attaches the file.
  */
@@ -141,26 +141,26 @@ async function main() {
   console.log('  ALR DESKTOP AUTOMATION: ZAP MAX KNOWLEDGE SOURCES UPLOADER            ');
   console.log('========================================================================');
 
-  // 1. Mapeia documentos
-  console.log(`\n[1/5] Mapeando documentos em: ${BASE_DOCS_DIR}...`);
+  // 1. Map documents
+  console.log(`\n[1/5] Mapping documents in: ${BASE_DOCS_DIR}...`);
   const queue = mapAllDocuments(BASE_DOCS_DIR);
-  console.log(`✓ Total de ${queue.length} documentos encontrados em ${new Set(queue.map(q => q.folder)).size} pastas.`);
+  console.log(`✓ Found ${queue.length} documents in ${new Set(queue.map(q => q.folder)).size} folders.`);
 
-  // 2. Localiza ponto de partida
+  // 2. Finds the starting point
   const startIndex = queue.findIndex(d => d.folder === START_FOLDER && d.file === START_FILE);
   if (startIndex === -1) {
-    throw new Error(`Documento inicial não encontrado: ${START_FOLDER}/${START_FILE}`); // i18n-exempt: external Zap Max UI selector
+    throw new Error(`Initial document not found: ${START_FOLDER}/${START_FILE}`);
   }
   const currentDoc = queue[startIndex];
-  console.log(`\n[2/5] Ponto de partida identificado:`);
-  console.log(`  • Index: ${startIndex + 1} de ${queue.length}`);
-  console.log(`  • Pasta:   ${currentDoc.folder}`);
+  console.log(`\n[2/5] Starting point identified:`);
+  console.log(`  • Index: ${startIndex + 1} of ${queue.length}`);
+  console.log(`  • Folder:  ${currentDoc.folder}`);
   console.log(`  • File: ${currentDoc.file}`);
   console.log(`  • Raw Title: ${currentDoc.rawTitle}`);
   console.log(`  • Clean Title: ${currentDoc.cleanTitle}`);
   console.log(`  • Path:      ${currentDoc.fullPath}`);
 
-  // Salva mapeamento em logs/
+  // Saves the mapping to logs/
   const logsDir = path.join(__dirname, '..', 'logs');
   if (!fs.existsSync(logsDir)) fs.mkdirSync(logsDir, { recursive: true });
   fs.writeFileSync(
@@ -168,15 +168,15 @@ async function main() {
     JSON.stringify(queue, null, 2),
     'utf8'
   );
-  console.log(`✓ Mapeamento completo salvo em logs/whatsapp_agent_mapped_docs.json`);
+  console.log(`✓ Full mapping saved to logs/whatsapp_agent_mapped_docs.json`);
 
   // 3. Connect to Comet via CDP
-  console.log(`\n[3/5] Detectando porta CDP do navegador Comet...`);
+  console.log(`\n[3/5] Detecting the Comet browser CDP port...`);
   const port = await findCdpPort();
   if (!port) {
-    throw new Error(`Nenhum navegador com porta CDP encontrada em: ${CDP_PORTS.join(', ')}`);
+    throw new Error(`No browser with a CDP port found at: ${CDP_PORTS.join(', ')}`);
   }
-  console.log(`✓ Conectado ao Comet na porta CDP: ${port}`);
+  console.log(`✓ Connected to Comet on CDP port: ${port}`);
 
   const client = new CdpClient(`ws://127.0.0.1:${port}/cdp`);
   await client.connect();
@@ -186,13 +186,13 @@ async function main() {
   let targetInfo = targetsRes.targetInfos.find(t => t.url && t.url.includes('crm.zapmax.org/app/ai/knowledge/sources'));
 
   if (!targetInfo) {
-    console.log(`  -> Aba ${TARGET_URL} was not open. Creating a new tab no Comet...`);
+    console.log(`  -> Tab ${TARGET_URL} was not open. Creating a new tab in Comet...`);
     const created = await client.send('Target.createTarget', { url: TARGET_URL });
     console.log(`  -> Waiting 2.5s for the tab to load (${created.targetId})...`);
     await new Promise(r => setTimeout(r, 2500));
     targetInfo = { targetId: created.targetId };
   } else {
-    console.log(`✓ Aba Zap Max identificada: ${targetInfo.title || targetInfo.targetId}`);
+    console.log(`✓ Zap Max tab identified: ${targetInfo.title || targetInfo.targetId}`);
   }
 
   // 4. Attach to the Zap Max tab
@@ -245,11 +245,11 @@ async function main() {
   await new Promise(r => setTimeout(r, 1000));
 
   // Ensure that "Documento" is selected and fill in "Material name"
-  console.log(`  • Garantindo selection de "Documento" is selected and fill inndo "Material name"...`);
+  console.log(`  • Ensure "Documento" is selected and fill in "Material name"...`);
   const fillResult = await client.send('Runtime.evaluate', {
     expression: `
       (() => {
-        // 1. Garante que o tipo "Documento" esteja selecionado
+        // 1. Ensures the "Documento" type is selected // i18n-exempt: external ZapMax UI label
         const docBtn = Array.from(document.querySelectorAll('button'))
           .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio')); // i18n-exempt: external Zap Max UI selector
         
@@ -261,7 +261,7 @@ async function main() {
           docSelected = true;
         }
 
-        // 2. Preenche "Nome do material"
+        // 2. Fills in "Nome do material" // i18n-exempt: external ZapMax UI label
         const inputNome = document.getElementById('material-nome') ||
           document.querySelector('input[placeholder*="Política de troca"]'); // i18n-exempt: external Zap Max UI selector
 

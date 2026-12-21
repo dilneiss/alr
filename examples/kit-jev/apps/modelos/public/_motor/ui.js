@@ -97,7 +97,7 @@ export function barras(probs, { rotulos = {}, cores = {}, limite = 0, destaque }
   return box;
 }
 
-// medidor segmentado para perguntas score
+// segmented gauge for score questions
 export function medidor(ans, niveis, { inverter = false, compacto = false } = {}) {
   const n = niveis.length;
   const nv = nivelDe(ans);
@@ -140,7 +140,7 @@ export function modal(titulo, conteudo, { largo = false } = {}) {
   const fechar = () => { fundo.classList.add('sai'); setTimeout(() => fundo.remove(), 220); document.removeEventListener('keydown', esc_); };
   const esc_ = (e) => { if (e.key === 'Escape') fechar(); };
   const caixa = el('div', { class: 'mj-modal' + (largo ? ' largo' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, [
-    el('header', {}, [el('h3', { text: titulo }), el('button', { class: 'mj-btn mj-btn--sm', type: 'button', 'aria-label': 'Fechar', onclick: fechar }, ['✕'])]),
+    el('header', {}, [el('h3', { text: titulo }), el('button', { class: 'mj-btn mj-btn--sm', type: 'button', 'aria-label': 'Close', onclick: fechar }, ['✕'])]),
     el('div', { class: 'corpo' }, [conteudo]),
   ]);
   fundo.append(caixa);
@@ -150,7 +150,7 @@ export function modal(titulo, conteudo, { largo = false } = {}) {
   return { fechar };
 }
 
-// ---------- JSON com cor ----------
+// ---------- colored JSON ----------
 export function jsonCor(v) {
   return esc(JSON.stringify(v, null, 2))
     .replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')

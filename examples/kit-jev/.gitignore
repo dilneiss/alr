@@ -1,6 +1,6 @@
-# segredos e estado de execução do kit: nunca vão para o Git
+# kit secrets and runtime state: never go to Git
 segredos/*
-!segredos/LEIA-ME.md
+!segredos/README.md
 .kit/
 exportados/
 node_modules/

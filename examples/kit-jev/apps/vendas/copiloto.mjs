@@ -119,7 +119,7 @@ export const N_PERGUNTAS = Object.keys(QUESTIONS).length;
 
 export const LIMITES = { fala: 600, historico: 6, falaMin: 2 };
 
-// historico: [{quem:'vendedor'|'cliente', fala}] (already limited to the last N turns); fala: customer's current turn.
+// historico: [{quem:'vendedor'|'cliente', fala}] (already limited to the last N turns); fala: customer's current turn. i18n-exempt: internal policy schema
 export function buildState(historico, fala, parcial) {
   const st = {
     ligacao: 'B2B sales call. Product: ' + PRODUTO,
@@ -159,7 +159,7 @@ function pick(c) { return c ? { icone: c.icone, titulo: c.titulo, frase: c.frase
 export function normalizarHistorico(h) {
   if (!Array.isArray(h)) return [];
   return h.slice(-LIMITES.historico).map((x) => ({
-    quem: x && x.quem === 'vendedor' ? 'vendedor' : 'cliente',
+    quem: x && x.quem === 'vendedor' ? 'vendedor' : 'cliente', // i18n-exempt: internal policy speaker ids
     fala: String((x && x.fala) || '').replace(/\s+/g, ' ').trim().slice(0, LIMITES.fala),
   })).filter((x) => x.fala);
 }
@@ -177,12 +177,12 @@ function vdist(keys, chosen, p = 0.86) {
 export function decidirLocal(historico, fala, parcial = false) {
   const top = vfold(fala);
   const all = vfold([...historico.map((h) => h.fala), fala].join(' '));
-  const price = vhas(top, ['caro', 'carissimo', 'muito alto', 'nao cabe', 'sem verba', 'sem orcamento', 'apertado', 'desconto', 'mais barato', 'expensive', 'too much', 'cannot afford', 'can\'t afford', 'over budget', 'cheaper', 'discount', 'price is high']);
-  const timing = vhas(top, ['agora nao', 'mais pra frente', 'mais para frente', 'depois', 'sem tempo', 'correria', 'ocupado', 'sobrecarregad', 'crise', 'nao e prioridade', 'vou pensar', 'not now', 'later', 'no time', 'busy', 'overload', 'not a priority', 'think about it']);
-  const trust = vhas(top, ['nao acredito', 'funciona mesmo', 'duvida', 'medo', 'nao confio', 'confiar', 'promessa', 'numeros', 'ja tentei', 'nao deu certo', 'does it really work', 'not sure it works', 'distrust', 'burned before', 'scam']);
+  const price = vhas(top, ['caro', 'carissimo', 'muito alto', 'nao cabe', 'sem verba', 'sem orcamento', 'apertado', 'desconto', 'mais barato', 'expensive', 'too much', 'cannot afford', 'can\'t afford', 'over budget', 'cheaper', 'discount', 'price is high']); // i18n-exempt: Portuguese keyword/input data
+  const timing = vhas(top, ['agora nao', 'mais pra frente', 'mais para frente', 'depois', 'sem tempo', 'correria', 'ocupado', 'sobrecarregad', 'crise', 'nao e prioridade', 'vou pensar', 'not now', 'later', 'no time', 'busy', 'overload', 'not a priority', 'think about it']); // i18n-exempt: Portuguese keyword/input data
+  const trust = vhas(top, ['nao acredito', 'funciona mesmo', 'duvida', 'medo', 'nao confio', 'confiar', 'promessa', 'numeros', 'ja tentei', 'nao deu certo', 'does it really work', 'not sure it works', 'distrust', 'burned before', 'scam']); // i18n-exempt: Portuguese keyword/input data
   const partner = vhas(top, ['socio', 'esposa', 'marido', 'chefe', 'diretoria', 'gerente', 'preciso aprovar', 'consultar', 'outra pessoa decide', 'partner', 'boss', 'director', 'approve', 'check with']);
   const competitor = vhas(top, ['ja uso', 'usamos', 'ja tenho', 'concorrente', 'outro sistema', 'ferramenta parecida', 'already use', 'we use', 'competitor', 'another system', 'similar tool']);
-  const value = vhas(top, ['nao entendi', 'pra que serve', 'nao preciso', 'nao faz sentido', 'nao vejo valor', 'do not understand', 'don\'t understand', 'do not need', 'why do i need', 'no value']);
+  const value = vhas(top, ['nao entendi', 'pra que serve', 'nao preciso', 'nao faz sentido', 'nao vejo valor', 'do not understand', 'don\'t understand', 'do not need', 'why do i need', 'no value']); // i18n-exempt: Portuguese keyword/input data
   let obj = 'nenhuma';
   if (price) obj = 'preco';
   else if (timing) obj = 'momento_ruim';
@@ -190,22 +190,22 @@ export function decidirLocal(historico, fala, parcial = false) {
   else if (partner) obj = 'precisa_consultar_socio';
   else if (competitor) obj = 'ja_usa_concorrente';
   else if (value) obj = 'nao_entendeu_valor';
-  const buy = vhas(top, ['pode mandar o contrato', 'manda o contrato', 'quero comecar', 'quero fechar', 'fechado', 'aceito', 'vamos comecar', 'pode comecar', 'agendar', 'manda o link', 'como faco para comecar', 'quero o piloto', 'send the contract', 'let us start', 'let\'s start', 'i accept', 'iam in', 'i\'m in', 'sign me up', 'start the pilot', 'book it', 'go ahead']);
+  const buy = vhas(top, ['pode mandar o contrato', 'manda o contrato', 'quero comecar', 'quero fechar', 'fechado', 'aceito', 'vamos comecar', 'pode comecar', 'agendar', 'manda o link', 'como faco para comecar', 'quero o piloto', 'send the contract', 'let us start', 'let\'s start', 'i accept', 'iam in', 'i\'m in', 'sign me up', 'start the pilot', 'book it', 'go ahead']); // i18n-exempt: Portuguese keyword/input data
   const greeting = vhas(top, ['ola', 'oi', 'bom dia', 'boa tarde', 'boa noite', 'hello', 'hi ', 'good morning', 'good afternoon']);
-  const hasQuestion = top.includes('?') || vhas(top, ['como', 'quanto', 'qual', 'quando', 'onde', 'por que', 'pode', 'how', 'what', 'when', 'where', 'why', 'can you']);
+  const hasQuestion = top.includes('?') || vhas(top, ['como', 'quanto', 'qual', 'quando', 'onde', 'por que', 'pode', 'how', 'what', 'when', 'where', 'why', 'can you']); // i18n-exempt: Portuguese keyword/input data
   const positive = vhas(top, ['gostei', 'interessante', 'legal', 'otimo', 'perfeito', 'faz sentido', 'quero', 'great', 'nice', 'interesting', 'sounds good', 'perfect', 'i want']);
-  const angry = vhas(top, ['absurdo', 'ridiculo', 'pessimo', 'horrivel', 'nao aguento', 'ridiculous', 'terrible', 'awful', 'angry']);
+  const angry = vhas(top, ['absurdo', 'ridiculo', 'pessimo', 'horrivel', 'nao aguento', 'ridiculous', 'terrible', 'awful', 'angry']); // i18n-exempt: Portuguese keyword/input data
   const sinal = buy ? 0.92 : (obj === 'preco' ? 0.18 : obj === 'momento_ruim' ? 0.1 : greeting ? 0.15 : positive ? 0.65 : hasQuestion ? 0.35 : 0.25);
   const sentLevel = angry ? 0 : obj === 'preco' ? 1 : obj !== 'nenhuma' ? 2 : buy ? 4 : positive ? 3 : 2;
   let stage = 'descoberta';
   if (buy) stage = 'fechamento';
-  else if (obj !== 'nenhuma' || vhas(all, ['preco', 'plano', 'valor', 'contrato', 'piloto', 'garantia', 'desconto', 'price', 'plan', 'contract', 'pilot', 'guarantee'])) stage = 'negociacao';
+  else if (obj !== 'nenhuma' || vhas(all, ['preco', 'plano', 'valor', 'contrato', 'piloto', 'garantia', 'desconto', 'price', 'plan', 'contract', 'pilot', 'guarantee'])) stage = 'negociacao'; // i18n-exempt: Portuguese keyword/input data
   else if (vhas(all, ['atendix', 'sistema', 'funciona', 'recurso', 'audio', 'agendamento', 'feature', 'automation', 'whatsapp'])) stage = 'apresentacao';
   else if (greeting && !hasQuestion) stage = 'abertura';
   const cards = Object.keys(CARDS);
   let card = 'pergunta_aberta';
   if (buy) card = 'fechamento_direto';
-  else if (obj === 'preco') card = vhas(top, ['parcel', 'mensalidade', 'fluxo de caixa', 'cash flow', 'installment']) ? 'parcelamento' : 'roi_30_dias';
+  else if (obj === 'preco') card = vhas(top, ['parcel', 'mensalidade', 'fluxo de caixa', 'cash flow', 'installment']) ? 'parcelamento' : 'roi_30_dias'; // i18n-exempt: Portuguese keyword/input data
   else if (obj === 'momento_ruim') card = 'urgencia_real';
   else if (obj === 'confianca_no_resultado') card = 'piloto_14_dias';
   else if (obj === 'precisa_consultar_socio') card = 'quem_mais_decide';

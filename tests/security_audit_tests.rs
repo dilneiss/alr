@@ -1,7 +1,7 @@
 //! Automated Security and Hardening Tests (Security Audit)
 //!
 //! Validations for public deployments exposed to the Internet:
-//! 1. Defesa contra SQL Injection e Table Whitelisting no Database Explorer
+//! 1. SQL Injection defense and table whitelisting in Database Explorer
 //! 2. Bearer authentication with constant-time comparison (Anti-Timing Attacks)
 //! 3. Automatic blocking of remote physical Mouse/Keyboard execution (Anti-RCE / Remote Control)
 //! 4. Presence of defensive HTTP headers (Anti-Clickjacking, Anti-MIME-Sniffing)
@@ -56,7 +56,7 @@ async fn test_sql_injection_defense_database_explorer() {
 
     // 3. Unauthorized / nonexistent table
     let res_fake = db.get_table_data("sqlite_memory", "tabela_inexistente", 10, 0, None);
-    assert!(res_fake.is_err(), "Deve rejeitar tabela fora da whitelist");
+    assert!(res_fake.is_err(), "Must reject a table outside the whitelist");
 
     // 4. Legitimate authorized table
     let res_ok = db.get_table_data("sqlite_memory", "skills", 10, 0, None);

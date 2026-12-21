@@ -1,6 +1,6 @@
 # Comments → Opportunities
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-comentarios.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar comentarios`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-comentarios.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export comentarios`.
 
 
 Paste a YouTube video link: the app downloads up to 300 comments through the official API and Jev reads all of them in seconds,
@@ -113,7 +113,7 @@ Environment variables: **`YOUTUBE_API_KEY`** (required in production; in develop
 `DATA_DIR` (default `apps/comentarios/data-runtime/`; holds cached comments, analyses and thumbnails and the
 `stats.json` — must be writable). The server makes outbound requests to `www.googleapis.com` (API) and
 `i.ytimg.com` (thumbnails, served by the app itself at `/api/thumb/:id`). The page does not call any external domain.
-**Reverse proxy**: `/api/analisar` is streaming (NDJSON, one event per line, lasts ~1–3 s) — the proxy must not
+**Reverse proxy**: `/api/analyze` is streaming (NDJSON, one event per line, lasts ~1–3 s) — the proxy must not
 buffer or compress that route (the app already sends `X-Accel-Buffering: no`; in Caddy/Traefik, no `encode` on it) and
 must forward `X-Forwarded-For` (per-IP limit).
 Files: `server.mjs` (routes, questions, NDJSON streaming, queue, cache), `youtube.mjs` (API and link ID

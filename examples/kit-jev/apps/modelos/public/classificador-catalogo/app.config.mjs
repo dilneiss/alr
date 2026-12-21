@@ -1,12 +1,12 @@
-// Classificador de Catálogo — cada título bagunçado de produto vai para a categoria certa da loja, com o público e o aviso de título ruim.
-// Para adaptar: troque as opções de "categoria" pelas categorias da sua loja (até 7), as regras na pergunta e cole os títulos do seu fornecedor em "dados".
+// Catalog Classifier — every messy product title goes to the right store category, with the audience and a poor-title warning.
+// To adapt: replace the "categoria" options with your store categories (up to 7), update the rules in the question, and paste your supplier titles into "dados".
 const CATEGORIAS = [
   { id: 'casa_cozinha', rotulo: 'Home and kitchen', icone: '🍳', cor: '#f59e0b', desc: 'cookware, utensils, bedding, tableware, bath items, organization, and decor' },
   { id: 'eletronicos', rotulo: 'Electronics', icone: '🎧', cor: '#60a5fa', desc: 'headphones, chargers, cables, speakers, smartwatches, phone and computer accessories' },
   { id: 'moda', rotulo: 'Fashion', icone: '👗', cor: '#f472b6', desc: 'clothing, shoes, bags, and wearable accessories, including sportswear, children’s and baby items' },
   { id: 'beleza', rotulo: 'Beauty', icone: '💄', cor: '#e879f9', desc: 'makeup, skincare, fragrance, hair care, shaving, and personal-care devices such as dryers and flat irons' },
   { id: 'esporte', rotulo: 'Sports and outdoors', icone: '🏋️', cor: '#34d399', desc: 'gym, yoga, cycling, hiking, and camping equipment, excluding clothing and shoes' },
-  { id: 'pet', rotulo: 'Pet', icone: '🐾', cor: '#fb923c', desc: 'tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet' },
+  { id: 'pet', rotulo: 'Pet', icone: '🐾', cor: '#fb923c', desc: 'everything for dogs, cats, and other pets: pet food, collars, beds, scratchers, and pet toys' },
   { id: 'outro', rotulo: 'Other', icone: '❓', cor: '#94a3b8', desc: 'another product type (tools, stationery, school supplies, automotive) or a title with no clue about the item (e.g. "new item batch 45")' },
 ];
 const LIMIAR_REVISAO = 0.7;
@@ -30,7 +30,7 @@ export default {
 
   decisoes: [
     {
-      id: 'categoria', tipo: 'choice', titulo: 'Categoria',
+      id: 'categoria', tipo: 'choice', titulo: 'Category',
       pergunta: 'Which store category should this product be assigned to? Rules: clothing and shoes, including sportswear and children’s items → fashion; electronic devices, including sports devices such as smartwatches and headphones → electronics; personal-care devices such as hair dryers, shavers, and flat irons → beauty; exercise, hiking, or camping equipment → sports and outdoors; anything for animals → pet; tools, stationery, school supplies, automotive items, or a title with no clue about the product → other. A messy title (uppercase or abbreviations) does not change the category.',
       opcoes: CATEGORIAS,
     },

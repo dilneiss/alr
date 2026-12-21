@@ -162,8 +162,8 @@ const PROBE = `(() => {
   const clone = document.body.cloneNode(true);
   clone.querySelectorAll(skip).forEach((node) => node.remove());
   const text = clone.textContent || '';
-  // Strong Portuguese markers avoid false positives from English homonyms
-  // such as "do" in "Do not ..." and the loanword "Bézier".
+  // Strong Portuguese markers avoid false positives from common English words
+  // and loanwords that share letters with Portuguese.
   const ptStrong = /\\b(não|uma|que|você|seu|sua|pelo|pela|são|está|será|erro|falha|nenhum|carregando|salvar|cancelar|fechar|abrir|excluir|editar|buscar|pesquisar|mostrar|ocultar|gerar|criar|aguarde|sucesso|concluído|opção|nível|adicionar|copiar|executar|testar|baixar|limpar|iniciar|parar|rodar|passo|passos|tarefas|compactação)\\b/i;
   const single = /^(Abrir|Fechar|Enviar|Salvar|Cancelar|Copiar|Executar|Testar|Parar|Iniciar|Limpar|Baixar|Excluir|Editar|Buscar|Pesquisar|Mostrar|Ocultar|Gerar|Criar|Adicionar|Sim|Não|Erro|Falha|Sucesso|Concluído|Carregando)$/i;
   const accents = /[ãõçáéíóúâêôà]/i;

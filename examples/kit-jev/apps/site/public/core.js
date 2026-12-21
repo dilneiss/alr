@@ -1,5 +1,5 @@
-// core.js — estado compartilhado, dados, utilidades e ícones. Nenhum texto do negócio mora aqui: tudo que a página
-// afirma sai de dados/site.json (S.D). Aqui só há microtexto de interface.
+// core.js — shared state, data, utilities, and icons. No business text lives here: everything the page
+// claims comes from dados/site.json (S.D). Here there is only interface microcopy.
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -15,7 +15,7 @@ export const EASE = 'cubic-bezier(.2,.8,.2,1)';
 export const pct = (p) => (p == null || isNaN(p) ? '—' : Math.round(p * 100) + '%');
 export const juntar = (xs) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1]);
 
-// ------------------------------------------------------------------ HTML com escape por padrão
+// ------------------------------------------------------------------ HTML escaped by default
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 export const raw = (s) => new Raw(String(s));
@@ -28,12 +28,12 @@ export function html(strings, ...vals) {
 export function frag(h) { const t = document.createElement('template'); t.innerHTML = String(h); return t.content; }
 export function el(h) { return frag(h).firstElementChild; }
 
-// ------------------------------------------------------------------ barramento de eventos da página
+// ------------------------------------------------------------------ page event bus
 const bus = new EventTarget();
 export const emit = (tipo, detail) => bus.dispatchEvent(new CustomEvent(tipo, { detail }));
 export const on = (tipo, fn) => bus.addEventListener(tipo, (e) => fn(e.detail));
 
-// ------------------------------------------------------------------ ícones em traço (currentColor), 24×24
+// ------------------------------------------------------------------ line icons (currentColor), 24×24
 const P = {
   relogio: '<path d="M19.4 13.4A7.6 7.6 0 1 1 17 6.5"/><path d="M19.6 3.6v4h-4"/><path d="M12 8.3v4l2.6 1.6"/>',
   livros: '<path d="M4.5 19.5v-14a1 1 0 0 1 1-1h2.8v16H5.5a1 1 0 0 1-1-1z"/><path d="M8.3 4.5h3.2v16H8.3"/><path d="M14 5.6l3-.8 3.6 14.4-3 .8z"/>',
@@ -84,9 +84,9 @@ const P = {
 export const ICON = (nome, cls = '') => raw(`<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[nome] || ''}</svg>`);
 export const ICONE_SEC = (id, cls = '') => ICON((S.POR_ID[id] || {}).icone || 'brilho', cls);
 
-// ------------------------------------------------------------------ o site (preenchido por iniciarSite, antes de montar a página)
+// ------------------------------------------------------------------ the site (filled by iniciarSite, before mounting the page)
 export const S = { D: null, CFG: null, visita: 1, simulando: null, SECOES: [], LISTAS: [], POR_ID: {}, TIPO: {} };
-// {n:<id>} = quantos itens a seção tem; {total:<id>} = soma de n das trilhas (o servidor faz o mesmo)
+// {n:<id>} = how many items the section has; {total:<id>} = sum of n across tracks (the server does the same)
 export const contar = (s) => (['trilhas', 'lista', 'depoimentos', 'faq'].includes(s.tipo) ? s.itens.length : s.tipo === 'espacos' ? s.cards.length : 0);
 export const preencher = (t) => String(t == null ? '' : t)
   .replace(/\{n:([a-z0-9_]+)\}/g, (m, id) => (S.POR_ID[id] ? String(contar(S.POR_ID[id])) : m))
@@ -97,19 +97,19 @@ export function iniciarSite(dados, cfg) {
   S.SECOES = dados.secoes.map((s) => s.id);
   S.LISTAS = dados.secoes.filter((s) => ['trilhas', 'lista', 'depoimentos'].includes(s.tipo)).map((s) => s.id);
   S.POR_ID = Object.fromEntries(dados.secoes.map((s) => [s.id, s]));
-  for (const s of dados.secoes) if (!S.TIPO[s.tipo]) S.TIPO[s.tipo] = s.id; // a (primeira) seção de cada tipo: S.TIPO.oferta, S.TIPO.faq…
+  for (const s of dados.secoes) if (!S.TIPO[s.tipo]) S.TIPO[s.tipo] = s.id; // the (first) section of each type: S.TIPO.oferta, S.TIPO.faq…
   Object.assign(S, visitaLimpa());
 }
 export const SEC = (id) => S.POR_ID[id];
 export const OFERTA = () => S.POR_ID[S.TIPO.oferta];
 export const FAQ = () => S.POR_ID[S.TIPO.faq];
 export const faqItem = (fid) => FAQ().itens.find((f) => f.id === fid);
-export const PRECO = () => OFERTA().preco;                                       // null = "Fale com a gente"
-export const precoTxt = () => { const p = PRECO(); return p ? `${p.a_partir ? 'from ' : ''}${p.por}${p.periodo}` : ''; };  // "R$69/mês" ou "a partir de R$3.500"
-export const comPreco = (txt) => (PRECO() && FORM() === 'pagamento' ? `${txt} · ${precoTxt()}` : txt);  // "Assinar o clube · R$69/mês"; no contato, só o texto
+export const PRECO = () => OFERTA().preco;                                       // null = "Talk to us"
+export const precoTxt = () => { const p = PRECO(); return p ? `${p.a_partir ? 'from ' : ''}${p.por}${p.periodo}` : ''; };  // "R$69/month" or "from R$3,500"
+export const comPreco = (txt) => (PRECO() && FORM() === 'pagamento' ? `${txt} · ${precoTxt()}` : txt);  // "Subscribe to the club · R$69/month"; on contact, only the text
 export const FORM = () => (S.D.conversao.tipo === 'pagamento' ? 'pagamento' : 'contato');
 
-// ------------------------------------------------------------------ estado da visita
+// ------------------------------------------------------------------ visit state
 function visitaLimpa() {
   const t = now();
   return {
@@ -119,7 +119,7 @@ function visitaLimpa() {
     sec: Object.fromEntries(S.SECOES.map((id) => [id, { aberta: false, ordem: 0, vezes: 0, abertaMs: 0, abertaEm: 0, fechouRapido: false }])),
     ordemAb: 0,
     itens: [],        // [{ secao, id, acao, ms, aberto, abriu, lido }]
-    blocos: [],       // 'Filtrados · Etapa 1 · Filtro de papel'
+    blocos: [],       // 'Filtered · Step 1 · Paper filter'
     buscas: [],
     faq: [],
     preco: { hoverMs: 0, vezes: 0, copiou: false },
@@ -129,26 +129,26 @@ function visitaLimpa() {
     guia: { acoes: [], ultimaEm: null, sugeriu: '', aceitou: 0, ignorou: 0 },
     rolagem: { max: 0, atual: 0, inversoes: [], rapidas: [], desceuEm: -1e9, subiuEm: -1e9 },
     eventos: [],      // [{ t, txt }]
-    feitos: [],       // o que a pessoa fez, em ordem, para as etiquetas "porque você abriu…": [{ t, txt }]
+    feitos: [],       // what the person did, in order, for the "because you opened…" tags: [{ t, txt }]
     secaoAtual: 'topo',
     listaEmFoco: '',
     decisoes: [],
     adaptacoes: [],
     ultima: null,
     pins: {},         // secao → [{ id, p }]
-    pinsMax: {},      // secao → maior certeza já mostrada (para o resumo)
+    pinsMax: {},      // secao → highest certainty already shown (for the summary)
   };
 }
 export function novaVisitaEstado() { Object.assign(S, visitaLimpa()); S.visita++; }
 
-// ------------------------------------------------------------------ nomes (tudo do site.json / do /api/config)
+// ------------------------------------------------------------------ names (all from site.json / /api/config)
 export const nomeSecao = (id) => (S.CFG && S.CFG.secoes && S.CFG.secoes[id] ? S.CFG.secoes[id][1] : (S.POR_ID[id] || {}).nome || id);
 export const emojiSecao = (id) => (S.CFG && S.CFG.secoes && S.CFG.secoes[id] ? S.CFG.secoes[id][0] : (S.POR_ID[id] || {}).emoji || '');
 export const itensDe = (secao) => (S.POR_ID[secao] && S.POR_ID[secao].itens) || [];
 export function item(secao, id) { return itensDe(secao).find((x) => String(x.id) === String(id)); }
 export function nomeItem(secao, id) { const x = item(secao, id); return x ? x.nome : String(id); }
 
-// ------------------------------------------------------------------ rolagem que a PRÓPRIA página faz (não conta como gesto da pessoa)
+// ------------------------------------------------------------------ scrolling that the PAGE itself does (does not count as the person's gesture)
 export const auto = { ate: 0 };
 export function rolarPara(y, opts = {}) {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -169,7 +169,7 @@ export function rolarPara(y, opts = {}) {
 }
 export const topoUtil = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 60) + 12;
 
-// ------------------------------------------------------------------ FLIP: reordena filhos de um contêiner animando só transform
+// ------------------------------------------------------------------ FLIP: reorders children of a container animating only transform
 export function reordenar(container, ordem, animar) {
   const antes = new Map();
   if (animar) for (const c of container.children) antes.set(c, c.getBoundingClientRect());
@@ -190,7 +190,7 @@ export function reordenar(container, ordem, animar) {
   return mudou;
 }
 
-// visível na janela (fração da altura do elemento que aparece)
+// visible in the window (fraction of the element height that appears)
 export function fracaoVisivel(elm) {
   if (!elm || !elm.getClientRects().length) return 0;
   const r = elm.getBoundingClientRect(), top = topoUtil() - 12, bot = window.innerHeight;

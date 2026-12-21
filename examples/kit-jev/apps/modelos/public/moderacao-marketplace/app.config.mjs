@@ -1,5 +1,5 @@
-// Moderação de Anúncios de Marketplace — todo anúncio novo vai para a raia certa: aprovado, proibido, falsificação, preço isca ou categoria errada.
-// Para adaptar: troque a lista de proibidos e de categorias (contexto) e calcule a média de mercado com os SEUS dados antes de perguntar.
+// Marketplace Listing Moderation — every new listing goes to the right lane: approved, prohibited, counterfeit, bait price, or wrong category.
+// To adapt: replace the prohibited-item and category lists (contexto), and calculate the market average with YOUR data before asking.
 const brl = (v) => 'R$ ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Calculated by code: how far the listing price is below or above the market average.
 function mercado(preco, media) {

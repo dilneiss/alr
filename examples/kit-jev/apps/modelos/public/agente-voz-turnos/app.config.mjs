@@ -1,5 +1,5 @@
-// Agente de Voz que Sabe Quando Falar — a fala do cliente chega em pedaços e o Jev decide: esperar, continuar, parar ou responder.
-// Para adaptar: troque o negócio e os roteiros. Na vida real, o texto da resposta vem do seu agente (LLM); o campo "agente" de cada fala é só para a demonstração.
+// Voice Agent That Knows When to Speak — the customer's speech arrives in pieces and Jev decides: wait, continue, stop, or answer.
+// To adapt: replace the business and the scripts. In real life, the answer text comes from your agent (LLM); the "agente" field on each line is only for the demo.
 const ROTEIROS = [
   {
     titulo: 'A pause to think',
@@ -32,7 +32,7 @@ const ROTEIROS = [
     ],
   },
 ];
-// o que o agente diz em cada fala da demonstração (na vida real, quem escreve é o seu agente)
+// what the agent says in each demo line (in real life, your agent writes it)
 const FALA_DO_AGENTE = Object.fromEntries(ROTEIROS.flatMap((r) => r.falas.filter((f) => f.agente).map((f) => [f.texto, f.agente])));
 
 const TIPOS = [
@@ -66,12 +66,12 @@ export default {
   decisoes: [
     {
       id: 'tipo_som', tipo: 'choice', papel: 'destaque', titulo: 'Type of utterance',
-      pergunta: 'Que tipo de som é a fala atual do cliente, pensando no que o agente de voz deve fazer agora? Leve em conta o que o agente vinha falando: "uhum" enquanto ele explica é concordância; "peraí" é interrupção; uma palavra só que responde à pergunta do agente (como um nome) é fim de frase.',
+      pergunta: 'What kind of utterance is the speech of the customer in the current turn, considering what the voice agent should do now? Take into account what the agent was saying: "uhum" while it explains is an acknowledgment; "peraí" is an interruption; a single word that answers the question of the agent (like a name) is end of sentence.',
       opcoes: TIPOS,
     },
     {
       id: 'terminou_de_falar', tipo: 'noul', titulo: 'Finished speaking?', rotuloSim: 'agent’s turn', rotuloNao: 'wait', tom: 'bom', limiar: 0.5,
-      pergunta: 'O cliente TERMINOU o que queria dizer e agora espera o agente falar? Regra: a resposta é SIM sempre que a fala é uma frase completa: pergunta, pedido, correção, resposta à pergunta do agente (mesmo de uma palavra só) ou "pode falar". A resposta é NÃO só nestes casos: (1) a frase parou no meio ("eu queria saber se…"); (2) hesitação ("é…", "deixa eu ver"); (3) sinal de que só está ouvindo ("uhum", "sei"); (4) interrupção curta para tomar a palavra ("peraí", "não, não"); (5) fala dirigida a outra pessoa da casa.',
+      pergunta: 'Has the customer FINISHED what they wanted to say and is now waiting for the agent to speak? Rule: the answer is YES whenever the speech is a complete sentence: question, request, correction, answer to the question of the agent (even a single word) or "pode falar". The answer is NO only in these cases: (1) the sentence stopped midway ("eu queria saber se…"); (2) hesitation ("é…", "deixa eu ver"); (3) a sign that the person is only listening ("uhum", "sei"); (4) a short interruption to take the turn ("peraí", "não, não"); (5) speech addressed to someone else in the house.',
     },
   ],
 

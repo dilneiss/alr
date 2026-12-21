@@ -29,7 +29,7 @@ const num = (v, a, b) => { v = Number(v); return Number.isFinite(v) ? Math.min(b
 const seg = (s) => { s = Math.round(s); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
 const pct = (p) => `${Math.round(p * 100)}%`;
 
-// devolve { jogador: [frases curtas], situacao: 'frase', itens: [{ k, t, tom }] } a partir das medidas que a tela manda.
+// returns { jogador: [short sentences], situacao: 'frase', itens: [{ k, t, tom }] } from the measurements the screen sends.
 // "itens" is only for the screen: the kind of signal (k) and which reading it points to (tom), to colour the panel.
 export function emPalavras(d = {}) {
   const jog = num(d.jogando_s, 0, 36000);

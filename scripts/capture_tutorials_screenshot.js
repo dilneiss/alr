@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Starting Puppeteer to capture screenshot do Tutorial Hub...");
+    console.log("Starting Puppeteer to capture the Tutorial Hub screenshot...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu']
@@ -15,7 +15,7 @@ async function capture() {
 console.log("Navigating to http://localhost:3000...");
     await page.goto('http://localhost:3000', { waitUntil: 'networkidle0', timeout: 15000 });
 
-    // Clica na aba de Tutoriais & Hub Central
+    // Click the Tutorials & Central Hub tab
     await page.evaluate(() => {
         const btn = document.querySelector('.mode-btn[data-view="tutorials"]');
         if (btn) btn.click();
@@ -27,7 +27,7 @@ console.log("Navigating to http://localhost:3000...");
     const outPathStd = path.join(__dirname, '..', 'static', 'playground-tutorials.png');
     await page.screenshot({ path: outPathPng, type: 'png' });
     await page.screenshot({ path: outPathStd, type: 'png' });
-    console.log(`✓ Screenshot PNG salvo em: ${outPathPng}`);
+    console.log(`✓ PNG screenshot saved to: ${outPathPng}`);
 
     await browser.close();
     console.log("Capture completed successfully!");

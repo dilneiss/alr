@@ -1,4 +1,4 @@
-// Utilidades do kit: caminhos, estado, segredos, saída no terminal e execução de comandos (Node 20+, sem dependências).
+// Kit utilities: paths, state, secrets, terminal output, and command execution (Node 20+, no dependencies).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -8,16 +8,16 @@ import { fileURLToPath } from 'node:url';
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const KIT_DIR = path.join(RAIZ, '.kit');
 export const SEGREDOS = path.join(RAIZ, 'segredos');
-export const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'kit', 'versao.json'), 'utf8')).versao;
+export const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'kit', 'versao.json'), 'utf8')).version;
 
-// Quem não tem VPS da Hostinger compra por aqui
+// People without a Hostinger VPS can order one here
 export const LINK_VPS = 'https://www.hostinger.com/vps-hosting';
 
 export class ErroKit extends Error {
-  constructor(codigo, mensagem, saida = 1) { super(mensagem); this.codigo = codigo; this.saida = saida; }
+  constructor(code, message, status = 1) { super(message); this.code = code; this.status = status; }
 }
 
-// ---------- JSON e estado ----------
+// ---------- JSON and state ----------
 export function lerJson(arq, padrao = null) {
   try { return JSON.parse(fs.readFileSync(arq, 'utf8')); } catch { return padrao; }
 }
@@ -28,30 +28,30 @@ export function gravarJson(arq, obj, modo = 0o644) {
   fs.renameSync(tmp, arq);
 }
 
-const ARQ_ESTADO = path.join(KIT_DIR, 'estado.json');
+const ARQ_ESTADO = path.join(KIT_DIR, 'state.json');
 export function lerEstado() {
-  return lerJson(ARQ_ESTADO, null) || { versao: VERSAO, criado_em: agora(), passos: {}, escolhas: {} };
+  return lerJson(ARQ_ESTADO, null) || { version: VERSAO, created_at: agora(), steps: {}, choices: {} };
 }
-export function gravarEstado(e) { e.atualizado_em = agora(); gravarJson(ARQ_ESTADO, e); }
-export function marcarPasso(e, passo, dados = {}) { e.passos[passo] = { em: agora(), ...dados }; }
+export function gravarEstado(e) { e.updated_at = agora(); gravarJson(ARQ_ESTADO, e); }
+export function marcarPasso(e, step, data = {}) { e.steps[step] = { at: agora(), ...data }; }
 
 export const agora = () => new Date().toISOString();
 
-// ---------- segredos (só em segredos/, nunca impressos) ----------
+// ---------- secrets (only in segredos/, never printed) ----------
 const SEGREDO = {
-  hostinger: { arq: 'hostinger-token.txt', env: 'HOSTINGER_API_TOKEN', min: 20, rotulo: 'token da API da Hostinger' },
-  openrouter: { arq: 'openrouter-key.txt', env: 'OPENROUTER_API_KEY', min: 20, rotulo: 'chave do OpenRouter', prefixo: 'sk-or-' },
-  elevenlabs: { arq: 'elevenlabs-key.txt', env: 'ELEVENLABS_API_KEY', min: 20, rotulo: 'chave do ElevenLabs (opcional)' },
-  youtube: { arq: 'youtube-key.txt', env: 'YOUTUBE_API_KEY', min: 20, rotulo: 'chave da YouTube Data API (opcional)' },
+  hostinger: { arq: 'hostinger-token.txt', env: 'HOSTINGER_API_TOKEN', min: 20, rotulo: 'Hostinger API token' },
+  openrouter: { arq: 'openrouter-key.txt', env: 'OPENROUTER_API_KEY', min: 20, rotulo: 'OpenRouter key', prefixo: 'sk-or-' },
+  elevenlabs: { arq: 'elevenlabs-key.txt', env: 'ELEVENLABS_API_KEY', min: 20, rotulo: 'ElevenLabs key (optional)' },
+  youtube: { arq: 'youtube-key.txt', env: 'YOUTUBE_API_KEY', min: 20, rotulo: 'YouTube Data API key (optional)' },
 };
 export const NOMES_SEGREDO = Object.keys(SEGREDO);
 export const arquivoSegredo = (nome) => path.join(SEGREDOS, SEGREDO[nome].arq);
 export const rotuloSegredo = (nome) => SEGREDO[nome].rotulo;
 
-// A pessoa cola o valor numa linha do arquivo; linhas que começam com # são instruções e são ignoradas.
+// The person pastes the value on one line of the file; lines that start with # are instructions and are ignored.
 export function lerSegredo(nome) {
   const s = SEGREDO[nome];
-  if (!s) throw new ErroKit('segredo_desconhecido', `Segredo desconhecido: ${nome}`);
+  if (!s) throw new ErroKit('unknown_secret', `Unknown secret: ${nome}`);
   const doAmbiente = (process.env[s.env] || '').trim();
   if (doAmbiente) return doAmbiente;
   let texto = '';
@@ -62,38 +62,38 @@ export function lerSegredo(nome) {
 
 export function conferirFormatoSegredo(nome, valor) {
   const s = SEGREDO[nome];
-  if (!valor) return `${s.rotulo}: vazio`;
-  if (/\s/.test(valor)) return `${s.rotulo}: tem espaço no meio (copie de novo, sem quebrar a linha)`;
-  if (valor.length < s.min) return `${s.rotulo}: curto demais (${valor.length} caracteres)`;
-  if (s.prefixo && !valor.startsWith(s.prefixo)) return `${s.rotulo}: deveria começar com "${s.prefixo}"`;
+  if (!valor) return `${s.rotulo}: empty`;
+  if (/\s/.test(valor)) return `${s.rotulo}: contains a space (copy it again without line breaks)`;
+  if (valor.length < s.min) return `${s.rotulo}: too short (${valor.length} characters)`;
+  if (s.prefixo && !valor.startsWith(s.prefixo)) return `${s.rotulo}: must start with "${s.prefixo}"`;
   return null;
 }
 
 export function gravarSegredo(nome, valor) {
   const erro = conferirFormatoSegredo(nome, valor);
-  if (erro) throw new ErroKit('segredo_invalido', erro);
+  if (erro) throw new ErroKit('invalid_secret', erro);
   fs.mkdirSync(SEGREDOS, { recursive: true, mode: 0o700 });
   const arq = arquivoSegredo(nome);
-  fs.writeFileSync(arq, `# ${SEGREDO[nome].rotulo}: não compartilhe este arquivo\n${valor}\n`, { mode: 0o600 });
+  fs.writeFileSync(arq, `# ${SEGREDO[nome].rotulo}: do not share this file\n${valor}\n`, { mode: 0o600 });
   try { fs.chmodSync(arq, 0o600); } catch { /* Windows */ }
   return arq;
 }
 
-// Cria o arquivo de segredo vazio (com a instrução) para a pessoa colar o valor num editor de texto
+// Creates the empty secret file (with instructions) so the person can paste the value in a text editor
 export function prepararArquivoSegredo(nome) {
   fs.mkdirSync(SEGREDOS, { recursive: true, mode: 0o700 });
   const arq = arquivoSegredo(nome);
   if (!fs.existsSync(arq) || !lerSegredo(nome)) {
-    fs.writeFileSync(arq, `# Cole o seu ${SEGREDO[nome].rotulo} na linha de baixo, salve e feche este arquivo.\n\n`, { mode: 0o600 });
+    fs.writeFileSync(arq, `# Paste your ${SEGREDO[nome].rotulo} on the line below, save, and close this file.\n\n`, { mode: 0o600 });
   }
   try { fs.chmodSync(arq, 0o600); } catch { /* Windows */ }
   return arq;
 }
 
-// Segredos gerados pelo próprio kit (senha do login dos apps, segredo das sessões)
+// Secrets generated by the kit itself (app login password, session secret)
 export function segredoGerado(nomeArq, gerar) {
   const arq = path.join(SEGREDOS, nomeArq);
-  try { const v = fs.readFileSync(arq, 'utf8').trim(); if (v) return v; } catch { /* ainda não existe */ }
+  try { const v = fs.readFileSync(arq, 'utf8').trim(); if (v) return v; } catch { /* does not exist yet */ }
   fs.mkdirSync(SEGREDOS, { recursive: true, mode: 0o700 });
   const v = gerar();
   fs.writeFileSync(arq, v + '\n', { mode: 0o600 });
@@ -101,13 +101,13 @@ export function segredoGerado(nomeArq, gerar) {
 }
 export const aleatorio = (n = 24) => crypto.randomBytes(n).toString('base64url').slice(0, n);
 export function senhaLegivel() {
-  // 4 blocos de 4 letras e números sem os ambíguos (0/O, 1/l/I): fácil de ler e digitar, ~80 bits
+  // 4 blocks of 4 letters and digits without ambiguous characters (0/O, 1/l/I): easy to read and type, ~80 bits
   const alfabeto = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const b = crypto.randomBytes(16);
   return [0, 4, 8, 12].map((i) => [...b.subarray(i, i + 4)].map((x) => alfabeto[x % alfabeto.length]).join('')).join('-');
 }
 
-// ---------- saída ----------
+// ---------- output ----------
 export const saida = {
   json: process.argv.includes('--json'),
   titulo(t) { if (!this.json) console.log(`\n== ${t}`); },
@@ -116,17 +116,17 @@ export const saida = {
   aviso(t) { if (!this.json) console.log(`  ! ${t}`); },
   falha(t) { if (!this.json) console.log(`  ✗ ${t}`); },
   item(t) { if (!this.json) console.log(`  · ${t}`); },
-  proximo(t) { if (!this.json) console.log(`\nPRÓXIMO PASSO: ${t}`); },
+  proximo(t) { if (!this.json) console.log(`\nNEXT STEP: ${t}`); },
   dados(obj) { if (this.json) console.log(JSON.stringify(obj, null, 2)); },
 };
 
-// ---------- execução de comandos ----------
+// ---------- command execution ----------
 export function rodar(cmd, args = [], { cwd = RAIZ, input, timeout = 120_000, env } = {}) {
   const r = spawnSync(cmd, args, { cwd, input, timeout, env: env ? { ...process.env, ...env } : process.env, encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20 });
-  return { status: r.status ?? (r.error ? -1 : 0), stdout: r.stdout || '', stderr: (r.stderr || '') + (r.error ? String(r.error.message) : ''), erro: r.error };
+  return { status: r.status ?? (r.error ? -1 : 0), stdout: r.stdout || '', stderr: (r.stderr || '') + (r.error ? String(r.error.message) : ''), error: r.error };
 }
 
-// Roda mostrando a saída ao vivo (build longo); devolve o código de saída
+// Runs showing the output live (long build); returns the exit code
 export function rodarAoVivo(cmd, args = [], { cwd = RAIZ, env, prefixo = '' } = {}) {
   return new Promise((resolve) => {
     const p = spawn(cmd, args, { cwd, env: env ? { ...process.env, ...env } : process.env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });

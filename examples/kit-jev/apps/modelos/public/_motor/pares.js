@@ -14,14 +14,14 @@ export function criar({ spec, area, decidir, contexto }) {
   const campos = { titulo: 'titulo', subtitulo: 'subtitulo', texto: 'texto', avatar: 'avatar', ...(P.cartao || {}) };
   const resultados = new Map();
 
-  const colA = el('section', { class: 'mj-pares-col' }, [el('h3', { class: 'mj-sec-t', text: P.rotuloA || 'Lista A' })]);
-  const colB = el('section', { class: 'mj-pares-col' }, [el('h3', { class: 'mj-sec-t', text: P.rotuloB || 'Lista B' })]);
+  const colA = el('section', { class: 'mj-pares-col' }, [el('h3', { class: 'mj-sec-t', text: P.rotuloA || 'List A' })]);
+  const colB = el('section', { class: 'mj-pares-col' }, [el('h3', { class: 'mj-sec-t', text: P.rotuloB || 'List B' })]);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'mj-pares-svg');
   const listaPares = el('div', { class: 'mj-pares-lista', 'aria-live': 'polite' });
   const kSim = el('b', { text: '0' }), kNao = el('b', { text: '0' });
   const lado = el('aside', { class: 'mj-painel' }, [
-    el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: P.tituloPlacar || 'Resultado' }), el('div', { class: 'mj-contadores' }, [
+    el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: P.tituloPlacar || 'Result' }), el('div', { class: 'mj-contadores' }, [
       el('div', { class: 'mj-contador' }, [kSim, el('span', { text: P.rotuloSim || 'match' })]),
       el('div', { class: 'mj-contador' }, [kNao, el('span', { text: P.rotuloNao || 'do not match' })]),
     ])]),

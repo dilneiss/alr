@@ -197,7 +197,7 @@ app.get('/api/stats', () => ({ ok: true, ...stats }));
 app.get('/api/local', async () => ({ ok: true, pronto: await localReady(), ...localInfo() }));
 
 // ---------- Jev decisions: 6 parallel calls, each group comes back over SSE as soon as it is ready ----------
-app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
+app.post('/api/decide', async ({ body, jev, ip, sse }) => {
   const texto = limpar(body && body.texto, LIMITES.textoMax + 1);
   if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Speak or type a little about your business.');
   if (texto.length > LIMITES.textoMax) throw new HttpError(400, `Text too long (maximum ${LIMITES.textoMax} characters).`);
@@ -242,7 +242,7 @@ app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
 
 // ---------- text model: rewrites the texts from the speech + Jev decisions (streaming) ----------
 const gerando = new Set();
-app.post('/api/escrever', async ({ body, ip, sse }) => {
+app.post('/api/write', async ({ body, ip, sse }) => {
   const texto = limpar(body && body.texto, LIMITES.textoMax);
   if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Talk about your business first — the text AI writes from your speech.');
   const d = body && typeof body.decisoes === 'object' && body.decisoes ? body.decisoes : {};
@@ -282,9 +282,9 @@ app.post('/api/escrever', async ({ body, ip, sse }) => {
 }, { rate: 8 });
 
 // ---------- router for a finished sentence: does it describe the business or ask to change a piece? ----------
-app.post('/api/rota', async ({ body, jev, ip }) => {
+app.post('/api/route', async ({ body, jev, ip }) => {
   const ultima = limpar(body && body.ultima, 400);
-  if (ultima.length < 3) throw new HttpError(400, 'Frase curta demais.');
+  if (ultima.length < 3) throw new HttpError(400, 'Phrase too short.');
   const exemplo = IDS_EXEMPLO.has(String((body && body.exemplo) || ''));
   const r = await jev({ state: { contexto: CONTEXTO_ROTA, ultima_fala: ultima }, questions: ROTA, cache: exemplo ? !simAoVivo(ip) : false });
   const a = r.answers, pr = (q) => (a[q] && a[q].probabilities && a[q].probabilities[a[q].choice]) || 0;
@@ -302,11 +302,11 @@ function marcaDoCorpo(body) {
 
 // ---------- voice or typed command: (route, if missing) + new choices for the requested piece + free adjustments ----------
 // A single call carries the piece questions (with "keep") and the adjustment ones (aj_*: background, gradient, caps, size…).
-// A resposta de sempre ganha `modo` ('biblioteca' | 'ajuste' | 'ambos' | 'nenhum') e `ajustes` (sempre um array).
+// The usual response gains `modo` ('biblioteca' | 'ajuste' | 'ambos' | 'nenhum') and `ajustes` (always an array).
 // `answers` still holds only the piece questions (null when the target has none): apply them with library or both mode.
-app.post('/api/comando', async ({ body, jev }) => {
+app.post('/api/command', async ({ body, jev }) => {
   const comando = limpar(body && body.comando, 400);
-  if (comando.length < 3) throw new HttpError(400, 'Diga ou digite o que quer mudar (ex.: “muda o logo pra ficar tipo selo”).');
+  if (comando.length < 3) throw new HttpError(400, 'Say or type what you want to change (e.g. “make the logo look like a stamp”).');
   const descricao = limpar(body && body.descricao, LIMITES.jevMax);
   let tipo = String((body && body.tipo) || ''), alvo = String((body && body.alvo) || '');
   const t0 = performance.now();
@@ -354,7 +354,7 @@ function podar() {
   const velhos = ids.map((id) => { try { return [id, fs.statSync(arqIndice(id)).mtimeMs]; } catch { return [id, 0]; } }).sort((a, b) => a[1] - b[1]).slice(0, ids.length - MAX_PROJETOS);
   for (const [id] of velhos) { fs.rmSync(arqIndice(id), { force: true }); fs.rmSync(path.join(PROJ, id), { recursive: true, force: true }); }
 }
-app.post('/api/projetos', ({ body }) => {
+app.post('/api/projects', ({ body }) => {
   const id = novoId(), agora = Date.now();
   const idx = { id, nome: limpar(body && body.nome, 40), criado: agora, atualizado: agora, versoes: [] };
   fs.mkdirSync(path.join(PROJ, id), { recursive: true });
@@ -362,7 +362,7 @@ app.post('/api/projetos', ({ body }) => {
   podar();
   return { ok: true, id };
 }, { rate: 30 });
-app.get('/api/projetos', () => {
+app.get('/api/projects', () => {
   const lista = [];
   for (const f of fs.readdirSync(PROJ)) {
     if (!/^[a-z0-9]{10}\.json$/.test(f)) continue;
@@ -376,8 +376,8 @@ app.get('/api/projetos', () => {
   lista.sort((a, b) => b.atualizado - a.atualizado);
   return { ok: true, projetos: lista.slice(0, 40) };
 });
-app.get('/api/projetos/:id', ({ params }) => ({ ok: true, projeto: lerIndice(params.id) }));
-app.post('/api/projetos/:id/versoes', ({ params, body }) => {
+app.get('/api/projects/:id', ({ params }) => ({ ok: true, projeto: lerIndice(params.id) }));
+app.post('/api/projects/:id/versions', ({ params, body }) => {
   const idx = lerIndice(params.id);
   const receita = body && body.receita;
   if (!receita || typeof receita !== 'object' || !receita.R) throw new HttpError(400, 'Version without a recipe.');
@@ -404,12 +404,12 @@ app.post('/api/projetos/:id/versoes', ({ params, body }) => {
   gravar(arqIndice(idx.id), idx);
   return { ok: true, versao: meta };
 }, { rate: 120 });
-app.get('/api/projetos/:id/versoes/:vid', ({ params }) => {
+app.get('/api/projects/:id/versions/:vid', ({ params }) => {
   const idx = lerIndice(params.id);
   if (!idx.versoes.some((v) => v.id === params.vid)) throw new HttpError(404, 'Version not found.');
   return { ok: true, receita: JSON.parse(fs.readFileSync(path.join(PROJ, idx.id, `${params.vid}.json`), 'utf8')) };
 });
-app.get('/api/projetos/:id/versoes/:vid/logo', ({ params, res }) => {
+app.get('/api/projects/:id/versions/:vid/logo', ({ params, res }) => {
   const idx = lerIndice(params.id);
   const v = idx.versoes.find((x) => x.id === params.vid);
   const arq = v && path.join(PROJ, idx.id, `${v.id}.svg`);

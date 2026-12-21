@@ -32,7 +32,7 @@ export const PERIGO = [
 
 const INSTR_ACAO = 'You drive this autonomous car on a one-way avenue with 2 lanes. Rules: obey traffic lights and speed limits; stop for pedestrians at the crosswalk (they cross all lanes); keep to the right lane and use the left only to overtake or avoid obstacles. Read the sensors and choose the command for right now.';
 
-// ---------------------------------------------------------------- validação
+// ---------------------------------------------------------------- validation
 const num = (x, lo, hi) => { const n = Number(x); if (!Number.isFinite(n)) return null; return Math.min(hi, Math.max(lo, n)); };
 const r0 = (x) => Math.round(x);
 const r1 = (x) => Math.round(x * 10) / 10;

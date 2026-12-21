@@ -26,11 +26,11 @@ async function capture() {
 // 1. Main screenshot (decisions with a vertical reasoning graph and dual sidebar).
     const outHero = path.join(__dirname, '..', 'static', 'playground-dual-sidebar-hero.png');
     await page.screenshot({ path: outHero });
-    console.log("Screenshot do layout Dual-Sidebar com decision salvo em:", outHero);
+    console.log("Dual-Sidebar layout screenshot with decision saved to:", outHero);
 
     const outMainHero = path.join(__dirname, '..', 'static', 'playground-hero.png');
     await page.screenshot({ path: outMainHero });
-    console.log("Screenshot atualizado de playground-hero.png salvo em:", outMainHero);
+    console.log("Updated playground-hero.png screenshot saved to:", outMainHero);
 
     await browser.close();
 console.log("Captures completed successfully!");

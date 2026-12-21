@@ -19,11 +19,11 @@ export default {
 
   decisoes: [
     {
-      id: 'bom_par', tipo: 'noul', titulo: 'Bom par',
+      id: 'bom_par', tipo: 'noul', titulo: 'Good match',
       pergunta: 'Does what B offers meet what A IS SEEKING (written by A), enough to make an introduction worthwhile at the event? Similar words are not enough: there must be real business potential.',
     },
     {
-      id: 'motivo', tipo: 'choice', titulo: 'Motivo',
+      id: 'motivo', tipo: 'choice', titulo: 'Reason',
       pergunta: 'What kind of business could come from this pair, based on what A is seeking? Choose "none" if what B offers does not meet A’s needs.',
       opcoes: [
         { id: 'cliente', rotulo: 'B becomes a customer', icone: '🛒', tom: 'bom', desc: 'B is likely to BUY what A sells (A is looking for customers and B has that need)' },
@@ -83,7 +83,7 @@ export default {
     ['a5', 'b5', { bom_par: true, motivo: 'cliente' }],
     ['a6', 'b8', { bom_par: false, motivo: 'nenhum' }],
     ['a6', 'b6', { bom_par: true, motivo: 'mentoria' }],
-    ['a3', 'b8'], // talvez: tem alguma experiência de loja física, mas pouca — fica abaixo dos 70% (sem esperado: é dúvida de verdade)
+    ['a3', 'b8'], // maybe: has some physical-store experience, but little — stays below 70% (no expected value: it is a real doubt)
     ['a5', 'b6', { bom_par: false, motivo: 'nenhum' }],
     ['a7', 'b3', { bom_par: false, motivo: 'nenhum' }],
   ],

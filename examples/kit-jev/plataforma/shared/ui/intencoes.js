@@ -1,10 +1,10 @@
-// Intenções em qualquer site: uma linha de script.
-//   <script src="/_jev/intencoes.js" defer data-contexto="o que é esta página" data-cta="#botao-principal"></script>
-// O navegador resume o comportamento do visitante (só contagens: rolagem, cliques, tempo, formulários SEM valores) e os
-// textos da própria página (título, seções, botão principal). O Jev lê o estado e escolhe a reação. O mascote Bit, a cor
-// das bordas e a tripulação pixel mostram a reação. Os textos são modelos deste arquivo e o Jev não escreve nada.
-// Transparência: o Bit se apresenta, explica o que vê e fica quieto quando clicado. Não usa cookies nem identifica ninguém.
-// Navegadores de automação (ex.: o robô do QA) não carregam a camada; ?intencoes=1 força e ?intencoes=0 desliga.
+// Intentions on any site: one script line.
+//   <script src="/_jev/intencoes.js" defer data-contexto="what this page is" data-cta="#main-button"></script>
+// The browser summarizes visitor behavior (counts only: scroll, clicks, time, forms WITHOUT values) and the
+// page's own text (title, sections, main button). Jev reads the state and chooses the reaction. The Bit mascot, the border
+// color, and the pixel crew show the reaction. The texts are templates from this file and Jev writes nothing.
+// Transparency: Bit introduces itself, explains what it sees, and stays quiet when clicked. It uses no cookies and identifies no one.
+// Automation browsers (e.g. the QA robot) do not load the layer; ?intencoes=1 forces it and ?intencoes=0 disables it.
 (function () {
   'use strict';
   if (window.__jevIntencoes) return;
@@ -24,13 +24,13 @@
   const pct = (p) => Math.round((p || 0) * 100) + '%';
   const curto = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-  // ---------------------------------------------------------------- memória da aba (sessionStorage: some ao fechar a aba)
+  // ---------------------------------------------------------------- tab memory (sessionStorage: disappears when the tab closes)
   const MEM_K = 'jevi';
   let mem = { falas: 0, ultima: '', ultimaEm: 0, mudo: false, reacoes: [], usadas: {} };
-  try { mem = { ...mem, ...JSON.parse(sessionStorage.getItem(MEM_K) || '{}') }; } catch (e) { /* sem armazenamento: começa do zero */ }
-  const guardar = () => { try { sessionStorage.setItem(MEM_K, JSON.stringify(mem)); } catch (e) { /* ignora */ } };
+  try { mem = { ...mem, ...JSON.parse(sessionStorage.getItem(MEM_K) || '{}') }; } catch (e) { /* no storage: start from zero */ }
+  const guardar = () => { try { sessionStorage.setItem(MEM_K, JSON.stringify(mem)); } catch (e) { /* ignore */ } };
 
-  // ---------------------------------------------------------------- estilo e elementos (tudo com prefixo jevi-, nada do site é alterado)
+  // ---------------------------------------------------------------- style and elements (all prefixed with jevi-, nothing on the site is changed)
   const Z = 2147483000;
   const css = `
 @property --jevi-cor { syntax: '<color>'; inherits: true; initial-value: rgba(167,139,250,.42); }
@@ -94,8 +94,8 @@
   raiz.id = 'jevi-root';
   raiz.dataset.humor = 'explorando';
   raiz.innerHTML = `<style>${css}</style><div class="jevi-borda"></div><div class="jevi-rush"></div><canvas class="jevi-crew"></canvas>
-<div class="jevi-bit" data-dock="bl"><button type="button" class="jevi-me" aria-label="Bit, o mascote desta página. Clique para silenciar ou reativar."><canvas width="72" height="72"></canvas><span class="jevi-tag">Bit</span></button>
-<div class="jevi-bal" hidden role="status" aria-live="polite"><button type="button" class="jevi-x" aria-label="Fechar a fala do Bit">✕</button><p class="jevi-txt"></p><div class="jevi-qr"></div><div class="jevi-meta"></div></div></div>`;
+<div class="jevi-bit" data-dock="bl"><button type="button" class="jevi-me" aria-label="Bit, the mascot of this page. Click to mute or unmute."><canvas width="72" height="72"></canvas><span class="jevi-tag">Bit</span></button>
+<div class="jevi-bal" hidden role="status" aria-live="polite"><button type="button" class="jevi-x" aria-label="Close Bit's message">✕</button><p class="jevi-txt"></p><div class="jevi-qr"></div><div class="jevi-meta"></div></div></div>`;
   (document.body || document.documentElement).appendChild(raiz);
   const q = (sel) => raiz.querySelector(sel);
   const cvCrew = q('.jevi-crew'), gCrew = cvCrew.getContext('2d');
@@ -103,7 +103,7 @@
   const bal = q('.jevi-bal'), balTxt = q('.jevi-txt'), balQr = q('.jevi-qr'), balMeta = q('.jevi-meta'), tag = q('.jevi-tag');
   const nosso = (el) => !!(el && el.closest && el.closest('#jevi-root'));
 
-  // ---------------------------------------------------------------- pixel art (o mesmo robô do Site que Lê Intenções)
+  // ---------------------------------------------------------------- pixel art (the same robot from the Intention-Reading Site)
   const ROBO = ['.......aa.......', '.......kk.......', '...kkkkkkkkkk...', '..klllbbbbbbbk..', '..kbvvvvvvvvbk..', '..kbvEEvvEEvbk..', '..kbvEEvvEEvbk..', '..kbvvvvvvvvbk..',
     '..kdbbbbbbbbdk..', '...kkkkkkkkkk...', '.....kbbbbk.....', '....kbbwwbbk....', '...kbkdbbdkbk...', '.....kddddk.....', '.....gg..gg.....', '................'];
   const ROSTOS = { normal: ['vEEvvEEv', 'vEEvvEEv'], pisca: ['vvvvvvvv', 'vEEvvEEv'], feliz: ['vEEvvEEv', 'EvvEEvvE'], bravo: ['vvEvvEvv', 'vEEvvEEv'], preocupado: ['vEvvvvEv', 'vEEvvEEv'] };
@@ -154,16 +154,16 @@
     g.restore();
   }
 
-  // ---------------------------------------------------------------- humor (estado lido pelo Jev)
+  // ---------------------------------------------------------------- mood (state read by Jev)
   const HUMOR = {
-    explorando: { em: '🧭', rot: 'explorando', luz: '#a78bfa', rosto: 'normal', forma: 'vagar', emo: 'pergunta' },
-    lendo_com_interesse: { em: '📖', rot: 'lendo com interesse', luz: '#2dd4bf', rosto: 'feliz', forma: 'lento', emo: 'coracao', obj: 'livro' },
-    hesitando: { em: '🤔', rot: 'hesitando', luz: '#38bdf8', rosto: 'preocupado', forma: 'pingpong', emo: 'pergunta' },
-    procurando: { em: '🔎', rot: 'procurando algo', luz: '#818cf8', rosto: 'normal', forma: 'espiar', emo: 'exclama', obj: 'lupa' },
-    com_pressa: { em: '🏃', rot: 'com pressa', luz: '#fb7185', rosto: 'preocupado', forma: 'correr', emo: 'exclama' },
-    frustrado: { em: '😤', rot: 'frustrado', luz: '#f87171', rosto: 'preocupado', forma: 'correr', emo: 'raiva' },
-    pronto_para_agir: { em: '✅', rot: 'pronto para agir', luz: '#34d399', rosto: 'feliz', forma: 'pular', emo: 'ok' },
-    prestes_a_sair: { em: '🚪', rot: 'prestes a sair', luz: '#94a3b8', rosto: 'preocupado', forma: 'saida', emo: 'reticencias' },
+    explorando: { em: '🧭', rot: 'exploring', luz: '#a78bfa', rosto: 'normal', forma: 'vagar', emo: 'pergunta' },
+    lendo_com_interesse: { em: '📖', rot: 'reading with interest', luz: '#2dd4bf', rosto: 'feliz', forma: 'lento', emo: 'coracao', obj: 'livro' },
+    hesitando: { em: '🤔', rot: 'hesitating', luz: '#38bdf8', rosto: 'preocupado', forma: 'pingpong', emo: 'pergunta' },
+    procurando: { em: '🔎', rot: 'looking for something', luz: '#818cf8', rosto: 'normal', forma: 'espiar', emo: 'exclama', obj: 'lupa' },
+    com_pressa: { em: '🏃', rot: 'in a hurry', luz: '#fb7185', rosto: 'preocupado', forma: 'correr', emo: 'exclama' },
+    frustrado: { em: '😤', rot: 'frustrated', luz: '#f87171', rosto: 'preocupado', forma: 'correr', emo: 'raiva' },
+    pronto_para_agir: { em: '✅', rot: 'ready to act', luz: '#34d399', rosto: 'feliz', forma: 'pular', emo: 'ok' },
+    prestes_a_sair: { em: '🚪', rot: 'about to leave', luz: '#94a3b8', rosto: 'preocupado', forma: 'saida', emo: 'reticencias' },
   };
   let humor = 'explorando', parado = false, correndoAte = 0;
   function aplicarHumor(e) {
@@ -172,7 +172,7 @@
     tag.textContent = `Bit · ${h.em} ${h.rot}`; tag.title = tag.textContent;
   }
 
-  // ---------------------------------------------------------------- a página: seções, botão principal
+  // ---------------------------------------------------------------- the page: sections, main button
   const visivel = (el) => { if (!el || nosso(el)) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
   function secoes() {
     return [...document.querySelectorAll('h1, h2, h3')].filter((h) => visivel(h) && curto(h.textContent, 60).length > 1).slice(0, 12);
@@ -199,7 +199,7 @@
     return (ctaCache = melhor);
   }
 
-  // ---------------------------------------------------------------- rastreador (só contagens; nenhum valor digitado sai daqui)
+  // ---------------------------------------------------------------- tracker (counts only; no typed value leaves here)
   const T = {
     t0: agora(), lastAct: agora(), maxDepth: 0, depth: 0, lastY: scrollY, dir: 0, runStart: scrollY, reversals: [], hist: [], fastUpAt: -1e9, rushAt: -1e9, rushes: [],
     clicks: [], rage: 0, rageAt: -1e9, dead: 0, total: 0, semEfeito: 0, ultimoSemEfeito: '', elSemEfeito: null, copies: 0, exits: 0, exitAt: -1e9, idleMark: 0,
@@ -217,14 +217,14 @@
     T.hist.push([t, y, antes]);
     while (T.hist.length && t - T.hist[0][0] > 1500) T.hist.shift();
     const first = T.hist[0];
-    if (first && first[2] - y > 1100 && y < 450 && t - T.fastUpAt > 3000) { T.fastUpAt = t; ev('voltou rápido ao topo', true); }
+    if (first && first[2] - y > 1100 && y < 450 && t - T.fastUpAt > 3000) { T.fastUpAt = t; ev('scrolled quickly back to the top', true); }
     const ref = T.hist.find((h) => t - h[0] <= 500);
-    if (ref && y - ref[2] > Math.max(1100, innerHeight * 1.25) && t - T.rushAt > 2500) { T.rushAt = t; T.rushes.push(t); ev('rolou rápido demais para baixo', true); correr(); }
+    if (ref && y - ref[2] > Math.max(1100, innerHeight * 1.25) && t - T.rushAt > 2500) { T.rushAt = t; T.rushes.push(t); ev('scrolled too fast downward', true); correr(); }
     T.lastAct = t;
   }, { passive: true });
   addEventListener('mousemove', () => { T.lastAct = agora(); }, { passive: true });
   addEventListener('keydown', () => { T.lastAct = agora(); });
-  // mutações da página (sem contar as nossas): servem para saber se um clique "fez alguma coisa"
+  // page mutations (excluding ours): used to know whether a click "did something"
   let mutacoes = 0;
   new MutationObserver((lista) => { for (const m of lista) if (!nosso(m.target)) { mutacoes++; break; } }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
   let saindoDaPagina = false;
@@ -236,30 +236,30 @@
     T.total++; T.lastAct = t;
     T.clicks.push({ t, x, y });
     while (T.clicks.length && t - T.clicks[0].t > 1000) T.clicks.shift();
-    if (T.clicks.filter((c) => Math.hypot(c.x - x, c.y - y) < 60).length >= 3 && t - T.rageAt > 1200) { T.rage++; T.rageAt = t; ev('cliques de raiva (3+ em menos de 1 s)', true); }
+    if (T.clicks.filter((c) => Math.hypot(c.x - x, c.y - y) < 60).length >= 3 && t - T.rageAt > 1200) { T.rage++; T.rageAt = t; ev('rage clicks (3+ in under 1 s)', true); }
     const inter = tg.closest('a[href], button, input, select, textarea, label, summary, [role="button"], [onclick]');
     const c = cta();
-    if (c && (tg === c || c.contains(tg))) { T.cta.cliques++; ev(`clicou na ação principal "${curto(c.textContent || c.value, 30)}"`, true); }
-    if (!inter) { T.dead++; ev('clique em algo que não é botão', T.dead >= 2); return; }
-    // botão que não fez nada: sem mudança na página, sem navegação, em 900 ms
+    if (c && (tg === c || c.contains(tg))) { T.cta.cliques++; ev(`clicked the main action "${curto(c.textContent || c.value, 30)}"`, true); }
+    if (!inter) { T.dead++; ev('clicked something that is not a button', T.dead >= 2); return; }
+    // button that did nothing: no page change, no navigation, within 900 ms
     if (inter.matches('input:not([type="submit"]):not([type="button"]), select, textarea, label')) return;
     const m0 = mutacoes, url0 = location.href;
     setTimeout(() => {
       if (saindoDaPagina || location.href !== url0 || mutacoes !== m0) return;
       T.semEfeito++; T.ultimoSemEfeito = curto(inter.textContent || inter.value || inter.getAttribute('aria-label'), 40); T.elSemEfeito = inter;
-      ev(`clicou em "${T.ultimoSemEfeito}" e nada aconteceu`, true);
+      ev(`clicked "${T.ultimoSemEfeito}" and nothing happened`, true);
     }, 900);
   }, true);
-  document.addEventListener('copy', () => { T.copies++; T.lastAct = agora(); ev('copiou um texto'); });
-  document.addEventListener('mouseout', (e) => { if (e.relatedTarget || e.clientY > 0) return; const t = agora(); if (t - T.exitAt < 1500) return; T.exits++; T.exitAt = t; ev('o mouse saiu pelo topo da janela', true); });
-  document.addEventListener('mouseover', (e) => { const c = cta(); const sobre = !!(c && e.target && (e.target === c || c.contains(e.target))); if (sobre && !T.cta.sobre) { T.cta.passagens++; ev('mouse na ação principal'); } T.cta.sobre = sobre; });
+  document.addEventListener('copy', () => { T.copies++; T.lastAct = agora(); ev('copied text'); });
+  document.addEventListener('mouseout', (e) => { if (e.relatedTarget || e.clientY > 0) return; const t = agora(); if (t - T.exitAt < 1500) return; T.exits++; T.exitAt = t; ev('mouse left through the top of the window', true); });
+  document.addEventListener('mouseover', (e) => { const c = cta(); const sobre = !!(c && e.target && (e.target === c || c.contains(e.target))); if (sobre && !T.cta.sobre) { T.cta.passagens++; ev('mouse on the main action'); } T.cta.sobre = sobre; });
   document.addEventListener('focusin', (e) => { if (!nosso(e.target) && e.target.matches && e.target.matches('input, select, textarea')) { T.focos++; T.lastAct = agora(); } });
-  document.addEventListener('invalid', (e) => { if (!nosso(e.target)) { T.erros++; ev('campo inválido no formulário', true); } }, true);
+  document.addEventListener('invalid', (e) => { if (!nosso(e.target)) { T.erros++; ev('invalid form field', true); } }, true);
   document.addEventListener('submit', (e) => {
     if (nosso(e.target)) return;
-    T.envios++; ev('enviou um formulário', true);
+    T.envios++; ev('submitted a form', true);
     const f = e.target;
-    setTimeout(() => { const ruins = f.querySelectorAll('[aria-invalid="true"], .erro, .error, .invalid, .is-invalid, .bad'); if (ruins.length) { T.erros += 1; ev('o formulário mostrou erro', true); } }, 700);
+    setTimeout(() => { const ruins = f.querySelectorAll('[aria-invalid="true"], .erro, .error, .invalid, .is-invalid, .bad'); if (ruins.length) { T.erros += 1; ev('the form showed an error', true); } }, 700);
   }, true);
   function preenchidos() { let n = 0; for (const el of document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) { if (!nosso(el) && el.value && String(el.value).length) n++; } return Math.min(n, 99); }
   function secaoAtual() { const meio = innerHeight * 0.45; let atual = ''; for (const h of secoes()) { if (h.getBoundingClientRect().top <= meio) atual = curto(h.textContent, 50); } return atual; }
@@ -268,7 +268,7 @@
     const t = agora();
     if (T.cta.sobre) T.cta.s += 0.25;
     const idle = (t - T.lastAct) / 1000, mark = idle >= 20 ? 3 : idle >= 10 ? 2 : idle >= 5 ? 1 : 0;
-    if (mark !== T.idleMark) { if (mark > T.idleMark) ev(`parado há ${[0, 5, 10, 20][mark]} s`, mark >= 2); T.idleMark = mark; parado = mark >= 2; raiz.classList.toggle('jevi-parado', parado); }
+    if (mark !== T.idleMark) { if (mark > T.idleMark) ev(`idle for ${[0, 5, 10, 20][mark]} s`, mark >= 2); T.idleMark = mark; parado = mark >= 2; raiz.classList.toggle('jevi-parado', parado); }
   }, 250);
 
   function resumo() {
@@ -282,14 +282,14 @@
       formularios: { focos: T.focos, preenchidos: preenchidos(), envios: T.envios, erros: T.erros },
       copiou: T.copies, ocioso_s: Math.round((t - T.lastAct) / 1000),
       saida: { vezes: T.exits, ha_s: T.exits ? Math.round((t - T.exitAt) / 1000) : null },
-      eventos: T.events.slice(-8).map((e) => `${e.txt} (há ${Math.round((t - e.t) / 1000)} s)`),
+      eventos: T.events.slice(-8).map((e) => `${e.txt} (${Math.round((t - e.t) / 1000)} s ago)`),
       reacoes: mem.reacoes.slice(-10),
       bit: { falou_ha_s: mem.falas ? Math.round((Date.now() - mem.ultimaEm) / 1000) : null, falas: mem.falas, mudo: mem.mudo },
     };
   }
   const chave = (s) => JSON.stringify([s.pagina.secao_atual, Math.floor(s.rolagem.max / 10), s.rolagem.inversoes_20s, s.rolagem.rapidas_20s, s.rolagem.desceu_rapido, s.rolagem.subiu_rapido, s.cliques, s.acao.passagens, s.acao.cliques, s.formularios, s.copiou, T.idleMark, s.saida.vezes, s.reacoes.length]);
 
-  // ---------------------------------------------------------------- laço de decisão
+  // ---------------------------------------------------------------- decision loop
   let emVoo = 0, ultimaChave = '', ultimoEnvio = 0, chamadas = 0, pausaAte = 0, seq = 0, mostrado = 0;
   const TETO = 150;
   setInterval(talvezEnviar, 2000);
@@ -315,7 +315,7 @@
     } catch (e) { pausaAte = agora() + 4000; } finally { emVoo = Math.max(0, emVoo - 1); }
   }
 
-  // ---------------------------------------------------------------- reações (o Jev escolhe; o código decide se passa)
+  // ---------------------------------------------------------------- reactions (Jev chooses; code decides whether to show it)
   const COMPAT = {
     boas_vindas: null, chamar_atencao: null,
     resumir_pagina: ['com_pressa', 'procurando', 'explorando', 'prestes_a_sair'],
@@ -326,35 +326,35 @@
   };
   const PRIO = { acalmar: 5, segurar_saida: 4, resumir_pagina: 3, destacar_acao_principal: 3, oferecer_ajuda: 3, convidar_a_rolar: 2, boas_vindas: 1, chamar_atencao: 1, reconhecer_interesse: 1 };
   const UMA_VEZ = ['boas_vindas', 'reconhecer_interesse', 'convidar_a_rolar'];
-  const ROT = { boas_vindas: 'boas-vindas', resumir_pagina: 'resumir a página', destacar_acao_principal: 'destacar a ação principal', convidar_a_rolar: 'convidar a rolar', oferecer_ajuda: 'oferecer ajuda', acalmar: 'pedir desculpas e ajudar', segurar_saida: 'segurar a saída', chamar_atencao: 'chamar a atenção', reconhecer_interesse: 'reconhecer o interesse' };
+  const ROT = { boas_vindas: 'welcome', resumir_pagina: 'summarize the page', destacar_acao_principal: 'highlight the main action', convidar_a_rolar: 'invite to scroll', oferecer_ajuda: 'offer help', acalmar: 'apologize and help', segurar_saida: 'hold the exit', chamar_atencao: 'get attention', reconhecer_interesse: 'acknowledge interest' };
   const FALAS = {
-    boas_vindas: [{ t: 'Oi! Eu sou o Bit 👋 Vou reagindo ao que você faz nesta página.', qr: [['O que você vê?', 'transparencia']] }],
+    boas_vindas: [{ t: 'Hi! I am Bit 👋 I react to what you do on this page.', qr: [['What do you see?', 'transparencia']] }],
     resumir_pagina: [
-      { t: 'Uou, que pressa! 🏃💨 Esta página tem estas partes:', qr: 'secoes', se: (c) => c.pressa && c.nSecoes > 0 },
-      { t: 'Procurando algo? Estas são as partes da página 👇', qr: 'secoes', se: (c) => !c.pressa && c.nSecoes > 0 },
-      { t: 'Uou, que pressa! 🏃💨 O principal aqui é “{cta}”.', qr: [['Me leva lá', 'ir_cta']], se: (c) => !c.nSecoes && !!c.cta },
+      { t: 'Wow, in a hurry! 🏃💨 This page has these parts:', qr: 'secoes', se: (c) => c.pressa && c.nSecoes > 0 },
+      { t: 'Looking for something? Here are the page sections 👇', qr: 'secoes', se: (c) => !c.pressa && c.nSecoes > 0 },
+      { t: 'Wow, in a hurry! 🏃💨 The main thing here is “{cta}”.', qr: [['Take me there', 'ir_cta']], se: (c) => !c.nSecoes && !!c.cta },
     ],
-    destacar_acao_principal: [{ t: 'Se quiser seguir, o próximo passo é “{cta}” 👉', qr: [['Me leva lá', 'ir_cta']], se: (c) => !!c.cta }],
-    convidar_a_rolar: [{ t: 'Tem mais coisa aqui embaixo 👇', qr: [['Mostrar', 'rolar']] }],
-    oferecer_ajuda: [{ t: 'Posso ajudar a achar algo? 🔎', qr: 'secoes', se: (c) => c.nSecoes > 0 }, { t: 'Posso ajudar? O principal aqui é “{cta}” 👉', qr: [['Me leva lá', 'ir_cta']], se: (c) => !c.nSecoes && !!c.cta }],
+    destacar_acao_principal: [{ t: 'If you want to continue, the next step is “{cta}” 👉', qr: [['Take me there', 'ir_cta']], se: (c) => !!c.cta }],
+    convidar_a_rolar: [{ t: 'There is more content down here 👇', qr: [['Show', 'rolar']] }],
+    oferecer_ajuda: [{ t: 'Can I help you find something? 🔎', qr: 'secoes', se: (c) => c.nSecoes > 0 }, { t: 'Can I help? The main thing here is “{cta}” 👉', qr: [['Take me there', 'ir_cta']], se: (c) => !c.nSecoes && !!c.cta }],
     acalmar: [
-      { t: 'Esse clique em “{semEfeito}” não fez nada, né? 😅 Desculpa! Tenta de novo ou vai por outro caminho.', se: (c) => !!c.semEfeito },
-      { t: 'Deu erro no formulário? Confere os campos marcados, sem pressa 🤝', se: (c) => c.erros > 0 },
-      { t: 'Algo travou? 😅 Respira, vamos por outro caminho.', qr: 'secoes', se: (c) => !c.semEfeito && !c.erros && c.nSecoes > 0 },
-      { t: 'Algo travou? 😅 Respira e tenta de novo com calma.', se: (c) => !c.semEfeito && !c.erros && !c.nSecoes },
+      { t: 'That click on “{semEfeito}” did nothing, right? 😅 Sorry! Try again or take another path.', se: (c) => !!c.semEfeito },
+      { t: 'Did the form show an error? Check the marked fields, no rush 🤝', se: (c) => c.erros > 0 },
+      { t: 'Something got stuck? 😅 Breathe, let us try another path.', qr: 'secoes', se: (c) => !c.semEfeito && !c.erros && c.nSecoes > 0 },
+      { t: 'Something got stuck? 😅 Breathe and try again calmly.', se: (c) => !c.semEfeito && !c.erros && !c.nSecoes },
     ],
-    segurar_saida: [{ t: 'Já vai? 🥺 Quer ver o resumo da página antes?', qr: 'secoes', se: (c) => c.nSecoes > 0 }, { t: 'Já vai? 🥺 Fica mais um pouquinho!', se: (c) => !c.nSecoes }],
-    chamar_atencao: [{ t: 'Psiu… ainda tá aí? 👀', qr: [['Tô aqui!', 'to_aqui']] }],
-    reconhecer_interesse: [{ t: 'Tá lendo com calma, gostei 📖' }],
+    segurar_saida: [{ t: 'Leaving already? 🥺 Want to see the page summary first?', qr: 'secoes', se: (c) => c.nSecoes > 0 }, { t: 'Leaving already? 🥺 Stay a little longer!', se: (c) => !c.nSecoes }],
+    chamar_atencao: [{ t: 'Psst… still there? 👀', qr: [['I am here!', 'to_aqui']] }],
+    reconhecer_interesse: [{ t: 'You are reading carefully, I like that 📖' }],
   };
   const RESPOSTA = {
-    transparencia: 'Só contagens: rolagem, cliques, tempo e se o mouse sai da janela. Nada do que você digita sai daqui, e não uso cookies 🔒',
-    to_aqui: 'Ufa! 😄 Qualquer coisa, me chama.',
-    mudo: 'Tá bom, fico quietinho 🤐 Clique em mim pra eu voltar.',
-    volta: 'Voltei! 👋',
-    rolar: 'Olha só o que tem aqui 👇',
-    ir_cta: 'É aqui 👆',
-    secao: 'Aqui está 👆',
+    transparencia: 'Counts only: scroll, clicks, time, and whether the mouse leaves the window. Nothing you type leaves here, and I use no cookies 🔒',
+    to_aqui: 'Phew! 😄 Call me if you need anything.',
+    mudo: 'Okay, I will stay quiet 🤐 Click me to come back.',
+    volta: 'I am back! 👋',
+    rolar: 'Look at what is down here 👇',
+    ir_cta: 'It is here 👆',
+    secao: 'Here it is 👆',
   };
   const B = { falandoAte: 0, puloAte: 0, tremeAte: 0, timer: 0, digita: 0, aguarda: false };
   const preencher = (t, c) => t.replace(/\{(\w+)\}/g, (_, k) => (c[k] != null ? c[k] : ''));
@@ -391,8 +391,8 @@
     if (acao === 'ir_cta') irPara(cta());
     if (acao === 'rolar') scrollBy({ top: innerHeight * 0.8, behavior: reduz ? 'auto' : 'smooth' });
     if (acao === 'to_aqui') T.lastAct = agora();
-    ev('respondeu ao Bit: ' + acao);
-    dizer(RESPOSTA[acao] || 'Combinado 👍');
+    ev('replied to Bit: ' + acao);
+    dizer(RESPOSTA[acao] || 'Deal 👍');
     mem.ultimaEm = Date.now(); guardar();
   }
   q('.jevi-me').addEventListener('click', (e) => {
@@ -420,14 +420,14 @@
     const lista = (FALAS[iv] || []).filter((f) => !f.se || f.se(c));
     if (!lista.length) return;
     const f = lista[Math.floor(Math.random() * lista.length)];
-    dizer(preencher(f.t, c), f.qr, `✨ o Jev escolheu: ${ROT[iv] || iv} · ${pct(p)}`);
+    dizer(preencher(f.t, c), f.qr, `✨ Jev chose: ${ROT[iv] || iv} · ${pct(p)}`);
     efeito(iv);
     mem.falas++; mem.ultima = iv; mem.ultimaEm = Date.now(); mem.usadas[iv] = true;
     mem.reacoes.push(iv); if (mem.reacoes.length > 20) mem.reacoes.shift();
     guardar();
   }
 
-  // ---------------------------------------------------------------- efeitos visíveis: halo, tripulação da frente, rolagem rápida
+  // ---------------------------------------------------------------- visible effects: halo, front crew, fast scroll
   const halos = [];
   function halo(el, ruim, dur) {
     if (!el) return;
@@ -449,7 +449,7 @@
     if (!reduz) { surgir({ voo: 0.25, cor: 'rosa', dur: 900 }); surgir({ voo: 0.7, cor: 'ciano', dur: 1100 }); }
   }
 
-  // turma do rodapé: o "fundo" possível em qualquer site (fica na borda de baixo, nunca bloqueia clique)
+  // footer crew: the "background" possible on any site (stays at the bottom edge, never blocks clicks)
   const turma = ['violeta', 'ciano', 'rosa', 'verde'].map((cor, i) => ({ cor, x: 120 + i * 170, dir: i % 2 ? -1 : 1, pausa: 0, emoDe: agora() + 900 * i }));
   let docaDe = 0, doca = 'bl';
   const INTERATIVOS = 'button, a[href], input, select, textarea, summary, [role="button"]';
@@ -487,7 +487,7 @@
     if (cvCrew.width !== Math.round(W * dpr) || cvCrew.height !== Math.round(H * dpr)) { cvCrew.width = Math.round(W * dpr); cvCrew.height = Math.round(H * dpr); }
     gCrew.setTransform(dpr, 0, 0, dpr, 0, 0); gCrew.imageSmoothingEnabled = false; gCrew.clearRect(0, 0, W, H);
     const h = HUMOR[humor] || HUMOR.explorando;
-    // turma do rodapé
+    // footer crew
     const S = 2, tam = 32;
     turma.forEach((a, i) => {
       if (!reduz && !parado) {
@@ -512,7 +512,7 @@
       const emo = parado ? 'zz' : h.emo;
       if (emo && t > a.emoDe && (t - a.emoDe) % 5200 < 1500) pintar(gCrew, bolha(emo), a.x + 9 * S, y - 11 * S, S, 1, 0.9);
     });
-    // agentes da frente (voam com mochila a jato até o elemento da reação)
+    // front agents (fly with jetpacks to the reaction element)
     for (let i = frente.length - 1; i >= 0; i--) {
       const a = frente[i], F = 3, ft = 48;
       if (t > a.ate) { frente.splice(i, 1); continue; }
@@ -530,14 +530,14 @@
       if (a.obj) pintar(gCrew, objeto(a.obj), a.x + (dir > 0 ? 11 * F : -4 * F), y + 7 * F, F, 1, 1);
       if (a.emo && (t - a.nasc) % 1700 < 1250) pintar(gCrew, bolha(a.emo), a.x + (dir > 0 ? 9 : -4) * F, y - 11 * F, F, 1, 1);
     }
-    // halos seguem o elemento
+    // halos follow the element
     for (let i = halos.length - 1; i >= 0; i--) {
       const o = halos[i];
       if (t > o.ate || !document.contains(o.el)) { o.d.remove(); halos.splice(i, 1); continue; }
       const r = o.el.getBoundingClientRect();
       Object.assign(o.d.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
     }
-    // o Bit
+    // Bit
     const tamB = estreito() ? 48 : 72, SB = tamB / 16;
     if (cvBit.width !== Math.round(tamB * dpr)) { cvBit.width = Math.round(tamB * dpr); cvBit.height = Math.round(tamB * dpr); }
     gBit.setTransform(dpr, 0, 0, dpr, 0, 0); gBit.imageSmoothingEnabled = false; gBit.clearRect(0, 0, tamB, tamB);

@@ -123,7 +123,7 @@ fn test_bybit_kline_json_parsing_and_chronological_ordering() {
 
 #[test]
 fn test_bybit_order_request_serialization_and_validation() {
-    // 1. Ordem de Compra a Mercado com Stop-Loss e Take-Profit
+    // 1. Market Buy Order with Stop-Loss and Take-Profit
     let market_order = BybitOrderRequest::market_buy("spot", "BTCUSDT", 0.025)
         .with_stop_loss(62500.0)
         .with_take_profit(68000.0)
@@ -152,7 +152,7 @@ fn test_bybit_order_request_serialization_and_validation() {
     assert_eq!(json_val["orderLinkId"], "alr-custom-order-001");
     assert!(json_val.get("price").is_none());
 
-    // 2. Ordem de Venda Limitada
+    // 2. Limit Sell Order
     let limit_order =
         BybitOrderRequest::limit_sell("spot", "ETHUSDT", 0.5, 3600.0).with_stop_loss(3700.0);
     assert_eq!(limit_order.side, "Sell");
@@ -292,17 +292,17 @@ fn test_bybit_hmac_tamper_detection() {
     let original_sig =
         BybitTestnetConnector::sign(timestamp, key, recv, query, secret).expect("Valid signature");
 
-    // 1. Timestamp adulterado altera assinatura
+    // 1. Tampered timestamp changes the signature
     let tampered_time = BybitTestnetConnector::sign(timestamp + 1, key, recv, query, secret)
         .expect("Valid signature");
     assert_ne!(original_sig, tampered_time);
 
-    // 2. Secret adulterado altera assinatura
+    // 2. Tampered secret changes the signature
     let tampered_secret = BybitTestnetConnector::sign(timestamp, key, recv, query, "wrong_secret")
         .expect("Valid signature");
     assert_ne!(original_sig, tampered_secret);
 
-    // 3. Payload adulterado altera assinatura
+    // 3. Tampered payload changes the signature
     let tampered_query =
         BybitTestnetConnector::sign(timestamp, key, recv, "category=spot&symbol=SOLUSDT", secret)
             .expect("Valid signature");
@@ -311,14 +311,14 @@ fn test_bybit_hmac_tamper_detection() {
 
 #[test]
 fn test_bybit_kline_empty_or_malformed_handling() {
-    // JSON sem array 'list'
+    // JSON without a 'list' array
     let bad_json = serde_json::json!({
         "retCode": 10001,
         "retMsg": "Params error"
     });
     assert!(parse_bybit_kline_response(&bad_json).is_err());
 
-    // JSON com 'list' vazio
+    // JSON with an empty 'list'
     let empty_json = serde_json::json!({
         "retCode": 0,
         "result": {

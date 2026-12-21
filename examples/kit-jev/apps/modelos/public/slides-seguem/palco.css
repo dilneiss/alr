@@ -1,6 +1,6 @@
-/* Slides que Seguem a Sua Fala — um Keynote que ouve: palco escuro com luz índigo, o slide 16:9 desenhado em 1600×900 e
-   escalado inteiro (a letra do slide nunca encavala, nem com a fonte mínima de 18 px), marca-texto ciano nos tópicos,
-   filmstrip embaixo e o painel do que o Jev pensou a cada pausa. */
+/* Slides That Follow Your Speech — a Keynote that listens: dark stage with indigo light, the 16:9 slide drawn at 1600×900 and
+   scaled whole (slide text never overlaps, even with the 18 px minimum font), cyan highlighter on topics,
+   filmstrip below and the panel of what Jev thought at each pause. */
 .ss {
   --ss-indigo: #6366f1; --ss-ciano: #22d3ee; --ss-ambar: #fbbf24; --ss-lilas: #a5b4fc;
   --ss-painel: clamp(340px, 27vw, 420px);
@@ -15,7 +15,7 @@
 }
 .ss-esq { grid-area: esq; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 
-/* ---------- a moldura do slide (16:9, o maior possível) ---------- */
+/* ---------- the slide frame (16:9, as large as possible) ---------- */
 .ss-caixa { position: relative; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 .ss-moldura {
   --k: .5; position: relative; width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; isolation: isolate;
@@ -25,7 +25,7 @@
 .ss-cena, .ss-folha { position: absolute; inset: 0; }
 .ss-folha.saindo { pointer-events: none; }
 
-/* ---------- o slide (medidas do slide em px de 1600×900; a moldura escala tudo) ---------- */
+/* ---------- the slide (slide measurements in 1600×900 px; the frame scales everything) ---------- */
 .ss-slide {
   position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; transform: scale(var(--k));
   overflow: hidden; color: #fff; font-family: var(--mj-f); text-align: left;
@@ -42,7 +42,7 @@
 .ss-s-corpo { position: absolute; left: 112px; top: 122px; right: 520px; bottom: 128px; display: flex; flex-direction: column; overflow: hidden; }
 .ss-s-kicker { margin: 0; display: flex; align-items: center; gap: 18px; font: 700 28px/1.1 var(--mj-mono); letter-spacing: .2em; text-transform: uppercase; color: #67e8f9; }
 .ss-s-kicker::before { content: ""; flex: none; width: 56px; height: 5px; border-radius: 5px; background: linear-gradient(90deg, var(--ss-indigo), var(--ss-ciano)); }
-/* --fit (1 → .5) só diminui quando o texto do deck colado não cabe: tudo escala junto, em qualquer layout */
+/* --fit (1 → .5) only shrinks when pasted deck text does not fit: everything scales together, in any layout */
 .ss-slide { --fit: 1; --tt: 88px; --tp: 40px; }
 .t-l { --tt: 78px; } .t-xl { --tt: 68px; }
 .ss-s-titulo { margin: calc(26px * var(--fit)) 0 0; font: 800 calc(var(--tt) * var(--fit))/1.02 var(--mj-f); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
@@ -54,7 +54,7 @@
 }
 .ss-top-bola svg { width: 26px; height: 26px; fill: none; stroke: #04121a; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .45s .12s; }
 .ss-top-txt { min-width: 0; overflow-wrap: anywhere; }
-/* o risco de marca-texto: entra da esquerda para a direita e fica */
+/* the highlighter stroke: enters from left to right and stays */
 .ss-tinta {
   background-image: linear-gradient(100deg, rgba(34, 211, 238, 0) 0%, rgba(34, 211, 238, .5) 1.6%, rgba(34, 211, 238, .34) 48%, rgba(34, 211, 238, .46) 97%, rgba(34, 211, 238, 0) 100%);
   background-repeat: no-repeat; background-size: 0% 74%; background-position: 0 78%;
@@ -76,7 +76,7 @@
 .ss-s-rodape b { flex: none; font: 700 24px/1 var(--mj-mono); color: rgba(224, 231, 255, .72); }
 .ss-s-prog { position: absolute; left: 0; bottom: 0; height: 8px; width: calc(var(--prog) * 100%); background: linear-gradient(90deg, var(--ss-indigo), var(--ss-ciano)); }
 
-/* capa: título grande e a pauta em duas colunas */
+/* cover: large title and the outline in two columns */
 .lay-capa .ss-s-corpo { top: 118px; bottom: 136px; right: 560px; justify-content: center; }
 .lay-capa { --tt: 100px; --tp: 31px; } .lay-capa.t-l { --tt: 92px; } .lay-capa.t-xl { --tt: 84px; }
 .lay-capa .ss-s-titulo { line-height: 1; }
@@ -87,7 +87,7 @@
 .lay-capa .ss-s-emoji { width: 440px; height: 440px; margin-top: -250px; right: 104px; }
 .lay-capa .ss-s-emoji span { font-size: 290px; }
 
-/* resumo: os tópicos viram cartões que acendem inteiros */
+/* summary: topics become cards that light up whole */
 .lay-resumo .ss-s-corpo { right: 112px; }
 .lay-resumo .ss-s-titulo { max-width: 1040px; }
 .lay-resumo .ss-s-emoji { top: 64px; right: 104px; width: 230px; height: 230px; margin-top: 0; }
@@ -99,13 +99,13 @@
 .lay-resumo .ss-tinta { background: none; }
 .lay-resumo .ss-top.aceso { background: linear-gradient(135deg, rgba(99, 102, 241, .42), rgba(34, 211, 238, .2)); border-color: rgba(34, 211, 238, .7); transform: translateY(-4px); }
 
-/* deck colado com texto comprido: a letra diminui até caber (o palco.js mede e escolhe o nível) */
+/* pasted deck with long text: the font shrinks until it fits (palco.js measures and chooses the level) */
 .ss-slide.fit-1 { --fit: .88; } .ss-slide.fit-2 { --fit: .77; } .ss-slide.fit-3 { --fit: .67; } .ss-slide.fit-4 { --fit: .58; } .ss-slide.fit-5 { --fit: .5; }
 .fit-3 .ss-top-bola, .fit-4 .ss-top-bola, .fit-5 .ss-top-bola { width: 30px; height: 30px; margin-top: 2px; }
 .ss-medidor { position: absolute; left: -10000px; top: 0; width: 1600px; height: 900px; overflow: hidden; visibility: hidden; pointer-events: none; }
 .ss-medidor .ss-slide { transform: none !important; }
 
-/* ---------- selos sobre o slide: por que trocou · o que faltou ---------- */
+/* ---------- badges over the slide: why it changed · what was missing ---------- */
 .ss-selo, .ss-faltou {
   position: absolute; z-index: 4; display: flex; align-items: center; gap: 9px; max-width: calc(100% - 28px); padding: 9px 16px; border-radius: 99px;
   font: 650 17px/1.25 var(--mj-f); color: #fff; background: rgba(7, 8, 24, .84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -142,7 +142,7 @@
 .ss-mini.falta .ss-mini-selo { display: block; background: var(--ss-ambar); color: #1f1300; }
 .ss-mini.falta { box-shadow: 0 0 0 1px rgba(251, 191, 36, .55), 0 8px 20px rgba(0, 0, 0, .4); }
 
-/* ---------- painel: o que o Jev pensou ---------- */
+/* ---------- panel: what Jev thought ---------- */
 .ss-painel { grid-area: painel; position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); overflow: hidden; }
 .ss-painel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ss-painel h3 { margin: 0; display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
@@ -205,12 +205,12 @@
 .ss-bt:active { transform: translateY(1px); }
 .ss-bt .ic { font-size: 18px; line-height: 1; }
 .ss-bt-cheia { background: rgba(99, 102, 241, .28); border-color: rgba(129, 140, 248, .6); }
-.ss-ferr .ss-bt:last-child .tx { display: none; }   /* Recomeçar: só o ícone (o nome fica no title e no aria-label) */
+.ss-ferr .ss-bt:last-child .tx { display: none; }   /* Restart: icon only (the name stays in title and aria-label) */
 .ss-ferr .ss-bt:last-child { width: 40px; padding: 0; }
 .ss-voz { grid-area: voz; position: relative; z-index: 2; min-width: 0; }
 .ss-anuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- modal "Escolha o deck" (o motor o põe no body, fora do .ss) ---------- */
+/* ---------- "Choose the deck" modal (the engine puts it in body, outside .ss) ---------- */
 .ss-m { display: grid; gap: 12px; }
 .ss-m-t { margin: 4px 0 0; font-size: 15px; font-weight: 750; color: var(--mj-texto); }
 .ss-m-decks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
@@ -232,7 +232,7 @@
 .ss-m-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .ss-m-acoes .mj-btn { height: 42px; padding: 0 18px; font-size: 14.5px; }
 
-/* ---------- tela cheia: só o slide e o microfone ---------- */
+/* ---------- fullscreen: only the slide and the microphone ---------- */
 .ss-fita-cheia, .ss-sair { display: none; }
 .ss.ss-cheia { position: fixed; inset: 0; z-index: 80; display: block; padding: 0; background: #000; }
 .ss-cheia .ss-esq { display: block; height: 100%; }
@@ -242,7 +242,7 @@
 .ss-cheia .ss-fita-cheia { display: flex; position: absolute; right: 70px; top: 14px; z-index: 5; pointer-events: none; }
 .ss-cheia .ss-sair { display: grid; place-items: center; position: absolute; right: 14px; top: 14px; z-index: 6; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(7, 8, 24, .7); color: #fff; font-size: 18px; cursor: pointer; opacity: .55; transition: opacity .2s; }
 .ss-cheia .ss-sair:hover, .ss-cheia .ss-sair:focus-visible { opacity: 1; }
-/* o microfone fica num canto: parado, só o botão; falando, abre com o que você está dizendo */
+/* the microphone sits in a corner: idle, only the button; speaking, opens with what you are saying */
 .ss-cheia .ss-voz { position: absolute; left: 16px; bottom: 16px; z-index: 6; width: auto; max-width: calc(100% - 32px); }
 .ss-cheia.ouvindo .ss-voz { width: min(620px, calc(100% - 32px)); }
 .ss-cheia .ss-voz .mj-voz { grid-template-columns: auto minmax(0, 1fr); padding: 8px 14px 8px 8px; background: rgba(7, 8, 24, .88); }
@@ -252,15 +252,15 @@
 .ss-cheia .ss-cena .ss-s-rodape span { visibility: hidden; }
 .ss-cheia .ss-faltou { bottom: auto; top: 14px; }
 
-/* tela larga (16:9): o slide é limitado pela altura, então o painel pode crescer sem diminuir o slide */
+/* wide screen (16:9): the slide is limited by height, so the panel can grow without shrinking the slide */
 @media (min-aspect-ratio: 32 / 19) { .ss { --ss-painel: clamp(380px, 34vw, 520px); } }
-/* fonte mínima grande (há navegadores com 18 px): a fita fica sem a contagem e, em tela baixa, a lista
-   "Faltou falar de" sai do painel (os selos âmbar do filmstrip e o aviso sobre o slide continuam) */
+/* large minimum font (some browsers have 18 px): the strip loses the count and, on short screens, the list
+   "Missing mention of" leaves the panel (the amber filmstrip badges and the notice over the slide remain) */
 .mj-fonte-grande .ss-fita .mj-fita-p > span:not(:last-child) { display: none; }
 @media (max-height: 780px) { .mj-fonte-grande .ss-faltas { display: none; } }
 .ss-fita .mj-fita-p { max-width: 100%; }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .ss { --ss-painel: 320px; }
 }

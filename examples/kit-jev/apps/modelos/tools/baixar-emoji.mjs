@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Baixa os emotes (Twemoji, CC-BY 4.0) que faltam em assets/emoji/.
+ * Downloads the emotes (Twemoji, CC-BY 4.0) that are missing from assets/emoji/.
  *
  * Uso: node tools/baixar-emoji.mjs [--app cena-nasce] [--force]
- * Os nomes seguem catalogo-extra.mjs (codigoEmoji), então o app só precisa do `img`.
+ * Names follow catalogo-extra.mjs (codigoEmoji), so the app only needs `img`.
  */
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -20,7 +20,7 @@ const CDN = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg";
 
 const { GRUPOS_EXTRA, codigoEmoji } = await import(pathToFileURL(join(APP_DIR, "catalogo-extra.mjs")).href);
 
-// o Twemoji guarda o seletor de variação (fe0f) no nome das sequências ZWJ
+// Twemoji keeps the variation selector (fe0f) in the name of ZWJ sequences
 const completo = (e) => [...e].map((c) => c.codePointAt(0).toString(16)).join("-");
 
 mkdirSync(DEST, { recursive: true });
@@ -41,9 +41,9 @@ for (const { emoji, codigo } of GRUPOS_EXTRA.emojis) {
       falhas.push(`${codigo}: ${e.message}`);
     }
   }
-  if (!salvou && !falhas.some((x) => x.startsWith(codigo + ":"))) falhas.push(`${codigo}: sem arquivo no CDN`);
+  if (!salvou && !falhas.some((x) => x.startsWith(codigo + ":"))) falhas.push(`${codigo}: file not found on CDN`);
 }
 
-console.log(`emotes: ${GRUPOS_EXTRA.emojis.length} · baixados ${baixados} · já existiam ${existentes} · falhas ${falhas.length}`);
+console.log(`emojis: ${GRUPOS_EXTRA.emojis.length} · downloaded ${baixados} · already existed ${existentes} · failures ${falhas.length}`);
 if (falhas.length) console.log("falhas:\n  " + falhas.join("\n  "));
 process.exit(falhas.length ? 1 : 0);

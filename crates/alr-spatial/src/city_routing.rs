@@ -626,7 +626,7 @@ impl CityRouteOptimizer {
 
         // Fuel estimate (urban consumption of a light diesel van: ~9.5 km/l)
         let estimated_fuel_liters = total_distance_km / 9.5;
-        let co2_kg = estimated_fuel_liters * 2.68; // 2.68 kg CO2 por litro diesel
+        let co2_kg = estimated_fuel_liters * 2.68; // 2.68 kg CO2 per liter of diesel
 
         let distance_savings_pct = if baseline_distance_km > 0.0 {
             ((baseline_distance_km - total_distance_km) / baseline_distance_km * 100.0).max(0.0)
@@ -674,7 +674,7 @@ impl CityRouteOptimizer {
         px * (35.0 / 560.0)
     }
 
-    /// Aplica 2-Opt local search refinement no tour
+    /// Applies 2-Opt local search refinement to the tour
     fn apply_2opt(&self, tour: &mut [usize], depot: &DepotOrigin, stops: &[DeliveryStop]) {
         let n = tour.len();
         if n < 4 {

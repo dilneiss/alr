@@ -9,7 +9,7 @@ $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
 )
 $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
 if ($abrirDialog -ne $null) {
-    Write-Host "Janela Abrir ainda existe!"
+    Write-Host "Open window still exists!"
 } else {
-    Write-Host "Janela Abrir fechou!"
+    Write-Host "Open window closed!"
 }

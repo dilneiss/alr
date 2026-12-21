@@ -62,15 +62,15 @@ function Upload-ZapMaxDocument {
     $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)
     $doc = $docs[0]
 
-    # 1. Checks whether the modal is already open; otherwise clicks "+ Adicionar material"
+    # 1. Checks whether the modal is already open; otherwise clicks "+ Adicionar material" # i18n-exempt: external ZapMax UI label
     $condModal = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        "Ensinar algo novo ao agente"
+        "Ensinar algo novo ao agente" # i18n-exempt: external ZapMax UI label
     )
     $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
     if ($modal -eq $null) {
-        Write-Host "1. Clicking the '+ Adicionar material' button..."
+        Write-Host "1. Clicking the '+ Adicionar material' button..." # i18n-exempt: external ZapMax UI label
         $condBtn = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Button
@@ -78,7 +78,7 @@ function Upload-ZapMaxDocument {
         $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
         $btnAdicionar = $null
         foreach ($b in $allBtns) {
-            if ($b.Current.Name -like "*Adicionar material*") {
+            if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external ZapMax UI label
                 $btnAdicionar = $b
                 break
             }
@@ -86,7 +86,7 @@ function Upload-ZapMaxDocument {
         if ($btnAdicionar -ne $null) {
             $inv = [System.Windows.Automation.InvokePattern]$btnAdicionar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
-            Write-Host "OK: '+ Adicionar material' button clicked!"
+            Write-Host "OK: '+ Adicionar material' button clicked!" # i18n-exempt: external ZapMax UI label
         } else {
             throw "Add material button not found!"
         }
@@ -96,7 +96,7 @@ function Upload-ZapMaxDocument {
     }
 
     if ($modal -eq $null) {
-        throw "Modal 'Ensinar algo novo ao agente' did not open!"
+        throw "Modal 'Ensinar algo novo ao agente' did not open!" # i18n-exempt: external ZapMax UI label
     }
 
     # 2. Finds and clicks "Documento"
@@ -167,7 +167,7 @@ function Upload-ZapMaxDocument {
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnArquivo = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "Arquivo (opcional)*") {
+        if ($b.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
             $btnArquivo = $b
             break
         }
@@ -228,12 +228,12 @@ function Upload-ZapMaxDocument {
 
     Start-Sleep -Milliseconds 800
 
-    # 6. Clicks 'Adicionar ao acervo'
-    Write-Host "6. Clicking 'Adicionar ao acervo'..."
+    # 6. Clicks 'Adicionar ao acervo' # i18n-exempt: external ZapMax UI label
+    Write-Host "6. Clicking 'Adicionar ao acervo'..." # i18n-exempt: external ZapMax UI label
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnEnviar = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "*Adicionar ao acervo*") {
+        if ($b.Current.Name -like "*Adicionar ao acervo*") { # i18n-exempt: external ZapMax UI label
             $btnEnviar = $b
             break
         }
@@ -242,9 +242,9 @@ function Upload-ZapMaxDocument {
     if ($btnEnviar -ne $null) {
         $invEnv = [System.Windows.Automation.InvokePattern]$btnEnviar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invEnv.Invoke()
-        Write-Host "OK: 'Adicionar ao acervo' clicked successfully!"
+        Write-Host "OK: 'Adicionar ao acervo' clicked successfully!" # i18n-exempt: external ZapMax UI label
     } else {
-        throw "Button 'Adicionar ao acervo' not found!"
+        throw "Button 'Adicionar ao acervo' not found!" # i18n-exempt: external ZapMax UI label
     }
 
     # Waits for processing and modal close
@@ -259,4 +259,4 @@ function Upload-ZapMaxDocument {
     }
 }
 
-Upload-ZapMaxDocument -FileName "como-configurar-regras-de-comissao-para-vendedores-e-tecnicos.md" -CleanTitle "Como configurar regras de comissao para vendedores e tecnicos no CELIT?"
+Upload-ZapMaxDocument -FileName "como-configurar-regras-de-comissao-para-vendedores-e-tecnicos.md" -CleanTitle "Como configurar regras de comissao para vendedores e tecnicos no CELIT?" # i18n-exempt: external document fixture path

@@ -132,6 +132,7 @@ In `crates/alr-agent/src/domain_cases.rs`, ALR ships the 5 canonical mission-cri
 The official endpoint is served at `POST http://localhost:3000/v1/systemone` (or `/api/v1/systemone`):
 
 ### Request Format (JSON)
+<!-- i18n-exempt:start: pt-BR request fixture -->
 ```json
 {
   "state": "O cliente disse: Achei a proposta ótima, mas cinco mil reais está muito caro pro meu orçamento agora.",
@@ -167,7 +168,10 @@ The official endpoint is served at `POST http://localhost:3000/v1/systemone` (or
 }
 ```
 
+<!-- i18n-exempt:end -->
+
 ### Response Format (JSON)
+<!-- i18n-exempt:start: pt-BR response fixture -->
 ```json
 {
   "answers": {
@@ -213,6 +217,7 @@ The official endpoint is served at `POST http://localhost:3000/v1/systemone` (or
   "model": "alr-systemone-native-v1"
 }
 ```
+<!-- i18n-exempt:end -->
 
 ---
 
@@ -224,6 +229,7 @@ cargo run -p alr-cli -- playground --port 3000
 ```
 
 ### 2. Send a Request via cURL
+<!-- i18n-exempt:start: pt-BR request fixture -->
 ```bash
 curl -X POST http://localhost:3000/v1/systemone \
   -H "Content-Type: application/json" \
@@ -242,8 +248,10 @@ curl -X POST http://localhost:3000/v1/systemone \
     }
   }'
 ```
+<!-- i18n-exempt:end -->
 
 ### 3. Python Integration (Compatible with `requests` or the JEV SDK)
+<!-- i18n-exempt:start: pt-BR request fixture -->
 ```python
 import requests
 
@@ -271,8 +279,10 @@ print("Queue:", resp["answers"]["time"]["choice"])
 print("Urgency probability:", resp["answers"]["urgente"]["noul"])
 print(f"Latency: {resp['latency_micros']} µs (Cost: $0.00)")
 ```
+<!-- i18n-exempt:end -->
 
 ### 4. Node.js / TypeScript Integration
+<!-- i18n-exempt:start: pt-BR request fixture -->
 ```typescript
 const response = await fetch("http://localhost:3000/v1/systemone", {
   method: "POST",
@@ -297,6 +307,7 @@ const data = await response.json();
 console.log(data.answers.intencao.choice); // "perguntar_preco"
 console.log(`Decision made in ${data.latency_micros} µs`);
 ```
+<!-- i18n-exempt:end -->
 
 ---
 

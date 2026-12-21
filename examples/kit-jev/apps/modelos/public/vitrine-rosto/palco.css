@@ -1,5 +1,5 @@
-/* A Vitrine que Lê o Seu Rosto — a loja Ressoa (clara, papel e laranja) em cima e o painel escuro "O que a vitrine
-   percebeu" embaixo. Todo texto tem 18 px ou mais: com a fonte mínima de 18 px do navegador, nada muda de lugar. */
+/* The Display That Reads Your Face — the Ressoa store (light, paper, and orange) on top and the dark "What the display
+   noticed" panel below. All text is 18 px or more: with the browser's 18 px minimum font, nothing shifts. */
 .vr {
   --vr-tinta: #1d1a17; --vr-mudo: #5f564e; --vr-laranja: #ff6b35; --vr-ambar: #ffb703; --vr-laranja-tx: #c2410c;
   --vr-creme: #fbf5ee; --vr-linha: #f0e4d8;
@@ -14,7 +14,7 @@
 .vr .dim { color: var(--vr-mudo); }
 .vr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* =============================== a loja =============================== */
+/* =============================== the store =============================== */
 .vr-loja {
   position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden;
   background: #fff; border-radius: 22px; box-shadow: 0 1px 2px rgba(80, 40, 10, .06), 0 14px 40px rgba(140, 70, 20, .10);
@@ -32,7 +32,7 @@
 
 .vr-produto { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; padding: 10px 18px 12px; min-height: 0; }
 
-/* galeria */
+/* gallery */
 .vr-galeria { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; min-height: 0; }
 .vr-foto {
   grid-column: 2; grid-row: 1; position: relative; display: grid; place-items: center; min-height: 0; border-radius: 20px; overflow: hidden;
@@ -59,7 +59,7 @@
 .vr-mini-img.lado { rotate: -16deg; }
 .vr-mini-img.detalhe { scale: 1.7; translate: 14% 18%; }
 
-/* informações */
+/* info */
 .vr-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 0; }
 .vr-cat { margin: 0; font-size: 18px; color: var(--vr-mudo); }
 .vr-nome { margin: 0; font: 800 34px/1.05 var(--mj-f); letter-spacing: -.02em; }
@@ -119,12 +119,12 @@
 .vr-frete.amanha .vr-frete-amanha { opacity: 1; transform: none; }
 .vr-frete-amanha > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* destaques (só em telas altas) */
+/* highlights (only on tall screens) */
 .vr-detalhes { display: none; list-style: none; margin: 8px 0 0; padding: 12px 0 0; border-top: 1px solid var(--vr-linha); flex-direction: column; gap: 8px; }
 .vr-detalhes li { display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 1.3; }
 .vr-detalhes img { width: 30px; height: 30px; flex: none; }
 
-/* a coluna viva */
+/* the live column */
 .vr-viva { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px; margin: -4px 0; border-radius: 20px; background: linear-gradient(180deg, #fff7f0, #fff); box-shadow: inset 0 0 0 1px var(--vr-linha); }
 .vr-viva-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
 .vr-viva-cab b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
@@ -189,7 +189,7 @@
 @keyframes vr-progresso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 
-/* humor que o Jev leu */
+/* mood Jev read */
 .vr-espera { position: absolute; left: 50%; top: 56px; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: 99px; background: #1d1a17; color: #fff; font-size: 19px; font-weight: 650; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); opacity: 0; transform: translate(-50%, -14px); pointer-events: none; transition: opacity .35s, transform .45s var(--mj-ease); white-space: nowrap; }
 .vr-espera-ic { width: 30px; height: 30px; }
 .vr-loja.h-distraido .vr-espera { opacity: 1; transform: translate(-50%, 0); }
@@ -200,11 +200,11 @@
 .vr-brilho { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; animation: vr-brilha var(--d) var(--a) ease-out forwards; opacity: 0; }
 @keyframes vr-brilha { 0% { opacity: 0; transform: scale(.2) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2) rotate(40deg) translateY(-24px); } }
 
-/* cursor de mentira (simulação) */
+/* fake cursor (simulation) */
 .vr-cursor { position: absolute; left: 0; top: 0; z-index: 8; width: 30px; height: 30px; margin: -3px 0 0 -4px; pointer-events: none; opacity: 0; transition-property: transform, opacity; transition-timing-function: cubic-bezier(.45, .05, .25, 1); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
 .vr-cursor.on { opacity: 1; }
 
-/* =============================== o painel =============================== */
+/* =============================== the panel =============================== */
 .vr-painel {
   --pn-tx: #fff4ea; --pn-mudo: #cdb9a7;
   position: relative; display: grid; gap: 8px; padding: 8px 14px 10px; border-radius: 22px; color: var(--pn-tx);
@@ -221,7 +221,7 @@
 .vr-sec { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
 .vr-sec-t { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 18px; font-weight: 700; color: #ffcfa8; }
 
-/* câmera */
+/* camera */
 .vr-cam { gap: 8px; }
 .vr-cam-caixa { position: relative; height: 100%; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #2c211a, #120d0a 75%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .vr-cam-espelho { position: absolute; inset: 0; transform: scaleX(-1); }
@@ -270,7 +270,7 @@
 .vr-expr::after { content: attr(data-rotulo); position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%) translateY(4px); padding: 3px 10px; border-radius: 8px; background: #fff4ea; color: #1d1a17; font: 650 18px/1.2 var(--mj-f); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .2s var(--mj-ease); }
 .vr-expr:hover::after, .vr-expr:focus-visible::after { opacity: 1; transform: translateX(-50%); }
 
-/* os 8 números */
+/* the 8 numbers */
 .vr-barras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
 .vr-barra { display: grid; gap: 2px; min-width: 0; }
 .vr-barra .nm { font-size: 18px; line-height: 1.15; color: var(--pn-mudo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
@@ -281,7 +281,7 @@
 .vr-mouse { margin: 2px 0 0; font-size: 18px; line-height: 1.25; color: #ffe2c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vr-mouse b { color: #ffcfa8; }
 
-/* palavras */
+/* words */
 .vr-frases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
 .vr-frases li { flex: none; font-size: 18px; line-height: 1.18; padding: 3px 9px; border-radius: 10px; background: rgba(255, 255, 255, .07); border-left: 3px solid var(--vr-ambar); color: #fff4ea; }
 .vr-frases li.mouse { border-left-color: #7dd3fc; color: #e0f2fe; }
@@ -292,7 +292,7 @@
 @keyframes vr-frase { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes vr-envia { 0% { background: rgba(255, 183, 3, .3); } 100% { background: rgba(255, 255, 255, .07); } }
 
-/* a leitura do Jev */
+/* Jev's reading */
 .vr-fita { display: inline-flex; min-width: 0; }
 .vr-fita .mj-fita { position: static; flex-direction: row; }
 .vr-fita .mj-fita-p { font-size: 18px; padding: 3px 10px; background: rgba(0, 0, 0, .35); color: var(--pn-tx); }
@@ -322,7 +322,7 @@
 .vr-dec-tx .sim { color: #86efac; font-weight: 700; }
 .vr-dec-tx .nao { color: var(--pn-mudo); }
 
-/* =============================== telas maiores =============================== */
+/* =============================== larger screens =============================== */
 @media (min-height: 860px) {
   .vr-painel-corpo { --pn-h: 224px; }
   .vr-produto { padding: 16px 22px 18px; gap: 24px; }
@@ -341,7 +341,7 @@
   .vr-cat { display: none; }
 }
 
-/* =============================== telas menores =============================== */
+/* =============================== smaller screens =============================== */
 @media (max-width: 1180px) {
   .vr-painel-corpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: auto; row-gap: 16px; }
   .vr-sec { overflow: visible; }
@@ -349,7 +349,7 @@
   .vr-frases { -webkit-mask-image: none; mask-image: none; }
   .vr-produto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .vr-viva { grid-column: 1 / -1; margin: 0; }
-  /* aqui a página rola: cada parte tem a altura do próprio conteúdo (nada de encolher para caber) */
+  /* here the page scrolls: each part has the height of its own content (no shrinking to fit) */
   .vr { display: flex; flex-direction: column; overflow: auto; }
   .vr > .vr-loja, .vr > .vr-painel { flex: none; }
   .vr-loja { grid-template-rows: auto auto; }

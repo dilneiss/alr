@@ -1,5 +1,5 @@
-// Central de Suporte com Triagem — cada ticket que chega é triado pelo Jev numa única chamada (9 perguntas):
-// departamento, prioridade, frustração, sentimento, 4 sinais de risco e a melhor resposta pronta (macro).
+// Support Center with Triage — every incoming ticket is triaged by Jev in a single call (9 questions):
+// department, priority, frustration, sentiment, 4 risk signals and the best ready reply (macro).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,20 +16,20 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // ---------- tickets semente ----------
 const SEED = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'tickets.json'), 'utf8'));
 const SEED_BY_ID = new Map(SEED.map((t) => [t.id, t]));
-// Os primeiros da fila foram escolhidos para mostrar variedade logo nos primeiros 20 s (7 departamentos, P1 a P4).
+// The first tickets in the queue were chosen to show variety right in the first 20 s (7 departments, P1 to P4).
 const ABERTURA = ['t01', 't27', 't15', 't44', 't38', 't22', 't52', 't57', 't06', 't45', 't60', 't19', 't03', 't29', 't10', 't37'];
 const publico = (t) => ({ id: t.id, nome: t.nome, handle: t.handle, canal: t.canal, assunto: t.assunto, plano: t.plano, cliente_ha: t.cliente_ha, texto: t.texto });
 const TICKETS_PUBLICOS = [...ABERTURA.map((id) => SEED_BY_ID.get(id)), ...SEED.filter((t) => !ABERTURA.includes(t.id))].map(publico);
 
-// ---------- estatística global (todos os visitantes) ----------
+// ---------- global statistics (all visitors) ----------
 const STATS = path.join(DATA_DIR, 'stats.json');
 let stats = { triados: 0, escritos: 0, porDepartamento: {}, p1: 0 };
 try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } catch {}
 let dirty = false;
 setInterval(() => { if (dirty) { dirty = false; fs.writeFile(STATS, JSON.stringify(stats), () => {}); } }, 3000).unref();
 
-// ---------- economia: tickets semente são "ao vivo" até uma cota por IP; depois reaproveitam a resposta em cache ----------
-// (tickets escritos pelo usuário são sempre ao vivo). Protege o orçamento se o vídeo viralizar.
+// ---------- economy: seed tickets run "live" up to a quota per IP; after that they reuse the cached answer ----------
+// (tickets typed by the user are always live). Protects the budget if a video goes viral.
 const LIVE_PER_IP_HOUR = +(process.env.SEED_LIVE_PER_IP_HOUR || 80);
 const LIVE_GLOBAL_HOUR = +(process.env.SEED_LIVE_GLOBAL_HOUR || 3000);
 const liveByIp = new Map(); let liveGlobal = { n: 0, at: Date.now() };
@@ -42,7 +42,7 @@ function seedAoVivo(ip) {
   b.n++; liveGlobal.n++;
   return true;
 }
-// Lote (backlog): até LOTE_LIVE_PER_IP_HOUR lotes ao vivo por IP/hora; depois o gateway reaproveita o cache quando o lote é idêntico.
+// Batch (backlog): up to LOTE_LIVE_PER_IP_HOUR live batches per IP/hour; after that the gateway reuses the cache when the batch is identical.
 const LOTE_LIVE_PER_IP_HOUR = +(process.env.LOTE_LIVE_PER_IP_HOUR || 8);
 const loteByIp = new Map();
 function loteAoVivo(ip) {
@@ -86,7 +86,7 @@ app.get('/api/config', () => ({ ok: true, ...CONFIG }));
 app.get('/api/tickets', () => ({ ok: true, tickets: TICKETS_PUBLICOS }));
 app.get('/api/stats', () => ({ ok: true, triados: stats.triados, escritos: stats.escritos, p1: stats.p1, porDepartamento: stats.porDepartamento }));
 
-app.post('/api/triar', async ({ body, jev, ip }) => {
+app.post('/api/triage', async ({ body, jev, ip }) => {
   let t, seed = false;
   if (body && body.id != null) {
     const s = SEED_BY_ID.get(String(body.id));
@@ -112,8 +112,8 @@ app.post('/api/triar', async ({ body, jev, ip }) => {
   };
 }, { rate: 90 });
 
-// Backlog: vários tickets semente numa rodada — grupos de 12 tickets × 3 perguntas = 36 perguntas por chamada, chamadas em paralelo.
-app.post('/api/triar-lote', async ({ body, jev, ip }) => {
+// Backlog: several seed tickets in one round — groups of 12 tickets x 3 questions = 36 questions per call, calls in parallel.
+app.post('/api/triage-batch', async ({ body, jev, ip }) => {
   const ids = [...new Set((Array.isArray(body && body.ids) ? body.ids : []).map(String))].filter((id) => SEED_BY_ID.has(id)).slice(0, LOTE.max);
   if (!ids.length) throw new HttpError(400, 'There are no tickets in the queue to triage in a batch. Click Restart.');
   const grupos = chunk(ids.map((id) => SEED_BY_ID.get(id)), LOTE.porChamada);

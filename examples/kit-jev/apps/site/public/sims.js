@@ -1,5 +1,5 @@
-// sims.js — "Simular visitante": um cursor fantasma faz eventos REAIS (mouse, cliques, rolagem, digitação) que o
-// rastreador capta como se fosse gente. A página e o Jev não sabem que é simulação: o que aparece é a adaptação real.
+// sims.js — "Simulate visitor": a ghost cursor fires REAL events (mouse, clicks, scroll, typing) that the
+// tracker captures as if they were human. The page and Jev do not know it is a simulation: what appears is the real adaptation.
 import { S, $, $$, html, ICON, now, sleep, frame, clamp, RM, EASE, nomeSecao, nomeItem, item, faqItem, pct, topoUtil, fracaoVisivel, celular } from './core.js';
 import { novaVisita, recAtual, trilhaMontada } from './jev.js';
 
@@ -28,7 +28,7 @@ function marcarHover(e, on) {
   while (n && n.closest) { const h = hoverAlvo(n); if (!h) break; h.classList.toggle('sim-hover', on); n = h.parentElement; }
 }
 function limparHover() { $$('.sim-hover').forEach((x) => x.classList.remove('sim-hover')); G.over = null; }
-// o fantasma nunca sai da janela sem querer (sair pelo topo é um gesto de "ir embora"); só sairPeloTopo usa `livre`
+// the ghost never leaves the window by accident (leaving through the top is a "leave" gesture); only sairPeloTopo uses `livre`
 async function mover(tx, ty, dur, t, livre = false) {
   const sx = G.x, sy = G.y, t0 = now();
   if (!livre) { tx = clamp(tx, 8, window.innerWidth - 8); ty = clamp(ty, 8, window.innerHeight - 8); }
@@ -43,7 +43,7 @@ async function mover(tx, ty, dur, t, livre = false) {
     await frame();
   }
 }
-// rola como gente: ~1,3 px/ms de média e pico ~2 px/ms (abaixo do limiar de "rolou rápido demais"), a não ser que peça rápido
+// scrolls like a human: ~1.3 px/ms average and ~2 px/ms peak (below the "scrolled too fast" threshold), unless asked to go fast
 async function rolar(toY, t, vel = 1.3) {
   const maxY = document.documentElement.scrollHeight - window.innerHeight;
   toY = clamp(Math.round(toY), 0, Math.max(0, maxY));
@@ -88,7 +88,7 @@ async function clicar(elm, t, dur = 560) {
     await esperar(120, t);
     const sob = document.elementFromPoint(G.x, G.y);
     if (sob && (sob === elm || elm.contains(sob))) { clicarEm(G.x, G.y); return true; }
-    await esperar(260, t); // o alvo se mexeu (animação, reordenação): espera assentar e mira de novo
+    await esperar(260, t); // the target moved (animation, reordering): wait for it to settle and aim again
   }
   const r = elm.getBoundingClientRect();
   setG(r.left + r.width / 2, r.top + r.height / 2);
@@ -108,7 +108,7 @@ async function digitar(input, texto, t, vel = 95) {
   }
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
-// "lendo": o cursor passeia devagar sobre o elemento
+// "reading": the cursor moves slowly over the element
 async function ler(elm, ms, t) {
   const fim = now() + ms;
   while (now() < fim) {
@@ -141,11 +141,11 @@ function copiar(elm) {
   setTimeout(() => { try { sel.removeAllRanges(); } catch {} }, 900);
 }
 
-// ------------------------------------------------------------------ passos de alto nível
+// ------------------------------------------------------------------ high-level steps
 let passoTxt = null;
 function passo(txt) { if (passoTxt) passoTxt.textContent = txt; }
 async function abrirPorta(id, t) {
-  passo(`abre ${nomeSecao(id)}`);
+  passo(`opens ${nomeSecao(id)}`);
   const sec = $('#s-' + id);
   await rolarAte(sec, t, 0.16);
   if (!S.sec[id].aberta) { await clicar(sec.querySelector('.porta-acao'), t, 640); await esperar(950, t); }
@@ -198,7 +198,7 @@ async function mostrarPins(secao, t) {
   await mover(r.left + r.width / 2, r.top + r.height / 2, 700, t);
   await esperar(1500, t);
 }
-// mostra a porta recomendada: segue o chip "Próximo para você" (se estiver na tela) e clica nele
+// show the recommended door: follow the "Next for you" chip (when on screen) and click it
 async function seguirRecomendacao(t, clicarChip = true) {
   await esperarAte(() => recAtual(), 6000, t);
   if (!recAtual()) return false;
@@ -222,7 +222,7 @@ async function seguirRecomendacao(t, clicarChip = true) {
   if (clicarChip) { passo('follows Jev suggestion'); await clicar(sec.querySelector('.porta-acao'), t); await esperar(1800, t); }
   return true;
 }
-// mostra a pergunta que o Jev marcou como "Dúvida do momento" (ou o chip, se ela estiver fora da tela)
+// show the question Jev marked as "Current doubt" (or the chip, if it is off screen)
 async function mostrarDuvida(fid, t) {
   const it = $('#f-' + fid);
   const b = it && it.querySelector('.faq-jev');
@@ -251,7 +251,7 @@ async function olharTrilha(t) {
   if (!trilhaMontada()) return;
   const box = $('#minhaTrilha');
   if (celular() || !box.getClientRects().length) return;
-  passo('o Jev montou a sua trilha');
+  passo('Jev built your path');
   const r = box.getBoundingClientRect();
   await mover(r.left + r.width * 0.4, r.top + 60, 800, t);
   await esperar(1400, t);
@@ -270,11 +270,11 @@ async function confirmarCartao(tipo, t) {
   return true;
 }
 
-// ------------------------------------------------------------------ as simulações: passos do site.json → ações do fantasma
+// ------------------------------------------------------------------ the simulations: steps from site.json → ghost actions
 async function abrirTrilha(id, t, lerMs = 2600) {
   const tri = S.TIPO.trilhas;
   if (!S.sec[tri].aberta) await abrirPorta(tri, t);
-  passo(`abre ${item(tri, id).nome}`);
+  passo(`opens ${item(tri, id).nome}`);
   const bt = $(`#ib-${tri}-${CSS.escape(id)}`);
   if (bt.getAttribute('aria-expanded') !== 'true') await clicar(bt, t);
   await esperar(700, t);
@@ -295,7 +295,7 @@ async function esperarProva(t) {
   if (!$('#cartao').hidden) { const r = $('#cartao').getBoundingClientRect(); passo('Jev showed something made for you'); await mover(r.left + r.width / 2, r.top + r.height / 2, 800, t); await esperar(2600, t); }
 }
 async function sairComAviso(t) {
-  passo('vai embora pelo topo da janela');
+  passo('leaves through the top of the window');
   await sairPeloTopo(t);
   let ok = await esperarAte(() => $('#dlgSaida').open, 7000, t);
   if (!ok) { G.el.classList.remove('fora'); await mover(window.innerWidth * 0.5, 200, 500, t); await esperar(2200, t); await sairPeloTopo(t); ok = await esperarAte(() => $('#dlgSaida').open, 7000, t); }
@@ -305,7 +305,7 @@ async function sairComAviso(t) {
     const h = $('#saidaTitulo').getBoundingClientRect();
     await mover(h.left + h.width * 0.5, h.top + h.height * 0.6, 900, t);
     await esperar(3200, t);
-    passo('continua vendo');
+    passo('keeps browsing');
     await clicar($('#dlgSaida [data-fecha-saida]'), t, 700);
     await esperar(900, t);
   }
@@ -338,7 +338,7 @@ const PASSO = {
     passo('keeps looking at the price');
     await pairar($(`#c-${of} .oferta-preco`), p.ms || 3600, t);
   },
-  async copiarPreco(p, t) { passo('copia o valor'); copiar($(`#c-${S.TIPO.oferta} .oferta-por`)); await esperar(900, t); },
+  async copiarPreco(p, t) { passo('copies the price'); copiar($(`#c-${S.TIPO.oferta} .oferta-por`)); await esperar(900, t); },
   async olharChamada(p, t) {
     passo('the call to action changed for you');
     const cta = $$('.cta-jev').find((b) => b.getClientRects().length);
@@ -357,16 +357,16 @@ function carregarSims() {
 // ------------------------------------------------------------------ menu, HUD, resumo
 function montarMenu() {
   const m = $('#simMenu');
-  m.innerHTML = String(html`<div class="sm-cab"><span class="kicker">${ICON('play')} Simular visitante</span><button type="button" class="sm-x" data-fecha-sims aria-label="Close">${ICON('x')}</button></div>
+  m.innerHTML = String(html`<div class="sm-cab"><span class="kicker">${ICON('play')} Simulate visitor</span><button type="button" class="sm-x" data-fecha-sims aria-label="Close">${ICON('x')}</button></div>
     <p class="sm-nota">A ghost cursor makes real clicks, scrolling and typing. Jev does not know it is a simulation: what changes on the page is the real adaptation.</p>
     <div class="sm-lista">${Object.entries(SIMS).map(([id, s]) => html`<button type="button" class="sm-it" data-sim="${id}"><b>${s.rotulo}</b><span>${s.desc}</span><i>${s.espera}</i></button>`)}</div>
-    <div class="sm-pe"><button type="button" class="bt-link" data-nova-visita>↺ Nova visita (fecha tudo e zera o Jev)</button></div>`);
+    <div class="sm-pe"><button type="button" class="bt-link" data-nova-visita>↺ New visit (closes everything and resets Jev)</button></div>`);
 }
 function abrirMenu() { const m = $('#simMenu'); m.hidden = false; if (!RM()) m.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE }); const b = m.querySelector('.sm-it'); if (b) b.focus({ preventScroll: true }); }
 function fecharMenu() { $('#simMenu').hidden = true; }
 function hud(sim) {
   const h = $('#simHud');
-  h.innerHTML = String(html`<span class="sim-dot"></span><b>${sim.rotulo}</b><span class="sim-passo" id="simPasso">starting…</span><button type="button" class="sim-parar" data-parar-sim>${ICON('stop')} Parar</button>`);
+  h.innerHTML = String(html`<span class="sim-dot"></span><b>${sim.rotulo}</b><span class="sim-passo" id="simPasso">starting…</span><button type="button" class="sim-parar" data-parar-sim>${ICON('stop')} Stop</button>`);
   passoTxt = $('#simPasso');
   h.hidden = false;
 }
@@ -375,8 +375,8 @@ function resumo(id, visita) {
   const ad = S.adaptacoes.filter((a) => a.visita === visita && !['aceitou', 'resposta'].includes(a.tipo));
   const ult = S.decisoes.filter((d) => d.visita === visita).slice(-1)[0];
   const lab = (g, k) => { const x = S.CFG && S.CFG[g] && S.CFG[g][k]; const v = x ? (Array.isArray(x) ? x : x.rotulo) : ['', k]; return `${v[0]} ${v[1]}`; };
-  // o que mais importa de cada tipo: o "Para você" mais certeiro de cada lista, a primeira porta sugerida (e a
-  // aceita), a última reorganização e a última chamada, e cada ação do Jev uma vez; tudo na ordem em que aconteceu
+  // what matters most from each type: the best "For you" in each list, the first suggested door (and the
+  // accepted one), the last reorganization and the last call, and each Jev action once; all in the order they happened
   const esc = new Map();
   const pega = (k, a, melhor) => { const x = esc.get(k); if (!x || melhor(a, x)) esc.set(k, a); };
   for (const a of ad) {
@@ -394,7 +394,7 @@ function resumo(id, visita) {
     ${ult ? html`<p class="sr-leu">Jev read: <b>${lab('perfis', ult.perfil)} ${pct(ult.p_perfil)}</b> · wants <b>${lab('interesses', ult.interesse)}</b> · doubt <b>${lab('objecoes', ult.objecao)}</b></p>` : ''}
     <span class="sr-sub">What the page changed for this visitor (${linhas.length}):</span>
     <ol class="sr-lista">${linhas.length ? linhas.map((a) => html`<li><span class="sr-t">${a.t} s</span><span>${a.txt}</span></li>`) : html`<li>no adaptation (Jev saw no reason)</li>`}</ol>
-    <div class="sr-bts"><button type="button" class="bt-lente" data-abrir-raiox>${ICON('raiox')} Raio-X</button><button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Another simulation</button><button type="button" class="bt-lente" data-nova-visita>↺ Nova visita</button></div>`);
+    <div class="sr-bts"><button type="button" class="bt-lente" data-abrir-raiox>${ICON('raiox')} X-ray</button><button type="button" class="bt-lente" data-abrir-sims>${ICON('play')} Another simulation</button><button type="button" class="bt-lente" data-nova-visita>↺ New visit</button></div>`);
   box.hidden = false;
   if (!RM()) box.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
   window.jevUx.ultimoResumo = { sim: id, visita, linhas: linhas.map((a) => ({ tipo: a.tipo, txt: a.txt })) };
@@ -463,7 +463,7 @@ export function montarSims() {
     if (!$('#simMenu').hidden && !t.closest('#simMenu') && !t.closest('.bt-simular')) fecharMenu();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#simMenu').hidden) fecharMenu(); else if (!$('#simResumo').hidden) $('#simResumo').hidden = true; } });
-  // qualquer gesto REAL da pessoa (fora dos controles da simulação) devolve o controle a ela
+  // any REAL gesture from the person (outside the simulation controls) gives control back to them
   ['mousedown', 'wheel', 'touchstart', 'keydown'].forEach((tp) => document.addEventListener(tp, (e) => {
     if (!S.simulando || !e.isTrusted) return;
     if (e.target && e.target.closest && e.target.closest('.sim-hud, .sim-menu, .jev-topbar, .raiox, .jev-drawer')) return;

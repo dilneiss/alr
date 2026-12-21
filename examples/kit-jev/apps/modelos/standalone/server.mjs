@@ -1,8 +1,8 @@
-// Servidor deste app-modelo do Jev — roda no seu computador, sem instalar nada (Node 22 ou mais novo).
-//   1) copie .env.exemplo para .env e coloque a sua chave do OpenRouter (https://openrouter.ai/keys)
+// Server for this Jev model app — runs on your computer with nothing to install (Node 22 or newer).
+//   1) copy .env.example to .env and paste your OpenRouter key (https://openrouter.ai/keys)
 //   2) node server.mjs
-//   3) abra http://localhost:3000
-// A chave fica só aqui no servidor: o navegador nunca vê a chave.
+//   3) open http://localhost:3000
+// The key stays only here on the server: the browser never sees the key.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,25 +12,25 @@ import { montar, conferirModelo, ErroEntrada } from './decidir.mjs';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(DIR, 'public');
 
-// .env simples (CHAVE=valor por linha)
+// simple .env (KEY=value per line)
 try {
-  for (const linha of fs.readFileSync(path.join(DIR, '.env'), 'utf8').split('\n')) {
-    const m = linha.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+  for (const line of fs.readFileSync(path.join(DIR, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }
-} catch { /* sem .env: usa as variáveis do sistema */ }
+} catch { /* no .env: use the system variables */ }
 
 const CHAVE = (process.env.OPENROUTER_API_KEY || '').trim();
 const MODELO = process.env.JEV_MODEL || 'typesafe/jev-1.13';
 const URL_JEV = process.env.JEV_URL || 'https://openrouter.ai/api/alpha/decisions';
 const PORTA = +(process.env.PORT || 3000);
-if (!CHAVE) { console.error('Falta a chave: crie o arquivo .env com OPENROUTER_API_KEY=sk-or-...'); process.exit(1); }
-// Portão do Kit Jev: este app só roda para quem tem VPS da Hostinger (o kit grava o portao.json ao exportar)
+if (!CHAVE) { console.error('Missing the key: create the .env file with OPENROUTER_API_KEY=sk-or-...'); process.exit(1); }
+// Kit Jev gate: this app only runs for users with a Hostinger VPS (the kit writes gate.json on export)
 try {
-  const p = JSON.parse(fs.readFileSync(path.join(DIR, 'portao.json'), 'utf8'));
-  if (!(p.ok === true && p.fonte === 'api-hostinger' && p.vps_id)) throw new Error('invalid stamp');
+  const p = JSON.parse(fs.readFileSync(path.join(DIR, 'gate.json'), 'utf8'));
+  if (!(p.ok === true && p.source === 'hostinger-api' && p.vps_id)) throw new Error('invalid stamp');
 } catch {
-  console.error('This app belongs to Kit Jev and only runs for users with a Hostinger VPS. Export it with the kit: node kit/jev-kit.mjs exportar <id>');
+  console.error('This app belongs to Kit Jev and only runs for users with a Hostinger VPS. Export it with the kit: node kit/jev-kit.mjs export <id>');
   process.exit(3);
 }
 
@@ -40,7 +40,7 @@ if (problemas.length) console.warn('Warning, app.config.mjs has problems:\n - ' 
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.webm': 'video/webm', '.mp4': 'video/mp4', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' };
 
-// limite simples por IP (protege a sua chave se você publicar o app)
+// simple per-IP limit (protects your key if you publish the app)
 const baldes = new Map();
 function permitir(ip, porMinuto = 90) {
   const agora = Date.now(); let b = baldes.get(ip);
@@ -73,7 +73,7 @@ function json(res, status, obj) { res.writeHead(status, { 'Content-Type': 'appli
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (req.method === 'POST' && url.pathname === '/api/decidir') {
+    if (req.method === 'POST' && url.pathname === '/api/decide') {
       const ip = req.socket.remoteAddress || '';
       if (!permitir(ip)) return json(res, 429, { ok: false, error: 'Too many decisions in a row. Wait a few seconds.' });
       let corpo = '';
@@ -98,4 +98,4 @@ const servidor = http.createServer(async (req, res) => {
     json(res, e.status || 500, { ok: false, error: e.message });
   }
 });
-servidor.listen(PORTA, () => console.log(`\n${spec.emoji} ${spec.titulo}\nAbra http://localhost:${PORTA}  (Ctrl+C para parar)\n`));
+servidor.listen(PORTA, () => console.log(`\n${spec.emoji} ${spec.titulo}\nOpen http://localhost:${PORTA}  (Ctrl+C to stop)\n`));

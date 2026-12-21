@@ -1,6 +1,6 @@
 # Scam Detector
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-golpe.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar golpe`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-golpe.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export golpe`.
 
 
 Paste any suspicious message (WhatsApp, SMS, email) and Jev answers, in ~350 ms, whether it is a scam, which type, which
@@ -17,13 +17,15 @@ warning signs appear and what to do — even while you type.
 ## Questions sent (see `server.mjs`)
 | id | type | what it decides |
 |---|---|---|
-| `e_golpe` | noul | probability of being a scam |
-| `tipo` | choice | falso_parente, falso_banco, taxa_entrega, emprego_falso, investimento_milagroso, roubo_de_conta, premio_falso, boleto_falso, romance, sequestro_falso, outro_golpe, nao_e_golpe |
-| `gravidade` | score | none → critical (5 levels) |
-| `acao` | choice | 7 actions (block, confirm through another channel, talk to the bank in the app, do not click, never share a code, be suspicious, you may reply) |
-| `sinal_*` (8) | noul | urgency, asks for money, asks for code/data, suspicious link, uses a known identity, too good to be true, number change, threat |
+| `is_scam` | noul | probability of being a scam |
+| `scam_type` | choice | fake_relative, fake_bank, fake_delivery_fee, fake_job, miracle_investment, account_theft, fake_prize, fake_invoice, romance_scam, fake_kidnapping, other_scam, not_a_scam |
+| `severity` | score | none → critical (5 levels) |
+| `action` | choice | 7 actions (do_not_reply_block, confirm_other_channel, official_bank_only, do_not_click_link, never_share_code, distrust_promise, safe_to_reply) |
+| `signal_*` (8) | noul | signal_urgency, signal_money, signal_data, signal_link, signal_impersonation, signal_too_good, signal_number_change, signal_threat |
 
-Verdict: `e_golpe` ≥ 0.70 → SCAM; ≥ 0.35 → SUSPICIOUS; otherwise LOOKS SAFE.
+Message language is not restricted: Portuguese or English input is judged by meaning.
+
+Verdict: `is_scam` ≥ 0.70 → SCAM; ≥ 0.35 → SUSPICIOUS; otherwise LOOKS SAFE.
 
 ## Measured (2026-09-23, from Brazil)
 Latency 340–490 ms per analysis; cost US$ 0.000062 (≈1,480 input tokens). Hit rate on the examples: fake relative 96%,

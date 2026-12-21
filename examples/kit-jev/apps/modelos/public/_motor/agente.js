@@ -74,7 +74,7 @@ export function criar({ spec, area, decidir, contexto }) {
     lista.append(card); lista.scrollTop = lista.scrollHeight;
     let r;
     try { r = await decidir({ pedido, passo, historico, ajustes: politica && politica.value !== (contexto[spec.editavel.campo] || '') ? politica.value : undefined }, passo.ferramenta); }
-    catch (e) { card.classList.remove('pensando'); card.querySelector('.carimbo').innerHTML = '<span class="mj-chip ruim">sem resposta</span>'; throw e; }
+    catch (e) { card.classList.remove('pensando'); card.querySelector('.carimbo').innerHTML = '<span class="mj-chip ruim">no answer</span>'; throw e; }
     card.classList.remove('pensando');
     const resp = r.respostas || {};
     const a = decVer && resp[decVer.id];
@@ -108,7 +108,7 @@ export function criar({ spec, area, decidir, contexto }) {
 
   // ---------- roteador ----------
   async function rotear(pedido) {
-    const pc = el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Pedido' }), pedido]);
+    const pc = el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Request' }), pedido]);
     lista.append(pc); lista.scrollTop = lista.scrollHeight;
     for (const t of Object.values(tiles)) { t.classList.remove('escolhida'); t.querySelector('.pb').style.width = '0'; t.querySelector('.pp').textContent = ''; }
     const r = await decidir({ pedido }, 'pedido');
@@ -139,8 +139,8 @@ export function criar({ spec, area, decidir, contexto }) {
     try {
       if (modo === 'roteador') await rotear(t);
       else {
-        lista.append(el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Pedido' }), t]));
-        const passo = G.passoLivre ? G.passoLivre(t) : { ferramenta: 'acao_proposta', args: { pedido: t }, descricao: 'O agente vai fazer exatamente o que foi pedido.' };
+        lista.append(el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Request' }), t]));
+        const passo = G.passoLivre ? G.passoLivre(t) : { ferramenta: 'acao_proposta', args: { pedido: t }, descricao: 'The agent will do exactly what was requested.' };
         await avaliarPasso(t, passo, []);
       }
     } catch { /* toast already shown */ }
@@ -171,7 +171,7 @@ export function criar({ spec, area, decidir, contexto }) {
       if (modo === 'roteador') {
         for (const p of r.pedidos || []) { await rotear(typeof p === 'string' ? p : p.texto); sinal.throwIfAborted(); await sleep(Math.min(G.ritmo || 1500, 2600), sinal); }
       } else {
-        lista.append(el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Pedido' }), r.pedido]));
+        lista.append(el('div', { class: 'mj-pedido' }, [el('small', { text: G.rotuloPedido || 'Request' }), r.pedido]));
         await sleep(700, sinal);
         const hist = [];
         for (const passo of r.passos || []) {

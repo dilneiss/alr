@@ -41,10 +41,10 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)[0]
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
-# Searches for the Arquivo button
+# Searches for the Arquivo button # i18n-exempt: external ZapMax UI label
 $btnArq = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.Name -like "Arquivo (opcional):*") {
+    if ($el.Current.Name -like "Arquivo (opcional):*") { # i18n-exempt: external ZapMax UI label
         $btnArq = $el
         break
     }
@@ -52,9 +52,9 @@ foreach ($el in $allInDoc) {
 
 if ($btnArq) {
     $r = $btnArq.Current.BoundingRectangle
-    Write-Host "Arquivo button on screen: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
+    Write-Host "Arquivo button on screen: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)" # i18n-exempt: external ZapMax UI label
     
-    # Click point inside Escolher arquivo
+    # Click point inside Escolher arquivo # i18n-exempt: external ZapMax UI label
     $cx = [int]($r.X + 70)
     $cy = [int]($r.Y + ($r.Height / 2))
     Write-Host "Clicking at ($cx, $cy)..."

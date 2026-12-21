@@ -1,8 +1,8 @@
-// Minecraft — 200 coisas do jogo que uma criança pode citar numa história.
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
-// Ids levam prefixo mc_ para não colidir com o catálogo do mundo real.
+// Minecraft — 200 game things a child can mention in a story.
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
+// IDs use the mc_ prefix to avoid colliding with the real-world catalog.
 export const MINECRAFT = [
-  // ---------- criaturas (Mobs) — 55 ----------
+  // ---------- creatures (Mobs) — 55 ----------
   ['mc_steve', 'Steve', '🧑', 176, 'frente', 'personagem', 'steve', 'jogador do minecraft', 'personagem principal'],
   ['mc_alex', 'Alex', '👩', 174, 'frente', 'personagem', 'alex', 'jogadora do minecraft', 'alex do minecraft'],
   ['mc_creeper', 'Creeper', '👾', 150, 'esq', 'personagem', 'creeper', 'creepers', 'monstrinho verde'],
@@ -59,7 +59,7 @@ export const MINECRAFT = [
   ['mc_morcego', 'Morcego do Minecraft', '🦇', 70, 'esq', 'personagem', 'bat'],
   ['mc_papagaio', 'Papagaio do Minecraft', '🦜', 80, 'esq', 'personagem', 'parrot'],
 
-  // ---------- blocos (90) ----------
+  // ---------- blocks (90) ----------
   ['mc_bloco_grama', 'Bloco de Grama', '🟩', 100, 'frente', 'objeto', 'bloco de grama', 'grama', 'grass block', 'bloco verde'],
   ['mc_bloco_terra', 'Bloco de Terra', '🟫', 100, 'frente', 'objeto', 'bloco de terra', 'terra', 'dirt', 'terra do minecraft'],
   ['mc_bloco_pedra', 'Bloco de Pedra', '⬜', 100, 'frente', 'objeto', 'bloco de pedra', 'pedra', 'stone', 'pedregulho'],
@@ -149,7 +149,7 @@ export const MINECRAFT = [
   ['mc_geleia', 'Bloco de Gelo Compacto', '🧊', 100, 'frente', 'objeto', 'gelo compacto', 'packed ice', 'gelo azul escuro'],
   ['mc_bloco_de_neve', 'Bloco de Neve', '⛄', 90, 'frente', 'objeto', 'bloco de neve', 'snow block', 'neve empilhada'],
 
-  // ---------- itens e ferramentas (55) ----------
+  // ---------- items and tools (55) ----------
   ['mc_picareta', 'Picareta', '⛏️', 80, 'frente', 'objeto', 'picareta', 'picaretas', 'pickaxe', 'picareta de diamante'],
   ['mc_pa', 'Pá', '🥄', 80, 'frente', 'objeto', 'pá', 'pa', 'shovel', 'pá de diamante'],
   ['mc_machado', 'Machado', '🪓', 80, 'frente', 'objeto', 'machado', 'machados', 'axe', 'machadinha'],

@@ -1,11 +1,11 @@
 @AGENTS.md
 
-## Só no Claude Code
-- Ao abrir a sessão, o gancho `SessionStart` (`.claude/settings.json`) roda `node kit/jev-kit.mjs sessao --hook`, e o
-  resultado já está no seu contexto. Mesmo assim, rode `node kit/jev-kit.mjs sessao` antes do primeiro comando para pegar
-  o estado atual. Depois conduza o próximo passo na sua primeira resposta, seja qual for a mensagem.
-- `/kit-jev` (skill desta pasta) recomeça ou continua o setup a qualquer momento. O atalho `COMECE-AQUI` abre o Claude
-  Code já com ela.
-- Os comandos `node kit/jev-kit.mjs …` estão liberados em `.claude/settings.json` depois que a pessoa confia na pasta.
-  Os demais pedem licença normalmente.
-- Comandos longos (`publicar`, `verificar`) podem passar de 2 minutos: use um timeout de 10 minutos.
+## Claude Code only
+- When a session starts, the `SessionStart` hook (`.claude/settings.json`) runs `node kit/jev-kit.mjs session --hook`, and the
+  result is already in your context. Even so, run `node kit/jev-kit.mjs session` before the first command to get
+  the current state. Then guide the next step in your first reply, whatever the message is.
+- `/kit-jev` (this folder's skill) restarts or continues setup at any time. The `START-HERE` shortcut opens Claude
+  Code already with it.
+- The `node kit/jev-kit.mjs …` commands are allowed in `.claude/settings.json` after the person trusts the folder.
+  The others ask for permission as usual.
+- Long commands (`publish`, `verify`) can take more than 2 minutes: use a 10-minute timeout.

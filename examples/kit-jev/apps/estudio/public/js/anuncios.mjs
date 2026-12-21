@@ -14,7 +14,7 @@ import { resolverAjustes, valorPara, fundoDe, suavizar, amostras, mediaCor, grad
 const AJ = new WeakMap();
 function ajustesAds(ctx) {
   if (!ctx || !Array.isArray(ctx.ajustes) || !ctx.ajustes.length) return null;
-  const sig = JSON.stringify(ctx.ajustes), memo = AJ.get(ctx); // a lista pode mudar no mesmo ctx: confere a assinatura
+  const sig = JSON.stringify(ctx.ajustes), memo = AJ.get(ctx); // the list can change in the same ctx: check the signature
   if (memo && memo.sig === sig) return memo.r;
   let r = resolverAjustes(ctx.ajustes, 'anuncios');
   if (!Object.keys(r).length) r = null;
@@ -22,7 +22,7 @@ function ajustesAds(ctx) {
   return r;
 }
 
-// [largura, altura, nome, id]
+// [width, height, name, id]
 export const TAMANHOS = [
   [300, 250, 'Medium rectangle', 'retangulo'],
   [728, 90, 'Super banner', 'superbanner'],
@@ -34,7 +34,7 @@ export const TAMANHOS = [
 const IAB = { retangulo: 'Medium Rectangle', superbanner: 'Leaderboard', arranhaceu: 'Wide Skyscraper', celular: 'Mobile Leaderboard', meiapagina: 'Half Page', billboard: 'Billboard' };
 const ORDEM_PRANCHA = ['billboard', 'superbanner', 'celular', 'meiapagina', 'arranhaceu', 'retangulo'];
 
-// Largura dos caracteres (em) de cada fonte da biblioteca, por classe, medida no peso de uso:
+// Character width (em) of each library font, by class, measured at the weight in use:
 // [narrow il.,:;!|' · ftrj · mw · other lowercase · IJ · MW · other uppercase · digits · space · $%&?/+-].
 // With the font already loaded, the measurement comes from the canvas (exact); before that, from this table (the app re-renders when the font arrives).
 const TAB_D = {
@@ -95,7 +95,7 @@ const P = (x, y, w, h) => `left:${f1(x)}px;top:${f1(y)}px${w != null ? `;width:$
 const ic = (miolo, cls = '', sw = 2) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${miolo}</svg>`;
 const estrelas = (n = 5, cls = 'ad-est') => `<span class="${cls}" aria-label="${n} estrelas">${`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>`.repeat(n)}</span>`;
 
-// ------------------------------------------------------------------ cor
+// ------------------------------------------------------------------ color
 const dist = (a, b) => { const A = hexRgb(a), B = hexRgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
 const primeiro = (lista, ok, reserva) => lista.find((x) => x && ok(x)) || reserva;
 
@@ -138,7 +138,7 @@ function esquema(K) {
   const subC = mix(base, ink, 0.8);
   const sub = contraste(subC, base) >= 4.5 ? subC : ink;
   const longe = (x, y, d) => dist(x, y) > d;
-  // cor de destaque que funciona como TEXTO grande sobre o fundo; se nenhuma passar, o destaque vira marca-texto
+  // accent color that works as LARGE TEXT over the background; if none passes, the accent becomes a highlighter
   const candAcc = premium ? [c.acc, c.sec, c.pri, c.priTxt].sort((a, b) => contraste(b, base) - contraste(a, base)) : [c.pri, c.acc, c.sec, c.priTxt];
   const acc = primeiro(candAcc, (x) => contraste(x, base) >= 3 && longe(x, base, 60) && longe(x, ink, premium ? 55 : 90), null);
   const hlBg = primeiro([c.acc, c.sec, c.onPri, c.pri, ink], (x) => longe(x, base, 110) && contraste(x, base) >= 1.8, ink);
@@ -175,7 +175,7 @@ function esquema(K) {
 
 // ------------------------------------------------------------------ the "kit": everything that does not depend on size
 const MEMO = new WeakMap();
-// contextos recentes, para o ativarAnuncios() redesenhar os banners quando as fontes da marca terminarem de carregar
+// recent contexts, so ativarAnuncios() redraws the banners when the brand fonts finish loading
 const CTXS = new Map();
 function kit(ctx) {
   let K = MEMO.get(ctx);
@@ -196,7 +196,7 @@ function montarKit(ctx) {
   const K = {
     ctx, c, f, A, pk, alta, folga: ctx.__adExportar ? 1.1 : 1,
     estilo: A.estilo || 'produto', fundo: A.fundo || 'solido', anim: A.anim || 'sequencia', selo: A.selo || 'nenhum', conceito: (A.conceito && A.conceito.id) || 'produto',
-    titulo: String(A.titulo || ctx.nome), cta: String((A.cta && A.cta.texto) || 'Saiba mais'),
+    titulo: String(A.titulo || ctx.nome), cta: String((A.cta && A.cta.texto) || 'Learn more'),
     tabD, tabB, tr: parseFloat(f.tr) || 0,
     lh: alta ? 0.95 : fam1(f.disp) === 'Caveat' ? 1 : 1.05,
     serifa: /serif/.test(f.disp) && !/sans-serif/.test(f.disp), ital: !!f.ital,
@@ -224,7 +224,7 @@ function montarKit(ctx) {
     K.fundoAj = F.solida ? null : gradiente(cores, F.direcao === 'vertical' ? 'vertical' : F.direcao);
     K.S = esquema(K);
   }
-  // cor do texto pedida, conferida contra o fundo do banner
+  // requested text color, checked against the banner background
   const ct = aj && valorPara(aj, 'cor_texto', 'titulos'), cxT = aj && valorPara(aj, 'cor_texto', 'textos');
   if (ct) K.S = { ...K.S, ink: corTextoPara(ct, [K.S.base], 3.2), acc: K.S.acc && corTextoPara(ct, [K.S.base], 3.2) };
   if (cxT) K.S = { ...K.S, sub: corTextoPara(cxT, [K.S.base], 4.5) };
@@ -269,14 +269,14 @@ function acharDestaque(K) {
   return m ? [m[1] + ' ', m[2], ''] : null;
 }
 
-// ------------------------------------------------------------------ encaixe de texto (tamanho que cabe em N linhas)
+// ------------------------------------------------------------------ text fitting (size that fits in N lines)
 function cabe(K, txt, w, n, min, max, hmax = 1e9, o = {}) {
   const corpo = !!o.corpo, tr = o.tr ?? (corpo ? 0 : K.tr), lh = o.lh ?? K.lh, fator = (o.fator ?? 1) * 1.03 * (K.folga || 1);
   if (!corpo && K.fz && K.fz !== 1) { max *= K.fz; if (K.fz < 1) min *= K.fz; } // size adjustment: the fitting decides how far it can go
   const alta = o.alta ?? (corpo ? false : K.alta);
   const fam = corpo ? K.f.body : K.f.disp, peso = corpo ? 800 : K.f.dw, tab = corpo ? K.tabB : K.tabD;
   const pal = colar(alta ? String(txt).toUpperCase() : String(txt)).trim().split(/[ \t\n]+/);
-  const folga = !corpo && K.S && K.S.marcaTexto && K.destaque ? 0.26 : 0; // recuo do marca-texto
+  const folga = !corpo && K.S && K.S.marcaTexto && K.destaque ? 0.26 : 0; // highlighter indent
   const ws = pal.map((p) => larguraEm(p, fam, peso, tab) * fator + folga), esp = larguraEm(' ', fam, peso, tab) || tab[8];
   const quebra = (s) => {
     let linhas = 1, x = 0;
@@ -433,7 +433,7 @@ function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
   const rep = Math.max(1, Math.round(30 / (anelTxt.length + 3)));
   const anel = `${`${anelTxt} ✦ `.repeat(rep)}`;
   let forma = '';
-  if (t === 'nota') { // roseta recortada
+  if (t === 'nota') { // cut-out rosette
     let dd = '';
     for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = i % 2 ? 44 : 49; dd += `${i ? 'L' : 'M'}${f1(50 + r * Math.cos(a))} ${f1(50 + r * Math.sin(a))}`; }
     forma = `<path d="${dd}z" fill="${fill}" stroke="${premium ? tinta : 'none'}" stroke-width="1.2"/>`;
@@ -483,7 +483,7 @@ function particulas(b, { cx, cy, r, n = 6, k = '', cor = 'var(--ad-ouro)' }) {
   return s;
 }
 
-// pedestal (cilindro) em SVG
+// pedestal (cylinder) in SVG
 function pedestalSVG(b, w, base, k = '', alto = 0.34) {
   const { K, uid } = b;
   const S = K.S;
@@ -500,7 +500,7 @@ function pedestalSVG(b, w, base, k = '', alto = 0.34) {
 }
 
 // product stage: halo + rays + pedestal + floating art + shadow + particles
-// (cx = centro horizontal, topo = linha do tampo do pedestal, A = lado da arte)
+// (cx = horizontal center, topo = pedestal top line, A = artwork side)
 function palco(b, { cx, topo, A, pedW = A * 0.92, pedH = 0.34, raios = true, ped = true, parts = 6, base, k = '', faixa = '' }) {
   const { K } = b;
   const bs = base || K.S.base;
@@ -550,8 +550,8 @@ function cupom(b, { x, y, w, h, vertical = false, fs, abs = true, k = '', mini =
   const r = cabe(K, alvo, aw * (pct && !vertical ? 0.7 : 1), vertical ? 3 : 2, fs * 1.2, fs * (mini ? 2.2 : vertical ? 5.2 : 4.4), ah, { fator: fatorOf });
   const tes = ICONE.tesoura ? `<i class="ad-cup-tes">${ic(ICONE.tesoura.svg, '', 1.8)}</i>` : '';
   const stubW = mini ? 0 : vertical ? w : w * 0.3;
-  const codFs = stubW ? Math.min(1.02, (stubW - 14) / (fs * (largTxt(K, 'BEMVINDO', 1) + 0.9 + 1.1))) : 1.02;
-  const stub = temCod ? `${h < 80 || fs * codFs * 0.66 < 7.5 ? '' : `<span class="ad-cup-k">Use o cupom</span>`}<b class="ad-cup-cod" style="font-size:${f1(codFs)}em">BEMVINDO</b>` : `<span class="ad-cup-sym">${logo(b, { x: 0, y: 0, h: fs * 2.6, simbolo: true, base: K.S.card, k: 'cu' + k }).html.replace(/style="[^"]*"/, '')}</span>`;
+  const codFs = stubW ? Math.min(1.02, (stubW - 14) / (fs * (largTxt(K, 'WELCOME', 1) + 0.9 + 1.1))) : 1.02;
+  const stub = temCod ? `${h < 80 || fs * codFs * 0.66 < 7.5 ? '' : `<span class="ad-cup-k">Use coupon</span>`}<b class="ad-cup-cod" style="font-size:${f1(codFs)}em">WELCOME</b>` : `<span class="ad-cup-sym">${logo(b, { x: 0, y: 0, h: fs * 2.6, simbolo: true, base: K.S.card, k: 'cu' + k }).html.replace(/style="[^"]*"/, '')}</span>`;
   const st = abs ? P(x, y, w, h) : `width:${f1(w)}px;height:${f1(h)}px`;
   return `<div class="ad-cup-w${abs ? '' : ' ad-cup-w--f'}" style="${st}"><div class="ad-cup ${vertical ? 'ad-cup--v' : 'ad-cup--h'}${mini ? ' ad-cup--mini' : ''} ad-rv-vis" style="font-size:${fs}px;--of:${f1(r.fs / fs)}em"><div class="ad-cup-a"><div class="ad-cup-grande">${grande}</div><span class="ad-cup-fr">${esc(fr)}</span></div><div class="ad-cup-b">${stub}</div>${tes}</div></div>`;
 }
@@ -685,7 +685,7 @@ function heroi(b, x, y, w, h) {
   }
   const texto = (fsN, desc, cls = '') => `<div class="ad-her-pd-t ${cls}"><span class="ad-kick">${esc(K.pk.itensTitulo)}</span><b style="font-size:${f1(fsN)}px">${esc(it.nome)}</b>${desc ? `<small>${esc(it.desc)}</small>` : ''}</div>`;
   const cabeNome = (larg, max) => cabe(K, it.nome, larg, 2, 12, max, 1e9).fs;
-  if (horiz) { // super banner e billboard: palco | texto | etiqueta
+  if (horiz) { // super banner and billboard: stage | text | tag
     const comPed = h > 150, A = comPed ? h * 0.8 : h * 1.08, pedW = A * 0.92, ry = pedW * 0.13;
     const artY = comPed ? h * 0.02 : (h - A) / 2, topo = artY - ry + 0.9 * A;
     const fsN = cabeNome(Math.min(w * 0.36, 320), Math.min(h * 0.26, 44));
@@ -713,7 +713,7 @@ function mapaSVG(b) {
   return `<svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${q}<path d="M-10 52C60 40 120 70 210 44M-10 104C50 96 140 118 210 96M64 -10C58 50 80 100 70 150M140 -10C150 60 128 110 138 150" fill="none" stroke="${ruas}" stroke-width="7" stroke-linecap="round"/><path d="M-10 52C60 40 120 70 210 44" fill="none" stroke="${rgba(K.c.pri, 0.55)}" stroke-width="1.6" stroke-dasharray="5 6"/><circle cx="100" cy="70" r="26" fill="${rgba(K.c.pri, 0.16)}"/><circle cx="100" cy="70" r="12" fill="${rgba(K.c.pri, 0.22)}"/></svg>`;
 }
 
-// ------------------------------------------------------------------ layouts por formato
+// ------------------------------------------------------------------ layouts by format
 // each format has its own composition: master (the whole piece; also the 3rd frame of the sequence), q1 (hook) and q2 (hero)
 const L = {};
 
@@ -754,7 +754,7 @@ L.retangulo = {
       const T = tit(b, { w: 146, n: 4, min: 14, max: 28, hmax: 112 - 12 * kickLinhas(K, 150) });
       h += pilha(22, 20, 150, 210, [lg(), kickC(K, 'ad-kick--ouro'), T.html, regua(), MOLA, cta(b, { h: 30, fs: 11.5, maxW: 150 }).html], { gap: 8 });
       if (temSelo) h += seloSVG(b, 46, { cx: 266, cy: 62 });
-    } else { // depoimento
+    } else { // testimonial
       if (K.fundo === 'cena') h += cena(b, { x: 150, y: -40, lado: 190, veu: veuDe(K, '200deg', 30, 75) });
       const T = tit(b, { w: temSelo ? 214 : 268, n: 2, min: 14, max: 22, hmax: 46 });
       h += pilha(p, 14, 268, 222, [linhaFlex([lg(), MOLA, temSelo ? '' : chipNota(K, 'ad-nota--mini')], 8), T.html, depo(b, { w: 268, h: null, fs: 11, i: 0, linhas: 3, abs: false }), MOLA, cta(b, { h: 30, fs: 12, maxW: 200 }).html], { gap: 8 });
@@ -826,7 +826,7 @@ L.superbanner = {
       const T = tit(b, { w: wT, n: 2, min: 14, max: 26, hmax: 52 });
       h += lgH + `<i class="ad-div ad-div--ouro" style="${P(x1, 20, 1, 50)}"></i>` + `<div class="ad-vc ad-vc--col" style="${P(x1 + 18, 0, wT, H)}">${kickC(K, 'ad-kick--ouro ad-kick--1')}${T.html}</div>` + ctaH;
       if (temSelo) h += seloSVG(b, 40, { cx: cX - 22, cy: 20 });
-    } else { // depoimento
+    } else { // testimonial
       if (K.fundo === 'cena') h += cena(b, { x: 250, y: -80, lado: 250, veu: `linear-gradient(90deg, ${rgba(S.base, 0.92)}, ${rgba(S.base, 0.6)})` });
       const dw = 222, dx = cX - 16 - dw;
       h += lgH + div(x1) + tituloEm(x1 + 16, dx - 16 - (x1 + 16), 2, 26, 13).html;
@@ -900,7 +900,7 @@ L.arranhaceu = {
   q2(b) { return `${heroi(b, 14, 64, 132, 516)}<div class="ad-q-logo">${logo(b, { x: 80, y: 18, h: 22, maxW: 132, alinhar: 'c', k: 'q2' }).html}</div>`; },
 };
 
-// ---------- 320×50 · Banner de celular
+// ---------- 320×50 · Mobile banner
 L.celular = {
   mestre(b) {
     const { K } = b, S = K.S, e = K.estilo, W = 320, H = 50;
@@ -931,7 +931,7 @@ L.celular = {
       h += sym + txtEm(46, c2x - 52) + `<div class="ad-vc" style="${P(c2x, 0, C2.w, H)}">${C2.html}</div>`;
     } else if (e === 'cupom') {
       const T1 = tit(b, { w: cX - 54, n: 1, min: 11, max: 15, hmax: 20 });
-      if (T1.ok && K.oferta) h += sym + `<div class="ad-vc ad-vc--col ad-mb-duas" style="${P(48, 0, cX - 54, H)}">${T1.html}<span class="ad-mb-cup"><b>${esc(K.oferta.curta)}</b><i></i><span>BEMVINDO</span></span></div>` + ctaH;
+      if (T1.ok && K.oferta) h += sym + `<div class="ad-vc ad-vc--col ad-mb-duas" style="${P(48, 0, cX - 54, H)}">${T1.html}<span class="ad-mb-cup"><b>${esc(K.oferta.curta)}</b><i></i><span>WELCOME</span></span></div>` + ctaH;
       else h += sym + txtEm(46, cX - 52) + ctaH;
     } else if (e === 'premium') {
       h += sym + txtEm(48, cX - 56) + ctaH;
@@ -1099,13 +1099,13 @@ export function anuncioHTML(ctx, tam, inst = '') {
 export function anunciosPainelHTML(ctx) {
   const slot = (w, h, s, rot, inst, cls = '') => `<figure class="ad-kit-it ${cls}"><figcaption>${rot}</figcaption><div class="ad-kit-caixa" style="width:${f1(w * s)}px;height:${f1(h * s)}px"><div class="ad-kit-esc" style="transform:scale(${s})">${anuncioHTML(ctx, [w, h], inst)}</div></div></figure>`;
   const sSky = 0.428, sR = 203 / 300, sLb = 203 / 728, sMb = 203 / 320;
-  return `<div class="ad-painel-kit" aria-label="Kit de banners">${estiloAjustes(ctx.ajustes, 'anuncios', ctx)}<div class="ad-kit">
+  return `<div class="ad-painel-kit" aria-label="Banner kit">${estiloAjustes(ctx.ajustes, 'anuncios', ctx)}<div class="ad-kit">
 <div class="ad-kit-col ad-kit-col--sky">${slot(160, 600, sSky, '160×600', 'ps')}</div>
 <div class="ad-kit-col">${slot(728, 90, sLb, '728×90 · super banner', 'pl')}${slot(300, 250, sR, '300×250 · medium rectangle', 'pr')}${slot(320, 50, sMb, '320×50 · mobile', 'pm')}</div>
 </div></div>`;
 }
 
-// peso estimado (HTML do banner + fatia do CSS), em KB
+// estimated weight (banner HTML + share of the CSS), in KB
 function pesoKB(html) { return (new TextEncoder().encode(html).length + 14000) / 1024; }
 
 // enlarged showcase (~1280 px modal): the banners in a real portal, on a phone and on the technical board
@@ -1115,42 +1115,42 @@ export function anunciosAmpliadoHTML(ctx) {
   const rot = (q, id) => { const m = { conceito: A.conceito && A.conceito.rotulo, estilo: ESTILO_ROT[A.estilo], selo: SELO_ROT[A.selo], fundo: FUNDO_ROT[A.fundo], anim: ANIM_ROT[A.anim] }; return m[q] || id; };
   const chips = [['Concept', rot('conceito')], ['Style', rot('estilo')], ['Badge', rot('selo')], ['Colors', rot('fundo')], ['Animation', rot('anim')], ['Button', K.cta]]
     .map(([k, v]) => `<span class="ad-amp-chip"><small>${k}</small>${esc(v)}</span>`).join('');
-  const cidade = ctx.cidade ? ctx.cidade.nome : 'na cidade';
+  const cidade = ctx.cidade ? ctx.cidade.nome : 'the city';
   const comida = ['burger', 'pizza', 'cafe', 'cupcake', 'talheres', 'cloche', 'chef', 'tigela', 'taca', 'caneca', 'sorvete', 'trigo'].includes(ctx.icone.id);
   const secao = comida ? 'Food &amp; drink' : 'City';
-  const hoje = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(ctx.agora instanceof Date ? ctx.agora : new Date(ctx.agora));
+  const hoje = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(ctx.agora instanceof Date ? ctx.agora : new Date(ctx.agora));
   const barras = (n, w = [100, 96, 98, 72]) => Array.from({ length: n }, (_, i) => `<i style="width:${w[i % w.length]}%"></i>`).join('');
-  const pub = (html, cls = '') => `<div class="ad-slot ${cls}"><span class="ad-slot-rot">Publicidade</span>${html}</div>`;
+  const pub = (html, cls = '') => `<div class="ad-slot ${cls}"><span class="ad-slot-rot">Advertising</span>${html}</div>`;
   const portal = `<div class="ad-nav">
-  <div class="ad-nav-cab"><div class="ad-nav-dots"><i></i><i></i><i></i></div><div class="ad-nav-url">${ic(UI.web, '', 1.8)}<span>cotidiano.com.br/${esc(ctx.cidade ? ctx.cidade.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-') : 'cidade')}/fim-de-semana</span></div></div>
+  <div class="ad-nav-cab"><div class="ad-nav-dots"><i></i><i></i><i></i></div><div class="ad-nav-url">${ic(UI.web, '', 1.8)}<span>everyday.example/${esc(ctx.cidade ? ctx.cidade.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-') : 'city')}/weekend</span></div></div>
   <div class="ad-site">
     <header class="ad-site-top"><b class="ad-site-logo">Everyday</b><nav><span>Latest</span><span${comida ? '' : ' class="on"'}>City</span><span${comida ? ' class="on"' : ''}>Food &amp; drink</span><span>Wellness</span><span>Culture</span><span>Business</span></nav><i class="ad-site-busca"></i></header>
     ${pub(anuncioHTML(ctx, [970, 250], 'vb'), 'ad-slot--bb')}
     <div class="ad-site-grade">
       <article class="ad-site-art">
         <span class="ad-site-cat">${secao}</span>
-        <h3>Guia do fim de semana: o que fazer ${ctx.cidade ? `em ${esc(cidade)}` : 'na cidade'}</h3>
+        <h3>Weekend guide: what to do in ${esc(cidade)}</h3>
         <p class="ad-site-by">By the Newsroom · ${esc(hoje)} · 6 min read</p>
         <div class="ad-site-foto">${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>', '', 1.4)}</div>
         <p class="ad-site-txt">The weekend promises sunshine, street markets and free events. We rounded up the places everyone is talking about.</p>
         <div class="ad-site-bar">${barras(4)}</div>
         ${pub(anuncioHTML(ctx, [300, 250], 'vr'), 'ad-slot--mr')}
         <div class="ad-site-bar">${barras(9, [100, 94, 97, 100, 88, 99, 92, 100, 64])}</div>
-        <h4>Para ir com calma</h4>
+        <h4>Slow picks</h4>
         <div class="ad-site-bar">${barras(5, [100, 97, 90, 99, 58])}</div>
         ${pub(anuncioHTML(ctx, [728, 90], 'vl'), 'ad-slot--lb')}
         <div class="ad-site-bar">${barras(3, [100, 95, 70])}</div>
       </article>
       <aside class="ad-site-lado">
-        <div class="ad-site-mais"><b>Mais lidas</b>${[1, 2, 3].map((n) => `<div><span>${n}</span><p>${barras(2, [100, 76])}</p></div>`).join('')}</div>
+        <div class="ad-site-mais"><b>Most read</b>${[1, 2, 3].map((n) => `<div><span>${n}</span><p>${barras(2, [100, 76])}</p></div>`).join('')}</div>
         ${pub(anuncioHTML(ctx, [300, 600], 'vh'), 'ad-slot--hp')}
       </aside>
     </div>
   </div>
 </div>`;
   const cel = (conteudo, cls = '') => `<div class="ad-cel ${cls}"><div class="ad-cel-tela"><div class="ad-cel-status"><b>9:41</b><i></i></div>${conteudo}</div></div>`;
-  const celA = cel(`<div class="ad-cel-site"><div class="ad-cel-top"><b>Cotidiano</b><i></i></div><span class="ad-site-cat">${secao}</span><h5>Guia do fim de semana: o que fazer ${ctx.cidade ? `em ${esc(cidade)}` : 'na cidade'}</h5><div class="ad-site-foto ad-site-foto--cel"></div><div class="ad-site-bar">${barras(7, [100, 94, 98, 100, 90, 97, 60])}</div></div><div class="ad-cel-fixo">${anuncioHTML(ctx, [320, 50], 'vm')}</div>`);
-  const celB = cel(`<div class="ad-cel-site"><div class="ad-cel-top"><b>Cotidiano</b><i></i></div><div class="ad-site-bar">${barras(3, [100, 92, 66])}</div>${pub(`<div class="ad-cel-esc">${anuncioHTML(ctx, [300, 250], 'vc')}</div>`, 'ad-slot--cel')}<div class="ad-site-bar">${barras(4, [100, 97, 92, 70])}</div><h5 class="ad-cel-h">${ctx.cidade ? `Roteiro de ${esc(cidade)}` : 'Roteiro da cidade'}</h5><div class="ad-site-bar">${barras(6, [100, 94, 98, 100, 90, 62])}</div></div>`);
+  const celA = cel(`<div class="ad-cel-site"><div class="ad-cel-top"><b>Everyday</b><i></i></div><span class="ad-site-cat">${secao}</span><h5>Weekend guide: what to do in ${esc(cidade)}</h5><div class="ad-site-foto ad-site-foto--cel"></div><div class="ad-site-bar">${barras(7, [100, 94, 98, 100, 90, 97, 60])}</div></div><div class="ad-cel-fixo">${anuncioHTML(ctx, [320, 50], 'vm')}</div>`);
+  const celB = cel(`<div class="ad-cel-site"><div class="ad-cel-top"><b>Everyday</b><i></i></div><div class="ad-site-bar">${barras(3, [100, 92, 66])}</div>${pub(`<div class="ad-cel-esc">${anuncioHTML(ctx, [300, 250], 'vc')}</div>`, 'ad-slot--cel')}<div class="ad-site-bar">${barras(4, [100, 97, 92, 70])}</div><h5 class="ad-cel-h">${ctx.cidade ? `A route through ${esc(cidade)}` : 'City route'}</h5><div class="ad-site-bar">${barras(6, [100, 94, 98, 100, 90, 62])}</div></div>`);
   const prancha = ORDEM_PRANCHA.map((id) => {
     const [w, h, nome] = TAMANHOS.find((t) => t[3] === id);
     const html = anuncioHTML(ctx, [w, h], 'pt' + id.slice(0, 3));
@@ -1175,7 +1175,7 @@ function cssDoModulo() {
   if (typeof document !== 'undefined') {
     for (const sh of document.styleSheets) {
       if (!sh.href || !/anuncios\.css(\?|$)/.test(sh.href)) continue;
-      try { cssCache = [...sh.cssRules].map((r) => r.cssText).join('\n'); } catch { /* folha de outra origem */ }
+      try { cssCache = [...sh.cssRules].map((r) => r.cssText).join('\n'); } catch { /* stylesheet from another origin */ }
       if (cssCache) return cssCache;
     }
     try {
@@ -1183,7 +1183,7 @@ function cssDoModulo() {
       x.open('GET', new URL('../css/anuncios.css', import.meta.url).href, false);
       x.send();
       if (x.status >= 200 && x.status < 300) cssCache = x.responseText;
-    } catch { /* sem rede: segue sem */ }
+    } catch { /* no network: continues without */ }
   }
   return cssCache || '';
 }
@@ -1196,11 +1196,11 @@ export function anunciosExportavel(ctx0) {
   const quadros = ORDEM_PRANCHA.map((id) => {
     const [w, h, nome] = TAMANHOS.find((t) => t[3] === id);
     const html = anuncioHTML(ctx, [w, h], 'x' + id.slice(0, 3));
-    return `<figure class="q" id="${id}"><figcaption><b>${esc(nome)}</b><span>${w}×${h} · ${IAB[id]}</span><em>≈ ${pesoKB(html).toFixed(0)} KB</em><button type="button" data-rever="${id}">↻ Rever</button></figcaption><div class="q-caixa" style="width:${w}px;height:${h}px"><a class="q-clique" href="https://${esc(ctx.dominio)}" target="_blank" rel="noopener">${html}</a></div></figure>`;
+    return `<figure class="q" id="${id}"><figcaption><b>${esc(nome)}</b><span>${w}×${h} · ${IAB[id]}</span><em>≈ ${pesoKB(html).toFixed(0)} KB</em><button type="button" data-rever="${id}">↻ Replay</button></figcaption><div class="q-caixa" style="width:${w}px;height:${h}px"><a class="q-clique" href="https://${esc(ctx.dominio)}" target="_blank" rel="noopener">${html}</a></div></figure>`;
   }).join('\n');
   const A = ctx.anuncios;
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1236,7 +1236,7 @@ ${quadros}
 <footer class="k">Animation capped at ~30 s (3 loops), as ad networks require; "reduce motion" shows the final frame.</footer>
 <script>
 var clickTag = "https://${esc(ctx.dominio)}";
-// sem a fonte da marca instalada, a de reserva pode ser mais larga que o nome medido no logo: ajusta o viewBox
+// without the brand font installed, the fallback font can be wider than the name measured in the logo: adjust the viewBox
 function ajustarLogos() {
   document.querySelectorAll('.ad-logo svg, .ad-cup-sym svg').forEach(function (svg) {
     try {
@@ -1260,7 +1260,7 @@ document.addEventListener('click', function (e) {
 }
 
 // idempotent: watches the title swap by the text AI (the app writes into [data-campo="anuncio"]) so the animation
-// "revelar" mostrar o texto novo em vez das palavras antigas
+    // "reveal" to show the new text instead of the old words
 export function ativarAnuncios(raiz) {
   if (!raiz) return;
   // the brand logo measures the name with canvas; if the font had not loaded yet, the name overshoots the viewBox: re-fits
@@ -1270,7 +1270,7 @@ export function ativarAnuncios(raiz) {
       if (!vb || !vb.width || !bb.width) return;
       const x0 = Math.min(vb.x, bb.x - 2), y0 = Math.min(vb.y, bb.y - 2), x1 = Math.max(vb.x + vb.width, bb.x + bb.width + 2), y1 = Math.max(vb.y + vb.height, bb.y + bb.height + 2);
       if (x0 < vb.x - 0.5 || y0 < vb.y - 0.5 || x1 > vb.x + vb.width + 0.5 || y1 > vb.y + vb.height + 0.5) svg.setAttribute('viewBox', `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`);
-    } catch { /* fora do layout */ }
+    } catch { /* not in the layout */ }
   });
   if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(ajustarLogos); else ajustarLogos();
   // banners drawn before the brand font loaded (logo and title fitting measured with the fallback font):

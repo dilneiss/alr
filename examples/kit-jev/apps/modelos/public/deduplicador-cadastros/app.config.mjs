@@ -17,7 +17,7 @@ export default {
 
   decisoes: [
     {
-      id: 'mesmo', tipo: 'noul', titulo: 'Mesma pessoa',
+      id: 'mesmo', tipo: 'noul', titulo: 'Same person',
       pergunta: 'Are records A and B the SAME person, despite differences in nickname, abbreviation, accent, phone format or a new email address?',
     },
     {

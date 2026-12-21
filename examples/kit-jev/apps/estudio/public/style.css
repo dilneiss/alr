@@ -4,7 +4,7 @@
    The generated pieces (site, carousels, email, ads) have their own CSS in css/*.css and are not touched here;
    the visual identity rules (.marca-*, .paleta, .sw, .fontes, .slogan-id) stay exactly as before. */
 
-/* ------------------------------------------------------------------ fontes (servidas pelo app) */
+/* ------------------------------------------------------------------ fonts (served by the app) */
 @font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans.woff2") format("woff2");font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
@@ -40,7 +40,7 @@
   --m-lupa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20.5 20.5'/%3E%3C/svg%3E");
   --m-pino:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12zm0-9.2a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z'/%3E%3C/svg%3E");
   --m-dado:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' fill-rule='evenodd' d='M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1.6 4.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3.4 3.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3.4 3.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'/%3E%3C/svg%3E");
-  /* borda rasgada da fita crepe */
+  /* torn edge of the masking tape */
   --rasgo:polygon(3px 0,calc(100% - 2px) 1px,100% 22%,calc(100% - 3px) 41%,calc(100% - 1px) 60%,100% 79%,calc(100% - 3px) 100%,2px calc(100% - 1px),0 81%,3px 62%,1px 43%,3px 24%,0 8%);
   --papel-fita:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 42%,rgba(110,84,30,.07)),var(--grao),var(--crepe);
 }
@@ -61,7 +61,7 @@ body::before,body::after{content:none;display:none}
 /* masking tape: the signature element (channel names written by hand) */
 .crepe{display:inline-block;position:relative;padding:.16em .55em .1em;color:var(--tinta);font-family:var(--serif);font-style:italic;font-weight:400;line-height:1.05;letter-spacing:.005em;background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(-1.2deg)}
 
-/* ------------------------------------------------------------------ topbar = ponte de medidores do console */
+/* ------------------------------------------------------------------ topbar = console meter bridge */
 .jev-topbar{gap:12px;padding:0 16px;color:#EDE9DC;background:linear-gradient(180deg,#2B2B2B 0,#1E1E1E 55%,#151515 100%);border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.45),0 8px 16px -10px rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
 .jev-brand{flex:0 1 auto;min-width:0;overflow:hidden}
 .jev-logo{height:28px;padding:0 10px;border-radius:5px;color:#1B1B1B;background:linear-gradient(180deg,#FFD659,#EDB91D);font:800 12.5px/1 var(--font);letter-spacing:.16em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.2),0 0 0 1px #000,0 0 14px rgba(244,196,48,.35)}
@@ -85,7 +85,7 @@ body::before,body::after{content:none;display:none}
 .est{display:grid;grid-template-columns:344px minmax(0,1fr);gap:14px;padding:11px 14px 13px;height:calc(100vh - var(--topbar-h));min-height:640px}
 .est>*{min-width:0}
 
-/* ------------------------------------------------------------------ channel strip (coluna da voz) */
+/* ------------------------------------------------------------------ channel strip (voice column) */
 .voz{position:relative;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:15px 16px 13px;border-radius:10px;scrollbar-width:thin;scrollbar-color:#8E8E87 transparent;
   background:var(--parafuso) 7px 7px/12px no-repeat,var(--parafuso) right 7px top 7px/12px no-repeat,var(--parafuso) 7px bottom 7px/12px no-repeat,var(--parafuso) right 7px bottom 7px/12px no-repeat,var(--escovado-v) 0 0/320px 640px,linear-gradient(90deg,#DEDED9,#D5D5CF 55%,#DCDCD6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.34),0 20px 32px -24px rgba(0,0,0,.65)}
@@ -158,7 +158,7 @@ body::before,body::after{content:none;display:none}
 .fala .seg-cmd.t-outra{background:transparent;color:#A09C90;box-shadow:inset 0 0 0 1px rgba(245,239,217,.35)}
 .fala .seg-cmd.t-outra .ic{color:#A09C90}
 
-/* comando ao vivo: mensagem com LED de estado */
+/* live command: message with status LED */
 .cmd-vivo{position:relative;flex:none;margin-top:-3px;padding:7px 10px 7px 27px;border-radius:6px;background:#161616;color:#E9E4D4;font-size:12.5px;line-height:1.42;box-shadow:0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.55);animation:aparece .3s ease}
 .cmd-vivo::before{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:50%;background:#F4C430;box-shadow:0 0 7px rgba(244,196,48,.9)}
 .cmd-vivo.ouvindo::before{animation:pisca .9s steps(2) infinite}
@@ -169,7 +169,7 @@ body::before,body::after{content:none;display:none}
 @keyframes pisca{50%{opacity:.25}}
 @keyframes aparece{from{opacity:0;transform:translateY(-4px)}}
 
-/* talkback: o campo de ajuste */
+/* talkback: the adjustment field */
 .cmd-form{flex:none;display:flex;align-items:center;gap:7px;padding:3px 3px 3px 10px;border-radius:7px;background:#161616;box-shadow:inset 0 2px 6px rgba(0,0,0,.65),0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.58);transition:box-shadow .2s}
 .cmd-form:focus-within{box-shadow:inset 0 2px 6px rgba(0,0,0,.65),0 0 0 1px #000,0 0 0 4px rgba(47,111,219,.55)}
 .cmd-ic{width:17px;height:17px;color:#FFD659}
@@ -192,7 +192,7 @@ body::before,body::after{content:none;display:none}
 .cidade{flex:0 1 auto;min-width:0;max-width:122px;height:26px;line-height:26px;padding:0 9px 0 8px;border-radius:4px;background:#161616;color:var(--creme);font:600 12px/26px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.55)}
 .cidade::before{content:"";display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;background:#FF5A4B;-webkit-mask:var(--m-pino) center/contain no-repeat;mask:var(--m-pino) center/contain no-repeat}
 
-/* leituras do Jev: contador de tambor (como o de um gravador de fita) + knobs das escalas */
+/* Jev readings: drum counter (like a tape recorder) + scale knobs */
 .leituras{display:grid;grid-template-columns:118px minmax(0,1fr);grid-template-areas:"placar knobs" "sub sub";gap:3px 10px;align-items:center;padding-top:7px;border-top:1px solid rgba(0,0,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .placar{grid-area:placar;position:relative;align-self:stretch;display:flex;align-items:center}
 .placar-big{display:flex;align-items:center;gap:7px}
@@ -221,7 +221,7 @@ body::before,body::after{content:none;display:none}
 .knob-v{max-width:100%;padding:0 1px;border-radius:2px;font:600 10px/1.25 var(--font);font-stretch:75%;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .knob.mexeu .knob-v{animation:grifo 1.2s ease}
 
-/* teclas retroiluminadas com capas coloridas */
+/* backlit keys with colored keycaps */
 .tecla{--c1:#F2EFE6;--c2:#DAD6CA;--leg:#1B1B1B;--brilho:rgba(245,239,217,.55);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:40px;padding:0 12px;border:0;border-radius:6px;cursor:pointer;color:var(--leg);font:600 13px/1.1 var(--font);letter-spacing:.005em;white-space:nowrap;text-decoration:none;
   background:linear-gradient(180deg,var(--c1),var(--c2));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.62),0 2px 0 1px rgba(0,0,0,.22),0 6px 10px -5px rgba(0,0,0,.38);
@@ -283,14 +283,14 @@ body::before,body::after{content:none;display:none}
 .cart-emo{flex:none;font-size:13px;line-height:1}
 .cart-rot{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 
-/* digitar */
+/* typing */
 .digitar{display:flex;gap:7px;align-items:stretch}
 .campo{flex:1;min-width:0;min-height:40px;height:42px;padding:8px 10px;resize:none;border:0;border-radius:6px;background:#161616;color:var(--creme);font:500 13px/1.4 var(--font);outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.65),0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.58);transition:box-shadow .2s}
 .campo::placeholder{color:#8F8B7F}
 .campo:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.65),0 0 0 1px #000,0 0 0 4px rgba(47,111,219,.55)}
 .digitar .tecla{min-height:42px;padding:0 15px}
 
-/* ------------------------------------------------------------------ palco: a fita dos 6 canais e os monitores embutidos */
+/* ------------------------------------------------------------------ stage: the 6-channel tape and built-in monitors */
 .palco{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;container:palco / inline-size}
 .fita{position:relative;flex:none;display:flex;align-items:center;flex-wrap:nowrap;min-height:36px;padding:0 12px;overflow:hidden;color:var(--tinta);background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(-.22deg);animation:desenrolar .9s .3s cubic-bezier(.6,0,.2,1) backwards}
 .fita-total{flex:none;display:inline-flex;align-items:center;gap:5px;padding-right:11px;margin-right:0;border-right:1.5px solid rgba(27,27,27,.55);font:600 12.5px/1 var(--font);color:var(--tinta-2);white-space:nowrap}
@@ -343,7 +343,7 @@ body::before,body::after{content:none;display:none}
 .mini:active{transform:translateY(1px)}
 @media (min-width:1181px) and (max-width:1380px){.peca-cab b[data-curto]{font-size:0}.peca-cab b[data-curto]::after{content:attr(data-curto);font-size:15.5px}}
 
-/* monitor sem sinal */
+/* monitor with no signal */
 .peca-vazia{display:none}
 .peca.vazia>*:not(.peca-cab):not(.peca-vazia){display:none}
 .peca.vazia .peca-vazia{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:6px;color:#8F8B7F;font-size:13px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),#0F0F0F;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 44px rgba(0,0,0,.85)}
@@ -372,7 +372,7 @@ body::before,body::after{content:none;display:none}
 .trava-chip.trava-chip--mini:hover{background:#FFE3DC}
 @keyframes colar{0%{opacity:0;transform:rotate(9deg) scale(1.25)}70%{opacity:1}100%{opacity:1}}
 
-/* ajustes de estilo: outra tira de fita crepe no mesmo monitor, abaixo da trava, com a amostra do que mudou e o ✕ para tirar */
+/* style adjustments: another masking-tape strip on the same monitor, below the lock, with a sample of what changed and the ✕ to remove it */
 .peca:not(.p-marca)>.travas{flex-direction:column;align-items:flex-end;gap:4px}
 .ajuste-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;max-width:min(100%,290px);height:25px;padding:0 3px 0 9px;color:#1B1B1B;font:italic 400 14.5px/1 var(--serif);white-space:nowrap;background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(-1.2deg);animation:colar .45s cubic-bezier(.2,1.4,.4,1)}
 .ajuste-chip:nth-child(even){transform:rotate(.9deg)}
@@ -516,7 +516,7 @@ body::before,body::after{content:none;display:none}
 .jev-dg-tabs button[aria-selected="true"]{color:#1B1B1B;background:linear-gradient(180deg,#FFD659,#EDB91D)}
 .jev-dg-hot-b{color:#1B1B1B;background:linear-gradient(180deg,#FFD659,#EDB91D)}
 
-/* ------------------------------------------------------------------ entrada orquestrada */
+/* ------------------------------------------------------------------ orchestrated input */
 .jev-topbar{animation:descer .45s cubic-bezier(.2,.8,.2,1) backwards}
 .voz{animation:surgir .55s .05s cubic-bezier(.2,.8,.2,1) backwards}
 .voz-cab,.mic-linha,.mic-info,.fala,.cmd-form,.ident,.leituras,.acoes-voz,.sim,.digitar{animation:surgir .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.14s + var(--i,0) * .045s)}
@@ -524,7 +524,7 @@ body::before,body::after{content:none;display:none}
 @keyframes surgir{from{opacity:0;transform:translateY(10px)}}
 @keyframes descer{from{opacity:0;transform:translateY(-100%)}}
 
-/* ------------------------------------------------------------------ responsivo */
+/* ------------------------------------------------------------------ responsive */
 @media (max-height:820px) and (min-width:1181px){
   .est{height:auto;min-height:calc(100vh - var(--topbar-h))}
   .pecas{height:760px;flex:none}
@@ -557,7 +557,7 @@ body::before,body::after{content:none;display:none}
   .posts-grid .car-slot{scroll-snap-align:start}
   .ig-leg{-webkit-line-clamp:3;min-height:45px}
   .modal{padding:0}.modal-caixa{height:100%;border-radius:0;box-shadow:none}
-  /* toque ≥ 44 px */
+  /* touch ≥ 44 px */
   .tecla,.tecla--sm,.acoes-voz .tecla,.acoes-voz .b-ia,.cmd-form .tecla,.digitar .tecla{min-height:44px}
   .campo{min-height:44px;height:48px}
   .tecla--ic{width:44px}

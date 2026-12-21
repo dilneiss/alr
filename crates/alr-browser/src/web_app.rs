@@ -33,6 +33,7 @@ impl Default for CustomerSupportWebApp {
     }
 }
 
+// i18n-exempt:start: Portuguese browser-fixture data and UI labels
 impl CustomerSupportWebApp {
     pub fn new(version: WebAppVersion) -> Self {
         let mut tickets = std::collections::HashMap::new();
@@ -212,3 +213,4 @@ impl CustomerSupportWebApp {
         }
     }
 }
+// i18n-exempt:end

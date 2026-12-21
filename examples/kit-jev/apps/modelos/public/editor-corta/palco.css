@@ -1,8 +1,8 @@
-/* Editor que Corta: estúdio de gravação à noite. Teal = fica, rosa = sai, âmbar = pela metade (esperando).
-   Nada de letra miúda: a hierarquia vem de peso, cor e tamanho (há navegadores com fonte mínima de 18 px). */
+/* Editor That Cuts: recording studio at night. Teal = stays, pink = goes, amber = half (waiting).
+   No small print: hierarchy comes from weight, color, and size (some browsers have an 18 px minimum font). */
 .ec {
   --ec-teal: #14b8a6; --ec-teal2: #2dd4bf; --ec-teal3: #99f6e4;
-  --ec-rosa: #f43f5e; --ec-rosa2: #fb7185; --ec-rosa3: #fecdd3; --ec-rosa-fundo: #e11d48; /* fundo de selo com texto branco: 4,7:1 */
+  --ec-rosa: #f43f5e; --ec-rosa2: #fb7185; --ec-rosa3: #fecdd3; --ec-rosa-fundo: #e11d48; /* tag background with white text: 4.7:1 */
   --ec-ambar: #fbbf24; --ec-txt: #e8f5f2; --ec-dim: #9fb9b4; --ec-mudo: #6f8a86;
   --ec-painel: rgba(255, 255, 255, .035); --ec-borda: rgba(255, 255, 255, .085);
   position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px;
@@ -14,7 +14,7 @@
     linear-gradient(180deg, #071413 0%, #050b0c 100%);
 }
 
-/* ---------- estúdio: REC · monitor · placar ---------- */
+/* ---------- studio: REC · monitor · scoreboard ---------- */
 .ec-estudio { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: stretch; }
 .ec-rec-wrap { display: flex; align-items: center; gap: 16px; padding: 8px 18px 8px 10px; border-radius: 22px; background: var(--ec-painel); border: 1px solid var(--ec-borda); }
 .ec-rec {
@@ -59,7 +59,7 @@
 .ec-monitor .ec-fita { position: absolute; top: 8px; right: 12px; z-index: 3; pointer-events: none; }
 .ec-monitor .mj-fita { position: static; flex-direction: row; }
 .ec-monitor .mj-fita-p:not(:first-child) { display: none; }
-.mj-fonte-grande .ec-monitor .mj-fita-p span:last-child { display: none; }   /* o custo já está no topo; aqui só o tempo */
+.mj-fonte-grande .ec-monitor .mj-fita-p span:last-child { display: none; }   /* cost is already at the top; here only time */
 
 .ec-placar { position: relative; display: grid; align-content: center; gap: 2px; min-width: 15ch; padding: 10px 18px; border-radius: 22px; background: var(--ec-painel); border: 1px solid var(--ec-borda); transition: border-color .4s, background .4s; }
 .ec-placar-r { font: 750 18px/1 var(--mj-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ec-dim); }
@@ -71,7 +71,7 @@
 .ec.cortou .ec-placar { border-color: rgba(244, 63, 94, .35); background: linear-gradient(180deg, rgba(244, 63, 94, .09), rgba(244, 63, 94, .03)); }
 .ec.cortou .ec-pct { color: var(--ec-rosa3); }
 
-/* ---------- faixa: a gravação inteira (ripple ao parar) ---------- */
+/* ---------- strip: the whole recording (ripple on stop) ---------- */
 .ec-faixa { position: relative; height: 64px; border-radius: 16px; background: rgba(0, 0, 0, .22); border: 1px solid var(--ec-borda); overflow: hidden; }
 .ec-faixa-c { position: absolute; inset: 8px 12px; width: calc(100% - 24px); height: calc(100% - 16px); }
 .ec-faixa-leg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: none; gap: 6px; align-items: baseline; padding: 4px 14px; border-radius: 99px; font-size: 18px; color: var(--ec-dim); background: rgba(5, 12, 12, .86); border: 1px solid var(--ec-borda); backdrop-filter: blur(6px); white-space: nowrap; }
@@ -80,7 +80,7 @@
 .ec-faixa-leg .ec-leg-n { color: var(--ec-rosa2); font-weight: 700; }
 .ec.editado .ec-faixa-leg { display: flex; animation: ec-sobe .5s cubic-bezier(.2, .8, .2, 1) .9s both; }
 
-/* ---------- trilha: um bloco por frase ---------- */
+/* ---------- track: one block per sentence ---------- */
 .ec-trilha { position: relative; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; background: rgba(0, 0, 0, .2); border: 1px solid rgba(255, 255, 255, .06); }
 .ec-blocos { flex: 1; min-height: 0; margin: 0; padding: 12px; list-style: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
 .ec-bloco { --d: 1.5; flex: 1 1 calc(9ch + var(--d) * 4.6ch); min-width: min(100%, 17ch); max-width: min(100%, 54ch); display: flex; transition: flex-basis .45s cubic-bezier(.2, .8, .2, 1), max-width .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
@@ -132,7 +132,7 @@ button.ec-b:hover { transform: translateY(-2px); }
 .ec-bloco.agora .ec-b { box-shadow: 0 0 0 3px rgba(153, 246, 228, .85), 0 10px 30px rgba(20, 184, 166, .28); transform: translateY(-2px); }
 .ec-bloco.agora.st-cortada .ec-b { box-shadow: 0 0 0 3px rgba(251, 113, 133, .85), 0 10px 30px rgba(244, 63, 94, .25); }
 
-/* versão editada: o que fica sobe e se junta (lê como o roteiro final); os cortes descem para a bandeja, em fichas */
+/* edited version: what stays rises and joins (reads like the final script); cuts go down to the tray, as cards */
 .ec-quebra, .ec-saiu { display: none; }
 .ec.editado .ec-blocos { gap: 8px; padding: 10px 12px; }
 .ec.editado .ec-bloco { order: 0; flex: 1 1 calc(50% - 8px); max-width: none; }
@@ -156,7 +156,7 @@ button.ec-b:hover { transform: translateY(-2px); }
 .ec-vazio-d { margin: 0; max-width: 62ch; font-size: 19px; line-height: 1.45; color: var(--ec-dim); }
 .ec-vazio-d b { color: var(--ec-teal3); font-weight: 700; }
 
-/* ---------- rodapé: resumo, dica e o player ---------- */
+/* ---------- footer: summary, tip, and the player ---------- */
 .ec-rodape { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; min-height: 56px; padding: 6px 4px 0; }
 .ec-rodape-txt { flex: 1 1 24ch; min-width: 0; display: grid; gap: 2px; }
 .ec-resumo { margin: 0; font-size: 18px; line-height: 1.3; color: var(--ec-txt); }
@@ -175,7 +175,7 @@ button.ec-b:hover { transform: translateY(-2px); }
 .ec-bt-play:hover:not([disabled]) { background: linear-gradient(180deg, #99f6e4, var(--ec-teal2)); }
 .ec-bt-fino { border-color: rgba(255, 255, 255, .2); background: transparent; color: var(--ec-dim); }
 
-/* ---------- telas grandes (1600 × 960 ou mais): tudo cresce junto, para a tela não ficar vazia ---------- */
+/* ---------- large screens (1600 × 960 or more): everything grows together, so the screen does not feel empty ---------- */
 @media (min-width: 1600px) and (min-height: 960px) {
   .ec { gap: 16px; padding: 18px 24px; }
   .ec-rec { width: 112px; height: 112px; }
@@ -201,7 +201,7 @@ button.ec-b:hover { transform: translateY(-2px); }
   .ec-bt { height: 54px; font-size: 20px; padding: 0 24px; }
 }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .ec-estudio { grid-template-columns: auto minmax(0, 1fr); }
   .ec-monitor { grid-column: 1 / -1; grid-row: 2; }

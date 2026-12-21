@@ -1,10 +1,10 @@
-// 100 histórias de domínio público (Grimm, Andersen, Perrault, Esopo, Mil e Uma Noites)
-// mais o folclore brasileiro. Cada história traz o seu elenco, os animais, os acessórios,
-// as roupas e o cenário — tudo o que o Jev precisa para reconhecer alguém citado na fala.
+// 100 public-domain stories (Grimm, Andersen, Perrault, Aesop, One Thousand and One Nights)
+// plus Brazilian folklore. Each story carries its cast, animals, props,
+// clothes, and setting — everything Jev needs to recognize someone mentioned in speech.
 //
-// Formato do elenco: [id, nome, arquétipo, cor, ...apelidos]
-//   arquétipo 'animal:<emoji>' usa a figurinha recortada (padrão já usado por cachorro/gato)
-//   qualquer outro arquétipo usa um corpo desenhado de bonecos.js + kit de identidade (cor/roupa)
+// Cast format: [id, name, archetype, color, ...aliases]
+//   archetype 'animal:<emoji>' uses the cutout sticker (default already used by dog/cat)
+//   any other archetype uses a drawn body from bonecos.js + identity kit (color/clothes)
 const A = {
   crianca_f: { altura: 165, olha: 'frente' },
   crianca_m: { altura: 165, olha: 'frente' },
@@ -26,8 +26,8 @@ const A = {
   criatura: { altura: 170, olha: 'frente' },
 };
 
-// [id, título, origem, cenário principal, elenco, objetos]
-// no elenco: 'animal:🐺' = figurinha; outro nome = corpo desenhado com aquela cor
+// [id, title, origin, main setting, cast, objects]
+// in the cast: 'animal:🐺' = sticker; any other name = drawn body with that color
 const HISTORIAS = [
   ['chapeuzinho', 'Chapeuzinho Vermelho', 'Grimm', 'floresta', [
     ['chapeuzinho', 'Chapeuzinho', 'crianca_f', '#c0392b', 'capuz vermelho', 'menina do capuz', 'chapeuzinho'],
@@ -523,10 +523,10 @@ const HISTORIAS = [
   ], ['arco', 'pegadas']],
 ];
 
-// arquétipos desenhados: altura e para onde olham
+// drawn archetypes: height and facing direction
 export const ARQUETIPOS = A;
 export { HISTORIAS };
 
-// emoji usado quando o arquétipo é 'animal:<emoji>' e o item não tem PNG próprio
+// emoji used when the archetype is 'animal:<emoji>' and the item has no PNG of its own
 export const ehAnimal = (arq) => String(arq || '').startsWith('animal:');
 export const emojiDe = (arq) => String(arq || '').slice('animal:'.length);

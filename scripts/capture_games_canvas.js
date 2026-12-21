@@ -18,13 +18,13 @@ console.log("Starting Puppeteer to check the Game Arena without a duplicate menu
     await page.click('.dock-item-btn[data-category="games"]');
     await new Promise(r => setTimeout(r, 1200));
 
-    // Capture the screen com Snake ativo e unified menu in the secondary sidebar
+    // Capture the screen with Snake active and the unified menu in the secondary sidebar
     const outGames = path.join(__dirname, '..', 'static', 'playground-games-hero.png');
     await page.screenshot({ path: outGames });
-    console.log("Screenshot da Arena de Jogos unificada salvo em:", outGames);
+    console.log("Unified Games Arena screenshot saved to:", outGames);
 
 // Click Bomberman in the secondary sidebar to test switching games.
-    console.log("Clicando em Bomberman na barra lateral de submenus...");
+    console.log("Clicking Bomberman in the submenu sidebar...");
     const submenuItems = await page.$$('.submenu-item');
     for (const item of submenuItems) {
         const text = await page.evaluate(el => el.innerText, item);
@@ -35,16 +35,16 @@ console.log("Starting Puppeteer to check the Game Arena without a duplicate menu
     }
     await new Promise(r => setTimeout(r, 1200));
 
-    // Captura com Bomberman ativo
+    // Capture with Bomberman active
     const outBomberman = path.join(__dirname, '..', 'static', 'playground-games-bomberman.png');
     await page.screenshot({ path: outBomberman });
-    console.log("Screenshot do Bomberman ativo salvo em:", outBomberman);
+    console.log("Active Bomberman screenshot saved to:", outBomberman);
 
     await browser.close();
 console.log("Game Arena verification completed successfully!");
 }
 
 capture().catch(err => {
-    console.error("Error na captura de jogos:", err);
+    console.error("Error capturing games:", err);
     process.exit(1);
 });

@@ -56,7 +56,7 @@ export function criar({ spec, area, decidir }) {
 
   function montar() {
     let st = estado.value.trim();
-    try { st = JSON.parse(st); } catch { /* texto puro vale */ }
+    try { st = JSON.parse(st); } catch { /* plain text is valid */ }
     const questions = Object.fromEntries([...lista.children].map((b) => b._ler()));
     return { state: st, questions };
   }
@@ -85,7 +85,7 @@ export function criar({ spec, area, decidir }) {
         else b.append(el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, [anel(a.noul, { tamanho: 44 }), el('span', { text: `chance of "yes": ${fmt.pct(a.noul, 1)}` })]));
         saida.append(b);
       }
-      saida.append(el('details', {}, [el('summary', { class: 'dim', style: { cursor: 'pointer', fontSize: '12.5px' }, text: 'ver a resposta bruta (JSON)' }), el('pre', { class: 'mj-json', html: jsonCor(r.respostas) })]));
+      saida.append(el('details', {}, [el('summary', { class: 'dim', style: { cursor: 'pointer', fontSize: '12.5px' }, text: 'view raw response (JSON)' }), el('pre', { class: 'mj-json', html: jsonCor(r.respostas) })]));
     } finally { btRodar.disabled = false; }
   }
 

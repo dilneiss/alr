@@ -1,8 +1,8 @@
-// Catálogo especializado de 100 Personagens para o "Fale e a Cena Nasce".
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
-// Altura em unidades do palco (altura total 900). Personagem adulto ~170-190.
+// Specialized catalog of 100 Characters for "Speak and the Scene Is Born".
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
+// Height in stage units (total height 900). Adult character ~170-190.
 export const PERSONAGENS_100 = [
-  // ---------- Fantasia Medieval e Heroica (20) ----------
+  // ---------- Medieval and Heroic Fantasy (20) ----------
   ['pers_guerreiro', 'Guerreiro de Armadura', '⚔️', 182, 'frente', 'personagem', 'guerreiro', 'guerreira', 'guerreiros', 'guerreiro de armadura', 'soldado medieval', 'espadachim'],
   ['pers_paladino', 'Paladino da Luz', '🛡️', 184, 'frente', 'personagem', 'paladino', 'paladinos', 'cavaleiro sagrado', 'guerreiro da luz'],
   ['pers_arqueiro', 'Arqueiro da Floresta', '🏹', 176, 'frente', 'personagem', 'arqueiro', 'arqueira', 'arqueiros', 'atirador de flechas', 'arqueiro élfico'],
@@ -24,7 +24,7 @@ export const PERSONAGENS_100 = [
   ['pers_princesa_valente', 'Princesa Aventureira', '👸', 172, 'frente', 'personagem', 'princesa aventureira', 'princesa guerreira', 'princesa valente'],
   ['pers_principe', 'Príncipe Herdeiro', '🤴', 178, 'frente', 'personagem', 'príncipe herdeiro', 'principe herdeiro', 'jovem príncipe'],
 
-  // ---------- Sci-Fi, Espaço e Futurismo (20) ----------
+  // ---------- Sci-Fi, Space, and Futurism (20) ----------
   ['pers_ciborgue', 'Ciborgue Aprimorado', '🦾', 184, 'frente', 'personagem', 'ciborgue', 'ciborgues', 'meio humano meio robô'],
   ['pers_piloto_estelar', 'Piloto Estelar', '🚀', 178, 'frente', 'personagem', 'piloto estelar', 'piloto da nave', 'piloto espacial'],
   ['pers_soldado_futuro', 'Soldado Futurista', '🪖', 182, 'frente', 'personagem', 'soldado futurista', 'infante estelar', 'tropa de elite espacial'],
@@ -46,7 +46,7 @@ export const PERSONAGENS_100 = [
   ['pers_viajante_tempo', 'Viajante do Tempo', '⏳', 176, 'frente', 'personagem', 'viajante do tempo', 'crononauta', 'explorador temporal'],
   ['pers_agente_cosmico', 'Agente Cósmico', '🕶️', 178, 'frente', 'personagem', 'agente cósmico', 'homem de preto espacial'],
 
-  // ---------- Mundos Históricos e Folclore (20) ----------
+  // ---------- Historical Worlds and Folklore (20) ----------
   ['pers_farao', 'Faraó Dourado', '👑', 180, 'frente', 'personagem', 'faraó dourado', 'rei do egito', 'faraó do deserto'],
   ['pers_mumia', 'Múmia Ancestral', '🩹', 176, 'esq', 'personagem', 'múmia ancestral', 'mumia ancestral', 'sarcófago vivo'],
   ['pers_imperador_romano', 'Imperador Romano', '🏛️', 180, 'frente', 'personagem', 'imperador romano', 'césar', 'governante de roma'],
@@ -68,7 +68,7 @@ export const PERSONAGENS_100 = [
   ['pers_esgrimista_mestre', 'Esgrimista Mestre', '🤺', 178, 'frente', 'personagem', 'esgrimista mestre', 'campeão de esgrima'],
   ['pers_gladiatriz', 'Gladiatriz Invicta', '🗡️', 178, 'frente', 'personagem', 'gladiatriz', 'guerreira da arena romana'],
 
-  // ---------- Cotidiano, Aventura e Profissões (20) ----------
+  // ---------- Daily Life, Adventure, and Professions (20) ----------
   ['pers_detetive', 'Detetive Particular', '🕵️', 178, 'frente', 'personagem', 'detetive particular', 'investigador', 'sherlock'],
   ['pers_espiao', 'Espião Secreto', '🕶️', 178, 'frente', 'personagem', 'espião secreto', 'agente secreto', 'agente infiltrado'],
   ['pers_salva_vidas', 'Salva-Vidas da Praia', '🛟', 178, 'frente', 'personagem', 'salva-vidas da praia', 'guarda-vidas', 'socorrista da praia'],
@@ -90,7 +90,7 @@ export const PERSONAGENS_100 = [
   ['pers_mergulhador_profundo', 'Mergulhador de Profundidade', '🤿', 176, 'frente', 'personagem', 'mergulhador de profundidade', 'mergulhador com escafandro'],
   ['pers_cientista_quimico', 'Pesquisador Químico', '🧪', 176, 'frente', 'personagem', 'pesquisador químico', 'cientista de tubos de ensaio'],
 
-  // ---------- Minecraft, Vilões e Criaturas Humanoides (20) ----------
+  // ---------- Minecraft, Villains, and Humanoid Creatures (20) ----------
   ['pers_steve_guerreiro', 'Steve de Armadura', '🗡️', 176, 'frente', 'personagem', 'steve de armadura', 'steve guerreiro com espada'],
   ['pers_alex_aventureira', 'Alex com Arco', '🏹', 174, 'frente', 'personagem', 'alex com arco', 'alex aventureira armada'],
   ['pers_aldeao_mestre', 'Aldeão Patriarca', '🧑‍🌾', 176, 'frente', 'personagem', 'aldeão patriarca', 'chefe da vila do minecraft'],

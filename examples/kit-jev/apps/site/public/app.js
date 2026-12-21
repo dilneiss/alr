@@ -1,5 +1,5 @@
-// app.js — entrada da página (Site que Lê Intenções). O conteúdo vem de dados/site.json.
-// Módulos: core (estado/utilidades) · pagina (portas e conteúdo) · sinais (rastreador) · jev (decisões e adaptações) · sims.
+// app.js — page entry point (Site That Reads Intentions). The content comes from dados/site.json.
+// Modules: core (state/utilities) · pagina (doors and content) · sinais (tracker) · jev (decisions and adaptations) · sims.
 import { $, html, ICON, iniciarSite, FORM } from './core.js';
 import { montarPagina } from './pagina.js';
 import './sinais.js';

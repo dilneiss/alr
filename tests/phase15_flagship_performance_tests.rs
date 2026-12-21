@@ -45,7 +45,7 @@ fn test_simd_vectorization_vs_scalar_correctness() {
             norm_result
         );
 
-        // 3. Testa similaridade cosseno
+        // 3. Tests cosine similarity
         let cos_sim = SimdFeatureVectorizer::cosine_similarity(&vec_a, &vec_b);
         assert!(
             (-1.0..=1.0).contains(&cos_sim),
@@ -108,7 +108,7 @@ fn test_wasm_sandbox_isolation_and_gas_metering() {
     // Configures a sandbox with an intentionally tight gas quota
     let config = WasmSandboxConfig {
         max_memory_bytes: 32 * 1024 * 1024,
-        max_execution_gas: 4_000, // Cota de gas pequena
+        max_execution_gas: 4_000, // Small gas quota
         timeout_millis: 50,
         allowed_capabilities: vec!["send_ticket_reply".to_string()],
     };
@@ -147,7 +147,7 @@ fn test_wasm_sandbox_memory_safety_boundary() {
     };
     let mut sandbox = WasmSkillSandbox::new(config);
 
-    // Acesso dentro do limite permitido
+    // Access within the allowed limit
     assert!(sandbox.verify_memory_bounds(1024, 4096).is_ok());
 
     // Excessive allocation exceeding the allowed 32 MB

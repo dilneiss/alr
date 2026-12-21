@@ -1,10 +1,10 @@
-// Tela do "O Jogo que Lê Você": à esquerda o que o Jev leu, no meio o jogo (canvas), à direita o diretor.
-// A cada 4 s de jogo (e no fim de cada onda) vai UMA chamada assíncrona (jogada "dirigir"): o jogo nunca espera a resposta.
-// O jogo em si mora em jogo.js (sem DOM) e o desenho em desenho.js; aqui ficam o HUD, os controles, a pausa e a demonstração.
+// Screen for "The Game That Reads You": on the left what Jev read, in the middle the game (canvas), on the right the director.
+// Every 4 s of play (and at the end of each wave) ONE async call goes out (play "dirigir"): the game never waits for the answer.
+// The game itself lives in jogo.js (no DOM) and the drawing in desenho.js; here are the HUD, controls, pause, and demo.
 import { criarJogo, PASSO } from './jogo.js';
 import { criarDesenho } from './desenho.js';
 
-// a "voz" do diretor: frases nossas, curtas (cabem numa linha), sorteadas pelo estado que o Jev leu
+// the director's "voice": our short lines (fit on one line), drawn by the state Jev read
 const FALAS = {
   entediado: ['Too easy? Let’s raise the stakes.', 'Yawning? Try this.', 'You’re cruising. Time for the boss.'],
   no_ponto: ['That’s what I like to see.', 'Just the right challenge.', 'Good pace. I’ll keep it.'],
@@ -22,7 +22,7 @@ export async function montar(api) {
   const ONDA = Object.fromEntries(spec.ondas.map((o) => [o.id, o]));
   const NIVEIS = spec.niveis;
 
-  // ---------------- tela ----------------
+  // ---------------- screen ----------------
   const raiz = el('div', { class: 'jl' });
   const canvas = el('canvas', { class: 'jl-tela', tabindex: '0', 'aria-label': 'Spaceship game. Move with the arrow keys, WASD, or the mouse; on a phone, drag your finger. The ship fires automatically.' });
   const piloto = el('div', { class: 'jl-piloto', hidden: true, role: 'status' });
@@ -32,7 +32,7 @@ export async function montar(api) {
   const btPausa = el('button', { class: 'jl-bt-pausa', type: 'button', 'aria-label': 'Pause game', title: 'Pause (P)', onclick: () => (pausado ? continuar() : pausar('botao')) }, ['⏸']);
   const jogoBox = el('section', { class: 'jl-jogo', 'aria-label': 'Game' }, [canvas, piloto, banner, aviso, capa, btPausa]);
 
-  // painel do diretor (direita)
+  // director panel (right)
   const ritmo = el('div', { class: 'jl-ritmo', 'aria-hidden': 'true' }, [el('i')]);
   const fitaBox = el('div', { class: 'jl-fita' }, [api.fita.no]);
   const leEmo = el('span', { class: 'emo', text: '🎬' });
@@ -65,7 +65,7 @@ export async function montar(api) {
     el('section', { class: 'jl-reg' }, [el('h4', { text: 'Decision log' }), registro]),
   ]);
 
-  // painel do que o Jev leu (esquerda)
+  // panel of what Jev read (left)
   const sinais = el('ul', { class: 'jl-sinais' }, [el('li', { class: 'vazio', text: 'Your gameplay stats will appear here after the first reading.' })]);
   const leu = el('aside', { class: 'jl-leu', 'aria-label': 'What Jev read' }, [
     el('header', { class: 'jl-cab' }, [el('div', {}, [el('h3', { text: '📡 What Jev read' }), el('p', { text: 'Last 15 seconds, in words' })])]),
@@ -76,7 +76,7 @@ export async function montar(api) {
   raiz.append(leu, jogoBox, dir);
   area.append(raiz);
 
-  // ---------------- jogo e desenho ----------------
+  // ---------------- game and drawing ----------------
   const desenho = criarDesenho(canvas, { reduzMovimento: ui.reduzMovimento });
   const jogo = criarJogo({ largura: 860, semente: 7, aoEvento: (t, d) => aoEvento(t, d) });
   const J = jogo.J;
@@ -94,7 +94,7 @@ export async function montar(api) {
   new ResizeObserver(medir).observe(jogoBox);
   medir();
 
-  // fundo animado da capa: o piloto automático joga sozinho, sem chamar o Jev e sem som
+  // animated cover background: the autopilot plays alone, without calling Jev and without sound
   function modoVitrine() {
     jogo.novaPartida({ semente: 99, primeira: 'formacao', intensidade: 1 });
     J.piloto = 'bem';
@@ -102,9 +102,9 @@ export async function montar(api) {
   modoVitrine();
   mostrarCapa('inicio');
 
-  // ---------------- laço (60 fps, passo fixo) ----------------
+  // ---------------- loop (60 fps, fixed step) ----------------
   let ultimo = performance.now(), acum = 0, hudT = 0;
-  const lento = { ate: 0, fator: 1 };   // câmera lenta curta na morte e na explosão do chefe
+  const lento = { ate: 0, fator: 1 };   // short slow motion on death and boss explosion
   function camLenta(ms, fator) { if (!ui.reduzMovimento) { lento.ate = performance.now() + ms; lento.fator = fator; } }
   function quadro(agora) {
     const dtReal = Math.min(0.1, (agora - ultimo) / 1000); ultimo = agora;
@@ -131,21 +131,21 @@ export async function montar(api) {
     ritmo.firstChild.style.transform = `scaleX(${D.emVoo ? 1 : u})`;
     ritmo.classList.toggle('lendo', D.emVoo);
   }
-  // recorde: só das partidas jogadas por gente (a demonstração não conta)
+  // record: only from games played by people (the demo does not count)
   function salvarRecorde() {
     if (modo !== 'jogo' || J.pontos <= recorde) return;
     recorde = J.pontos;
-    try { localStorage.setItem('jogo-le-voce:recorde', String(recorde)); } catch { /* sem armazenamento */ }
+    try { localStorage.setItem('jogo-le-voce:recorde', String(recorde)); } catch { /* no storage */ }
   }
 
-  // ---------------- o diretor (o Jev) ----------------
+  // ---------------- the director (Jev) ----------------
   function diretor() {
     if (D.emVoo && performance.now() - D.desde < 6000) return;
     if (J.t < D.esperaAte) return;
     const o = J.onda;
     const fimOnda = o && o.acabou && D.ondaVista !== o.n;
     if (fimOnda) D.ondaVista = o.n;
-    if (J.t >= D.proxima || (fimOnda && J.t - D.ultima > 1.5)) chamar(fimOnda ? 'fim da onda' : 'leitura');
+    if (J.t >= D.proxima || (fimOnda && J.t - D.ultima > 1.5)) chamar(fimOnda ? 'end of wave' : 'reading');
   }
 
   async function chamar(motivo) {
@@ -173,7 +173,7 @@ export async function montar(api) {
     const out = jogo.aplicarDecisao(r, spec.diretor);
     const est = ESTADO[e.choice] || spec.estados[1];
     const p = (e.probabilities || {})[e.choice] || 0;
-    // leitura grande
+    // big reading
     if (leEmo.textContent !== est.emoji) { leEmo.textContent = est.emoji; leEmo.classList.remove('pula'); void leEmo.offsetWidth; leEmo.classList.add('pula'); }
     leNome.textContent = est.rotulo;
     lePct.textContent = fmt.pct(p);
@@ -181,7 +181,7 @@ export async function montar(api) {
     leitura.classList.toggle('certo', p >= 0.6);
     const falas = FALAS[est.id] || FALAS.no_ponto;
     leFala.textContent = `“${falas[D.leituras % falas.length]}”`;
-    // barras dos 4 estados
+    // bars of the 4 states
     for (const s of spec.estados) {
       const v = (e.probabilities || {})[s.id] || 0;
       const li = linhaEstado[s.id];
@@ -189,7 +189,7 @@ export async function montar(api) {
       li.querySelector('.pc').textContent = v >= 0.995 ? '99%' : v < 0.01 ? '<1%' : fmt.pct(v);
       li.classList.toggle('top', s.id === e.choice);
     }
-    // plano
+    // plan
     const pl = J.plano;
     const proxima = pl ? pl.onda : (J.proximaTipo || null);
     const on = ONDA[proxima];
@@ -207,9 +207,9 @@ export async function montar(api) {
     plAj.textContent = sim ? (out.ajuda ? (out.ajuda.tipo === 'vida' ? '❤️ Extra life' : '🛡️ Shield') : 'Yes') : 'No';
     plAj.parentElement.classList.toggle('sim', sim);
     plAjP.textContent = fmt.pct(sim ? aj : 1 - aj);
-    // o que o Jev leu
+    // what Jev read
     desenharSinais(spec.emPalavras(dados).itens);
-    // registro
+    // log
     if (D.estado && D.estado !== est.id && p >= 0.5) {
       registrar('🧠 Changed its mind', `${ESTADO[D.estado].emoji} ${ESTADO[D.estado].rotulo} → ${est.emoji} ${est.rotulo} (${fmt.pct(p)})`, 'muda');
       D.mudancas.push(est.id);
@@ -230,7 +230,7 @@ export async function montar(api) {
 
   function desenharSinais(itens) {
     sinais.innerHTML = '';
-    // na tela, o tempo de jogo vai por último (é o sinal menos importante); para o Jev a ordem não muda
+    // on screen, game time goes last (it is the least important signal); for Jev the order does not change
     const ordem = [...itens.filter((x) => x.k !== 'tempo'), ...itens.filter((x) => x.k === 'tempo')];
     for (const it of ordem) {
       sinais.append(el('li', { class: 'tom-' + (it.tom || 'neutro') }, [el('i', { text: ICONE_SINAL[it.k] || '•', 'aria-hidden': 'true' }), el('span', { text: it.t })]));
@@ -244,14 +244,14 @@ export async function montar(api) {
     while (registro.children.length > 9) registro.lastChild.remove();
   }
 
-  // ---------------- eventos do jogo → som, banner, aviso ----------------
+  // ---------------- game events → sound, banner, warning ----------------
   const somT = {};
   function tocarSom(nome, ms, ...a) {
     if (!(modo === 'jogo' || modo === 'demo')) return;
     const agora = performance.now();
     if (somT[nome] && agora - somT[nome] < ms) return;
     somT[nome] = agora;
-    try { som[nome](...a); } catch { /* sem áudio */ }
+    try { som[nome](...a); } catch { /* no audio */ }
   }
   function aoEvento(tipo, d) {
     desenho.evento(tipo, d);
@@ -310,7 +310,7 @@ export async function montar(api) {
     clearTimeout(avisoT); avisoT = setTimeout(() => aviso.classList.remove('on'), 2300);
   }
 
-  // ---------------- partidas ----------------
+  // ---------------- matches ----------------
   function zerarHud(titulo, motivo) {
     D.proxima = CAD; D.ultima = 0; D.emVoo = false; D.seq++; D.erros = 0; D.esperaAte = 0; D.leituras = 0; D.estado = null; D.chefeVencido = false; D.ondaVista = 0; D.mudancas = []; D.assumiu = false; D.avisouRecorde = false; D.intAnterior = 2;
     leEmo.textContent = '🎬'; leNome.textContent = 'Reading your play…'; lePct.textContent = ''; leitura.style.removeProperty('--cor'); leitura.classList.remove('certo');
@@ -342,7 +342,7 @@ export async function montar(api) {
       J.piloto = null;
     zerarHud('🎮 New game', `the director reads your play every ${CAD} seconds`);
       mostrarPiloto(null);
-      try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
+      try { canvas.focus({ preventScroll: true }); } catch { /* no focus */ }
     }
     mostrarPausa();
   }
@@ -356,7 +356,7 @@ export async function montar(api) {
     D.proxima = J.t + CAD; D.ultima = J.t;
     mostrarPiloto(null);
     registrar('🎮 You took control', 'the director is reading your play now', 'inicio');
-    try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
+    try { canvas.focus({ preventScroll: true }); } catch { /* no focus */ }
   }
 
   function fimDaDemo() {
@@ -375,7 +375,7 @@ export async function montar(api) {
     if (qual) piloto.append(el('p', {}, [el('b', { text: '🤖 Autopilot: ' }), el('span', { text: qual === 'mal' ? 'playing POORLY on purpose' : 'now playing WELL' })]), el('small', { text: 'press an arrow key to take over' }));
   }
 
-  // ---------------- capa: início, pausa e fim da demonstração ----------------
+  // ---------------- cover: start, pause, and end of demo ----------------
   function mostrarCapa(tipo) {
     capa.innerHTML = '';
     capa.className = 'jl-capa on c-' + tipo;
@@ -415,7 +415,7 @@ export async function montar(api) {
   function esconderCapa() { capa.className = 'jl-capa'; capa.innerHTML = ''; mostrarPausa(); }
   function mostrarPausa() { btPausa.hidden = !(modo === 'jogo' || modo === 'demo'); }
 
-  // ---------------- pausa ----------------
+  // ---------------- pause ----------------
   function pausar(porque) {
     if (pausado || !(modo === 'jogo' || modo === 'demo')) return;
     pausado = true; teclas.clear(); atualizarDirecao();
@@ -428,15 +428,15 @@ export async function montar(api) {
     pausado = false; ultimo = performance.now();
     btPausa.textContent = '⏸'; btPausa.setAttribute('aria-label', 'Pause game');
     esconderCapa();
-    try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
+    try { canvas.focus({ preventScroll: true }); } catch { /* no focus */ }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) pausar('aba'); });
-  // abrir "Como funciona", "O que o Jev vê" ou "Adapte" no meio de uma partida pausa o jogo (na demonstração, não)
+  // opening "How it works", "What Jev sees", or "Adapt" in the middle of a match pauses the game (during the demo, it does not)
   const topoMotor = document.querySelector('.mj-topo');
   if (topoMotor) topoMotor.addEventListener('click', () => setTimeout(() => { if (modo === 'jogo' && modalAberto()) pausar('modal'); }, 60));
   window.addEventListener('blur', () => { teclas.clear(); atualizarDirecao(); pausar('foco'); });
 
-  // ---------------- controles ----------------
+  // ---------------- controls ----------------
   const teclas = new Set();
   const MAPA = { ArrowLeft: 'esq', a: 'esq', A: 'esq', ArrowRight: 'dir', d: 'dir', D: 'dir', ArrowUp: 'cima', w: 'cima', W: 'cima', ArrowDown: 'baixo', s: 'baixo', S: 'baixo' };
   const modalAberto = () => !!document.querySelector('.mj-modal-fundo, .mj-gaveta.aberta');
@@ -470,9 +470,9 @@ export async function montar(api) {
     if (e.key === 'Shift') J.entrada.foco = false;
   });
 
-  // mouse: a nave segue o ponteiro; dedo: a nave anda o tanto que o dedo anda (o dedo não cobre a nave)
+  // mouse: the ship follows the pointer; finger: the ship moves as much as the finger moves (the finger does not cover the ship)
   const toque = { id: null, x0: 0, y0: 0, nx: 0, ny: 0 };
-  const mouse = { ativo: true, ancora: null };   // depois de usar o teclado, o mouse só volta a mandar se andar de verdade
+  const mouse = { ativo: true, ancora: null };   // after using the keyboard, the mouse only takes control again if it really moves
   function mundo(e) { const r = canvas.getBoundingClientRect(); const s = desenho.escala || 1; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
   canvas.addEventListener('pointermove', (e) => {
     if (modo !== 'jogo' || pausado) return;
@@ -498,7 +498,7 @@ export async function montar(api) {
     if (e.pointerType !== 'mouse') {
       const p = mundo(e);
       toque.id = e.pointerId; toque.x0 = p.x; toque.y0 = p.y; toque.nx = J.nave.x; toque.ny = J.nave.y;
-      try { canvas.setPointerCapture(e.pointerId); } catch { /* sem captura */ }
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* no capture */ }
       e.preventDefault();
     } else { mouse.ativo = true; J.entrada.alvo = mundo(e); }
     jogo.marcarComando();
@@ -507,7 +507,7 @@ export async function montar(api) {
   canvas.addEventListener('pointerup', soltar);
   canvas.addEventListener('pointercancel', soltar);
   window.addEventListener('pagehide', salvarRecorde);
-  // gancho para gravar a tela (não aparece): onde o mouse de quem joga bem estaria agora, em coordenadas da página
+  // hook to record the screen (not shown): where the good player's mouse would be now, in page coordinates
   window.jogoLeVoce = {
     alvoSugerido() {
       if (modo !== 'jogo' || pausado) return null;
@@ -517,7 +517,7 @@ export async function montar(api) {
     },
   };
 
-  // ---------------- demonstração do ▶ ----------------
+  // ---------------- ▶ demo ----------------
   async function esperarJogo(seg, sinal) {
     const alvo = J.t + seg;
     while (J.t < alvo && !D.assumiu) await sleep(100, sinal);

@@ -1,11 +1,11 @@
-// Tela do "Editor que Corta Enquanto Você Fala": um estúdio de gravação. REC grava o microfone (worklet = PCM no mesmo
-// relógio do VAD; MediaRecorder guarda o original compactado), o reconhecedor de voz dá o texto, cada frase fechada vai
-// ao Jev (jogada "frase") e a linha do tempo pinta o que fica e o que sai. Ao parar: a emenda, o karaokê e o .wav.
-// A demonstração (▶) toca assets/exemplo.mp3 pelo MESMO caminho: o áudio entra na captura e o texto chega pelo mesmo
-// leitor do reconhecedor, nos tempos medidos uma vez (assets/exemplo.json). A lógica sem tela fica em emenda.mjs.
+// Screen for the "Editor That Cuts While You Speak": a recording studio. REC records the microphone (worklet = PCM on the
+// same VAD clock; MediaRecorder keeps the compacted original), the speech recognizer provides text, each closed sentence
+// goes to Jev (the "frase" move), and the timeline paints what stays and what leaves. On stop: the splice, karaoke, and .wav.
+// The demo (▶) plays assets/exemplo.mp3 through the SAME path: audio enters capture and text arrives through the same
+// recognizer reader, at the times measured once (assets/exemplo.json). The headless logic lives in emenda.mjs.
 import * as E from './emenda.mjs';
 
-// captura: junta os canais e manda blocos de 2048 amostras para a página (o relógio da gravação = amostras / taxa)
+// capture: mixes channels and sends 2048-sample blocks to the page (recording clock = samples / rate)
 const WORKLET = `class EcCaptura extends AudioWorkletProcessor {
   constructor() { super(); this.b = new Float32Array(2048); this.i = 0; this.on = true;
     this.port.onmessage = (e) => { if (e.data === 'parar') { if (this.i) this.port.postMessage(this.b.slice(0, this.i)); this.port.postMessage('fim'); this.on = false; } }; }
@@ -26,7 +26,7 @@ const SELO = { mantida: '✓ kept', suspensa: '… incomplete?', pendente: 'Jev 
 const ICONE = { hesitacao: '😶', bastidor: '🎬', metade: '✂️', repeticao: '🔁', refeita: '↻', apagada: '🗑️', comando: '🗣️', manual: '✋', sem_texto: '〰' };
 const MOTIVO_UI = { hesitacao: 'hesitation', bastidor: 'behind-the-scenes', metade: 'incomplete phrase', repeticao: 'repetition', refeita: 'restarted phrase', apagada: 'spoken cut command', comando: 'spoken command', manual: 'manual cut', sem_texto: 'no speech' };
 const motivoUI = (id) => MOTIVO_UI[id] || 'cut';
-const LIMITE_S = 600; // 10 minutos por gravação
+const LIMITE_S = 600; // 10 minutes per recording
 
 const bonito = (t) => { t = String(t || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
 const relogio = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); const r = s - m * 60; return `${String(m).padStart(2, '0')}:${r.toFixed(1).padStart(4, '0')}`; };
@@ -36,18 +36,18 @@ export async function montar(api) {
   const { el, fmt, sleep, toast } = ui;
   const seg = (x, d = 1) => fmt.num(x, d).replace(',', '.') + ' s';
 
-  // ---------- estado ----------
-  let fase = 'pronto';        // pronto · gravando · fechando · editado
+  // ---------- state ----------
+  let fase = 'pronto';        // ready · recording · finishing · edited
   let fonte = null;           // 'mic' | 'demo'
-  let sessao = 0;             // troca a cada gravação: respostas velhas do Jev são ignoradas
+  let sessao = 0;             // changes on each recording: old Jev responses are ignored
   let ac = null, worklet = null, mudo = null;
-  let G = null;               // a gravação atual
+  let G = null;               // the current recording
   let plano = null, bufEditado = null, bufOriginal = null, pcmEditado = null, blobOriginal = null;
   let tocando = null;         // { qual, src, t0, fim }
   let exemplo = null;         // { buffer, frases }
   let raf = 0, mostrado = 0, idleT = 0;
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   const btRec = el('button', { class: 'ec-rec', type: 'button', 'aria-label': 'Record', 'aria-pressed': 'false', title: 'Record (R key)' }, [el('span', { class: 'ec-rec-anel', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-ic', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-tx', text: 'REC' })]);
   const elTempo = el('b', { class: 'ec-tempo mj-num', text: '00:00.0' });
   const elEstado = el('span', { class: 'ec-estado', role: 'status', text: 'Ready to record' });
@@ -93,18 +93,18 @@ export async function montar(api) {
   if (celular.addEventListener) celular.addEventListener('change', lugarDaFita);
   lugarDaFita();
 
-  // ---------- reconhecedor (microfone) ----------
+  // ---------- recognizer (microphone) ----------
   const temVoz = !!(api.voz.SR);
   let erroMic = null;
   const mic = api.voz.criarMicrofone({
-    medidor: false,   // a gravação já tem o próprio getUserMedia
+    medidor: false,   // the recording already has its own getUserMedia
     onTexto: (f, p) => { if (G && G.fonte === 'mic' && G.lendo) receberTexto(f, p); },
     onEstado: (tipo, msg) => {
       if (tipo === 'erro') { erroMic = msg; if (G && G.fonte === 'mic' && fase === 'gravando') { toast(msg, 'erro'); estado('Speech recognition stopped; recording continues without a transcript.'); } }
     },
   });
 
-  // ---------- áudio ----------
+  // ---------- audio ----------
   async function contexto() {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -127,22 +127,22 @@ export async function montar(api) {
     return ac;
   }
 
-  // liga uma fonte (microfone ou o exemplo) à captura; devolve a função que para
+  // connects a source (microphone or demo) to capture; returns the function that stops it
   function capturar(no) {
     const g = G;
     if (worklet) {
       const n = new AudioWorkletNode(ac, 'ec-captura', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
       n.port.onmessage = (e) => { if (e.data === 'fim') { g.fimCaptura && g.fimCaptura(); return; } if (G === g && g.capturando) receberBloco(e.data); };
       no.connect(n); n.connect(mudo);
-      return () => new Promise((ok) => { g.fimCaptura = ok; n.port.postMessage('parar'); setTimeout(ok, 300); }).then(() => { try { no.disconnect(n); n.disconnect(); } catch { /* já */ } });
+      return () => new Promise((ok) => { g.fimCaptura = ok; n.port.postMessage('parar'); setTimeout(ok, 300); }).then(() => { try { no.disconnect(n); n.disconnect(); } catch { /* already */ } });
     }
     const sp = ac.createScriptProcessor(2048, 1, 1);
     sp.onaudioprocess = (e) => { if (G === g && g.capturando) receberBloco(new Float32Array(e.inputBuffer.getChannelData(0))); };
     no.connect(sp); sp.connect(mudo);
-    return async () => { try { no.disconnect(sp); sp.disconnect(); } catch { /* já */ } };
+    return async () => { try { no.disconnect(sp); sp.disconnect(); } catch { /* already */ } };
   }
 
-  // ---------- uma gravação ----------
+  // ---------- one recording ----------
   function novaGravacao(qual) {
     pararTocar();
     sessao++;
@@ -151,7 +151,7 @@ export async function montar(api) {
       ed: E.criarEdicao(), fila: [], ocupado: false, emVoo: 0,
       capturando: true, lendo: true, parcial: '', eventos: null, iev: 0, pararCaptura: null, recorder: null, pedacos: [], stream: null,
     };
-    // a sessão (emenda.mjs) junta o VAD, o leitor do reconhecedor e o ligador, e decide QUANDO ligar cada frase
+    // the session (emenda.mjs) joins the VAD, recognizer reader, and linker, and decides WHEN to link each sentence
     G.S = E.criarSessao({ aoFechar: (f) => fraseFechou(f), aoLigar: (fr) => ligou(fr) });
     G.vad = G.S.vad; G.lig = G.S.lig;
     plano = null; bufEditado = null; bufOriginal = null; pcmEditado = null; blobOriginal = null;
@@ -165,7 +165,7 @@ export async function montar(api) {
 
   const agoraRec = () => (G ? G.n / G.sr : 0);
 
-  // chegou um bloco de áudio: guarda, mede a energia de cada 10 ms e alimenta o VAD
+  // an audio block arrived: store it, measure energy every 10 ms, and feed the VAD
   function receberBloco(b) {
     const g = G;
     g.blocos.push(b); g.n += b.length;
@@ -179,8 +179,8 @@ export async function montar(api) {
   }
   function concat(a, b) { const c = new Float32Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; }
 
-  // texto do reconhecedor (de verdade ou da demonstração): a sessão fecha as frases. t = quando o reconhecedor
-  // entregou (no microfone, a hora da chegada; na demonstração, o tempo medido no exemplo)
+  // recognizer text (real or demo): the session closes sentences. t = when the recognizer
+  // delivered it (for the microphone, arrival time; for the demo, the time measured in the example)
   function receberTexto(final, parcial, t) {
     const g = G; if (!g) return;
     g.S.texto(final, parcial, t ?? agoraRec());
@@ -189,17 +189,17 @@ export async function montar(api) {
     ouvindo(parcial);
   }
 
-  // uma frase fechou: vira bloco e vai para a fila do Jev na hora (o tempo dela no áudio chega depois, em ligou)
+  // a sentence closed: it becomes a block and enters the Jev queue immediately (its audio time arrives later, in ligou)
   function fraseFechou(f) {
     const g = G;
     const fr = g.ed.nova(f.texto, { tFinal: f.tFinal, ...(f.comando ? { comando: f.comando } : {}) });
     criarBloco(fr);
-    ouvindo('');   // o bloco "ouvindo…" volta logo depois, com o parcial da próxima frase
+    ouvindo('');   // the "listening…" block returns shortly after, with the next sentence's partial text
     g.fila.push(fr); rodarFila(g);
     return fr;
   }
 
-  // a sessão achou o trecho de áudio da frase (assim que há evidência suficiente: a próxima frase ou um silêncio)
+  // the session found the sentence's audio span (as soon as there is enough evidence: the next sentence or a silence)
   function ligou(fr) {
     const g = G;
     fr.palavras = E.palavrasNoTempo(bonito(fr.texto), fr.ini, fr.fim, g.vad);
@@ -208,13 +208,13 @@ export async function montar(api) {
     contar();
   }
 
-  // uma chamada por vez, em ordem: cada frase vê a decisão das anteriores
+  // one call at a time, in order: each sentence sees the decisions of previous ones
   async function rodarFila(g) {
     if (g.ocupado) return;
     const fr = g.fila.shift(); if (!fr) return;
     let mud;
     if (fr.comando) {
-      // ordem sua para a edição ("corta isso", "vou de novo"): o código cumpre na hora, sem perguntar ao Jev
+      // your editing order ("corta isso", "vou de novo"): the code applies it immediately, without asking Jev // i18n-exempt: Portuguese spoken-command examples
       mud = g.ed.aplicarComando(fr);
     } else {
       g.ocupado = true; g.emVoo++;
@@ -258,7 +258,7 @@ export async function montar(api) {
     if (!mic.ligar()) { stream.getTracks().forEach((t) => t.stop()); G = null; voltarPronto(); return; }
     const fonteMic = ac.createMediaStreamSource(stream);
     g.pararCaptura = capturar(fonteMic);
-    // o original compactado (para baixar sem cortes)
+    // the compacted original (for downloading without cuts)
     try {
       const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
       if (tipo) { g.recorder = new MediaRecorder(stream, { mimeType: tipo }); g.recorder.ondataavailable = (e) => e.data && e.data.size && g.pedacos.push(e.data); g.recorder.start(1000); }
@@ -274,7 +274,7 @@ export async function montar(api) {
     btRec.disabled = qual === 'demo';
     elSelo.textContent = qual === 'demo' ? 'DEMO · synthetic voice' : '● RECORDING';
     estado(qual === 'demo' ? 'Playing the demo' : 'Recording · speak freely');
-    elDica.innerHTML = qual === 'demo' ? 'The demo follows the microphone path: speech detection measures each segment and Jev decides on every sentence.' : 'Made a mistake? Restart the sentence (only the last attempt stays) or say <b>"corta isso"</b> ("cut that"). Press <b>STOP</b> to finish editing.';
+          elDica.innerHTML = qual === 'demo' ? 'The demo follows the microphone path: speech detection measures each segment and Jev decides on every sentence.' : 'Made a mistake? Restart the sentence (only the last attempt stays) or say <b>"corta isso"</b> ("cut that"). Press <b>STOP</b> to finish editing.'; // i18n-exempt: Portuguese spoken-command example
     laco();
   }
 
@@ -285,8 +285,8 @@ export async function montar(api) {
     btRec.disabled = true;
     btRec.querySelector('.ec-rec-tx').textContent = '…';
     estado('Finishing the last sentence…');
-    // para de gravar o áudio, mas deixa o reconhecedor entregar o final da última frase (até 1,5 s)
-    if (g.pararCaptura) await g.pararCaptura();   // o worklet manda o último pedaço e para
+    // stops recording audio, but lets the recognizer deliver the end of the last sentence (up to 1.5 s)
+    if (g.pararCaptura) await g.pararCaptura();   // the worklet sends the last piece and stops
     g.capturando = false;
     if (g.recorder && g.recorder.state !== 'inactive') { const fim = new Promise((ok) => { g.recorder.onstop = ok; }); g.recorder.stop(); await Promise.race([fim, sleep(800)]); }
     if (g.stream) g.stream.getTracks().forEach((t) => t.stop());
@@ -297,9 +297,9 @@ export async function montar(api) {
       mic.desligar();
     }
     if (G !== g) return;
-    g.S.fechar(agoraRec());   // o parcial que sobrou vira a última frase e tudo é ligado
+    g.S.fechar(agoraRec());   // the leftover partial becomes the last sentence and everything is linked
     for (const s of g.lig.semTexto) if (!s.bloco) criarSemTexto(s);
-    // espera o Jev terminar as frases da fila (até 6 s)
+    // waits for Jev to finish queued sentences (up to 6 s)
     const ate2 = performance.now() + 6000;
     while (performance.now() < ate2 && (g.fila.length || g.emVoo)) await sleep(60);
     if (G !== g) return;
@@ -308,7 +308,7 @@ export async function montar(api) {
     await montarEdicao(g);
   }
 
-  // ---------- a edição ----------
+  // ---------- editing ----------
   async function montarEdicao(g) {
     bufOriginal = g.n ? ac.createBuffer(1, g.n, g.sr) : null;
     const pcm = bufOriginal ? bufOriginal.getChannelData(0) : new Float32Array(0);
@@ -332,7 +332,7 @@ export async function montar(api) {
     bufEditado = paraBuffer(pcmEditado, g.sr);
     g.pcm = pcm;
     for (const b of [btEditado, btOriginal, btBaixar, btOrigArq]) b.disabled = false;
-    // os blocos que ficam se juntam no alto e os cortes descem para a bandeja (FLIP, junto com o ripple da faixa)
+    // kept blocks move to the top and cuts slide down to the tray (FLIP, together with the timeline ripple)
     if (blocoVivo) { blocoVivo.remove(); blocoVivo = null; }
     flip(() => { raiz.classList.add('editado'); bandeja(); lista.scrollTop = 0; });
     estado('Editing complete');
@@ -344,7 +344,7 @@ export async function montar(api) {
     contar(true);
   }
 
-  // refaz a emenda (a pessoa trocou um bloco depois de parar)
+  // rebuilds the splice (the person toggled a block after stopping)
   function refazerEdicao() {
     const g = G; if (!g || fase !== 'editado' || !g.pcm) return;
     pararTocar();
@@ -354,7 +354,7 @@ export async function montar(api) {
     resumo(); contar(true); mostrarPronta(); desenharTudo();
   }
 
-  // o monitor em repouso, depois de parar: quanto saiu e quanto ficou
+  // the monitor at rest after stopping: how much was removed and how much stayed
   function mostrarPronta() {
     if (!plano || !G) return;
     const n = G.ed.frases.filter((f) => f.status === 'cortada').length;
@@ -372,7 +372,7 @@ export async function montar(api) {
   function juntar(bl, out) { let o = 0; for (const b of bl) { const n = Math.min(b.length, out.length - o); if (n <= 0) break; out.set(b.subarray(0, n), o); o += n; } return out; }
   function paraBuffer(pcm, sr) { if (!pcm.length) return null; const b = ac.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm, 0); return b; }
 
-  // ---------- ouvir ----------
+  // ---------- listening ----------
   btEditado.addEventListener('click', () => (tocando && tocando.qual === 'editado' ? pararTocar() : ouvir('editado')));
   btOriginal.addEventListener('click', () => (tocando && tocando.qual === 'original' ? pararTocar() : ouvir('original')));
   btBaixar.addEventListener('click', () => { if (pcmEditado) baixar(new Blob([E.wav(pcmEditado, G.sr)], { type: 'audio/wav' }), `edited-recording-${carimbo()}.wav`); });
@@ -383,7 +383,7 @@ export async function montar(api) {
   function carimbo() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`; }
   function baixar(blob, nome) { const a = el('a', { href: URL.createObjectURL(blob), download: nome }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 
-  // legenda do que toca: as frases (com o tempo de cada palavra) no relógio do que está tocando
+  // playback captions: sentences (with each word's time) on the playback clock
   function legendaDe(qual) {
     const fr = G.ed.frases.filter((f) => f.palavras && f.palavras.length);
     if (qual === 'original') return fr.map((f) => ({ f, ws: f.palavras, sai: f.status === 'cortada' }));
@@ -414,7 +414,7 @@ export async function montar(api) {
   function pararTocar() {
     if (!tocando) return;
     const t = tocando; tocando = null;
-    try { t.src.onended = null; t.src.stop(); } catch { /* já parou */ }
+    try { t.src.onended = null; t.src.stop(); } catch { /* already stopped */ }
     raiz.classList.remove('tocando', 'tocando-original');
     if (t.qual === 'original' && plano) irPara(1, 150, 900);
     btEditado.textContent = '▶ Play edited version'; btOriginal.textContent = '⇄ Compare with original';
@@ -448,8 +448,8 @@ export async function montar(api) {
     atual.ws.forEach((w, i) => spans[i] && spans[i].classList.toggle('dita', t >= w.t0 - 0.03));
   }
 
-  // ---------- blocos da linha do tempo ----------
-  const blocos = new Map(); // frase → { li, bt, … }
+  // ---------- timeline blocks ----------
+  const blocos = new Map(); // sentence → { li, bt, … }
   function criarBloco(f) {
     raiz.classList.add('tem-blocos');
     const n = el('span', { class: 'ec-b-n mj-num', text: String(f.n) });
@@ -477,7 +477,7 @@ export async function montar(api) {
       ]),
     ]);
     s.bloco = li;
-    // entra na ordem do tempo
+    // inserted in time order
     const depois = [...lista.children].find((x) => x._ini != null && x._ini > s.ini);
     li._ini = s.ini;
     lista.insertBefore(li, depois || null);
@@ -516,13 +516,13 @@ export async function montar(api) {
   }
   function rolar() { lista.scrollTo({ top: lista.scrollHeight, behavior: ui.reduzMovimento ? 'auto' : 'smooth' }); }
 
-  // a bandeja dos cortes (só aparece com a edição pronta): uma quebra de linha e o rótulo
+  // the cuts tray (appears only after editing finishes): a line break and the label
   function bandeja() {
     if (lista.querySelector('.ec-saiu')) return;
     lista.append(el('li', { class: 'ec-quebra', 'aria-hidden': 'true' }), el('li', { class: 'ec-saiu', text: '✂ Removed from the edit' }));
   }
 
-  // FLIP: cada bloco sai de onde estava e desliza até o lugar novo
+  // FLIP: each block leaves its old place and slides to the new place
   function flip(mudar) {
     const antes = new Map([...lista.children].map((n) => [n, n.getBoundingClientRect()]));
     mudar();
@@ -537,7 +537,7 @@ export async function montar(api) {
     }
   }
 
-  // "ouvindo": o bloco provisório do que ainda está sendo dito
+  // "listening": the temporary block for what is still being said
   let blocoVivo = null;
   function ouvindo(parcial) {
     if (!parcial || fase !== 'gravando') { if (blocoVivo) { blocoVivo.remove(); blocoVivo = null; } return; }
@@ -554,7 +554,7 @@ export async function montar(api) {
     elFala.textContent = bonito(p.length > 90 ? '…' + p.slice(-90) : p);
   }
 
-  // ---------- contador "cortado" ----------
+  // ---------- "removed" counter ----------
   let alvoCortado = 0, alvoPct = 0;
   function contar(final) {
     const g = G; if (!g) return;
@@ -566,7 +566,7 @@ export async function montar(api) {
     elDe.textContent = `of ${seg(agoraRec())} recorded`;
   }
 
-  // ---------- desenho (um laço só, enquanto grava ou toca) ----------
+  // ---------- drawing (one loop only, while recording or playing) ----------
   function laco() {
     if (raf) return;
     const passo = () => {
@@ -584,7 +584,7 @@ export async function montar(api) {
     if (fase === 'gravando' || fase === 'fechando') elTempo.textContent = relogio(t);
     else if (tocando) elTempo.textContent = relogio(posTocando());
     else if (plano) elTempo.textContent = relogio(plano.duracaoEditada);
-    // o número do contador anda até o alvo
+    // the counter number moves toward the target
     mostrado += (alvoCortado - mostrado) * 0.18;
     if (Math.abs(alvoCortado - mostrado) < 0.02) mostrado = alvoCortado;
     elCortado.textContent = seg(mostrado);
@@ -595,8 +595,8 @@ export async function montar(api) {
     if (tocando) karaoke();
   }
 
-  // cor de cada instante do original, pelo status do que mora ali. Os laços de desenho pedem tempos em ordem
-  // crescente, então um ponteiro anda junto (barato mesmo com centenas de frases)
+  // color of each instant in the original, from the status of what lives there. Drawing loops request times in
+  // increasing order, so a pointer advances along with them (cheap even with hundreds of sentences)
   function pintor(g) {
     const iv = [
       ...g.ed.frases.filter((f) => f.ini != null).map((f) => [f.ini - 0.01, f.fim + 0.01, f.status]),
@@ -620,14 +620,14 @@ export async function montar(api) {
   }
   const alturaDe = (db, piso) => Math.max(0.04, Math.min(1, (db - piso - 3) / 46));
 
-  // monitor: os últimos 6 s ao vivo (ou o que está tocando), em barras
+  // monitor: the last 6 s live (or what is playing), as bars
   function desenharOnda() {
     const { c, w, h, dpr } = tela(cvOnda);
     const meio = h / 2;
     const g = G;
     const passoPx = 4 * dpr, nb = Math.floor(w / passoPx);
     if (!g || (!g.n && !tocando)) {
-      // em repouso: uma linha que respira
+      // at rest: a line that breathes
       idleT += 0.03;
       c.fillStyle = 'rgba(94,234,212,.35)';
       for (let i = 0; i < nb; i++) { const a = 0.05 + 0.04 * Math.sin(idleT + i * 0.25) * Math.sin(idleT * 0.5 + i * 0.05); c.fillRect(i * passoPx, meio - a * h / 2, passoPx * 0.55, Math.max(dpr, a * h)); }
@@ -654,13 +654,13 @@ export async function montar(api) {
       c.fillRect(i * passoPx, meio - (a * h * 0.46), passoPx * 0.6, Math.max(dpr, a * h * 0.92));
     }
     c.globalAlpha = 1;
-    // a agulha (agora)
+    // the needle (now)
     const xAgora = tocando ? ((posTocando() - iniT) / janela) * w : Math.min(w - 2 * dpr, ((agoraRec() - iniT) / janela) * w);
     c.fillStyle = fase === 'gravando' && fonte === 'mic' ? '#f43f5e' : '#f8fafc';
     c.fillRect(xAgora, 0, 2 * dpr, h);
   }
 
-  // faixa: a gravação inteira; ao parar, os cortes encolhem até sumir (ripple) e o editado fica emendado à esquerda
+  // timeline: the whole recording; on stop, cuts shrink to nothing (ripple) and the edit is spliced at the left
   let rip = { de: 0, para: 0, t0: 0, dur: 1 };
   const kAgora = () => { const x = Math.min(1, Math.max(0, (performance.now() - rip.t0) / rip.dur)); return rip.de + (rip.para - rip.de) * (1 - Math.pow(1 - x, 3)); };
   const animando = () => performance.now() < rip.t0 + rip.dur;
@@ -679,7 +679,7 @@ export async function montar(api) {
     const durT = plano ? plano.duracao : Math.max(30, agoraRec());
     const escala = w / durT;
     const k = plano ? kAgora() : 0;
-    // posição de cada instante: no original (k=0) ou na versão editada (k=1)
+    // position of each instant: in the original (k=0) or in the edited version (k=1)
     const regs = plano ? plano.regioes : [];
     const xDe = (t) => {
       if (!plano || k === 0) return t * escala;
@@ -708,19 +708,19 @@ export async function montar(api) {
       c.fillRect(x0, h / 2 - a * h * 0.42, Math.max(dpr * 0.6, lw), Math.max(dpr, a * h * 0.84));
     }
     c.globalAlpha = 1;
-    // agulha: gravando (o fim) ou tocando
+    // needle: recording (the end) or playing
     let xa = null;
     if (fase === 'gravando' || fase === 'fechando') xa = agoraRec() * escala;
     else if (tocando) xa = tocando.qual === 'editado' ? xDe(E.paraOriginal(posTocando(), plano)) : posTocando() * escala;
     if (xa != null) { c.fillStyle = '#f8fafc'; c.fillRect(Math.min(w - 2 * dpr, xa), 0, 2 * dpr, h); }
-    // o fim da versão editada
+    // the end of the edited version
     if (plano && k > 0.02) {
       const xe = plano.duracaoEditada * escala * k + plano.duracao * escala * (1 - k);
       c.fillStyle = 'rgba(45,212,191,.9)'; c.fillRect(Math.min(w - dpr, xe), h * 0.12, dpr * 1.5, h * 0.76);
     }
   }
 
-  // ---------- demonstração ----------
+  // ---------- demo ----------
   async function prepararExemplo() {
     if (exemplo) return exemplo;
     const [j, buf] = await Promise.all([
@@ -732,7 +732,7 @@ export async function montar(api) {
     return exemplo;
   }
 
-  // o texto do exemplo chega pelo mesmo leitor do microfone, quando o relógio da gravação passa pelo tempo medido
+  // demo text arrives through the same microphone reader when the recording clock passes the measured time
   function entregarEventos(g) {
     const t = agoraRec();
     while (g.iev < g.eventos.length && g.eventos[g.iev].t <= t) { const e = g.eventos[g.iev++]; receberTexto(e.final, e.parcial, e.t); }
@@ -744,7 +744,7 @@ export async function montar(api) {
     await contexto();
     estado('Loading the demo…');
     await prepararExemplo();
-    if (sinal.aborted) throw new DOMException('parou', 'AbortError');
+    if (sinal.aborted) throw new DOMException('stopped', 'AbortError');
     const g = novaGravacao('demo');
     g.eventos = exemplo.eventos;
     const src = ac.createBufferSource(); src.buffer = exemplo.audio;
@@ -752,13 +752,13 @@ export async function montar(api) {
     src.connect(ganho); ganho.connect(ac.destination);
     g.pararCaptura = capturar(ganho);
     const acabou = new Promise((ok) => { src.onended = ok; });
-    const abortar = () => { try { src.stop(); } catch { /* já */ } };
+    const abortar = () => { try { src.stop(); } catch { /* already */ } };
     sinal.addEventListener('abort', abortar, { once: true });
-    src.start();   // no mesmo instante em que a captura começa: o relógio da gravação = o do exemplo
+    src.start();   // at the same instant capture starts: the recording clock = the demo clock
     entrarGravando('demo');
     try {
-      await Promise.race([acabou, new Promise((_, falha) => sinal.addEventListener('abort', () => falha(new DOMException('parou', 'AbortError')), { once: true }))]);
-      // o último final chega ~0,6 s depois da voz
+      await Promise.race([acabou, new Promise((_, falha) => sinal.addEventListener('abort', () => falha(new DOMException('stopped', 'AbortError')), { once: true }))]);
+      // the last final arrives about 0.6 s after the voice
       const ate = performance.now() + 1500;
       while (performance.now() < ate && g.iev < g.eventos.length) await sleep(50, sinal);
       await parar();
@@ -774,7 +774,7 @@ export async function montar(api) {
     }
   }
 
-  // para tudo sem montar edição (o ▶ parou no meio, ou a pessoa apertou REC durante o exemplo)
+  // stops everything without building an edit (▶ stopped in the middle, or the person pressed REC during the demo)
   function cancelar() {
     const g = G; if (!g) return;
     g.capturando = false; g.lendo = false;
@@ -800,7 +800,7 @@ export async function montar(api) {
   }
   function estado(t) { elEstado.textContent = t; }
 
-  // repouso: a linha do monitor respira devagar
+  // at rest: the monitor line breathes slowly
   setInterval(() => { if (!raf && document.visibilityState === 'visible' && !G) desenharOnda(); }, 60);
   window.addEventListener('resize', () => desenharTudo());
   desenharTudo();

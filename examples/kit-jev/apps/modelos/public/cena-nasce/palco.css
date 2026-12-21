@@ -1,5 +1,5 @@
-/* Fale e a Cena Nasce — um desenho animado que nasce da fala: céu que muda com a hora, cenário em camadas (livro pop-up),
-   personagens 3D com corpo desenhado, o tempo em partículas e a narração em legenda grande. Tema céu + lima. */
+/* Speak and the Scene Is Born — a cartoon that is born from speech: sky that changes with the hour, layered scenery (pop-up book),
+   3D characters with drawn bodies, weather in particles, and narration in large captions. Sky + lime theme. */
 .cn {
   --ceu: #38bdf8; --lima: #a3e635; --tinta: #0b2a4a; --ease: cubic-bezier(.2, .8, .2, 1);
   position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 12px;
@@ -11,14 +11,14 @@
 .cn-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .cn-palco { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-/* ---------- a tela da cena ---------- */
+/* ---------- the scene screen ---------- */
 .cn-tela {
   position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; border-radius: 22px; background: #8fd0fb;
   box-shadow: 0 0 0 1px rgba(56, 189, 248, .35), 0 0 0 6px rgba(56, 189, 248, .06), 0 26px 70px rgba(0, 0, 0, .5);
   container-type: size;
 }
 
-/* céu: uma camada por hora, cruzando devagar */
+/* sky: one layer per hour, slowly cross-fading */
 .cn-ceu { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .cn-ceu-h, .cn-ceu-esp, .cn-ceu-agua, .cn-ceu-cinza { position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s ease; }
 .cn-ceu-h.h-amanhecer { background: linear-gradient(180deg, #5468b8 0%, #9d83c8 32%, #f2a3b3 62%, #ffd9a6 100%); }
@@ -63,7 +63,7 @@
 .t-aurora .cn-ceu-cinza { opacity: .3; }
 .ceu-espaco .cn-ceu-cinza, .ceu-agua .cn-ceu-cinza { opacity: 0; }
 
-/* estrelas (noite limpa e espaço) */
+/* stars (clear night and space) */
 .cn-estrelas { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
 .cn-estrelas i { position: absolute; width: var(--t); height: var(--t); border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(255, 255, 255, .8); animation: cn-pisca var(--d) ease-in-out infinite alternate; }
 @keyframes cn-pisca { from { opacity: .25; transform: scale(.7); } to { opacity: 1; transform: scale(1.15); } }
@@ -76,7 +76,7 @@
 .ceu-espaco .cn-estrelas { opacity: 1 !important; }
 .ceu-agua .cn-estrelas { opacity: 0 !important; }
 
-/* aurora (montanha nevada à noite) */
+/* aurora (snowy mountain at night) */
 .cn-aurora { position: absolute; inset: 0 0 40% 0; opacity: 0; transition: opacity 3s ease; mix-blend-mode: screen; }
 .cn-aurora i { position: absolute; left: -10%; right: -10%; height: 46%; border-radius: 50%; filter: blur(18px); animation: cn-aurora 9s ease-in-out infinite alternate; }
 .cn-aurora i:first-child { top: 6%; background: linear-gradient(90deg, transparent, rgba(110, 255, 190, .55), rgba(56, 189, 248, .45), transparent); }
@@ -84,12 +84,12 @@
 @keyframes cn-aurora { from { transform: translateX(-6%) skewY(-4deg) scaleY(.8); } to { transform: translateX(6%) skewY(4deg) scaleY(1.15); } }
 .l-montanha_nevada.h-noite .cn-aurora { opacity: 1; }
 
-/* arco-íris */
+/* rainbow */
 .cn-arco { position: absolute; left: 50%; top: 14%; width: 66%; transform: translateX(-50%) scale(.96); opacity: 0; transition: opacity 2.4s ease, transform 2.4s var(--ease); }
 .t-arco_iris .cn-arco { opacity: .92; transform: translateX(-50%) scale(1); }
 .ceu-espaco .cn-arco, .ceu-agua .cn-arco { opacity: 0 !important; }
 
-/* sol e lua: andam pelo céu com a hora */
+/* sun and moon: move across the sky with the hour */
 .cn-sol, .cn-lua { position: absolute; z-index: 2; width: clamp(64px, 9.5cqw, 128px); aspect-ratio: 1; translate: -50% -50%; transition: left 2s var(--ease), top 2s var(--ease), opacity 1.6s ease, filter 1.6s ease; }
 .cn-sol img, .cn-lua img { width: 100%; height: 100%; display: block; }
 .cn-sol::before { content: ""; position: absolute; inset: -70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 236, 160, .75), rgba(255, 210, 90, .25) 55%, transparent); }
@@ -98,7 +98,7 @@
 .cn-sol { left: 33%; top: 22%; }
 .h-amanhecer .cn-sol { left: 14%; top: 34%; filter: saturate(1.25) hue-rotate(-10deg); }
 .h-entardecer .cn-sol { left: 82%; top: 34%; filter: saturate(1.4) hue-rotate(-22deg); }
-/* sol baixo nunca afunda no mar nem na areia: fica acima da linha do horizonte */
+/* low sun never sinks into the sea or sand: it stays above the horizon line */
 .ceu-agua.h-entardecer .cn-sol, .ceu-agua.h-amanhecer .cn-sol { top: 32%; }
 .h-entardecer .cn-sol::before, .h-amanhecer .cn-sol::before { background: radial-gradient(closest-side, rgba(255, 170, 110, .8), rgba(255, 120, 90, .25) 55%, transparent); inset: -110%; }
 .h-noite .cn-sol { left: 92%; top: 112%; opacity: 0; }
@@ -115,7 +115,7 @@
 .h-noite.t-chuva .cn-lua, .h-noite.t-tempestade .cn-lua { opacity: .2; }
 .ceu-espaco .cn-sol, .ceu-agua .cn-sol, .ceu-espaco .cn-lua, .ceu-agua .cn-lua { opacity: 0 !important; }
 
-/* nuvens 3D atravessando o céu */
+/* 3D clouds crossing the sky */
 .cn-nuvens { position: absolute; inset: 0; z-index: 1; transition: opacity 1.6s ease; }
 .cn-nuvem { position: absolute; left: 0; width: calc(var(--k) * clamp(110px, 14cqw, 210px)); opacity: .95; animation: cn-nuvem var(--d) linear infinite; transition: filter 1.6s ease; }
 @keyframes cn-nuvem { from { transform: translateX(-30cqw); } to { transform: translateX(118cqw); } }
@@ -125,7 +125,7 @@
 .h-entardecer .cn-nuvem { filter: sepia(.5) saturate(1.6) hue-rotate(-20deg) brightness(.95); }
 .ceu-espaco .cn-nuvens, .ceu-agua .cn-nuvens { opacity: 0; }
 
-/* ---------- o mundo (1600 × 900 em escala) ---------- */
+/* ---------- the world (1600 × 900 scaled) ---------- */
 .cn-mundo { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; pointer-events: none; perspective: 1700px; perspective-origin: 50% 72%; }
 .cn-mundo-cenario { z-index: 1; filter: url(#cn-luz); }
 .cn-mundo-luz { z-index: 2; opacity: 0; transition: opacity 1.8s ease; }
@@ -138,12 +138,12 @@
 .cn-atores { position: absolute; inset: 0; z-index: 5; translate: calc(var(--cam, 0) * 1px) 0; }
 .c-frente { z-index: 6; }
 
-/* neve que assenta no chão */
+/* snow settling on the ground */
 .cn-neve-chao { position: absolute; left: -200px; width: 2000px; top: calc(var(--chao, 690) * 1px - 16px); bottom: 0; opacity: 0; transition: opacity 4s ease; translate: calc(var(--cam, 0) * 1px) 0; }
 .cn-neve-chao svg { width: 100%; height: 100%; display: block; }
 .cn-neve-chao.on { opacity: .97; }
 
-/* detalhes vivos dos cenários */
+/* living scenery details */
 .cn-onda { animation: cn-onda 5s ease-in-out infinite alternate; }
 @keyframes cn-onda { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
 .cn-cintila { animation: cn-cintila 3.4s ease-in-out infinite; }
@@ -165,7 +165,7 @@
 .cn-raios { transition: opacity 1.4s ease; }
 .h-noite .cn-raios, .t-chuva .cn-raios, .t-tempestade .cn-raios { opacity: 0; }
 
-/* tempo: partículas, relâmpago, clima da cena */
+/* weather: particles, lightning, scene climate */
 .cn-particulas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .cn-ceu .cn-particulas { z-index: 1; }
 .cn-flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #eef6ff; opacity: 0; mix-blend-mode: screen; }
@@ -176,7 +176,7 @@
 .m-triste .cn-vinheta { opacity: .65; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(12, 24, 44, .62) 100%); }
 .m-calmo .cn-vinheta { opacity: .3; }
 
-/* ---------- personagens e objetos ---------- */
+/* ---------- characters and objects ---------- */
 .cn-ator { position: absolute; left: 0; top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform-origin: 50% 100%;
   transform: translate(calc(var(--x) * 1px - 50%), calc(var(--y) * 1px - 100%)) scale(var(--k, 1)); transition: transform .8s var(--ease), opacity .6s ease; }
 .cn-ator.sem-anim { transition: none; }
@@ -190,10 +190,10 @@
 .cn-ator.virado .cn-vira { transform: scaleX(-1); }
 .olha-esq { --vd: -1; --ve: 1; } .olha-dir { --vd: 1; --ve: -1; } .olha-frente { --vd: 1; --ve: 1; }
 
-/* entrar (cai e quica, com brilho) e sair (vai embora pela beirada) */
+/* enter (falls and bounces, with a glow) and exit (leaves by the edge) */
 .cn-ator.entra .cn-pop { animation: cn-entra .8s cubic-bezier(.2, .9, .3, 1.25) var(--atraso, 0ms) backwards; }
 @keyframes cn-entra { 0% { transform: translateY(-220px) scale(.35); opacity: 0; } 55% { transform: translateY(0) scale(1.08, .9); opacity: 1; } 76% { transform: translateY(-16px) scale(.97, 1.04); } 100% { transform: none; } }
-/* quem voa chega planando, de cima e de lado */
+/* flying characters arrive gliding, from above and from the side */
 .cn-ator.entra.flutua .cn-pop, .cn-ator.entra.ac-voando .cn-pop { animation: cn-entra-voa 1s cubic-bezier(.2, .8, .2, 1) var(--atraso, 0ms) backwards; }
 @keyframes cn-entra-voa { 0% { transform: translate(-320px, -260px) rotate(-14deg) scale(.6); opacity: 0; } 30% { opacity: 1; } 70% { transform: translate(18px, 8px) rotate(4deg) scale(1.02); } 100% { transform: none; } }
 .cn-ator.entra::before { content: ""; position: absolute; left: 50%; top: 18%; width: clamp(90px, 70%, 170px); aspect-ratio: 1; translate: -50% 0; background: url(assets/fx-brilho.png) center / contain no-repeat; opacity: 0; animation: cn-brilho-entra .9s ease-out calc(var(--atraso, 0ms) + 260ms) both; }
@@ -208,7 +208,7 @@
 .cn-ator.pousa .cn-pop { animation: cn-pousa .8s cubic-bezier(.3, .6, .3, 1); }
 @keyframes cn-pousa { from { transform: translateY(-170px); } to { transform: none; } }
 
-/* parado: respira; quem flutua (fantasma, fada, balão) paira */
+/* idle: breathes; floating characters (ghost, fairy, balloon) hover */
 .ac-parado .cn-corpo { animation: cn-respira 3.4s ease-in-out infinite; }
 @keyframes cn-respira { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.028); } }
 .flutua .cn-mov { animation: cn-flutua 3.2s ease-in-out infinite; }
@@ -216,7 +216,7 @@
 .flutua .cn-sombra { transform: translateX(-50%) scale(.7); opacity: .6; }
 .tipo-objeto.ac-parado .cn-corpo { animation: none; }
 
-/* andando: vai e volta, com passos */
+/* walking: goes back and forth, with steps */
 .ac-andando .cn-mov { animation: cn-anda 7s ease-in-out infinite; }
 @keyframes cn-anda { 0%, 100% { transform: translateX(calc(var(--anda, 82) * -1px)); } 50% { transform: translateX(calc(var(--anda, 82) * 1px)); } }
 .ac-andando .cn-corpo, .cn-ator.sai .cn-corpo { animation: cn-passo .5s ease-in-out infinite; }
@@ -232,7 +232,7 @@
 .ac-andando .braco-d, .ac-correndo .braco-d { animation: cn-braco .5s ease-in-out infinite alternate; }
 @keyframes cn-braco { from { transform: rotate(20deg); } to { transform: rotate(-20deg); } }
 
-/* correndo: atravessa a tela inteira, inclinado, levantando poeira */
+/* running: crosses the whole screen, tilted, kicking up dust */
 .ac-correndo .cn-mov { animation: cn-corre var(--dur-corre, 3s) linear infinite; }
 @keyframes cn-corre { 0% { transform: translateX(0) rotate(7deg); } 48% { transform: translateX(calc(var(--saida, 900) * 1px)) rotate(7deg); } 48.01% { transform: translateX(calc(var(--entrada, -900) * 1px)) rotate(7deg); } 100% { transform: translateX(0) rotate(7deg); } }
 .ac-correndo .cn-corpo { animation: cn-galope .3s ease-in-out infinite; }
@@ -241,7 +241,7 @@
 .ac-correndo .cn-sombra { animation: cn-sombra-corre var(--dur-corre, 3s) linear infinite; }
 @keyframes cn-sombra-corre { 0% { transform: translateX(-50%); } 48% { transform: translateX(calc(var(--saida, 900) * 1px - 50%)); } 48.01% { transform: translateX(calc(var(--entrada, -900) * 1px - 50%)); } 100% { transform: translateX(-50%); } }
 
-/* pulando */
+/* jumping */
 .ac-pulando .cn-mov { animation: cn-pula .82s cubic-bezier(.33, 0, .66, 1) infinite; }
 @keyframes cn-pula { 0%, 100% { transform: translateY(0); } 46% { transform: translateY(-118px); } }
 .ac-pulando .cn-corpo { animation: cn-amassa .82s ease-in-out infinite; }
@@ -251,7 +251,7 @@
 .ac-pulando .braco-e { transform: rotate(138deg); } .ac-pulando .braco-d { transform: rotate(-138deg); }
 .ac-pulando .perna-e { transform: rotate(12deg); } .ac-pulando .perna-d { transform: rotate(-12deg); }
 
-/* voando: paira no alto */
+/* flying: hovers high */
 .ac-voando .cn-mov { animation: cn-voa 2.8s ease-in-out infinite; }
 @keyframes cn-voa { 0%, 100% { transform: translateY(-168px) rotate(-3deg); } 50% { transform: translateY(-190px) rotate(3deg); } }
 .ac-voando .cn-sombra { transform: translateX(-50%) scale(.42); opacity: .45; }
@@ -259,7 +259,7 @@
 .ac-voando .capa, .ac-correndo .capa { animation: cn-capa .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 @keyframes cn-capa { from { transform: skewX(-4deg) scaleY(.96); } to { transform: skewX(4deg) scaleY(1.02); } }
 
-/* nadando */
+/* swimming */
 .ac-nadando .cn-mov { animation: cn-nada 4.6s ease-in-out infinite; }
 @keyframes cn-nada { 0%, 100% { transform: translate(-70px, -40px) rotate(-7deg); } 25% { transform: translate(0, -64px) rotate(4deg); } 50% { transform: translate(70px, -40px) rotate(-7deg); } 75% { transform: translate(0, -22px) rotate(4deg); } }
 .ac-nadando .braco-e { animation: cn-bracada .9s linear infinite; }
@@ -269,7 +269,7 @@
 .ac-nadando .cn-sombra { opacity: .3; animation: cn-nada-sombra 4.6s ease-in-out infinite; }
 @keyframes cn-nada-sombra { 0%, 100% { transform: translateX(calc(-50% - 70px)) scale(.7); } 25%, 75% { transform: translateX(-50%) scale(.7); } 50% { transform: translateX(calc(-50% + 70px)) scale(.7); } }
 
-/* dormindo */
+/* sleeping */
 .ac-dormindo .cn-corpo { animation: cn-dorme 3.8s ease-in-out infinite; }
 @keyframes cn-dorme { 0%, 100% { transform: rotate(-13deg) scale(1.04, .84); } 50% { transform: rotate(-13deg) scale(1.01, .88); } }
 .ac-dormindo .cn-sprite { filter: brightness(.9) saturate(.88); }
@@ -277,7 +277,7 @@
 .ac-dormindo .cn-sombra { transform: translateX(-50%) scale(1.15, 1); }
 .ac-dormindo.flutua .cn-mov { animation-duration: 6s; }
 
-/* dançando */
+/* dancing */
 .ac-dancando .cn-corpo { animation: cn-danca .9s ease-in-out infinite; }
 @keyframes cn-danca { 0%, 100% { transform: rotate(-10deg) translateY(0); } 25% { transform: rotate(0) translateY(-15px); } 50% { transform: rotate(10deg) translateY(0); } 75% { transform: rotate(0) translateY(-15px); } }
 .ac-dancando .braco-e { animation: cn-braco-alto-e .45s ease-in-out infinite alternate; }
@@ -286,7 +286,7 @@
 @keyframes cn-braco-alto-d { from { transform: rotate(-162deg); } to { transform: rotate(-118deg); } }
 .ac-dancando .perna-e { animation: cn-perna .45s ease-in-out infinite alternate; } .ac-dancando .perna-d { animation: cn-perna .45s ease-in-out infinite alternate-reverse; }
 
-/* chorando, rindo, com medo, bravo, comendo */
+/* crying, laughing, scared, angry, eating */
 .ac-chorando .cn-corpo { animation: cn-soluco .55s ease-in-out infinite; }
 @keyframes cn-soluco { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(3px) scale(1.01, .975); } }
 .ac-chorando .braco-e { transform: rotate(4deg); } .ac-chorando .braco-d { transform: rotate(-4deg); }
@@ -307,7 +307,7 @@
 @keyframes cn-come { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .955); } }
 .ac-comendo .braco-d { transform: rotate(-112deg); }
 
-/* efeitos em cima da cabeça (zzz, notas, lágrimas, suor, raiva, fatia de bolo, poeira, brilho) */
+/* effects above the head (zzz, notes, tears, sweat, anger, cake slice, dust, glow) */
 .cn-fx { position: absolute; inset: 0; pointer-events: none; --hxx: var(--hx); --bxx: var(--bx, var(--hx)); }
 .virado .cn-fx { --hxx: calc(1 - var(--hx)); --bxx: calc(1 - var(--bx, var(--hx))); }
 .fx { position: absolute; display: block; }
@@ -347,7 +347,7 @@
 .fx-bolha.b { animation-delay: .5s; width: 10px; height: 10px; } .fx-bolha.c { animation-delay: 1s; width: 8px; height: 8px; }
 @keyframes cn-bolha { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(12px, -80px); opacity: 0; } }
 
-/* veículos e objetos com jeito próprio */
+/* vehicles and objects with their own style */
 .id-foguete .chama-foguete { display: none; }
 .id-foguete.ac-voando .chama-foguete { display: inline; animation: cn-chama .12s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 @keyframes cn-chama { from { transform: scaleY(.85); } to { transform: scaleY(1.15); } }
@@ -371,7 +371,7 @@
 .id-balao .cn-mov { animation: cn-balao 3.6s ease-in-out infinite; }
 @keyframes cn-balao { 0%, 100% { transform: translateY(-122px) rotate(-3deg); } 50% { transform: translateY(-138px) rotate(3deg); } }
 .id-balao .cn-sombra { transform: translateX(-50%) scale(.35); opacity: .35; }
-/* o barbante sai da ponta da fita do emoji (embaixo, à esquerda) e desce até a mão ou até o chão */
+/* the string comes from the end of the emoji ribbon (bottom, left) and goes down to the hand or the ground */
 .cn-cordao { position: absolute; left: 13%; top: 98%; width: 2.5px; height: calc(var(--corda, 118) * 1px); margin-left: -1px; border-radius: 2px; background: linear-gradient(rgba(255, 255, 255, .95), rgba(240, 244, 255, .75)); box-shadow: 0 0 0 .5px rgba(30, 40, 70, .25); transform-origin: 50% 0; rotate: var(--corda-ang, 0rad); }
 .id-balao.preso .cn-sombra { opacity: 0; }
 .id-bau .tesouro { animation: cn-tesouro 1.6s ease-in-out infinite alternate; }
@@ -385,12 +385,12 @@
 .ac-andando .saia, .ac-dancando .saia { animation: cn-saia .5s ease-in-out infinite alternate; }
 @keyframes cn-saia { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
 
-/* etiquetas (nome ao chegar, ação ao mudar) — fora do mundo, sempre legíveis */
+/* labels (name on arrival, action on change) — outside the world, always readable */
 .cn-etiquetas { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
 .cn-tag { position: absolute; left: 0; top: 0; display: block; translate: -50% -100%; padding: 7px 15px 8px; border-radius: 99px; white-space: nowrap; font: 800 20px/1 var(--mj-f); color: var(--tinta); background: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .25), 0 0 0 3px rgba(163, 230, 53, .9); opacity: 0; scale: .85; transition: opacity .28s ease, scale .32s var(--ease); }
 .cn-tag.on { opacity: 1; scale: 1; }
 
-/* ---------- painel do Jev (canto de cima) ---------- */
+/* ---------- Jev panel (top corner) ---------- */
 .cn-hud { position: absolute; left: 14px; right: 14px; top: 12px; z-index: 9; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
 .cn-fita { flex: none; }
 .cn-fita .mj-fita { position: static; flex-direction: row; }
@@ -406,14 +406,14 @@
 .cn-chip.mudou { animation: cn-chip 1.3s ease-out; }
 @keyframes cn-chip { 0% { transform: scale(1.12); border-color: var(--lima); box-shadow: 0 0 0 0 rgba(163, 230, 53, .85); background: rgba(40, 70, 10, .8); } 100% { transform: none; box-shadow: 0 0 0 16px rgba(163, 230, 53, 0); } }
 
-/* ---------- legenda (a narração) ---------- */
+/* ---------- caption (the narration) ---------- */
 .cn-legenda { position: absolute; left: 50%; bottom: 14px; z-index: 12; translate: -50% 0; width: max-content; max-width: min(94%, 60ch); margin: 0; padding: 10px 20px 12px; border-radius: 18px; text-align: center; font: 750 clamp(22px, 2.45vw, 34px)/1.3 var(--mj-f); letter-spacing: -.005em; color: #fff; text-wrap: balance;
   text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 0 16px rgba(0, 0, 0, .4); background: linear-gradient(180deg, rgba(4, 14, 28, .44), rgba(4, 14, 28, .6)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity .4s ease; }
 .cn-legenda.vazia { opacity: 0; }
 .cn-legenda mark { background: none; color: #d4ff6e; }
 .cn-legenda .par { color: rgba(255, 255, 255, .72); font-weight: 600; }
 
-/* ---------- a página em branco ---------- */
+/* ---------- the blank page ---------- */
 .cn-papel { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; text-align: center;
   background: radial-gradient(70% 60% at 50% 40%, #ffffff 0%, #f1f9ff 55%, #dcf0fd 100%); transition: opacity .8s ease, transform .9s var(--ease); }
 .cn-papel.fecha { opacity: 0; transform: scale(1.06); pointer-events: none; }
@@ -432,7 +432,7 @@
 .cn-pronta:hover { background: #f2fde0; border-color: var(--lima); transform: translateY(-2px); }
 .cn-pronta:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 
-/* ---------- controles (voz, história nova, som) ---------- */
+/* ---------- controls (voice, new story, sound) ---------- */
 .cn-controles { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; }
 .cn-controles .mj-voz { flex: 1; min-width: 0; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; padding: 8px 12px 8px 8px; border-radius: 20px; background: rgba(6, 20, 38, .8); border-color: rgba(56, 189, 248, .3); }
 .cn-controles .mj-voz-mic { width: 58px; height: 58px; }
@@ -446,7 +446,7 @@
 .cn-nova:focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }
 .cn-controles .mj-som { flex: none; height: 58px; padding: 0 14px; border-radius: 18px; font-size: 18px; }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .cn-chip { height: 36px; padding: 0 11px 0 8px; }
 }
@@ -481,10 +481,10 @@
 }
 
 /* ==========================================================================
-   MEGA EXPANSÃO: SOCKETS DE ARMAS, 100 AÇÕES, CAUSALIDADE, CASAS DOLLHOUSE E CHIPS
+   MEGA EXPANSION: WEAPON SOCKETS, 100 ACTIONS, CAUSALITY, DOLLHOUSE HOUSES, AND CHIPS
    ========================================================================== */
 
-/* ---------- Sockets Dinâmicos nos Membros ---------- */
+/* ---------- Dynamic Sockets on Limbs ---------- */
 .cn-socket {
   position: absolute;
   pointer-events: none;
@@ -520,8 +520,8 @@
   opacity: .9;
 }
 
-/* ---------- 100 Ações e Poses Corporais ---------- */
-/* 1. Combate & Armas */
+/* ---------- 100 Actions and Body Poses ---------- */
+/* 1. Combat & Weapons */
 .ac-golpe-espada-frontal .braco-d { animation: cn-golpe-espada .45s ease-in-out infinite alternate; }
 .ac-golpe-espada-frontal .braco-e { animation: cn-guarda-braco .45s ease-in-out infinite alternate; }
 @keyframes cn-golpe-espada {
@@ -581,7 +581,7 @@
 .ac-postura-batalha .perna-d { transform: rotate(15deg); }
 .ac-postura-batalha .perna-e { transform: rotate(-15deg); }
 
-/* 2. Causalidade de Combate (Impacto e Recuo) */
+/* 2. Combat Causality (Impact and Knockback) */
 .ac-impacto-recuo {
   animation: cn-impacto-shake .75s cubic-bezier(.36,.07,.19,.97) both !important;
 }
@@ -595,7 +595,7 @@
   40%, 60% { transform: translate3d(14px, 0, 0) rotate(4deg); }
 }
 
-/* Faíscas de Colisão SVG */
+/* SVG Collision Sparks */
 .cn-faisca-colisao {
   position: absolute;
   width: 90px; height: 90px;
@@ -610,7 +610,7 @@
   100% { transform: translate(-50%, -50%) scale(1.9) rotate(90deg); opacity: 0; }
 }
 
-/* 3. Locomoção & Acrobacias */
+/* 3. Locomotion & Acrobatics */
 .ac-disparar-arrancada .cn-mov { animation: cn-corre 1.4s linear infinite; }
 .ac-disparar-arrancada .cn-corpo { transform: rotate(18deg) translateY(6px); }
 .ac-salto-mortal .cn-corpo { animation: cn-mortal 1.1s ease-in-out infinite; }
@@ -633,7 +633,7 @@
 }
 .ac-rastejar .cn-corpo { transform: rotate(70deg) translateY(65px) scale(0.85); }
 
-/* 4. Sociais & Comunicação */
+/* 4. Social & Communication */
 .ac-abracar-amigo .braco-d { transform: rotate(-60deg) translateX(15px); }
 .ac-abracar-amigo .braco-e { transform: rotate(60deg) translateX(-15px); }
 .ac-acenar-mao .braco-d { animation: cn-acena .4s ease-in-out infinite alternate; }
@@ -650,7 +650,7 @@
 .ac-erguer-bracos-vitoria .braco-e { transform: rotate(120deg); }
 .ac-mao-no-queixo-pensando .braco-d { transform: rotate(-45deg) translateY(-20px); }
 
-/* 5. Cotidiano & Repouso */
+/* 5. Daily Life & Rest */
 .ac-sentar-cadeira .cn-corpo { transform: translateY(40px); }
 .ac-sentar-cadeira .perna-d, .ac-sentar-cadeira .perna-e { transform: rotate(75deg); }
 .ac-deitar-cama .cn-corpo, .ac-deitar-chao-grama .cn-corpo { transform: rotate(90deg) translateY(120px); }
@@ -660,7 +660,7 @@
 .ac-tremer-frio .cn-corpo { animation: cn-treme-ac .12s linear infinite; }
 @keyframes cn-treme-ac { 0% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 100% { transform: translate(0, 0); } }
 
-/* ---------- Fachadas de Casas em Corte Dollhouse ---------- */
+/* ---------- Dollhouse Cutaway House Facades ---------- */
 .cn-casa-fachada {
   transition: opacity .6s ease, transform .6s ease;
 }
@@ -679,7 +679,7 @@
   pointer-events: none;
 }
 
-/* ---------- HUD Chips de Direção de Cena ---------- */
+/* ---------- Scene Direction HUD Chips ---------- */
 .cn-chips-direcao {
   position: absolute;
   top: 76px;
@@ -715,7 +715,7 @@
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Movimentos-base por família; as poses específicas acima prevalecem por especificidade. */
+/* Base movements by family; the specific poses above win by specificity. */
 :where(.familia-locomocao) .cn-corpo { animation: cn-familia-passo .6s ease-in-out infinite alternate; }
 :where(.familia-locomocao) .perna-e { animation: cn-perna .45s ease-in-out infinite alternate; }
 :where(.familia-locomocao) .perna-d { animation: cn-perna .45s ease-in-out infinite alternate-reverse; }
@@ -732,7 +732,7 @@
 @keyframes cn-familia-gesto { from { transform: rotate(-12deg); } to { transform: rotate(-58deg); } }
 @keyframes cn-familia-respiro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, 1.02); } }
 
-/* Impacto narrativo e retorno visual de combate. */
+/* Narrative impact and visual combat feedback. */
 .cn-atacando .cn-pop { animation: cn-ataque-impacto .42s cubic-bezier(.2, .8, .3, 1); }
 .cn-casa-catalogo { display: none !important; }
 .cn-evento {
@@ -763,7 +763,7 @@
   to { opacity: 0; transform: rotate(calc(var(--i) * 60deg)) translateY(-34px) scale(.25); }
 }
 
-/* Cada uma das 100 ações fornece pose, amplitude e ritmo próprios; a família escolhe os membros articulados. */
+/* Each of the 100 actions provides its own pose, amplitude, and rhythm; the family chooses the articulated limbs. */
 .cn-ator.familia-locomocao .cn-corpo { animation: cn-pose-passo var(--pose-duration, .6s) ease-in-out infinite alternate; }
 .cn-ator.familia-locomocao .perna-e { animation: cn-pose-perna var(--pose-duration, .6s) ease-in-out infinite alternate; }
 .cn-ator.familia-locomocao .perna-d { animation: cn-pose-perna var(--pose-duration, .6s) ease-in-out infinite alternate-reverse; }
@@ -784,16 +784,16 @@
 @keyframes cn-pose-gesto { from { transform: rotate(var(--pose-angle-neg, -20deg)); } to { transform: rotate(var(--pose-angle, 20deg)); } }
 @keyframes cn-pose-respiro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, var(--pose-scale, 1.02)); } }
 /* ==========================================================================
-   MODO MINECRAFT (VOXEL SYSTEM: TUDO QUADRADO)
+   MINECRAFT MODE (VOXEL SYSTEM: EVERYTHING SQUARE)
    ========================================================================== */
 
-/* 1. Zerar todos os arredondamentos da interface e palco */
+/* 1. Zero all interface and stage border radii */
 .modo-minecraft,
 .modo-minecraft * {
   border-radius: 0 !important;
 }
 
-/* 2. Molduras chanfradas clássicas de Minecraft (alto relevo de pedra/madeira) */
+/* 2. Classic Minecraft chamfered frames (stone/wood relief) */
 .modo-minecraft .cn-tela {
   border: 4px solid #2b2b2b;
   box-shadow: inset -4px -4px 0 #1b1b1b, inset 4px 4px 0 #5c5c5c, 0 16px 40px rgba(0,0,0,0.6);
@@ -853,7 +853,7 @@
   box-shadow: inset -2px -2px 0 #c2c2c2, inset 2px 2px 0 #2b2b2b;
 }
 
-/* 3. Astros Celestes 100% Quadrados */
+/* 3. 100% Square Celestial Bodies */
 .modo-minecraft .cn-sol {
   width: 96px;
   height: 96px;
@@ -888,27 +888,27 @@
   display: none !important;
 }
 
-/* 4. Estrelas Cúbicas sem formato circular */
+/* 4. Cubic Stars without a circular shape */
 .modo-minecraft .cn-estrelas i {
   box-shadow: none !important;
   border-radius: 0 !important;
   background: #ffffff !important;
 }
 
-/* 5. Sombras Retangulares no Chão */
+/* 5. Rectangular Shadows on the Ground */
 .modo-minecraft .cn-sombra {
   background: rgba(10, 15, 25, 0.52) !important;
   height: 18px !important;
   border-radius: 0 !important;
 }
 
-/* 6. Nuvens Retangulares de Minecraft */
+/* 6. Rectangular Minecraft Clouds */
 .modo-minecraft .cn-nuvem {
   border-radius: 0 !important;
   box-shadow: inset 0 -6px 0 rgba(148, 163, 184, 0.45), 0 8px 20px rgba(0,0,0,0.15) !important;
 }
 
-/* 7. Partículas Cúbicas (fogo, farelos, fumaça) */
+/* 7. Cubic Particles (fire, crumbs, smoke) */
 .modo-minecraft .cn-faíscas i,
 .modo-minecraft .fx-farelo,
 .modo-minecraft .fx-bolha {
@@ -916,7 +916,7 @@
   image-rendering: pixelated;
 }
 
-/* 8. Botão Seletor de Modo Minecraft */
+/* 8. Minecraft Mode Selector Button */
 .cn-btn-minecraft {
   flex: none;
   height: 58px;
@@ -941,7 +941,7 @@
   box-shadow: inset 0 6px 0 #7bb842, inset 0 -4px 0 #3e5e21;
 }
 /* ==========================================================================
-   BARRA DE PRESETS DE EMPRESAS & MARKETING
+   COMPANY & MARKETING PRESETS BAR
    ========================================================================== */
 .cn-presets-marcas {
   display: flex;
@@ -981,7 +981,7 @@
 }
 
 /* ==========================================================================
-   MODO ESTÚDIO / GRAVAÇÃO DE VÍDEO (16:9 LIMPO)
+   STUDIO / VIDEO RECORDING MODE (CLEAN 16:9)
    ========================================================================== */
 .cn-btn-estudio {
   flex: none;
@@ -1007,14 +1007,14 @@
   color: #fff;
 }
 
-/* Modo Estúdio 16:9 Widescreen (YouTube, Desktop, Demos) */
+/* 16:9 Widescreen Studio Mode (YouTube, Desktop, Demos) */
 .modo-estudio.formato-16-9 .cn-palco {
   aspect-ratio: 16 / 9;
   max-width: 100%;
   margin: 0 auto;
 }
 
-/* Modo Estúdio 9:16 Vertical (TikTok, Reels, Shorts, Stories) */
+/* 9:16 Vertical Studio Mode (TikTok, Reels, Shorts, Stories) */
 .modo-estudio.formato-9-16 .cn-palco {
   aspect-ratio: 9 / 16;
   max-width: min(100%, 520px);
@@ -1045,7 +1045,7 @@
 }
 
 /* ==========================================================================
-   CARDS FLUTUANTES DE BENEFÍCIOS & MÉTRICAS DE NEGÓCIO
+   FLOATING BENEFIT CARDS & BUSINESS METRICS
    ========================================================================== */
 .cn-badge-metrica {
   position: absolute;
@@ -1076,7 +1076,7 @@
 }
 
 /* ==========================================================================
-   ROTEIRO PRONTO: teleprompter (o texto aparece, a pessoa fala)
+   READY SCRIPT: teleprompter (text appears, the person speaks)
    ========================================================================== */
 .cn-teleprompter {
   position: absolute; left: 50%; bottom: 96px; translate: -50% 0; z-index: 14;
@@ -1116,10 +1116,10 @@
 .cn-cartao-acao:hover { background: #f2fde0; border-color: var(--lima); }
 .cn-cartao-acao:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 
-/* 9:16 do estúdio: o teleprompter sobe para não brigar com a legenda grande */
+/* studio 9:16: the teleprompter moves up so it does not clash with the large caption */
 .modo-estudio.formato-9-16 .cn-teleprompter { bottom: 150px; width: min(88%, 44ch); }
 
-/* telas estreitas: teleprompter sai do absoluto e entra no fluxo, abaixo da cena */
+/* narrow screens: teleprompter leaves absolute positioning and enters the flow, below the scene */
 @media (max-width: 640px) {
   .cn-teleprompter { position: static; translate: none; width: auto; margin-top: 8px; }
   .cn-cartao-modo { max-width: none; }

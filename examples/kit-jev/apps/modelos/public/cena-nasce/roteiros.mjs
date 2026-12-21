@@ -1,20 +1,20 @@
 /**
- * Roteiros prontos: textos de teleprompter para a pessoa LER em voz alta.
+ * Ready-made scripts: teleprompter texts for the person to READ aloud.
  *
- * O palco mostra a frase e espera; cada frase só passa quando o microfone reconhece a leitura
- * (sem botão de avançar e sem narração automática). Regras que o teste cobra:
- * - a PRIMEIRA frase fixa cenário e elenco inicial (quem está em cena);
- * - as seguintes só dizem quem entra, sai ou age — nada de "o mesmo menino fez outra coisa";
- * - no mínimo 6 palavras por frase (senão o reconhecimento não tem o que casar);
- * - 3 roteiros por modo, para a tela inicial sempre oferecer escolha.
+ * The stage shows the sentence and waits; each sentence only advances when the microphone recognizes the reading
+ * (no advance button and no automatic narration). Rules the test enforces:
+ * - the FIRST sentence sets the setting and initial cast (who is on stage);
+ * - the following ones only say who enters, leaves, or acts — never "the same boy did something else";
+ * - at least 6 words per sentence (otherwise recognition has nothing to match);
+ * - 3 scripts per mode, so the start screen always offers a choice.
  *
- * `historiaId` é opcional: quando presente precisa existir em HISTORIAS_JEV (contos). Os roteiros de
- * marca e de modo livre são originais, então não apontam para conto nenhum.
+ * `historiaId` is optional: when present it must exist in HISTORIAS_JEV (tales). The brand and free-mode
+ * scripts are original, so they do not point to any tale.
  */
 export const MODOS = ['livre', 'minecraft', 'hubiss', 'celit', 'datasnap', 'qualhora'];
 
 export const ROTEIROS = {
-  // ---------- Modo Livre ----------
+  // ---------- Free Mode ----------
   livre_praia_neve: {
     modo: 'livre',
     historiaId: null,
@@ -56,7 +56,7 @@ export const ROTEIROS = {
     ],
   },
 
-  // ---------- Modo Minecraft ----------
+  // ---------- Minecraft Mode ----------
   mc_nether_zumbi: {
     modo: 'minecraft',
     historiaId: null,
@@ -262,7 +262,7 @@ export const ROTEIROS = {
   },
 };
 
-/** Roteiros de um modo, na ordem do arquivo (a tela inicial usa isso). */
+/** Scripts for a mode, in file order (the start screen uses this). */
 export const roteirosDoModo = (modo) =>
   Object.entries(ROTEIROS)
     .filter(([, r]) => r.modo === modo)

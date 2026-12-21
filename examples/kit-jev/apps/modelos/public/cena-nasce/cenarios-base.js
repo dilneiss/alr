@@ -1,15 +1,15 @@
-// A geometria dos cenários: cinco camadas SVG sobre um mundo de 2000x900 (-200 a 1800),
-// para a câmera poder andar. Cada base devolve
+// Scenario geometry: five SVG layers over a 2000x900 world (-200 to 1800),
+// so the camera can move. Each base returns
 //   { longe, meio, perto, frente, luzes, chao, ceu?, interior?, agua? }
-// `chao` é o y onde a neve assenta; `luzes` não escurece à noite; `interior` anula céu e clima.
-// Camada vazia ('') é legítima: quer dizer "esta cena não tem primeiro plano".
-// Variante NUNCA é desenhada aqui — ver cenarios-variantes.js.
+// `chao` is the y where snow settles; `luzes` does not darken at night; `interior` removes sky and weather.
+// An empty layer ('') is valid: it means "this scene has no foreground".
+// A variant is NEVER drawn here — see cenarios-variantes.js.
 import {
   svg, lin, rad, rnd, hashDe, img,
   arvoreRedonda, defsArvore, pinheiro, tufos, florzinhas,
   estrelaDoMar, concha, pedras,
 } from './cenarios-pecas.js';
-// `u` é o resolvedor de URL das imagens (recebido do palco); `id` é o id da variante.
+// `u` is the image URL resolver (received from the stage); `id` is the variant id.
 
 export const BASES = {
   campo: () => {
@@ -201,7 +201,7 @@ export const BASES = {
     const monte = (x, y, w, c) => `<path d="M${x - w} 690 L${x} ${y} L${x + w} 690 Z" fill="${c}"/><path d="M${x - w * 0.36} ${y + (690 - y) * 0.36} L${x} ${y} L${x + w * 0.36} ${y + (690 - y) * 0.36} L${x + w * 0.18} ${y + (690 - y) * 0.3} L${x + w * 0.06} ${y + (690 - y) * 0.4} L${x - w * 0.1} ${y + (690 - y) * 0.3} Z" fill="#fff"/>`;
     let pins = '';
     [[-60, 690, 200], [330, 700, 150], [1380, 690, 220], [1510, 700, 170], [1640, 692, 200]].forEach(([x, y, t]) => { pins += pinheiro(x, y, t, 'url(#mn-p)', true); });
-    // o iglu fica no fundo, à esquerda (fora do lugar onde entram os objetos grandes)
+    // the igloo is in the background, on the left (away from where large objects go)
     const iglu = `<g transform="translate(150 694) scale(.78)"><path d="M-120 0 A120 112 0 0 1 120 0 Z" fill="url(#mn-iglu)"/><path d="M-110 -38 H110 M-92 -72 H92 M-56 -100 H56 M-60 0 V-38 M10 0 V-38 M70 0 V-38 M-30 -38 V-72 M40 -38 V-72" stroke="#b9cbe6" stroke-width="4"/><path d="M-40 0 V-36 A40 40 0 0 1 40 -36 V0 Z" fill="#4b5f86"/></g>`;
     return {
       chao: 694,
@@ -318,7 +318,7 @@ export const BASES = {
         lin('ne-fundo', [[0, '#380a14'], [0.65, '#5c131a'], [1, '#852115']])),
       meio: svg(`<g>
         <path d="M-200 520 L60 520 L180 560 L380 560 L500 520 L760 520 L900 570 L1180 570 L1320 520 L1800 520 V900 H-200 Z" fill="#691d24"/>
-        <!-- cachoeiras de lava cúbicas -->
+        <!-- cubic lava waterfalls -->
         <rect x="220" y="170" width="28" height="390" fill="#ff6b00"/>
         <rect x="224" y="170" width="16" height="390" fill="#ffe066"/>
         <rect x="960" y="190" width="32" height="380" fill="#ff6b00"/>
@@ -327,10 +327,10 @@ export const BASES = {
       </g>`,
       lin('ne-lava', [[0, '#ff7a00'], [0.4, '#ff4800'], [1, '#b31e00']])),
       perto: svg(`<g>
-        <!-- degraus de netherrack e basalto -->
+        <!-- netherrack and basalt steps -->
         <path d="M-200 680 H180 320 V710 H520 V680 H960 V710 H1240 V680 H1800 V900 H-200 Z" fill="#4d141b"/>
         <rect x="-200" y="680" width="2000" height="24" fill="#751e29"/>
-        <!-- blocos de fogo e magma -->
+        <!-- fire and magma blocks -->
         <rect x="180" y="656" width="32" height="24" fill="#ff7a00"/>
         <rect x="184" y="660" width="24" height="20" fill="#fff185"/>
         <rect x="680" y="656" width="36" height="24" fill="#ff4800"/>
@@ -347,7 +347,7 @@ export const BASES = {
       chao: 690,
       ceu: 'ceu-the-end',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#08060f"/>
-        <!-- pilares monumentais de obsidiana -->
+        <!-- monumental obsidian pillars -->
         <g fill="#120e1f" stroke="#221b3b" stroke-width="6">
           <rect x="40" y="240" width="110" height="460"/>
           <rect x="360" y="160" width="130" height="540"/>
@@ -355,7 +355,7 @@ export const BASES = {
           <rect x="1180" y="180" width="130" height="520"/>
           <rect x="1540" y="260" width="110" height="440"/>
         </g>
-        <!-- cristais do end no topo dos pilares -->
+        <!-- End crystals on top of the pillars -->
         <g fill="#df7bf7" stroke="#ffffff" stroke-width="4">
           <rect x="80" y="210" width="30" height="30" transform="rotate(45 95 225)"/>
           <rect x="410" y="130" width="34" height="34" transform="rotate(45 427 147)"/>
@@ -364,16 +364,16 @@ export const BASES = {
           <rect x="1580" y="230" width="28" height="28" transform="rotate(45 1594 244)"/>
         </g>`),
       meio: svg(`<g>
-        <!-- ilhas flutuantes secundárias de end stone -->
+        <!-- secondary floating end stone islands -->
         <path d="M-120 540 H180 L220 580 L120 620 L-60 620 Z" fill="#d2d0a1"/>
         <path d="M1380 520 H1720 L1760 560 L1660 610 L1440 600 Z" fill="#d2d0a1"/>
       </g>`),
       perto: svg(`<g>
-        <!-- grande ilha principal do end -->
+        <!-- large main End island -->
         <path d="M-200 680 H1800 V900 H-200 Z" fill="#bbb987"/>
         <rect x="-200" y="680" width="2000" height="22" fill="#e2e0b5"/>
         <path d="M-200 702 H1800 V740 H-200 Z" fill="#9e9b6a"/>
-        <!-- blocos de portal e partículas -->
+        <!-- portal blocks and particles -->
         <rect x="740" y="666" width="120" height="14" fill="#0b1b1c" stroke="#36a394" stroke-width="4"/>
       </g>`),
       frente: '',
@@ -389,11 +389,11 @@ export const BASES = {
       interior: true,
       ceu: 'ceu-caverna',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#1b1c21"/>
-        <!-- teto e paredes de pedra/ardósia -->
+        <!-- stone/slate ceiling and walls -->
         <path d="M-200 0 H1800 V340 L1600 290 L1400 360 L1100 280 L800 350 L500 270 L200 350 L-200 280 Z" fill="#2c2d36"/>
         <path d="M-200 0 H1800 V230 L1500 180 L1200 240 L900 170 L600 240 L300 170 L-200 220 Z" fill="#3c3d47"/>`),
       meio: svg(`<g>
-        <!-- vigas de madeira de sustentação da mina -->
+        <!-- mine support wooden beams -->
         <rect x="180" y="240" width="36" height="460" fill="#6a4325"/>
         <rect x="420" y="240" width="36" height="460" fill="#6a4325"/>
         <rect x="160" y="240" width="320" height="34" fill="#84532e"/>
@@ -402,7 +402,7 @@ export const BASES = {
         <rect x="1340" y="220" width="36" height="480" fill="#6a4325"/>
         <rect x="1060" y="220" width="340" height="34" fill="#84532e"/>
 
-        <!-- tochas na parede com chamas cúbicas -->
+        <!-- wall torches with cubic flames -->
         <rect x="224" y="380" width="10" height="38" fill="#5c381c"/>
         <rect x="222" y="372" width="14" height="14" fill="#ff9900"/>
         <rect x="225" y="374" width="8" height="8" fill="#fff799"/>
@@ -412,20 +412,20 @@ export const BASES = {
         <rect x="1125" y="354" width="8" height="8" fill="#fff799"/>
       </g>`),
       perto: svg(`<g>
-        <!-- chão de pedra e ardósia com minérios -->
+        <!-- stone and slate floor with ores -->
         <path d="M-200 680 H1800 V900 H-200 Z" fill="#3b3c46"/>
         <rect x="-200" y="680" width="2000" height="20" fill="#545663"/>
-        <!-- trilhos de trem de mina -->
+        <!-- minecart rails -->
         <path d="M-200 688 H1800" stroke="#777a8a" stroke-width="8"/>
         <path d="M-200 694 H1800" stroke="#484a54" stroke-width="4"/>
         ${Array.from({ length: 30 }, (_, i) => `<rect x="${-180 + i * 68}" y="684" width="22" height="14" fill="#613c20"/>`).join('')}
-        <!-- blocos de minério de diamante azul -->
+        <!-- blue diamond ore blocks -->
         <g fill="#4deeea">
           <rect x="620" y="720" width="18" height="18"/>
           <rect x="644" y="736" width="14" height="14"/>
           <rect x="1420" y="718" width="18" height="18"/>
         </g>
-        <!-- minério de ouro -->
+        <!-- gold ore -->
         <g fill="#ffd700">
           <rect x="70" y="730" width="16" height="16"/>
           <rect x="880" y="724" width="18" height="18"/>
@@ -443,7 +443,7 @@ export const BASES = {
       interior: true,
       ceu: 'ceu-galpao',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#1e2430"/>
-        <!-- estrutura metálica industrial do galpão -->
+        <!-- industrial metal warehouse structure -->
         <g stroke="#334155" stroke-width="6">
           <line x1="-200" y1="200" x2="1800" y2="200"/>
           <line x1="200" y1="0" x2="200" y2="900"/>
@@ -452,13 +452,13 @@ export const BASES = {
           <line x1="-200" y1="80" x2="600" y2="200"/>
           <line x1="600" y1="200" x2="1400" y2="80"/>
         </g>
-        <!-- logo luminoso Hubiss na parede de fundo -->
+        <!-- glowing Hubiss logo on the back wall -->
         <g transform="translate(800 130)">
           <rect x="-140" y="-36" width="280" height="72" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
           <text x="0" y="14" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#38bdf8" text-anchor="middle" letter-spacing="2">HUBISS</text>
         </g>`),
       meio: svg(`<g>
-        <!-- prateleiras porta-paletes altas com caixas de encomendas -->
+        <!-- tall pallet racks with parcel boxes -->
         <g fill="#f59e0b">
           <rect x="-160" y="320" width="280" height="360" rx="4" fill="#1e293b" stroke="#475569" stroke-width="6"/>
           <rect x="-140" y="360" width="100" height="70" rx="4"/>
@@ -474,12 +474,12 @@ export const BASES = {
           <rect x="1620" y="470" width="110" height="75" rx="4"/>
           <rect x="1490" y="580" width="230" height="80" rx="4"/>
         </g>
-        <!-- doca de expedição no centro com esteira de caixas -->
+        <!-- shipping dock in the center with a conveyor of boxes -->
         <g>
           <rect x="260" y="540" width="1080" height="34" rx="6" fill="#334155" stroke="#64748b" stroke-width="4"/>
-          <!-- roletes da esteira -->
+          <!-- conveyor rollers -->
           ${Array.from({ length: 24 }, (_, i) => `<line x1="${290 + i * 44}" y1="544" x2="${290 + i * 44}" y2="570" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>`).join('')}
-          <!-- caixas em trânsito com etiqueta oficial -->
+          <!-- boxes in transit with an official label -->
           <g>
             <rect x="380" y="468" width="94" height="72" rx="4" fill="#d97706"/>
             <rect x="430" y="480" width="34" height="24" rx="2" fill="#fff"/>
@@ -491,7 +491,7 @@ export const BASES = {
         </g>
       </g>`),
       perto: svg(`<g>
-        <!-- piso de concreto com faixa amarela de empilhadeira -->
+        <!-- concrete floor with yellow forklift lane -->
         <rect x="-200" y="680" width="2000" height="220" fill="#334155"/>
         <rect x="-200" y="680" width="2000" height="18" fill="#eab308"/>
         ${Array.from({ length: 22 }, (_, i) => `<rect x="${-180 + i * 90}" y="680" width="40" height="18" fill="#1e293b"/>`).join('')}
@@ -507,40 +507,40 @@ export const BASES = {
       interior: true,
       ceu: 'ceu-loja',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#0f172a"/>
-        <!-- painel ripado elegante de loja com logo CELIT -->
+        <!-- elegant slatted store panel with CELIT logo -->
         <g fill="#1e293b">
           ${Array.from({ length: 35 }, (_, i) => `<rect x="${-180 + i * 58}" y="80" width="34" height="600" rx="3"/>`).join('')}
         </g>
-        <!-- logo CELIT luminoso -->
+        <!-- glowing CELIT logo -->
         <g transform="translate(800 120)">
           <rect x="-160" y="-40" width="320" height="80" rx="14" fill="#0284c7" stroke="#38bdf8" stroke-width="4"/>
           <text x="0" y="16" font-family="system-ui, sans-serif" font-weight="900" font-size="38" fill="#ffffff" text-anchor="middle" letter-spacing="3">CELIT ERP</text>
         </g>`),
       meio: svg(`<g>
-        <!-- vitrine iluminada de smartphones -->
+        <!-- illuminated smartphone display case -->
         <g transform="translate(240 380)">
           <rect x="-140" y="0" width="280" height="300" rx="10" fill="rgba(15, 23, 42, 0.85)" stroke="#38bdf8" stroke-width="5"/>
           <rect x="-110" y="30" width="60" height="100" rx="8" fill="#0284c7"/>
           <rect x="-105" y="35" width="50" height="90" rx="5" fill="#f8fafc"/>
           <rect x="50" y="30" width="60" height="100" rx="8" fill="#10b981"/>
           <rect x="55" y="35" width="50" height="90" rx="5" fill="#f8fafc"/>
-          <text x="0" y="180" font-family="system-ui, sans-serif" font-weight="800" font-size="16" fill="#94a3b8" text-anchor="middle">VITRINE TRADE-IN</text>
+          <text x="0" y="180" font-family="system-ui, sans-serif" font-weight="800" font-size="16" fill="#94a3b8" text-anchor="middle">TRADE-IN DISPLAY</text>
         </g>
 
-        <!-- bancada técnica com manta antiestática azul -->
+        <!-- technical bench with blue anti-static mat -->
         <g transform="translate(1360 440)">
           <rect x="-160" y="0" width="320" height="240" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
           <rect x="-140" y="20" width="280" height="80" rx="6" fill="#0284c7"/>
-          <!-- lupa/microscópio técnico -->
+          <!-- technical magnifying glass/microscope -->
           <circle cx="-60" cy="50" r="24" fill="none" stroke="#f8fafc" stroke-width="6"/>
           <line x1="-42" y1="66" x2="-20" y2="88" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
-          <text x="40" y="60" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#ffffff">ASSISTÊNCIA</text>
+          <text x="40" y="60" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#ffffff">SUPPORT</text>
         </g>
 
-        <!-- balcão de checkout e caixa -->
+        <!-- checkout counter and cash register -->
         <rect x="560" y="520" width="480" height="160" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="5"/>
         <rect x="580" y="540" width="140" height="30" rx="4" fill="#0284c7"/>
-        <text x="650" y="560" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">CAIXA PDV</text>
+        <text x="650" y="560" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">POS CHECKOUT</text>
         <rect x="860" y="480" width="90" height="40" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="3"/>
         <text x="905" y="505" font-family="system-ui, sans-serif" font-weight="900" font-size="14" fill="#22c55e" text-anchor="middle">R$ OK</text>
       </g>`),
@@ -557,25 +557,25 @@ export const BASES = {
       interior: true,
       ceu: 'ceu-datacenter',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#05070f"/>
-        <!-- perspectiva profunda de racks de servidores com cabeamento de teto -->
+        <!-- deep perspective of server racks with ceiling cabling -->
         <g stroke="#1e293b" stroke-width="4">
           <line x1="800" y1="160" x2="-200" y2="0"/>
           <line x1="800" y1="160" x2="1800" y2="0"/>
           <line x1="800" y1="680" x2="-200" y2="900"/>
           <line x1="800" y1="680" x2="1800" y2="900"/>
         </g>
-        <!-- logo luminoso DataSnap -->
+        <!-- glowing DataSnap logo -->
         <g transform="translate(800 110)">
           <rect x="-180" y="-36" width="360" height="72" rx="12" fill="#020617" stroke="#00f2fe" stroke-width="4"/>
           <text x="0" y="14" font-family="system-ui, sans-serif" font-weight="900" font-size="32" fill="#00f2fe" text-anchor="middle" letter-spacing="3">DATASNAP.CLOUD</text>
         </g>`),
       meio: svg(`<g>
-        <!-- racks de servidores laterais com LEDs piscando -->
+        <!-- side server racks with blinking LEDs -->
         <g fill="#0b0f19" stroke="#00f2fe" stroke-width="4">
           <rect x="-150" y="240" width="260" height="440" rx="6"/>
           <rect x="1490" y="240" width="260" height="440" rx="6"/>
         </g>
-        <!-- leds dos servidores -->
+        <!-- server LEDs -->
         <g fill="#22c55e">
           ${Array.from({ length: 14 }, (_, i) => `<circle cx="-40" cy="${270 + i * 28}" r="4"/>`).join('')}
           ${Array.from({ length: 14 }, (_, i) => `<circle cx="1590" cy="${270 + i * 28}" r="4"/>`).join('')}
@@ -589,11 +589,11 @@ export const BASES = {
           ${Array.from({ length: 14 }, (_, i) => `<circle cx="1650" cy="${270 + i * 28}" r="4"/>`).join('')}
         </g>
 
-        <!-- painel holográfico de telemetria ClickHouse no centro -->
+        <!-- holographic ClickHouse telemetry panel in the center -->
         <g transform="translate(800 460)">
           <rect x="-240" y="-120" width="480" height="240" rx="16" fill="rgba(2, 6, 23, 0.78)" stroke="#4facfe" stroke-width="4"/>
           <text x="0" y="-70" font-family="ui-monospace, monospace" font-weight="900" font-size="20" fill="#00f2fe" text-anchor="middle">CLICKHOUSE REAL-TIME</text>
-          <!-- barras de gráfico animadas -->
+          <!-- animated chart bars -->
           <rect x="-180" y="-30" width="36" height="110" rx="4" fill="#00f2fe"/>
           <rect x="-120" y="-60" width="36" height="140" rx="4" fill="#4facfe"/>
           <rect x="-60" y="-10" width="36" height="90" rx="4" fill="#00f2fe"/>
@@ -618,19 +618,19 @@ export const BASES = {
       interior: true,
       ceu: 'ceu-clinica',
       longe: svg(`<rect x="-200" y="0" width="2000" height="900" fill="#f8fafc"/>
-        <!-- parede clean contemporânea com moldura e logo QualHora -->
+        <!-- clean contemporary wall with a frame and the QualHora logo -->
         <rect x="-200" y="0" width="2000" height="680" fill="#f1f5f9"/>
         <g transform="translate(800 120)">
           <rect x="-170" y="-36" width="340" height="72" rx="14" fill="#0284c7" stroke="#38bdf8" stroke-width="4"/>
           <text x="0" y="14" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#ffffff" text-anchor="middle" letter-spacing="2">QUAL HORA</text>
         </g>`),
       meio: svg(`<g>
-        <!-- calendário dinâmico de agendamento na parede esquerda -->
+        <!-- dynamic scheduling calendar on the left wall -->
         <g transform="translate(260 400)">
           <rect x="-140" y="-120" width="280" height="240" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
           <rect x="-140" y="-120" width="280" height="48" rx="12" fill="#0284c7"/>
-          <text x="0" y="-88" font-family="system-ui, sans-serif" font-weight="900" font-size="18" fill="#ffffff" text-anchor="middle">GRADE DE HORÁRIOS</text>
-          <!-- slots de horários com check verde -->
+          <text x="0" y="-88" font-family="system-ui, sans-serif" font-weight="900" font-size="18" fill="#ffffff" text-anchor="middle">SCHEDULE</text>
+          <!-- time slots with green check -->
           <g fill="#dcfce7" stroke="#22c55e" stroke-width="2">
             <rect x="-110" y="-50" width="90" height="36" rx="6"/>
             <rect x="20" y="-50" width="90" height="36" rx="6"/>
@@ -649,7 +649,7 @@ export const BASES = {
           </g>
         </g>
 
-        <!-- relógio de parede moderno no topo direito -->
+        <!-- modern wall clock at top right -->
         <g transform="translate(1380 260)">
           <circle r="48" fill="#ffffff" stroke="#0284c7" stroke-width="6"/>
           <line x1="0" y1="0" x2="0" y2="-28" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
@@ -657,14 +657,14 @@ export const BASES = {
           <circle r="4" fill="#0f172a"/>
         </g>
 
-        <!-- poltronas de espera confortáveis à direita -->
+        <!-- comfortable waiting chairs on the right -->
         <g transform="translate(1360 550)">
           <rect x="-100" y="0" width="200" height="130" rx="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
           <rect x="-80" y="20" width="160" height="80" rx="10" fill="#0284c7"/>
-          <text x="0" y="120" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#475569" text-anchor="middle">SALA DE ESPERA</text>
+          <text x="0" y="120" font-family="system-ui, sans-serif" font-weight="800" font-size="14" fill="#475569" text-anchor="middle">WAITING ROOM</text>
         </g>
 
-        <!-- balcão de recepção elegante central -->
+        <!-- elegant central reception desk -->
         <rect x="580" y="520" width="440" height="160" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="5"/>
         <rect x="620" y="470" width="70" height="50" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
         <rect x="740" y="540" width="120" height="34" rx="6" fill="#22c55e"/>

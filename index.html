@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ALR Copiloto de Call de Vendas | TypeSafe Jev System 1</title>
+  <title>ALR Sales Call Copilot | TypeSafe Jev System 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1568,7 +1568,7 @@
       text.textContent = 'Start listening';
       document.getElementById('meter-seller').style.width = '0%';
       document.getElementById('meter-customer').style.width = '0%';
-      showToast('Ouvido pausado.');
+      showToast('Listening paused.');
     }
 
     // Web Speech API setup for both channels
@@ -1579,7 +1579,7 @@
         return;
       }
 
-      // Reconhecimento do Vendedor
+      // Salesperson recognition
       state.sellerRecognition = new SpeechRecognition();
       state.sellerRecognition.lang = 'pt-BR';
       state.sellerRecognition.continuous = true;
@@ -1653,7 +1653,7 @@
         }
       };
 
-      // Inicia os dois canais passando as trilhas
+      // Starts both channels, passing the audio tracks
       try {
         const sellerTrack = state.sellerStream ? state.sellerStream.getAudioTracks()[0] : null;
         if (sellerTrack) state.sellerRecognition.start(sellerTrack);
@@ -1816,10 +1816,10 @@
       const fase = data.answers?.fase?.choice ?? 'objecao';
       const terminou = data.answers?.terminou_de_falar?.noul ?? 1.0;
 
-      // 1. Atualiza a Fase da Call no Topo
+      // 1. Update the call phase at the top
       updatePhaseTracker(fase);
 
-      // 2. Se a frase estiver cortada, aguarda o restante
+      // 2. If the sentence is cut off, wait for the rest
       if (terminou < 0.50) {
         return;
       }
@@ -1945,7 +1945,7 @@
       document.getElementById('hud-objections-count').textContent = state.objectionsOvercome;
     }
 
-    // Adiciona bolha de fala na coluna
+    // Adds a speech bubble to the column
     function addSpeechBubble(channel, text, isInterim) {
       const feed = document.getElementById(`feed-${channel}`);
       const empty = feed.querySelector('.empty-state');

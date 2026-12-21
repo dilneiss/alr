@@ -132,7 +132,7 @@ async fn test_confidence_triggers_llm_fallback() {
 }
 
 /// 4. FOURTH TEST: known_state_does_not_call_llm
-/// Estado conhecido -> local policy -> action. Esperado: LLM calls = 0
+/// Known state -> local policy -> action. Expected: LLM calls = 0
 #[tokio::test]
 async fn test_known_state_does_not_call_llm() {
     let store = SqliteMemoryStore::open_in_memory().unwrap();

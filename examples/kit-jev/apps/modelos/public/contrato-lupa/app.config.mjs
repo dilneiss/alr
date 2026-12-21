@@ -1,5 +1,5 @@
-// Contrato com Lupa — cláusula por cláusula, o Jev separa o que pode seguir, o que merece atenção e o que vai para o advogado.
-// Para adaptar: cole o SEU contrato em cláusulas (dados), diga quem assina (contexto) e ajuste os tipos de cláusula. O Jev sinaliza; quem opina é o advogado.
+// Contract Under the Microscope — clause by clause, Jev separates what can proceed, what needs attention, and what goes to the lawyer.
+// To adapt: paste YOUR contract as clauses (dados), say who signs (contexto), and adjust the clause types. Jev flags; the lawyer gives the opinion.
 const LIMIAR = 0.7;
 
 export default {

@@ -1,5 +1,5 @@
-// Monitor do Chatbot — relê as conversas do seu robô de atendimento e acha onde ele inventou, irritou o cliente ou travou.
-// Para adaptar: troque a política da loja (contexto.politica, editável na tela), as raias e os trechos (exporte do seu chatbot).
+// Chatbot Monitor — re-reads your support bot conversations and finds where it invented, upset the customer, or got stuck.
+// To adapt: replace the store policy (contexto.politica, editable on screen), the lanes, and the excerpts (export them from your chatbot).
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Each conversation excerpt is a list of turns: ['c', text] = customer, ['b', text] = bot.
 const conversa = (x) => ({

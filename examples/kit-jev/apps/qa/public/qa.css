@@ -1,7 +1,7 @@
-/* QA Adversarial — coleção entomológica num laboratório.
-   Os bugs viram espécimes alfinetados numa gaveta com tampa de vidro; a tela do navegador do Jev é o microscópio;
-   o log de passos é o caderno quadriculado; o placar é a ficha de catalogação.
-   Fontes servidas pelo próprio app (public/fonts). A camada do Jev (inspetor, diagramas, chamadas) segue escura. */
+/* Adversarial QA — entomological collection in a lab.
+   Bugs become pinned specimens in a glass-topped drawer; Jev's browser screen is the microscope;
+   the step log is the grid notebook; the scoreboard is the catalog card.
+   Fonts served by the app itself (public/fonts). Jev's layer (inspector, diagrams, calls) stays dark. */
 
 @font-face { font-family: "Spectral"; src: url("fonts/spectral-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Spectral"; src: url("fonts/spectral-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -35,7 +35,7 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* variáveis do kit compartilhado, no tom do laboratório */
+  /* shared kit variables, in the lab tone */
   --bg: var(--cream);
   --bg-elev: var(--paper);
   --bg-elev-2: var(--card);
@@ -55,7 +55,7 @@
   font-synthesis: none;
 }
 
-/* ---------- camada do Jev: inspetor e diagrama continuam no tema escuro original ---------- */
+/* ---------- Jev layer: inspector and diagram stay in the original dark theme ---------- */
 .jev-drawer, .jev-drawer-backdrop, .jev-dg {
   --bg-card: rgba(255, 255, 255, .04);
   --bg-card-2: rgba(255, 255, 255, .065);
@@ -70,13 +70,13 @@
   color: var(--text);
 }
 .jev-drawer ::-webkit-scrollbar-thumb, .jev-dg ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .14); }
-/* fechada, a sombra do kit vazava como uma faixa escura na borda direita do papel */
+/* when closed, the kit's shadow leaked as a dark band on the right edge of the paper */
 .jev-drawer { box-shadow: none; }
 .jev-drawer.open { box-shadow: -30px 0 80px rgba(0, 0, 0, .5); }
 .jev-drawer .jev-logo, .jev-dg .jev-logo { background: var(--cream); color: var(--ink); box-shadow: none; }
 .jev-drawer .jev-logo svg, .jev-dg .jev-logo svg { color: var(--pin); }
 
-/* ---------- base: a bancada ---------- */
+/* ---------- base: the workbench ---------- */
 html { background: var(--cream); }
 body {
   background-color: var(--cream);
@@ -93,7 +93,7 @@ a { color: var(--lab); }
 .lab :focus-visible, .jev-topbar :focus-visible { outline: 2.5px solid var(--pin); outline-offset: 2px; }
 .lab h2 { margin: 0; }
 
-/* ---------- barra do topo (compartilhada, reestilizada) ---------- */
+/* ---------- top bar (shared, restyled) ---------- */
 .jev-topbar {
   background: var(--cream-2);
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -124,7 +124,7 @@ a { color: var(--lab); }
 }
 .jev-topbar .jev-btn:hover { background: var(--card); border-color: var(--ink); }
 .jev-topbar .jev-btn--ghost { background: transparent; box-shadow: none; }
-/* "Ver o que o Jev vê": o emoji da lupa (texto do kit) some e entra uma lupa desenhada */
+/* "See what Jev sees": the magnifying-glass emoji (kit text) hides and a drawn magnifier comes in */
 .jev-topbar button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar button.jev-btn:not(.jev-arch-btn) > span { font-size: 13.5px; margin-left: 7px; }
 .jev-topbar button.jev-btn:not(.jev-arch-btn)::before {
@@ -136,7 +136,7 @@ a { color: var(--lab); }
 .jev-footer .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--pin); }
 .jev-footer a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 
-/* ---------- toasts: bilhetes presos com alfinete ---------- */
+/* ---------- toasts: notes pinned with a thumbtack ---------- */
 .jev-toast {
   position: relative; padding: 11px 16px 11px 36px; border-radius: 3px; background: var(--card); color: var(--ink);
   border: 1px solid var(--rule-2); box-shadow: 0 16px 30px -16px rgba(60, 38, 18, .6); font: 400 15px/1.4 var(--serif);
@@ -148,7 +148,7 @@ a { color: var(--lab); }
 }
 .jev-toast.err { border-color: rgba(196, 48, 43, .7); }
 .jev-toasts .jev-toast:nth-last-child(n+4) { display: none; }
-/* no desktop os bilhetes ficam sobre a coluna do botão (que está desativado durante o teste), sem cobrir o texto */
+/* on desktop the notes sit over the button column (disabled during the test), without covering the text */
 @media (min-width: 761px) {
   .jev-toasts { left: auto; right: 24px; top: calc(var(--topbar-h) + 12px); bottom: auto; transform: none; align-items: stretch; width: 318px; }
   .jev-toast { font-size: 14px; line-height: 1.35; }
@@ -156,12 +156,12 @@ a { color: var(--lab); }
 }
 .jev-toast.ok { border-color: rgba(28, 27, 25, .45); }
 
-/* ---------- composição ---------- */
+/* ---------- composition ---------- */
 .jev-shell.lab { padding: 22px 28px 60px; }
 .bench { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 26px; align-items: start; }
 .annex { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 26px; align-items: stretch; margin-top: 30px; }
 
-/* títulos de seção: etiqueta de museu */
+/* section titles: museum label */
 .sec-t, .ficha-hd h2, .drawer-hd h2, .reg-hd h2 {
   font: 600 12.5px/1.25 var(--serif); letter-spacing: .15em; text-transform: uppercase; color: var(--ink);
 }
@@ -169,7 +169,7 @@ a { color: var(--lab); }
 .sec-t i { font: italic 400 15px/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .sec-t .obj { margin-left: auto; font: 400 11px/1.25 var(--mono); letter-spacing: .04em; text-transform: none; color: var(--ink-3); }
 
-/* ---------- etiqueta da mostra (cabeçalho) ---------- */
+/* ---------- exhibit label (header) ---------- */
 .plaque {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 292px; grid-template-areas: "id lede cta";
   align-items: center; column-gap: 34px; row-gap: 16px; margin: 0 0 20px; padding: 0 0 17px; border-bottom: 1px solid var(--rule-2);
@@ -215,7 +215,7 @@ a { color: var(--lab); }
 .runline:empty { display: none; }
 .runline .jev-spinner { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--pin); animation: jevpulse 1.1s ease-in-out infinite; }
 
-/* ---------- o microscópio ---------- */
+/* ---------- the microscope ---------- */
 .scope { position: relative; min-width: 0; }
 .scope-body {
   padding: 10px; border-radius: 14px; background: var(--ink);
@@ -282,7 +282,7 @@ a { color: var(--lab); }
 .obs-idle { margin: 0; font: italic 400 15px/1.3 var(--serif); color: rgba(244, 240, 228, .62); }
 #caption:not([hidden]) + .obs-idle { display: none; }
 
-/* relatório de coleta: preso com alfinete sobre a lâmina no fim do teste */
+/* collection report: pinned over the slide at the end of the test */
 .final { display: none; }
 .final.show {
   display: block; position: absolute; z-index: 8; left: 50%; bottom: 66px; width: min(650px, calc(100% - 70px));
@@ -304,7 +304,7 @@ a { color: var(--lab); }
 .final-miss { margin: 10px 0 0; font: italic 400 15px/1.4 var(--serif); color: var(--ink-2); }
 .final-miss b { font-style: normal; font-weight: 600; color: var(--pin-dark); }
 
-/* ---------- a ficha de catalogação (placar) ---------- */
+/* ---------- the catalog card (scoreboard) ---------- */
 .cabinet { min-width: 0; }
 .ficha {
   position: relative; z-index: 3; margin: 0 8px -12px; padding: 12px 20px 22px; border: 1px solid rgba(28, 27, 25, .18); border-radius: 2px;
@@ -337,7 +337,7 @@ a { color: var(--lab); }
 .kpi .v { order: 2; margin: 0; font: 500 14.5px/1.3 var(--mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ficha-furo { position: absolute; left: 50%; bottom: 6px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: #CDBFA3; box-shadow: inset 1px 2px 3px rgba(40, 25, 10, .45); }
 
-/* ---------- a gaveta de espécimes ---------- */
+/* ---------- the specimen drawer ---------- */
 .drawer {
   position: relative; z-index: 1; padding: 22px 14px 13px; border-radius: 9px;
   background:
@@ -351,7 +351,7 @@ a { color: var(--lab); }
 .glass { position: relative; padding: 9px; border-radius: 3px; background: #EDE5D3; box-shadow: inset 0 4px 9px rgba(40, 25, 10, .38), inset 0 0 0 1px rgba(40, 25, 10, .45); }
 .glass::after {
   content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: 3px;
-  /* reflexo da tampa de vidro: no pico fica em 12% de branco para o texto das etiquetas seguir AA por baixo dele */
+  /* glass lid reflection: at the peak it is 12% white so the label text stays AA underneath */
   background: linear-gradient(118deg, transparent 24%, rgba(255, 255, 255, .12) 34%, transparent 44%, transparent 61%, rgba(255, 255, 255, .07) 66%, transparent 72%);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3), inset 0 18px 22px -18px rgba(255, 255, 255, .45);
 }
@@ -405,13 +405,13 @@ a { color: var(--lab); }
 .sevpips i { width: 7px; height: 7px; border: 1px solid rgba(28, 27, 25, .45); border-radius: 1px; }
 .sevpips i.on { border-color: transparent; background: var(--sc, var(--ink)); }
 
-/* ---------- caderno de laboratório (log de passos) ---------- */
+/* ---------- lab notebook (step log) ---------- */
 .notebook {
   position: relative; display: flex; flex-direction: column; min-height: 560px; contain: size; padding: 30px 0 10px; border: 1px solid var(--rule-2); border-radius: 3px 3px 6px 6px;
   background-color: #FDFBF5; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 22px 22px; background-position: -1px -1px; box-shadow: 0 20px 32px -26px rgba(60, 38, 18, .6);
 }
-/* só estica até a altura do registro quando há anotações; vazio, fica do tamanho de uma página */
+/* stretches to the height of the record only when there are notes; empty, it is the size of one page */
 .notebook:has(.log > .empty-log) { contain: none; align-self: start; min-height: 210px; }
 .notebook::before {
   content: ""; position: absolute; top: -8px; left: 22px; right: 22px; height: 18px; pointer-events: none;
@@ -448,7 +448,7 @@ a { color: var(--lab); }
 .log .empty-log, .bugs .empty-log { font: italic 400 16px/1.5 var(--serif); color: var(--ink-3); }
 .log .empty-log { padding: 12px 22px 18px 74px; }
 
-/* ---------- registro dos espécimes (fichas detalhadas) ---------- */
+/* ---------- specimen record (detailed cards) ---------- */
 .registro { min-width: 0; align-self: start; }
 .reg-hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding: 2px 2px 12px; border-bottom: 1.5px solid var(--ink); margin-bottom: 14px; }
 .bugs { display: flex; flex-direction: column; gap: 12px; }
@@ -480,7 +480,7 @@ a { color: var(--lab); }
 .sevtxt b.sev0 { color: var(--sev0); } .sevtxt b.sev1 { color: var(--sev1); } .sevtxt b.sev2 { color: var(--sev2); } .sevtxt b.sev3 { color: var(--sev3); }
 .bug .det { margin-left: auto; color: var(--ink); }
 
-/* ---------- entrada orquestrada ---------- */
+/* ---------- orchestrated entrance ---------- */
 @keyframes surge { from { opacity: 0; transform: translateY(10px); } }
 .plaque-id, .lede, .cta, .scope, .ficha, .drawer, .notebook, .registro { animation: surge .5s var(--ease-out) backwards; }
 .lede { animation-delay: .06s; }
@@ -491,7 +491,7 @@ a { color: var(--lab); }
 .notebook { animation-delay: .3s; }
 .registro { animation-delay: .34s; }
 
-/* ---------- responsivo ---------- */
+/* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .jev-topbar { gap: 10px; }
   .jev-topbar > .row:empty { display: none; }
@@ -553,7 +553,7 @@ a { color: var(--lab); }
   .holder-t { font-size: 19px; margin-bottom: 4px; }
   .reticle { --l: 16px; inset: 8px; }
   .jev-topbar .jev-metric.lat { font-size: 0; gap: 2px; padding: 1px 9px; }
-  .jev-topbar .jev-metric.lat::before { content: "latência"; font: 400 9.5px/1.1 var(--serif); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .jev-topbar .jev-metric.lat::before { content: "latency"; font: 400 9.5px/1.1 var(--serif); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .jev-topbar .jev-metric.lat b { font-size: 13px; }
 }
 @media (max-width: 360px) {

@@ -1,8 +1,8 @@
-/* Chat com Moderação ao Vivo — sala de controle de transmissão ao vivo.
-   O chat é o monitor de PROGRAMA (PGM, o que vai ao ar). O console do moderador é um rack parafusado:
-   ponte de medidores, monitor de PREVIEW (PVW) com a decisão do Jev e a fita de teleimpressora do log.
-   As regras são chaves liga/desliga. Assinatura: a placa NO AR pulsando e uma luz de cue por mensagem
-   (verde = publicada, âmbar = aviso, vermelho = ocultada; azul = ocultada pela SUA chave). */
+/* Chat with Live Moderation — a live broadcast control room.
+   The chat is the PROGRAM monitor (PGM, what goes on air). The moderator console is a bolted rack:
+   meter bridge, PREVIEW monitor (PVW) with Jev's decision, and a log teleprinter strip.
+   Rules are on/off switches. Signature: the ON AIR sign pulsing and a cue light per message
+   (green = published, amber = warning, red = hidden; blue = hidden by YOUR switch). */
 
 @font-face {
   font-family: 'Archivo';
@@ -44,7 +44,7 @@
   --screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.78'%3E%3Cstop offset='0' stop-color='%237b7f86'/%3E%3Cstop offset='1' stop-color='%23292b2f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='6' cy='6' r='5.1' fill='url(%23g)' stroke='%23050606' stroke-width='.9'/%3E%3Cpath d='M3.4 8 8.6 4' stroke='%23121315' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E");
   --ico-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E");
 
-  /* o design system compartilhado, dentro da sala de controle */
+  /* the shared design system, inside the control room */
   --bg: var(--graphite);
   --bg-elev: var(--panel);
   --bg-elev-2: var(--panel-2);
@@ -76,11 +76,11 @@
 }
 
 /* ---------------------------------------------------------------- base */
-/* sem rolagem suave na raiz: o app não tem âncoras, e a rolagem animada de ~55 px (o rodapé abaixo da parede)
-   fazia um clique perto da borda cair em outra linha do log (o scrollIntoView do celular já pede smooth sozinho) */
+/* no smooth scrolling at the root: the app has no anchors, and the animated ~55 px scroll (the footer below the wall)
+   made a click near the edge land on another log line (mobile scrollIntoView already asks for smooth on its own) */
 html { background: var(--graphite); scroll-behavior: auto; }
 body { font-family: var(--font); font-size: 15px; line-height: 1.5; background: var(--graphite); color: var(--cream); font-kerning: normal; }
-/* anula o degradê radial roxo e a grade do kit; fica só uma luz de teto difusa na parede da sala */
+/* cancels the kit's purple radial gradient and grid; only a diffuse ceiling light remains on the room wall */
 body::before { background: radial-gradient(80% 50% at 50% -14%, rgba(237,232,220,.06), rgba(20,21,23,0) 70%); }
 body::after { display: none; }
 ::selection { background: rgba(255,181,71,.32); color: var(--cream); }
@@ -89,15 +89,15 @@ body::after { display: none; }
 .dim { color: var(--cream-3); }
 h1, h2, h3, h4 { letter-spacing: 0; }
 
-/* teclas de hardware (todos os .jev-btn da página) */
+/* hardware keys (every .jev-btn on the page) */
 .jev-btn {
   border-radius: 4px; border: 1px solid #050606; color: var(--cream);
   background: linear-gradient(180deg, #2C2F33, #212326);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 0 rgba(0,0,0,.55);
   font: 650 14px/1 var(--font); font-stretch: 87.5%; letter-spacing: .01em;
 }
-/* o kit muda o fundo no hover até de botão desabilitado (violeta, ou --hot-grad no primário): aqui o hover
-   de um botão desabilitado não muda nada, e o de um habilitado só clareia a própria tecla */
+/* the kit changes the background on hover even for a disabled button (violet, or --hot-grad on the primary): here hover
+   on a disabled button changes nothing, and on an enabled button only lightens the key itself */
 .jev-btn:hover { border-color: #050606; background: linear-gradient(180deg, #2C2F33, #212326); }
 .jev-btn:hover:not(:disabled) { border-color: #050606; background: linear-gradient(180deg, #34373C, #26292C); }
 .jev-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 rgba(0,0,0,0); }
@@ -106,14 +106,14 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .jev-btn--ghost { background: transparent; border-color: var(--hair-2); box-shadow: none; color: var(--cream-2); }
 .jev-btn--ghost:hover { background: transparent; border-color: var(--hair-2); }
 .jev-btn--ghost:hover:not(:disabled) { background: rgba(237,232,220,.05); border-color: rgba(237,232,220,.3); color: var(--cream); }
-/* tecla creme: entrar / enviar */
+/* cream key: join / send */
 .jev-btn--jev {
   color: var(--graphite); border-color: #050606; background: linear-gradient(180deg, #F3EFE5, #D9D3C5);
   box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.16), 0 1px 0 rgba(0,0,0,.6);
 }
 .jev-btn--jev:hover { background: linear-gradient(180deg, #F3EFE5, #D9D3C5); border-color: #050606; filter: none; }
 .jev-btn--jev:hover:not(:disabled) { background: linear-gradient(180deg, #FFFFFF, #E4DED1); border-color: #050606; filter: none; }
-/* tecla azul: as SUAS chaves (adicionar regra) */
+/* blue key: YOUR switches (add rule) */
 .jev-btn--primary {
   color: var(--graphite); border-color: #050606; background: linear-gradient(180deg, #93C9FF, #5EA8F6);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.18), 0 1px 0 rgba(0,0,0,.6);
@@ -132,7 +132,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .jev-badge.info { color: var(--cream-2); background: rgba(237,232,220,.06); border-color: var(--hair-2); }
 .jev-spinner { border-color: rgba(237,232,220,.18); border-top-color: var(--amber); }
 
-/* ---------------------------------------------------------------- topbar do kit (camada do Jev), no rack */
+/* ---------------------------------------------------------------- kit topbar (Jev layer), on the rack */
 .jev-topbar {
   background: #0E0F10; -webkit-backdrop-filter: none; backdrop-filter: none;
   border-bottom: 1px solid #000; box-shadow: 0 1px 0 var(--hair); gap: 12px;
@@ -157,7 +157,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   0% { border-color: rgba(255,181,71,.9); box-shadow: inset 0 1px 4px rgba(0,0,0,.8), 0 0 14px rgba(255,181,71,.35); }
   100% { border-color: #000; box-shadow: inset 0 1px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.05); }
 }
-/* "Ver o que o Jev vê": o kit põe um emoji como ícone (nó de texto); aqui ele vira um olho desenhado */
+/* "See what Jev sees": the kit uses an emoji as an icon (text node); here it becomes a drawn eye */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; margin-left: 7px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -174,7 +174,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .jev-toast.err { border-color: #000; border-left-color: var(--tally); }
 .jev-toast.ok { border-color: #000; border-left-color: var(--pvw); }
 
-/* ---------------------------------------------------------------- casca + faixa de produção */
+/* ---------------------------------------------------------------- shell + production strip */
 .chat-shell { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h)); min-height: 690px; padding: 12px 18px 14px; }
 .hero { flex: none; display: flex; align-items: center; gap: 16px; margin: 0 0 12px; min-width: 0; }
 .onair {
@@ -206,7 +206,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .live-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--tally); box-shadow: 0 0 8px var(--tally); animation: lampPulse 1.4s ease-in-out infinite; }
 .live-pill b { font-size: 12px; color: var(--cream-2); }
 .live-pill em { font-style: normal; font-size: 17px; color: var(--cream); margin-right: 2px; }
-/* a tecla de simulação: creme em espera, vermelha acesa quando está no ar */
+/* the simulation key: cream on standby, red lit when on air */
 .sim-key {
   min-height: 54px; min-width: 214px; padding: 0 20px 0 17px; gap: 12px; border-radius: 4px; border: 1px solid #000; color: var(--graphite);
   background: linear-gradient(180deg, #F4F0E6, #D8D2C4); font: 750 16px/1 var(--font); font-stretch: 87.5%;
@@ -226,7 +226,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .sim-key.running:disabled .sim-ic { border-radius: 50%; animation: lampBlink 1s steps(2, jump-none) infinite; }
 .mtabs { display: none; }
 
-/* ---------------------------------------------------------------- a parede: PGM à esquerda, rack à direita, fita embaixo */
+/* ---------------------------------------------------------------- the wall: PGM on the left, rack on the right, strip below */
 .stage {
   flex: 1; min-height: 0; display: grid; gap: 12px;
   grid-template-columns: minmax(390px, 34fr) minmax(470px, 40fr) minmax(320px, 26fr);
@@ -241,7 +241,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .log-wrap { grid-area: tape; }
 .p-rules { grid-area: keys; contain: size; }
 
-/* módulos de rack parafusados */
+/* bolted rack modules */
 .rack {
   position: relative; background-color: var(--panel); border: 1px solid #050606; border-radius: 6px;
   background-image: var(--screw), var(--screw), var(--screw), var(--screw), linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 45%);
@@ -250,12 +250,12 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   background-repeat: no-repeat;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(0,0,0,.45), 0 12px 28px rgba(0,0,0,.35);
 }
-/* monitores com moldura: PGM (o chat) e PVW (a decisão) */
+/* framed monitors: PGM (the chat) and PVW (the decision) */
 .p-chat, .dec {
   display: flex; flex-direction: column; overflow: hidden; padding: 5px; border-radius: 9px; background: var(--bezel); border: 1px solid #000;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(237,232,220,.05), 0 18px 40px rgba(0,0,0,.45);
 }
-/* UMD: a faixa de identificação do monitor, com as lâmpadas de tally nas pontas */
+/* UMD: the monitor identification strip, with tally lamps at the ends */
 .umd { flex: none; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 5px 10px; background: #050606; border-radius: 5px 5px 0 0; border-bottom: 1px solid #000; }
 .umd .tl { flex: none; width: 16px; height: 7px; border-radius: 1.5px; background: #262628; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); transition: background .25s, box-shadow .25s; }
 .umd-src { flex: none; padding: 3px 5px 2px; border-radius: 2px; background: rgba(237,232,220,.1); color: var(--cream); font: 600 9.5px/1 var(--mono); font-stretch: 87.5%; letter-spacing: .06em; }
@@ -263,7 +263,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .ph-main { flex: 1; min-width: 0; }
 .ph-sub { font-size: 12px; line-height: 1.35; color: var(--cream-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------------------------------------------------------------- PGM: o chat que o público vê */
+/* ---------------------------------------------------------------- PGM: the chat the audience sees */
 .p-chat .umd { min-height: 46px; }
 .p-chat .umd .tl { background: var(--tally); box-shadow: 0 0 10px rgba(255,59,48,.8), inset 0 0 0 1px rgba(255,255,255,.18); animation: tallyPulse 2.6s ease-in-out infinite; }
 .p-chat .umd .ph-sub { margin-top: 3px; }
@@ -292,7 +292,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   -webkit-mask: linear-gradient(180deg, transparent 0, #000 16px); mask: linear-gradient(180deg, transparent 0, #000 16px);
 }
 
-/* uma mensagem no ar, com a sua luz de cue */
+/* a message on air, with its cue light */
 .cm {
   --cue: var(--pvw);
   position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px 6px 25px; margin: 1px 0; border-radius: 3px;
@@ -335,7 +335,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   background: linear-gradient(90deg, transparent, rgba(237,232,220,.09) 50%, transparent); animation: scan .9s linear infinite;
 }
 .cm.failed .cm-meta { color: var(--tally-txt); }
-/* o corte: uma tarja varre a mensagem antes de ela sair do ar */
+/* the cut: a bar sweeps the message before it leaves the air */
 .cm.vanish::after {
   content: attr(data-reason); position: absolute; inset: 1px 0; display: flex; align-items: center; padding: 2px 12px 2px 25px; border-radius: 3px; overflow: hidden;
   background: repeating-linear-gradient(-45deg, rgba(0,0,0,.1) 0 8px, rgba(0,0,0,0) 8px 16px), var(--tally); color: var(--graphite);
@@ -345,7 +345,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .cm.vanish.v-rule::after { background: repeating-linear-gradient(-45deg, rgba(0,0,0,.08) 0 8px, rgba(0,0,0,0) 8px 16px), var(--key); }
 .cm.gone { max-height: 0 !important; opacity: 0; padding-top: 0; padding-bottom: 0; margin: 0; }
 
-/* sem sinal: o monitor de programa vazio mostra barras de cor */
+/* no signal: the empty program monitor shows color bars */
 .chat-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; pointer-events: none; }
 .ce-bars { position: relative; width: min(236px, 72%); aspect-ratio: 16 / 10; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 6px #070808, 0 0 0 7px var(--hair); }
 .ce-bars::before, .ce-bars::after { content: ""; position: absolute; left: 0; right: 0; filter: saturate(.5) brightness(.5); }
@@ -359,7 +359,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   color: var(--graphite); background: var(--cream); font: 700 12.5px/1 var(--font); font-stretch: 87.5%; box-shadow: 0 8px 22px rgba(0,0,0,.55);
 }
 
-/* a mesa de comando embaixo do monitor */
+/* the control desk below the monitor */
 .compose { flex: none; padding: 10px 11px 11px; background: var(--panel); border-top: 1px solid #000; border-radius: 0 0 5px 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
 .compose-row { display: flex; gap: 8px; align-items: center; }
 .compose-row .jev-input { min-width: 0; flex: 1; }
@@ -376,7 +376,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .muted-bar b { font-family: var(--mono); font-stretch: 87.5%; color: var(--cream); }
 .mute-tag { flex: none; padding: 5px 7px 4px; border-radius: 2px; background: var(--mute); color: var(--graphite); font: 800 10.5px/1 var(--font); font-stretch: 75%; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 0 10px rgba(154,160,168,.35); }
 
-/* ---------------------------------------------------------------- ponte de medidores */
+/* ---------------------------------------------------------------- meter bridge */
 .bridge { display: flex; align-items: center; gap: 18px; padding: 10px 24px; }
 .bridge .panel-head { flex: none; width: 214px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .bridge .ph-main { flex: none; width: 100%; }
@@ -394,7 +394,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .kpi .v.good { color: var(--pvw); }
 .kpi .v small { margin-right: 3px; font-size: 11px; color: var(--cream-3); }
 .kpi .s { margin-top: 6px; font-size: 11px; line-height: 1.2; color: var(--cream-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* medidor de segmentos: zonas verde/âmbar/vermelha na escala toda; o que passa de --p fica apagado */
+/* segment meter: green/amber/red zones across the whole scale; what passes --p stays off */
 .kpi-bloq .vu {
   position: absolute; top: 32px; right: 10px; width: calc(100% - 84px); max-width: 96px; height: 6px; overflow: hidden;
   background: linear-gradient(90deg, var(--pvw) 0 30%, var(--amber) 30% 55%, var(--tally) 55%);
@@ -402,7 +402,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 }
 .kpi-bloq .vu i { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--p, 0) * 100%); background: #2B2D31; transition: left .5s cubic-bezier(.2,.8,.2,1); }
 
-/* ---------------------------------------------------------------- PVW: a decisão do Jev */
+/* ---------------------------------------------------------------- PVW: Jev's decision */
 .dec.k-ok { --k: var(--pvw); }
 .dec.k-warn { --k: var(--amber); }
 .dec.k-bad { --k: var(--tally); }
@@ -430,8 +430,8 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .dbadge::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 2px color-mix(in srgb, var(--k) 22%, transparent), 0 0 12px var(--k); }
 .dec.flash .dbadge::before { animation: cueOn .9s ease-out; }
 .dec-text-row { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; }
-/* o bloco texto + motivo reserva 2 linhas de cada (o que sobra fica embaixo): a altura do PVW não muda de uma
-   decisão para outra, então a parede não treme durante a simulação */
+/* the text + reason block reserves 2 lines each (any excess goes below): the PVW height does not change from one
+   decision to another, so the wall does not shake during simulation */
 .dec-copy { min-height: 96px; }
 .dec-text { flex: 1; min-width: 0; font: 500 17px/1.35 var(--font); color: var(--cream); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .blur { filter: blur(5px); user-select: none; }
@@ -442,7 +442,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .dec h4 .dim { text-transform: none; letter-spacing: .01em; font-weight: 500; font-stretch: 87.5%; }
 .dec-tox { grid-column: 1 / -1; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; gap: 12px; }
 .dec-tox h4 { margin: 1px 0 0; }
-/* barras de probabilidade como medidores de segmentos */
+/* probability bars as segment meters */
 .jev-bars { gap: 3px; }
 .jev-bar { grid-template-columns: minmax(80px, 42%) 1fr 40px; gap: 9px; font-size: 12.5px; line-height: 1.25; }
 .jev-bar .lbl { color: var(--cream-3); font-stretch: 87.5%; }
@@ -458,7 +458,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .jev-score { gap: 4px; }
 .jev-score .seg { height: 9px; border-radius: 1px; background: rgba(237,232,220,.08); }
 .jev-score-legend { margin-top: 5px; font-size: 10.5px; color: var(--cream-3); font-stretch: 87.5%; }
-/* autor silenciado: o PVW mostra a placa MUDO no lugar das barras (nenhuma pergunta foi enviada) */
+/* muted author: PVW shows the MUTED sign instead of bars (no question was sent) */
 .dec-sil {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 10px; padding: 16px 18px;
   border-radius: 3px; background: repeating-linear-gradient(-45deg, rgba(237,232,220,.025) 0 10px, rgba(0,0,0,0) 10px 20px), var(--well);
@@ -482,8 +482,8 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .drule.na { opacity: .72; }
 .dec-meta { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--hair); font: 400 12px/1.45 var(--font); font-stretch: 87.5%; color: var(--cream-3); }
 .dec-rules-wrap { margin-bottom: 10px; }
-/* barras + regras e a placa MUDO dividem a mesma célula da grade: com o autor silenciado as barras ficam invisíveis
-   mas seguram o espaço, e a placa cobre a área. A altura do PVW é a mesma em toda decisão. */
+/* bars + rules and the MUTED sign share the same grid cell: with the author muted the bars are invisible
+   but hold the space, and the sign covers the area. PVW height is the same for every decision. */
 .dec-stack { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
 .dec-stack > .dec-grid { grid-row: 1; grid-column: 1; }
 .dec-stack > .dec-rules-wrap { grid-row: 2; grid-column: 1; }
@@ -492,7 +492,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 #decRulesWrap[hidden] { display: block !important; visibility: hidden; }
 .dec-meta b { font: 600 11px/1 var(--mono); font-stretch: 87.5%; color: var(--cream); }
 
-/* ---------------------------------------------------------------- a fita de teleimpressora (log) */
+/* ---------------------------------------------------------------- the teleprinter strip (log) */
 .log-wrap { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .log-head {
   position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px 7px 14px;
@@ -569,7 +569,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .log-empty::after { content: " —"; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------------------------------------------------------------- chaves: as regras da sua live */
+/* ---------------------------------------------------------------- switches: your live rules */
 .p-rules { display: flex; flex-direction: column; overflow: hidden; }
 .p-rules > .panel-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 13px 24px 11px; border-bottom: 1px solid rgba(0,0,0,.6); box-shadow: 0 1px 0 var(--hair); }
 .p-rules .panel-head .jev-badge {
@@ -580,7 +580,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   flex: 1; min-height: 0; overflow-y: auto; padding: 12px 24px 18px;
   -webkit-mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent);
 }
-/* as áreas roláveis com máscara mostram o foco de teclado na moldura (a máscara cortaria o anel) */
+/* masked scroll areas show keyboard focus on the frame (the mask would clip the ring) */
 .chat-list:focus-visible, .rules-body:focus-visible { outline: none; }
 .chat-wrap:has(> .chat-list:focus-visible) { box-shadow: inset 0 0 0 2px var(--amber), inset 0 0 70px rgba(0,0,0,.55); }
 .p-rules:has(> .rules-body:focus-visible) { box-shadow: 0 0 0 2px var(--amber), 0 12px 28px rgba(0,0,0,.35); }
@@ -606,7 +606,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .rule .r-save:hover { color: var(--graphite); background: #fff; }
 .rule svg { width: 15px; height: 15px; display: block; }
 .rule button:disabled { opacity: .45; cursor: not-allowed; }
-/* a chave basculante I/O: acesa = regra ligada; clicar desliga (remove) */
+/* the I/O toggle switch: lit = rule on; clicking turns it off (removes it) */
 .r-sw { position: relative; width: 30px; height: 40px; padding: 0; border: 0; border-radius: 3px; background: none; }
 .r-sw .rk {
   position: absolute; left: 50%; top: 50%; width: 28px; height: 38px; transform: translate(-50%, -50%); padding: 3px; display: grid; grid-template-rows: 1fr 1fr;
@@ -658,7 +658,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .how .k-bad { color: var(--tally-txt); font-weight: 800; }
 .how .k-sil { color: var(--mute); font-weight: 800; }
 
-/* ---------------------------------------------------------------- a camada do Jev (inspetor e diagrama): escura e legível */
+/* ---------------------------------------------------------------- the Jev layer (inspector and diagram): dark and readable */
 .jev-drawer { background: #16171A; border-left: 1px solid #000; box-shadow: -30px 0 80px rgba(0,0,0,.6); font-family: var(--font); }
 .jev-drawer header { border-bottom-color: var(--hair); }
 .jev-drawer header h3 { font-weight: 700; font-stretch: 87.5%; }
@@ -686,7 +686,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 .jev-dg-why b { color: var(--amber); }
 .jev-dg-foot { border-top-color: var(--hair); }
 
-/* ---------------------------------------------------------------- movimento */
+/* ---------------------------------------------------------------- motion */
 @keyframes onair { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes onairTake { 0% { opacity: 1; box-shadow: 0 0 30px 6px rgba(255,59,48,.9), 0 0 80px 12px rgba(255,59,48,.35); } 100% { opacity: .7; } }
 @keyframes tallyPulse { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
@@ -710,9 +710,9 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   100% { transform: none; filter: none; }
 }
 @keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-/* entrada orquestrada: a placa acende, o PGM liga, o rack sobe, a fita desenrola. Roda UMA vez: o app.js põe
-   body.booted depois de ~1,7 s e a entrada deixa de existir (não volta ao trocar de aba no celular, ao redimensionar
-   a janela nem na captura de página inteira, que reavalia as media queries). */
+/* orchestrated entrance: the sign lights, PGM turns on, the rack rises, the strip unrolls. Runs ONCE: app.js sets
+   body.booted after ~1.7 s and the entrance stops existing (does not return when switching tabs on mobile, resizing
+   the window, or taking a full-page screenshot, which re-evaluates media queries). */
 @media (prefers-reduced-motion: no-preference) {
   body:not(.booted) .hero > * { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
   body:not(.booted) .hero > .hero-txt { animation-delay: .06s; }
@@ -727,8 +727,8 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   body:not(.booted) .log { animation: unroll .7s .44s cubic-bezier(.3,.6,.2,1) both; }
 }
 
-/* ---------------------------------------------------------------- responsivo */
-/* telas baixas (1280×800, 1366×768): a parede aperta para a fita continuar legível */
+/* ---------------------------------------------------------------- responsive */
+/* low screens (1280×800, 1366×768): the wall compresses so the strip stays readable */
 @media (max-height: 820px) and (min-width: 1240px) {
   .hero p { display: none; }
   .onair, .readout, .sim-key { min-height: 46px; }
@@ -741,7 +741,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   .dec-screen { min-height: 330px; padding-top: 10px; }
   .dec-grid { margin-top: 7px; padding-top: 7px; }
 }
-/* duas colunas: PGM + console, as chaves embaixo; a página rola */
+/* two columns: PGM + console, switches below; the page scrolls */
 @media (max-width: 1239px) {
   .chat-shell { height: auto; min-height: 0; display: block; }
   .stage { grid-template-columns: minmax(340px, 42fr) minmax(0, 58fr); grid-template-rows: auto auto auto auto; grid-template-areas: "pgm bridge" "pgm pvw" "pgm tape" "keys keys"; }
@@ -759,10 +759,10 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 }
 @media (max-width: 1060px) {
   .clock { display: none; }
-  /* o kit esconde "decisões" e "custo" abaixo de 760 px; aqui antes, para o título do app não virar "Chat ..." */
+  /* the kit hides "decisions" and "cost" below 760 px; here earlier, so the app title does not become "Chat ..." */
   .jev-metrics .jev-metric.opt { display: none; }
 }
-/* celular e tablet: abas no lugar da parede */
+/* phone and tablet: tabs instead of the wall */
 @media (max-width: 860px) {
   .chat-shell { padding: 12px 12px 18px; }
   .hero { flex-wrap: wrap; gap: 10px 12px; margin-bottom: 10px; }
@@ -813,7 +813,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   .log-head .seg { flex: 1 1 100%; }
   .log-head .seg button { flex: 1; min-width: 0; padding: 0 6px; }
   .log { flex: none; max-height: 62vh; padding: 8px 30px 14px; }
-  /* no celular a linha do log vira duas: quem + carimbo, e embaixo o texto */
+  /* on mobile the log line becomes two: who + timestamp, and the text below */
   .lg { grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-areas: "ic n c" ". x x"; row-gap: 3px; column-gap: 8px; min-height: 44px; padding: 7px 6px; }
   .lg-ic { grid-area: ic; }
   .lg-n { grid-area: n; }
@@ -823,7 +823,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   .log-head .seg button, .linkbtn, .rule .r-edit, .rule .r-save, .sugs .jev-chip { min-height: 44px; }
   .rule .r-edit, .rule .r-save { width: 44px; height: 44px; }
   .r-sw { width: 44px; height: 44px; }
-  /* alvos de toque de 44 px também na topbar e no rodapé do kit */
+  /* 44 px touch targets also in the kit topbar and footer */
   .jev-topbar .jev-btn, #resetRules, .new-pill { min-height: 44px; }
   .jev-topbar .jev-btn { min-width: 44px; }
   .jev-brand { min-height: 44px; }
@@ -837,7 +837,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   .jev-logo { padding: 0 9px 0 8px; letter-spacing: .12em; }
 }
 @media (max-width: 480px) {
-  /* a métrica de latência vira lâmpada + número, para o título do app caber */
+  /* the latency metric becomes a lamp + number, so the app title fits */
   .jev-metrics .jev-metric.lat { font-size: 0; gap: 0; padding: 7px 8px; }
   .jev-metrics .jev-metric.lat b { font-size: 12px; }
   .jev-metrics .jev-metric.lat::before { content: ""; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--cream-3); }
@@ -846,7 +846,7 @@ h1, h2, h3, h4 { letter-spacing: 0; }
   .jev-metrics .jev-metric.lat-bad::before { background: var(--tally); box-shadow: 0 0 6px var(--tally); }
   .panel-head .jev-badge { display: none; }
   .p-rules .panel-head .jev-badge { display: inline-flex; }
-  /* no celular os módulos perdem os parafusos (a lateral é estreita demais para as orelhas do rack) */
+  /* on mobile the modules lose the screws (the side is too narrow for the rack ears) */
   .rack { background-image: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 45%); background-size: 100% 100%; background-position: 0 0; }
   .bridge { padding: 12px 14px; }
   .p-rules > .panel-head, .rules-body { padding-left: 14px; padding-right: 14px; }

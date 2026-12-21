@@ -10,7 +10,7 @@ $condTab = New-Object System.Windows.Automation.PropertyCondition(
 )
 $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
 
-Write-Host "Abas no Comet:"
+Write-Host "Tabs in Comet:"
 for ($i = 0; $i -lt $tabs.Count; $i++) {
     $t = $tabs[$i]
     Write-Host ($i.ToString() + " | " + $t.Current.Name)

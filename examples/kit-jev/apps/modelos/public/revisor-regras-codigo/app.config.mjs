@@ -81,7 +81,7 @@ Descrição: aplica o cupom digitado no total do carrinho.
 +++ b/src/carrinho/cupom.ts
 @@ -1,4 +1,20 @@
  import { logger } from '@/log';
-+import { buscarCupom } from '@/api/cupons';
++import { buscarCupom } from '@/api/coupons';
 +
 +export function aplicarCupom(total: number, percentual: number): number {
 +  const desconto = Math.min(percentual, 15);
@@ -121,7 +121,7 @@ Descrição: calcula o frete chamando a API da transportadora.
 +const TOKEN_ROTA_SUL = 'rs_prod_7Hq2xV9kLm4Pz8Rw';
 +
 +export async function cotarFrete(cep: string, pesoKg: number, cliente: Cliente) {
-+  // TODO: ver isso depois
++  // TODO: check this later
 +  const resposta = await fetch(\`https://api.rotasul.exemplo/cotacao?cep=\${cep}&peso=\${pesoKg}\`, {
 +    headers: { Authorization: \`Bearer \${TOKEN_ROTA_SUL}\` },
 +  });
@@ -164,7 +164,7 @@ Nota de migração: cria a coluna apelido (texto, opcional) em clientes; os cada
 +    logger.error('falha ao salvar apelido', { clienteId: id, erro });
 +    throw erro;
 +  }
-+  // TODO(@marina, #412): limitar o apelido a 30 caracteres
++  // TODO(@marina, #412): limit nickname to 30 characters
 +}
 --- a/src/cadastro/salvarApelido.test.ts
 +++ b/src/cadastro/salvarApelido.test.ts

@@ -1,6 +1,6 @@
-// Catálogo declarativo de expressões; o runtime mapeia estes valores para regiões SVG.
+// Declarative catalog of expressions; the runtime maps these values to SVG regions.
 export const EXPRESSOES_100 = [
-  // Alegria e afeto (20)
+  // Joy and affection (20)
   { id: 'alegria_sorriso_aberto', nome: 'Alegria radiante', olhos: 'abertos', sobrancelhas: 'arqueada', boca: 'sorriso_aberto', bochechas: 0.25 },
   { id: 'alegria_sorriso_suave', nome: 'Alegria serena', olhos: 'semicerrados', sobrancelhas: 'neutra', boca: 'sorriso', bochechas: 0.15 },
   { id: 'alegria_gargalhada', nome: 'Gargalhada', olhos: 'fechados', sobrancelhas: 'arqueada', boca: 'gargalhada', bochechas: 0.3 },
@@ -22,7 +22,7 @@ export const EXPRESSOES_100 = [
   { id: 'alegria_malicia', nome: 'Sorriso malicioso', olhos: 'semicerrados', sobrancelhas: 'erguida', boca: 'sorriso_malicioso', bochechas: 0 },
   { id: 'alegria_triunfo', nome: 'Triunfo', olhos: 'abertos', sobrancelhas: 'erguida', boca: 'sorriso_largo', bochechas: 0.1 },
 
-  // Tristeza e vulnerabilidade (20)
+  // Sadness and vulnerability (20)
   { id: 'tristeza_choro', nome: 'Choro', olhos: 'fechados', sobrancelhas: 'triste', boca: 'choro_aberto', bochechas: 0 },
   { id: 'tristeza_lagrimas', nome: 'Lágrimas silenciosas', olhos: 'abertos', sobrancelhas: 'triste', boca: 'tremula', bochechas: 0.1 },
   { id: 'tristeza_melancolia', nome: 'Melancolia', olhos: 'semicerrados', sobrancelhas: 'triste', boca: 'linha', bochechas: 0 },
@@ -44,7 +44,7 @@ export const EXPRESSOES_100 = [
   { id: 'tristeza_deixado', nome: 'Abandono', olhos: 'distantes', sobrancelhas: 'triste', boca: 'biquinho', bochechas: 0 },
   { id: 'tristeza_desespero', nome: 'Desespero', olhos: 'arregalados', sobrancelhas: 'triste', boca: 'choro_aberto', bochechas: 0 },
 
-  // Raiva e aversão (20)
+  // Anger and disgust (20)
   { id: 'raiva_furia', nome: 'Fúria', olhos: 'arregalados', sobrancelhas: 'franzida', boca: 'grito', bochechas: 0 },
   { id: 'raiva_irritacao', nome: 'Irritação', olhos: 'semicerrados', sobrancelhas: 'franzida', boca: 'sorriso_tenso', bochechas: 0 },
   { id: 'raiva_indignacao', nome: 'Indignação', olhos: 'abertos', sobrancelhas: 'franzida', boca: 'grito', bochechas: 0 },
@@ -66,7 +66,7 @@ export const EXPRESSOES_100 = [
   { id: 'raiva_mordendo', nome: 'Contendo a raiva', olhos: 'fechados', sobrancelhas: 'franzida', boca: 'dentes', bochechas: 0 },
   { id: 'raiva_cansada', nome: 'Exasperação', olhos: 'fechados', sobrancelhas: 'franzida', boca: 'suspiro', bochechas: 0 },
 
-  // Surpresa e confusão (20)
+  // Surprise and confusion (20)
   { id: 'surpresa_choque', nome: 'Choque', olhos: 'arregalados', sobrancelhas: 'erguida', boca: 'boquiaberta', bochechas: 0 },
   { id: 'surpresa_espanto', nome: 'Espanto', olhos: 'arregalados', sobrancelhas: 'arqueada', boca: 'o_redondo', bochechas: 0 },
   { id: 'surpresa_sobressalto', nome: 'Sobressalto', olhos: 'arregalados', sobrancelhas: 'erguida', boca: 'o_redondo', bochechas: 0 },
@@ -88,7 +88,7 @@ export const EXPRESSOES_100 = [
   { id: 'surpresa_ceticismo', nome: 'Ceticismo', olhos: 'desviados', sobrancelhas: 'erguida', boca: 'sorriso_cetico', bochechas: 0 },
   { id: 'surpresa_absorta', nome: 'Absorção curiosa', olhos: 'abertos', sobrancelhas: 'arqueada', boca: 'o_pequeno', bochechas: 0 },
 
-  // Calma, concentração e esforço (20)
+  // Calm, focus, and effort (20)
   { id: 'calma_neutra', nome: 'Neutralidade', olhos: 'abertos', sobrancelhas: 'neutra', boca: 'linha', bochechas: 0 },
   { id: 'calma_paz', nome: 'Paz', olhos: 'fechados', sobrancelhas: 'neutra', boca: 'sorriso_suave', bochechas: 0 },
   { id: 'calma_contemplacao', nome: 'Contemplação', olhos: 'semicerrados', sobrancelhas: 'neutra', boca: 'linha', bochechas: 0 },

@@ -13,7 +13,7 @@
 //! 8. CompetitorCitationTracker: GEO - identification of cited competitors and share-of-voice in AI answers.
 //! 9. ConvertingTermsGapFinder: Ads -> SEO/GEO - cross-reference of high-converting paid terms without a dedicated organic page.
 //!
-//! E o motor unificado `MarketingOpsEngine`.
+//! The unified engine is `MarketingOpsEngine`.
 
 use alr_core::State;
 use alr_models::{TypedJudge, TypedQuestion};
@@ -255,7 +255,7 @@ impl SearchTermTriage {
         ];
         for trig in &job_triggers {
             if norm.contains(trig) {
-                signals.push(format!("Gatilho de emprego detectado: '{}'", trig));
+                signals.push(format!("Employment trigger detected: '{}'", trig));
             }
         }
         if !signals.is_empty() {
@@ -306,7 +306,7 @@ impl SearchTermTriage {
         ];
         for trig in &junk_triggers {
             if norm.contains(trig) {
-                signals.push(format!("Gatilho de junk/suporte detectado: '{}'", trig));
+                signals.push(format!("Junk/support trigger detected: '{}'", trig));
             }
         }
         for custom in &self.custom_negative_triggers {
@@ -331,11 +331,11 @@ impl SearchTermTriage {
             };
         }
 
-        // 3. Sinais de Concorrente (Competitor)
+        // 3. Competitor signals (Competitor)
         for comp in &self.competitor_list {
             let norm_comp = normalize_marketing_text(comp);
             if norm.contains(&norm_comp) {
-                signals.push(format!("Marca concorrente identificada: '{}'", comp));
+                signals.push(format!("Competitor brand identified: '{}'", comp));
             }
         }
         if norm.contains("concorrente") || norm.contains("alternativa a") || norm.contains(" vs ") {
@@ -390,7 +390,7 @@ impl SearchTermTriage {
         ];
         for trig in &buyer_triggers {
             if norm.contains(trig) {
-                signals.push(format!("Gatilho transacional/buyer: '{}'", trig));
+                signals.push(format!("Transactional/buyer trigger: '{}'", trig));
             }
         }
         if !signals.is_empty() {
@@ -427,7 +427,7 @@ impl SearchTermTriage {
         ];
         for trig in &researcher_triggers {
             if norm.contains(trig) {
-                signals.push(format!("Gatilho educacional/informativo: '{}'", trig));
+                signals.push(format!("Educational/informational trigger: '{}'", trig));
             }
         }
         if signals.is_empty() {
@@ -459,7 +459,7 @@ impl SearchTermTriage {
 }
 
 // ============================================================================
-// TASK 2: Creative tagging (Meta Ads Multi-Attribute Tagging em 1 Passada)
+// TASK 2: Creative tagging (Meta Ads Multi-Attribute Tagging in one pass)
 // ============================================================================
 
 /// Hook type used in the ad creative
@@ -516,7 +516,7 @@ impl AdFormat {
     }
 }
 
-/// Tipo de oferta anunciada
+/// Type of advertised offer
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum OfferType {
     FreeTrial,
@@ -586,7 +586,7 @@ pub struct CreativeTaggingResult {
     pub latency_micros: u128,
 }
 
-/// Motor de Tagging de Criativos (Meta Ads Single-Pass)
+/// Creative Tagging Engine (Meta Ads single pass)
 #[derive(Debug, Clone, Default)]
 pub struct CreativeTagging {}
 
@@ -890,7 +890,7 @@ impl MatchStatus {
     }
 }
 
-/// Resultado detalhado do Landing Page Match
+/// Detailed result of Landing Page Match
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LandingPageMatchResult {
     pub composite_score: f32, // 0.0 a 10.0
@@ -1558,7 +1558,7 @@ impl ThinPageGate {
         let mut issues = Vec::new();
         let mut checklist = Vec::new();
 
-        // 1. Contagem de palavras e profundidade
+        // 1. Word count and depth
         let (depth_score, depth_issue) = if input.word_count >= 1200 {
             (9.5, None)
         } else if input.word_count >= 600 {
@@ -1568,7 +1568,7 @@ impl ThinPageGate {
                 5.0,
                 Some(
                     "Tamanho de texto raso (300 a 600 palavras); risco de thin content."
-                        .to_string(),
+                        .to_string(), // i18n-exempt: Portuguese localization output
                 ),
             )
         } else {
@@ -1697,7 +1697,7 @@ impl ThinPageGate {
 // TASK 7: Citation checks (GEO - brand citation measurement in LLMs)
 // ============================================================================
 
-/// Mecanismo de IA generativa auditado
+/// Audited generative AI engine
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum LlmEngine {
     ChatGpt,
@@ -1844,7 +1844,7 @@ impl CitationChecker {
 
         let is_primary = rank == 1;
 
-        // Sentimento
+        // Sentiment
         let sentiment = if norm_resp.contains("destaque")
             || norm_resp.contains("melhor")
             || norm_resp.contains("recomendo")
@@ -1986,7 +1986,7 @@ pub struct LlmAuditEntry {
 pub struct CompetitorSoV {
     pub name: String,
     pub mention_count: usize,
-    pub citation_rate: f32, // Percentual das buscas auditadas em que foi citado
+    pub citation_rate: f32, // Percentage of audited searches in which it was cited
     pub dominant_context: String,
 }
 
@@ -2107,7 +2107,7 @@ impl CompetitorCitationTracker {
 }
 
 // ============================================================================
-// TASK 9: Converting terms with no page (Ads -> SEO/GEO Bridge de Oportunidades)
+// TASK 9: Converting terms with no page (Ads -> SEO/GEO opportunity bridge)
 // ============================================================================
 
 /// Paid term with conversion and revenue history in Google Ads
@@ -2249,7 +2249,7 @@ impl ConvertingTermsGapFinder {
                     GapPriority::Low
                 };
 
-                // Inferir o formato recomendado
+                // Infer the recommended format
                 let (format, title_template) = if norm_query.contains(" vs ")
                     || norm_query.contains("comparativo")
                     || norm_query.contains("concorrente")
@@ -2343,7 +2343,7 @@ pub struct MarketingSuiteDemoReport {
     pub total_pipeline_latency_micros: u128,
 }
 
-/// Motor Unificado de Alta Performance de Marketing Ops e SEO do ALR
+/// High-Performance Unified Marketing Ops and SEO Engine for ALR
 #[derive(Clone)]
 pub struct MarketingOpsEngine {
     pub search_triage: SearchTermTriage,

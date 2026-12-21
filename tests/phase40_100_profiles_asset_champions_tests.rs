@@ -212,23 +212,23 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
     let dir = tempfile::tempdir().expect("Create isolated trading test directory");
     let db_path = dir.path().join("trading.db");
     let store = SqliteTradingStore::open(&db_path).expect("Store SQLite");
-    store.run_migrations().expect("Migrações");
+    store.run_migrations().expect("Migrations");
 
     // Saves specialized champions for 3 coins
     store
         .save_asset_champion("BTC-USDT", "institutional_vwap_mfi")
-        .expect("Salvar BTC");
+        .expect("Save BTC");
     store
         .save_asset_champion("DOGE-USDT", "volatility_squeeze_scalper")
-        .expect("Salvar DOGE");
+        .expect("Save DOGE");
     store
         .save_asset_champion("SOL-USDT", "trend_breakout_accelerator")
-        .expect("Salvar SOL");
+        .expect("Save SOL");
 
-    // Recarrega do banco
+    // Reloads from the database
     let loaded = store
         .load_asset_champions()
-        .expect("Carregar campeãs por ativo");
+        .expect("Load champions per asset");
     assert_eq!(loaded.get("BTC-USDT").unwrap(), "institutional_vwap_mfi");
     assert_eq!(
         loaded.get("DOGE-USDT").unwrap(),
@@ -244,7 +244,7 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
     let mut engine = MultiAssetTraderEngine::new(config).with_store(store);
     engine
         .restore_open_positions_from_store()
-        .expect("Restaurar estado");
+        .expect("Restore state");
 
     // Validates that each coin's execution engine inherited the weights of its respective champion
     assert_eq!(
@@ -340,7 +340,7 @@ async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
         .unwrap()
         .iter()
         .find(|a| a["asset"] == "SOL-USDT")
-        .expect("Ativo SOL-USDT deve constar na lista");
+        .expect("SOL-USDT asset must be in the list");
 
     assert_eq!(
         sol_status["champion_profile_id"].as_str().unwrap(),

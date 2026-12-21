@@ -1,6 +1,6 @@
 # Adversarial QA
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-qa.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar qa`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-qa.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export qa`.
 
 
 A tireless QA tester. Jev drives a **real browser** (Chromium via Playwright), decides where to click and what to
@@ -15,7 +15,7 @@ too expensive — with Jev they become a few cents per pass.
 
 1. **Target: "Buggy Store"** (`/alvo/`) — a real mini e-commerce site (showcase, product, cart, coupon, shipping, checkout,
    search, newsletter) served by the app itself, with **9 deliberately planted bugs** documented in `data/bugs.json`
-   (the agent does **not** read that file — it exists only to measure the scoreboard). Each bug is marked with `BUG PLANTADO` in the code.
+   (the agent does **not** read that file — it exists only to measure the scoreboard). Each bug is marked with `PLANTED BUG` in the code.
 2. **Agent** (`agent.mjs`) — drives Chromium, assembles the screen state (up to ~40 visible interactive elements), asks
    Jev **in a single call** which action and which values are most likely to reveal a new bug, executes it in the browser, and
    runs automatic oracles. Every detected symptom goes to Jev for triage.
@@ -47,12 +47,12 @@ too expensive — with Jev they become a few cents per pass.
 
 | id | type | what it decides | criteria |
 |---|---|---|---|
-| `proxima_acao` | `choice` | which action to execute now | built live: every visible element (`e1`, `e2`, …) with label/type/state (`[NOVO]`, `[já testado: …]`, `[já clicado N×]`), plus `voltar`, `ir_para_inicio` and an `<id>_x2` for **double click** on every button |
+| `proxima_acao` | `choice` | which action to execute now | built live: every visible element (`e1`, `e2`, …) with label/type/state (`[NEW, never visited]`, `[already tested: …]`, `[already clicked N×]`), plus `voltar`, `ir_para_inicio` and an `<id>_x2` for **double click** on every button |
 | `estrategia` | `choice` | attack posture | `explorar_novas_telas`, `atacar_formulario`, `testar_limites`, `repetir_acao_rapido` |
 | `valor_<id>` | `choice` | which value to type into each visible field | `vazio`, `zero`, `negativo`, `numero_enorme`, `texto_muito_longo`, `caracteres_especiais`, `emoji`, `sql_injection`, `script_xss`, `email_invalido`, `valor_normal` (each with a concrete description of what it exposes) |
 
 `proxima_acao` instruction (summary): *"You are an adversarial QA tester: your goal is to BREAK this store and find the
-next bug. Prefer fields/buttons not yet tested, `[NOVO]` links and double clicks on confirm/send buttons."*
+next bug. Prefer fields/buttons not yet tested, `[NEW]` links and double clicks on confirm/send buttons."*
 `valor_*` instruction: *"Which value is most likely to expose a defect — either breaking the site OR revealing weak validation
 (accepting something it should refuse)? Choose a NEW value."*
 

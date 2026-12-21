@@ -1,6 +1,6 @@
 # Site That Reads Intentions (generic version)
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-site.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar site`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-site.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export site`.
 
 
 A long sales page shows everything to everyone, in the same order. This one starts with **almost everything closed**: every
@@ -24,7 +24,7 @@ items of `site.json`; every text on screen comes from the JSON or from the code'
 price, a promise or a testimonial. This is only viable with a fast, cheap decision model: the page reacts to every click,
 several times a minute. A text LLM would take seconds, cost dozens of times more and could invent a sales promise.
 
-## The questions (1 call per signal, `POST /api/decidir`)
+## The questions (1 call per signal, `POST /api/decide`)
 
 | id | type | what it decides | options |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Simulations of this example (`?sim=<id>`): `iniciante` (🌱 Starting in special
 ## Files
 
 ```
-server.mjs              reads site.json, validates the signals (limpar), assembles the state and the questions; /api/config, /api/decidir, /api/stats
+server.mjs              reads site.json, validates the signals (limpar), assembles the state and the questions; /api/config, /api/decide, /api/stats
 public/index.html       page skeleton (topbar, doors, Jev rail, dialogs, X-Ray, simulations)
 public/app.js           entry point: loads site.json and /api/config and builds the page, the Jev layer and the simulations
 public/core.js          visit state, utilities, escaped HTML, events, icons

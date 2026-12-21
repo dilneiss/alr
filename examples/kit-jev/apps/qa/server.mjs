@@ -1,5 +1,5 @@
-// QA Adversarial — o Jev pilota um navegador de verdade e caça bugs numa loja plantada.
-// Uma execução por vez (fila com posição); espectadores assistem à execução atual ao vivo por SSE.
+// Adversarial QA — Jev drives a real browser and hunts bugs in a planted store.
+// One run at a time (queue with position); spectators watch the current run live over SSE.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,19 +15,19 @@ const MAX_STEPS = +(process.env.QA_MAX_STEPS || 70);
 const MAX_MS = +(process.env.QA_MAX_MS || 120000);
 
 const app = createApp({ name: 'qa', publicDir: new URL('./public/', import.meta.url) });
-registrarIntencoes(app); // camada “Intenções em qualquer site” (script /_jev/intencoes.js no painel e na Loja Bugada)
+registrarIntencoes(app); // “Intentions on any site” layer (/_jev/intencoes.js script in the panel and in the Buggy Store)
 const BUGS = carregarBugs(DIR);
 montarLoja(app, DIR);
 
-// ---------------- estado da execução ao vivo ----------------
+// ---------------- live run state ----------------
 const clientes = new Set();          // canais SSE assistindo
-let atual = null;                    // execução em andamento (estado compacto para replay)
-let ultimo = null;                   // último relatório finalizado
-const fila = [];                     // pedidos aguardando
-let ultimosRuns = [];                // histórico curto de placares
+let atual = null;                    // run in progress (compact state for replay)
+let ultimo = null;                   // last completed report
+const fila = [];                     // pending requests
+let ultimosRuns = [];                // short score history
 
-// Guarda um resumo enxuto para quem entra no meio da transmissão (sem estourar a memória com
-// screenshots): estado atual, bugs achados, últimos passos com o debug do Jev, e a última tela.
+// Keeps a compact summary for late viewers (without blowing memory with
+// screenshots): current state, found bugs, latest steps with Jev debug, and the last screen.
 function broadcast(type, data) {
   if (atual) {
     if (type === 'passo') { atual.passos.push(data); if (atual.passos.length > 40) atual.passos.shift(); atual.placar = data.placar; }
@@ -56,14 +56,14 @@ async function rodar(forcarFallback = false) {
 
   const run = new QaRun({
     dir: DIR, base: BASE, bugs: BUGS, maxSteps: MAX_STEPS, maxMs: MAX_MS, forcarFallback,
-    jev: (o) => app.jev({ ...o }),        // laço do servidor: não conta no limite por IP
+    jev: (o) => app.jev({ ...o }),        // server loop: does not count toward the per-IP limit
     onEvent: (type, data) => broadcast(type, data),
   });
   let rel;
   try { rel = await run.run(); }
   catch (e) {
-    // falhou antes do laço (ex.: o Chromium não abriu): o agente não chega a emitir 'fim', então o servidor emite,
-    // senão o botão de quem assiste fica em "Testando…" até recarregar a página
+    // failed before the loop (e.g., Chromium did not open): the agent never emits 'fim', so the server emits it,
+    // otherwise the viewer's button stays on "Testing…" until the page is reloaded
     broadcast('erro_execucao', { msg: String(e.message).slice(0, 200) });
     rel = run.relatorio(Date.now() - atual.iniciadoEm);
     broadcast('fim', rel);
@@ -77,7 +77,7 @@ async function rodar(forcarFallback = false) {
   if (fila.length) { const next = fila.shift(); setTimeout(() => rodar(next.forcarFallback), 400); }
 }
 
-// ---------------- rotas do painel ----------------
+// ---------------- panel routes ----------------
 app.get('/api/info', () => ({
   ok: true, bugsTotais: BUGS.length, maxSteps: MAX_STEPS, maxMs: MAX_MS,
   vocabulario: { valores: Object.keys(VALORES), estrategias: Object.keys(ESTRATEGIAS) },
@@ -88,8 +88,8 @@ app.get('/api/info', () => ({
 app.post('/api/run', ({ ip, body }) => {
   const forcarFallback = body?.http_fallback === true;
   if (atual && !atual.terminado) {
-    // já tem execução no ar: o visitante assiste a atual. Enfileiramos no máximo algumas
-    // execuções seguintes (uma por IP) para não encadear dezenas e estourar o orçamento.
+    // a run is already live: the visitor watches the current one. We queue at most a few
+    // following runs (one per IP) to avoid chaining dozens and blowing the budget.
     const ja = fila.findIndex((f) => f.ip === ip);
     if (ja >= 0) return { ok: true, status: 'na_fila', posicao: ja + 1, rodando: true };
     if (fila.length >= 3) return { ok: true, status: 'assistindo', rodando: true };
@@ -100,7 +100,7 @@ app.post('/api/run', ({ ip, body }) => {
   return { ok: true, status: 'iniciado' };
 }, { rate: 12 });
 
-// stream ao vivo (SSE). Espectadores entram na execução em andamento.
+// live stream (SSE). Spectators join the run in progress.
 app.get('/api/stream', ({ sse }) => {
   const ch = sse();
   clientes.add(ch);
@@ -108,7 +108,7 @@ app.get('/api/stream', ({ sse }) => {
   ch.onclose = () => clientes.delete(ch);
 });
 
-app.get('/api/ultimo', () => ({ ok: true, relatorio: ultimo }));
+app.get('/api/latest', () => ({ ok: true, relatorio: ultimo }));
 
 app.start(PORT);
 console.log(`[qa] Buggy Store at ${BASE}/alvo/ · panel at ${BASE}/ · ${BUGS.length} planted bugs`);

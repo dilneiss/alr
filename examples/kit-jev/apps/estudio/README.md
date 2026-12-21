@@ -1,6 +1,6 @@
 # Studio by Voice
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-estudio.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar estudio`. Here, the text is written by a cloud model (Gemini 2.5 Flash-Lite through OpenRouter, via the gateway) instead of the local model mentioned below; the server-side Whisper transcription is turned off.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-estudio.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export estudio`. Here, the text is written by a cloud model (Gemini 2.5 Flash-Lite through OpenRouter, via the gateway) instead of the local model mentioned below; the server-side Whisper transcription is turned off.
 
 
 **"Talk about your business and watch everything come to life."** The person speaks (or simulates speech, or types) and **5 assets assemble at the
@@ -45,15 +45,15 @@ arrives. Each panel lights up when it receives its part; the tape at the top sho
 ## Voice commands, locks and versions (2026-09-23, evening)
 Once something has been created, the person can keep speaking **or ask to change one asset**. This works by voice,
 simulated or typed into the "Adjust" field ("Apply" key):
-- **Jev's router:** every finished sentence goes to `POST /api/rota`, which asks 2 questions: `tipo` and `alvo`.
+- **Jev's router:** every finished sentence goes to `POST /api/route`, which asks 2 questions: `tipo` and `alvo`.
   - `tipo`: descrever_negocio · comando_de_edicao · desfazer · fixar · outra.
   - `alvo`: logo · cores · fontes · slogan · site · posts · email · anuncios · tudo · nenhum.
-  - Partials are also routed inside `/api/decidir`, in parallel with the 6 calls. If the speech is a command, that
+  - Partials are also routed inside `/api/decide`, in parallel with the 6 calls. If the speech is a command, that
     round's decisions are discarded, and the tape shows "command".
   - Command sentences **do not enter** the business description and appear highlighted in the transcript, on masking tape,
     with a target icon (command), undo icon or padlock (lock).
   - Test of 12 sentences: 30 of 30 fields right.
-- **Command:** `POST /api/comando` asks again only the decisions of the requested asset, with the **keep** option in each
+- **Command:** `POST /api/command` asks again only the decisions of the requested asset, with the **keep** option in each
   one. So "change the logo to look like a brewery stamp" changes the style, the frame and the assembly, and keeps the
   icon. The result stays **🔒 locked**: describing the business further does not undo the request. A click on the lock's tape
   (the masking tape "🔒 logo ✕" stuck on the monitor) unlocks it. "Another version" respects the locks.
@@ -62,7 +62,7 @@ simulated or typed into the "Adjust" field ("Apply" key):
 - **Versions:** every finished speech, command, undo, another version, AI text and restore becomes a **version saved on
   the server**. The recipe has Jev's decisions, the swaps, the locks, the description and the texts. It lives in
   `DATA_DIR/projetos/<id>/vNNNN.json`, with the logo as SVG beside it.
-  - Routes: `POST /api/projetos`, `GET /api/projetos[/:id]` and `POST|GET /api/projetos/:id/versoes[/:vid][/logo]`.
+  - Routes: `POST /api/projects`, `GET /api/projects[/:id]` and `POST|GET /api/projects/:id/versions[/:vid][/logo]`.
   - The **Versions** drawer (cream key, with the version count) shows the timeline with each version's logo and colors. You can go back to **Everything**,
     bring **only one asset** (logo, colors, fonts, site, carousels, email, ads), which comes back locked, and **download the site or the logo as SVG**
     from any version.
@@ -271,7 +271,7 @@ Shortcuts: `/?exemplo=burger` (or `virada`, `clinica`, `pet`, `b2b`, `ingles`, `
   `LOCAL_LLM_MODEL` (qwen3-30b-a3b), optional `LOCAL_LLM_LABEL`, `LOCAL_LLM_MAX_QUEUE` (8), `SIM_LIVE_PER_IP_HOUR` (120 —
   after that, *simulated* speeches use the gateway's 30 min cache), `MAX_UPDATES_PER_SESSION` (260).
 - Registered in `apps.json`, `deploy/ready.json` and DNS (`jev-estudio`). Publish: `deploy/deploy.sh app-estudio`.
-- **Streaming:** `POST /api/decidir` and `POST /api/escrever` respond with `text/event-stream`; the generated Caddyfile already does not
+- **Streaming:** `POST /api/decide` and `POST /api/write` respond with `text/event-stream`; the generated Caddyfile already does not
   compress `/api/*` or `text/event-stream` — nothing to change.
 - **The microphone requires HTTPS** (the domain already has it). In Chrome, the browser's speech recognition sends the audio to Google;
   only the text reaches the server.
@@ -306,9 +306,9 @@ Shortcuts: `/?exemplo=burger` (or `virada`, `clinica`, `pet`, `b2b`, `ingles`, `
 ## Files
 
 ```
-server.mjs                 13 routes: /api/config, /api/stats, /api/local, /api/decidir (SSE, 6 parallel calls), /api/escrever
-                           (SSE, local model), /api/rota, /api/comando, /api/projetos (create/list/open) and the versions
-                           (/api/projetos/:id/versoes, one version, the version's SVG logo)
+server.mjs                 13 routes: /api/config, /api/stats, /api/local, /api/decide (SSE, 6 parallel calls), /api/write
+                           (SSE, local model), /api/route, /api/command, /api/projects (create/list/open) and the versions
+                           (/api/projects/:id/versions, one version, the version's SVG logo)
 data/exemplos.json         the 9 speeches of the "Simulate speech" cartridges (includes the paraphrase pair)
 public/index.html, style.css
 public/lib/biblioteca.mjs  options + criteria (palettes, fonts, titles, hooks, CTAs, tones…)  ← Jev's "policy"

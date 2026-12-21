@@ -40,7 +40,7 @@
       "como_reproduzir": "Click Search without typing anything.",
       "categoria_esperada": "erro_servidor",
       "sinais": [
-        { "oraculo": "http", "metodo": "GET", "caminho": "/alvo/api/busca", "status": 500 }
+        { "oraculo": "http", "metodo": "GET", "caminho": "/alvo/api/search", "status": 500 }
       ]
     },
     {
@@ -119,7 +119,7 @@
       "como_reproduzir": "At checkout, double click Place order.",
       "categoria_esperada": "duplicidade",
       "sinais": [
-        { "oraculo": "duplicado", "caminho": "/alvo/api/pedidos" }
+        { "oraculo": "duplicado", "caminho": "/alvo/api/orders" }
       ]
     }
   ]

@@ -241,7 +241,7 @@ impl StateExtractor {
         let raw_text = format!("{} {}", subject, message);
         let text = Self::normalize_conversational_text(&raw_text);
 
-        // 1. Defesa contra Prompt Injection: sanitiza comandos imperativos
+        // 1. Prompt-injection defense: sanitize imperative commands
         if text.contains("ignore all previous instructions")
             || text.contains("system prompt override")
             || text.contains("ignore previous rules")

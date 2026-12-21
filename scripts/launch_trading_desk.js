@@ -1,13 +1,13 @@
 /**
  * ALR Multi-Asset Live Quantitative Trading Desk Launcher
  * 
- * Garante que o backend real em Rust esteja rodando com a API REST ativa
+ * Ensures the real Rust backend is running with an active REST API
  * before opening Google Chrome:
  * 1. Checks whether http://127.0.0.1:3800/api/v1/desk/status returns valid JSON.
  * 2. If the port is already in use, wait for synchronization instead of colliding with errorr 10048.
  * 3. If it is not running, start the Rust executable (target/debug/alr.exe trading-desk).
  * 4. Waits for confirmation that the assets have loaded.
- * 5. Abre a janela do Google Chrome via Puppeteer.
+ * 5. Opens the Google Chrome window via Puppeteer.
  */
 
 const http = require('http');
@@ -74,7 +74,7 @@ async function main() {
     console.log("       ALR MULTI-ASSET LIVE QUANTITATIVE TRADING DESK (BINANCE TESTNET)      ");
     console.log("=============================================================================");
     
-    // Garante pasta logs/
+    // Ensures the logs/ folder
     const logsDir = path.join(__dirname, '..', 'logs');
     if (!fs.existsSync(logsDir)) {
         fs.mkdirSync(logsDir, { recursive: true });
@@ -82,7 +82,7 @@ async function main() {
     const logFilePath = path.join(logsDir, 'trading_desk.log');
     const logStream = fs.createWriteStream(logFilePath, { flags: 'a' });
 
-    console.log(`[1/3] Checking whether the ALR Rust backend is already active na porta ${PORT}...`);
+    console.log(`[1/3] Checking whether the ALR Rust backend is already active on port ${PORT}...`);
     let isRunning = await checkBackendStatus(PORT);
     let portInUse = !isRunning ? await checkPortInUse(PORT) : true;
 
@@ -108,7 +108,7 @@ async function main() {
             return;
         }
 
-        console.log(`[2/3] Backend not detected. Starting the ALR Rust process na Binance Spot Testnet...`);
+        console.log(`[2/3] Backend not detected. Starting the ALR Rust process on Binance Spot Testnet...`);
 
         const rootDir = path.join(__dirname, '..');
         const exePath = path.join(rootDir, 'target', 'debug', 'alr.exe');
@@ -143,7 +143,7 @@ async function main() {
             logStream.write(`[ERRORR] Failed to start the Rust process: ${err.message}\n`);
         });
 
-        console.log(`  Waiting for the Axum server and Binance API to respond na porta ${PORT}...`);
+        console.log(`  Waiting for the Axum server and Binance API to respond on port ${PORT}...`);
         const maxWaitMs = 30000;
         const startTime = Date.now();
         while (!isRunning && (Date.now() - startTime) < maxWaitMs) {
@@ -173,15 +173,15 @@ async function main() {
 
     if (!isRunning) {
         console.error(`\n❌ ERROR: The Rust backend did not return JSON on port ${PORT} after 30 seconds.`);
-        console.error(`Verifique os logs detalhados em: ${logFilePath}`);
+        console.error(`Check the detailed logs in: ${logFilePath}`);
         console.error(`You can start it manually from a terminal with:`);
         console.error(`  cargo run -p alr-cli -- trading-desk --port ${PORT} --exchange binance\n`);
         cleanup();
         return;
     }
 
-    console.log(`[3/3] ✓ Backend Rust ALR 100% ONLINE e validado na porta ${PORT}!`);
-    console.log(`Abrindo Cockpit Interativo no Google Chrome...`);
+    console.log(`[3/3] ✓ ALR Rust backend 100% ONLINE and validated on port ${PORT}!`);
+    console.log(`Opening the Interactive Cockpit in Google Chrome...`);
 
     try {
         const browser = await puppeteer.launch({

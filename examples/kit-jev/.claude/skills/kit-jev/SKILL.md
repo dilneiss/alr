@@ -1,17 +1,17 @@
 ---
 name: kit-jev
-description: Começa ou continua o setup do Kit Jev (100 apps do Jev numa VPS da Hostinger). Use ao abrir a pasta do kit, quando a pessoa disser "comece", "setup", "instalar", "continuar", "onde parei", ou pedir para escolher, adaptar, publicar, exportar ou verificar os apps.
+description: Starts or continues the Kit Jev setup (100 Jev apps on a Hostinger VPS). Use when opening the kit folder, when the person says "start", "setup", "install", "continue", "where did I stop", or asks to choose, adapt, publish, export, or verify the apps.
 ---
 
-# Setup do Kit Jev
+# Kit Jev setup
 
-1. Rode `node kit/jev-kit.mjs sessao` e leia o **PRÓXIMO PASSO**.
-2. Conduza esse passo agora, em português simples, com uma pergunta por vez, seguindo o `AGENTS.md` (que já está no seu
-   contexto pelo `CLAUDE.md`).
-3. Depois de cada comando do kit, siga o `PRÓXIMO PASSO:` que ele imprime, até o `verificar` passar e você entregar os
-   links e o login.
+1. Run `node kit/jev-kit.mjs session` and read the **NEXT STEP**.
+2. Guide that step now, plainly, with one question at a time, following `AGENTS.md` (already in your
+   context from `CLAUDE.md`).
+3. After each kit command, follow the `NEXT STEP:` it prints, until `verify` passes and you deliver the
+   links and the login.
 
-Lembretes:
-- Sem VPS da Hostinger ativa, o kit não funciona. Mande o link https://www.hostinger.com/vps-hosting e pare.
-- Toda escrita na conta da Hostinger e toda ação que para programas na VPS exige um "sim" da pessoa antes do `--confirmo`.
-- Nunca mostre tokens ou chaves. Elas ficam em `segredos/`.
+Reminders:
+- Without an active Hostinger VPS, the kit does not work. Send the link https://www.hostinger.com/vps-hosting and stop.
+- Every write on the Hostinger account and every action that stops programs on the VPS requires a "yes" from the person before `--confirm`.
+- Never show tokens or keys. They live in `segredos/`.

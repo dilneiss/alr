@@ -1,5 +1,5 @@
-/* O Hub que Ouve Você — no papel do catálogo do hub: marfim, tinta, grafite e um acento só, o vermilhão.
-   Instrument Serif (títulos e números grandes) · Onest (texto) · JetBrains Mono (rótulos e números). Nada abaixo de 18 px. */
+/* The Hub That Listens to You — in the style of the hub catalog: ivory, ink, graphite, and a single accent, vermilion.
+   Instrument Serif (titles and large numbers) · Onest (body) · JetBrains Mono (labels and numbers). Nothing below 18 px. */
 :root {
   --papel: #F3EFE6; --papel-hi: #FBF9F4; --papel-lo: #E8E2D5;
   --tinta: #17140F; --grafite: #5B554C; --grafite-2: #6E675C;
@@ -7,7 +7,7 @@
   --regua: rgba(23, 20, 15, .18); --regua-forte: rgba(23, 20, 15, .42);
   --ms-ease: cubic-bezier(.2, .8, .2, 1);
 }
-/* o topo do motor no mesmo papel, com a régua dupla do catálogo */
+/* the engine top in the same paper, with the catalog's double rule */
 :root.mj-claro { --mj-bg: #F3EFE6; --mj-texto: #17140F; --mj-mudo: #5B554C; --mj-dim: #6E675C; --mj-borda: rgba(23, 20, 15, .18); --mj-borda2: rgba(23, 20, 15, .42); }
 body::before, body::after { display: none; }
 .mj-topo { border-bottom: 3px double var(--tinta); }
@@ -22,7 +22,7 @@ body::before, body::after { display: none; }
 .ms :focus-visible { outline: 2px solid var(--verm-f); outline-offset: 3px; }
 .ms-rot { flex: none; font: 500 18px/1 var(--mj-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--grafite); }
 
-/* ---------- coluna da esquerda: perfil · parede · legenda · voz ---------- */
+/* ---------- left column: profile · wall · legend · voice ---------- */
 .ms-esq { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 
 .ms-perfil { display: flex; align-items: center; gap: 12px; min-height: 52px; padding-bottom: 8px; border-bottom: 1px solid var(--tinta); }
@@ -63,9 +63,9 @@ body::before, body::after { display: none; }
 .ms-bt.tinta:hover { background: var(--verm-f); border-color: var(--verm-f); color: #fff; }
 .ms-recomecar { flex: none; min-height: 36px; padding: 0 12px; }
 
-/* a parede: grade que se recalcula para todos os apps caberem; "dense" fecha os buracos */
+/* the wall: grid that recalculates so every app fits; "dense" closes gaps */
 .ms-parede-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-/* enquanto a chamada ao Jev está no ar, uma régua vermelha varre a parede: todos os apps estão sendo julgados */
+/* while the Jev call is in flight, a red rule sweeps the wall: every app is being judged */
 .ms-parede-wrap::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 22%; z-index: 4; pointer-events: none; opacity: 0;
   background: linear-gradient(90deg, transparent, rgba(217, 67, 42, .07) 70%, rgba(217, 67, 42, .55) 98%, transparent);
@@ -111,7 +111,7 @@ body::before, body::after { display: none; }
 .ms-fita .mj-fita-p.velha { opacity: 1; }
 .ms-conta { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 22px/1.2 var(--mj-serif); color: var(--grafite); }
 
-/* a barra de voz do motor, no papel do catálogo */
+/* the engine voice bar, on the catalog paper */
 .ms-voz .mj-voz { border-radius: 3px; background: var(--papel-hi); border: 1px solid var(--tinta); box-shadow: 0 16px 30px -22px rgba(23, 20, 15, .7); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 10px 14px 10px 10px; }
 .ms-voz .mj-voz-linha { color: var(--tinta); }
 .ms-voz .mj-voz-estado { color: var(--grafite); font-size: 18px; }
@@ -121,7 +121,7 @@ body::before, body::after { display: none; }
 .ms-voz .mj-voz-campo { border-radius: 2px; background: var(--papel); border-color: var(--regua-forte); color: var(--tinta); font-size: 18px; }
 .ms-voz .mj-voz-tec { border-radius: 2px; background: var(--papel); border-color: var(--regua-forte); color: var(--grafite); }
 
-/* ---------- coluna da direita: para você ---------- */
+/* ---------- right column: for you ---------- */
 .ms-dir { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding-left: 18px; border-left: 1px solid var(--regua-forte); }
 .ms-podio-cab { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--tinta); }
 .ms-podio-l1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
@@ -156,7 +156,7 @@ body::before, body::after { display: none; }
 .ms-card-img { display: none; grid-area: img; position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--regua); background: var(--papel-lo); container-type: size; }
 .ms-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .ms-card-img.sem-img { display: none; place-items: center; background: repeating-linear-gradient(-45deg, rgba(23, 20, 15, .055) 0 1px, transparent 1px 8px), var(--papel-lo); }
-/* telas altas (1440×900, 1920×1080): o cartão do pódio ganha a miniatura do app, como as gravuras do hub */
+/* tall screens (1440×900, 1920×1080): the podium card gets the app thumbnail, like the hub engravings */
 @media (min-height: 820px) and (min-width: 761px) {
   .ms-card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 40%); grid-template-areas: "n tit tit" "n por img" "pe pe pe"; column-gap: 14px; row-gap: 8px; padding: 12px 14px 12px 8px; }
   .ms-card-img { display: block; margin: 2px 0 4px; }
@@ -179,7 +179,7 @@ body::before, body::after { display: none; }
 .ms-perto b { font: 600 18px/1 var(--mj-mono); color: var(--grafite-2); }
 .ms-perto .ms-perto-t { display: block; min-height: 0; padding: 0 0 6px; border: 0; font: 500 18px/1 var(--mj-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--grafite-2); }
 
-/* convite: antes de a pessoa falar */
+/* invitation: before the person speaks */
 .ms-convite { display: flex; flex-direction: column; gap: 16px; padding-top: 10px; border-top: 3px double var(--tinta); min-height: 0; overflow: hidden; }
 .ms.ativo .ms-convite { display: none; }
 .ms-convite-t { margin: 0; font: 400 clamp(58px, 5vw, 92px)/.9 var(--mj-serif); letter-spacing: -.025em; }
@@ -193,7 +193,7 @@ body::before, body::after { display: none; }
 .ms-ideia:hover { border-color: var(--tinta); transform: translateX(3px); }
 .ms-ideia .ic { flex: none; font-size: 24px; }
 
-/* detalhe de um cartão (janela do motor) */
+/* details of a card (engine window) */
 .ms-detalhe { display: grid; gap: 12px; }
 .ms-detalhe-img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border: 1px solid rgba(23, 20, 15, .18); }
 .ms-detalhe-emo { display: grid; place-items: center; aspect-ratio: 16 / 7; font-size: 72px; background: repeating-linear-gradient(-45deg, rgba(23, 20, 15, .055) 0 1px, transparent 1px 8px), #E8E2D5; }
@@ -203,7 +203,7 @@ body::before, body::after { display: none; }
 .ms-detalhe-bts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mj-modal { border-radius: 3px; }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) and (min-width: 761px) {
   .ms { grid-template-columns: minmax(0, 1fr) minmax(330px, 40%); gap: 14px; padding: 10px 12px; }
   .ms-dir { padding-left: 14px; }
@@ -224,7 +224,7 @@ body::before, body::after { display: none; }
   .ms-legenda { order: 4; flex-wrap: wrap; }
   .ms-conta { white-space: normal; }
   .ms-voz { order: 5; position: sticky; bottom: 8px; z-index: 8; }
-  /* no celular a barra fica compacta: microfone, o que você disse e o campo de digitar (os exemplos estão no convite) */
+  /* on mobile the bar stays compact: microphone, what you said, and the text field (examples are in the invitation) */
   .ms-voz .mj-voz { gap: 8px 12px; padding: 8px 10px; box-shadow: 0 -6px 24px -10px rgba(23, 20, 15, .45); }
   .ms-voz .mj-voz-mic { width: 54px; height: 54px; }
   .ms-voz .mj-voz.ouvindo::before { left: 10px; top: 8px; width: 54px; height: 54px; }

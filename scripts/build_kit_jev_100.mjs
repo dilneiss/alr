@@ -80,7 +80,7 @@ function caso(request, esperado) {
 }
 
 // ---------------------------------------------------------------------------
-// Construtores por motor
+// Builders per engine
 // ---------------------------------------------------------------------------
 function casosFluxo(spec) {
   const dados = (spec.dados || []).filter((d) => d && d.id != null);

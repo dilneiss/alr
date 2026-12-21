@@ -13,7 +13,7 @@ Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 
-# Minimiza janelas do explorer
+# Minimize explorer windows
 $explorers = Get-Process -Name explorer -ErrorAction SilentlyContinue
 foreach ($exp in $explorers) {
     if ($exp.MainWindowHandle -ne [IntPtr]::Zero) {

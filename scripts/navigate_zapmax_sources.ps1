@@ -43,7 +43,7 @@ Start-Sleep -Milliseconds 150
 [System.Windows.Forms.SendKeys]::SendWait("^v{ENTER}")
 Start-Sleep -Seconds 3
 
-# 3. Checks whether the page loaded by looking for the Adicionar material button
+# 3. Checks whether the page loaded by looking for the Adicionar material button # i18n-exempt: external ZapMax UI label
 $condDoc = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::Document
@@ -57,7 +57,7 @@ $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $con
 
 $foundBtn = $null
 foreach ($b in $allBtns) {
-    if ($b.Current.Name -like "*Adicionar material*") {
+    if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external ZapMax UI label
         $foundBtn = $b
         break
     }
@@ -66,5 +66,5 @@ foreach ($b in $allBtns) {
 if ($foundBtn -ne $null) {
     Write-Host "OK: Knowledge Sources page loaded successfully! Button: $($foundBtn.Current.Name)"
 } else {
-    Write-Host "Warning: Adicionar material button not found yet."
+    Write-Host "Warning: Adicionar material button not found yet." # i18n-exempt: external ZapMax UI label
 }

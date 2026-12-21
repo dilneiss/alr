@@ -34,7 +34,7 @@ Write-Host "====================================================================
 Write-Host "  ALR AUTOMATION: UPLOAD MATERIAL TO ZAP MAX (COMET)                    "
 Write-Host "========================================================================"
 Write-Host ("File: " + $filePath)
-Write-Host ("Titulo:  " + $cleanTitle)
+Write-Host ("Title:  " + $cleanTitle)
 
 # 1. Find the Comet process and bring it to the foreground.
 $proc = Get-Process -Id 66444
@@ -44,7 +44,7 @@ Start-Sleep -Milliseconds 400
 
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
 
-# 2. Garante que a aba do Zap Max esteja selecionada
+# 2. Ensures that the Zap Max tab is selected
 $condTab = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
     [System.Windows.Automation.ControlType]::TabItem

@@ -17,7 +17,7 @@ const FATURAS = [
   { n: 1045, cliente: 'Studio Pilates Ana Lima', valor: 980, mes: 'outubro', status: 'aberta' },
   { n: 1046, cliente: 'João Pedro Alves', valor: 1500, mes: 'outubro', status: 'aberta' },
 ];
-const RECEBIDO = { julho: 15240, agosto: 14230, setembro: 16870, outubro: 9420 };   // total recebido por mês (R$)
+const RECEBIDO = { julho: 15240, agosto: 14230, setembro: 16870, outubro: 9420 };   // total received per month (R$)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reais = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

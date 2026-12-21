@@ -12,25 +12,25 @@
   const SENT = ['very negative', 'negative', 'neutral', 'positive', 'very positive'];
   const SCOL = ['var(--s0)', 'var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
   const PARAMS = new URLSearchParams(location.search);
-  const FRESH = PARAMS.has('fresh'); // ?fresh=1: sempre analisa ao vivo (para gravar o vídeo)
+  const FRESH = PARAMS.has('fresh'); // ?fresh=1: always analyzes live (for recording the video)
   const PAGE = 24;
   const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
   const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
-  // ---------- regras sobre as probabilidades do Jev ----------
+  // ---------- rules over Jev probabilities ----------
   const sentN = (c) => Math.max(0, Math.min(4, Math.round(c.it.sent)));
-  // limiares: 0,5 no noul significa "não sei". Lead exige >= 0,55 (nos vídeos de teste o lead real ficou em 0,59–0,62 em
-  // rodadas diferentes e o comentário ambíguo em 0,50); "merece resposta" exige >= 0,6.
+  // thresholds: 0.5 in noul means "I don't know". Lead requires >= 0.55 (in test videos the real lead was 0.59–0.62 in
+  // different runs and the ambiguous comment at 0.50); "deserves a reply" requires >= 0.6.
   const isLead = (c) => !!c.it && (c.it.compra >= 0.55 || (c.it.tipo === 'intencao_de_compra' && c.it.tipo_p >= 0.5));
   const isPerg = (c) => !!c.it && c.it.resp >= 0.6 && !c.respondido_canal && c.it.tipo !== 'spam_golpe';
   const isIdeia = (c) => !!c.it && c.it.tipo !== 'spam_golpe' && (c.it.tipo === 'pedido_de_conteudo' || c.it.tipos.some(([k, p]) => k === 'pedido_de_conteudo' && p >= 0.4));
-  const isSpam = (c) => !!c.it && c.it.tipo === 'spam_golpe'; // mesmo critério do gráfico: tipo mais provável
-  const isCrit = (c) => !!c.it && (c.it.tipo === 'critica_construtiva' || c.it.tipo === 'reclamacao'); // coluna "Críticas": o tipo mais provável
-  // marca do editor no mosaico: círculo de lápis (lead), ? (sem resposta), + (pedido de vídeo), × (spam)
+  const isSpam = (c) => !!c.it && c.it.tipo === 'spam_golpe'; // same criterion as the chart: most likely type
+  const isCrit = (c) => !!c.it && (c.it.tipo === 'critica_construtiva' || c.it.tipo === 'reclamacao'); // "Criticism" column: most likely type
+  // editor's mark on the mosaic: pencil circle (lead), ? (no reply), + (video request), × (spam)
   const glyph = (c) => (isSpam(c) ? ['×', 'spam'] : isLead(c) ? ['', 'lead'] : isPerg(c) ? ['?', 'perg'] : isIdeia(c) ? ['+', 'ideia'] : ['', '']);
   const pesoLikes = (c) => 1 + Math.log2(1 + (c.likes || 0));
 
-  // ---------- link → ID (mesma regra do servidor) ----------
+  // ---------- link → ID (same rule as the server) ----------
   const ID_RE = /^[A-Za-z0-9_-]{11}$/;
   function extrairId(entrada) {
     const s = String(entrada == null ? '' : entrada).trim();
@@ -48,9 +48,9 @@
     }
     return null;
   }
-  window.__extrairId = extrairId; // usado pelo teste e2e
+  window.__extrairId = extrairId; // used by the e2e test
 
-  // ---------- utilidades de tela ----------
+  // ---------- screen utilities ----------
   function tempo(iso) {
     const t = Date.parse(iso); if (!t) return '';
     const d = (t - Date.now()) / 1000, a = Math.abs(d);
@@ -64,7 +64,7 @@
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   const plural = (n, um, varios) => `${fmt.int(n)} ${n === 1 ? um : varios}`;
 
-  // o traço do lápis azul do editor (o Jev): círculo, visto e sublinhado, desenhados em SVG
+  // the editor's blue pencil stroke (Jev): circle, check mark, and underline, drawn in SVG
   const TRACOS = {
     circulo: ['0 0 100 50', 'M58 4C28 2 4 12 4 26C4 40 26 48 52 47C78 46 97 38 96 24C95 11 76 3 50 5C40 6 33 8 28 11'],
     circulo2: ['0 0 100 50', 'M40 5C68 2 96 10 96 25C96 40 72 48 47 47C22 46 4 38 5 24C6 11 26 4 52 5C62 5 69 8 74 11'],
@@ -80,7 +80,7 @@
   }
   const circulo = () => lapis(Math.random() < 0.5 ? 'circulo' : 'circulo2');
 
-  // data da edição
+  // edition date
   const hoje = new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     $('hoje').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
   $('cp-data').textContent = $('hoje').textContent;
@@ -93,7 +93,7 @@
       mcat: undefined, mid: null, mPrev: 0 };
   }
 
-  // ---------- exemplos (pautas prontas) ----------
+  // ---------- examples (ready-made topics) ----------
   async function carregarExemplos() {
     const box = $('examples');
     for (let i = 0; i < 4; i++) {
@@ -102,7 +102,7 @@
       box.append(ph);
     }
     try {
-      const r = await JevKit.api('/api/exemplos', undefined, { silent: true });
+      const r = await JevKit.api('/api/examples', undefined, { silent: true });
       box.innerHTML = '';
       r.exemplos.forEach((v, i) => {
         const b = el('button', { class: 'ex', type: 'button', 'data-id': v.id, title: v.titulo, onclick: () => {
@@ -120,14 +120,14 @@
         b.style.setProperty('--i', i);
         box.append(b);
       });
-      if (R && !R.rolou) $('res').scrollIntoView({ block: 'start' }); // os cartões mudaram a altura da página
+      if (R && !R.rolou) $('res').scrollIntoView({ block: 'start' }); // the cards changed the page height
     } catch (e) {
       box.innerHTML = '';
     box.append(el('div', { class: 'empty', text: 'Could not load the examples right now. Paste a video link above.' }));
     }
   }
 
-  // ---------- erro (nota da redação) ----------
+  // ---------- error (newsroom note) ----------
   const TITULOS = { link_invalido: 'Unrecognized link', nao_encontrado: 'Video not found', comentarios_desativados: 'Comments are disabled',
     cota: 'YouTube quota reached', rate_limited: 'Too many analyses in a row', lotado: 'Server is full', budget_exhausted: 'Daily budget exhausted', sem_chave: 'YouTube unavailable' };
   function mostrarErro(titulo, msg) {
@@ -135,7 +135,7 @@
   }
   const esconderErro = () => { $('erro').hidden = true; };
 
-  // ---------- fluxo ----------
+  // ---------- flow ----------
   async function analisar(texto, opts) {
     opts = opts || {};
     const bruto = String(texto || '').trim();
@@ -154,7 +154,7 @@
     try { const q = new URLSearchParams(location.search); q.set('v', id); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
     let resp;
     try {
-      resp = await fetch('/api/analisar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: id, fresh: !!opts.fresh || FRESH }), signal: my.ctrl.signal });
+      resp = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: id, fresh: !!opts.fresh || FRESH }), signal: my.ctrl.signal });
     } catch (e) {
       if (my !== R || e.name === 'AbortError') return;
     falhou(my, 'No connection', 'Could not reach the server. Check your internet connection and try again.'); return;
@@ -226,7 +226,7 @@
     }
   }
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   function prepararTela(my) {
     $('res').hidden = false;
     $('vthumb').removeAttribute('src');
@@ -237,7 +237,7 @@
     $('speed').innerHTML = ''; $('acts').innerHTML = '';
     $('fechamento').textContent = 'Analysis underway';
     $('mosaic').innerHTML = ''; $('csv').disabled = true;
-    $('mosub').textContent = 'cor = sentimento · marca = oportunidade';
+    $('mosub').textContent = 'color = sentiment · mark = opportunity';
     renderTudo(my);
     requestAnimationFrame(() => $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }));
     const marcar = () => { my.rolou = true; };
@@ -265,7 +265,7 @@
     my.n_alvo = e.n_alvo; my.do_canal = e.do_canal; my.fonte = e.fonte; my.yt_ms = e.yt_ms;
     const m = $('mosaic'); m.innerHTML = ''; my.cells = new Map();
     const n = my.coms.length;
-    m.style.setProperty('--cols', n <= 90 ? 18 : n <= 170 ? 24 : 30); // quadradinhos maiores quando há poucos comentários
+    m.style.setProperty('--cols', n <= 90 ? 18 : n <= 170 ? 24 : 30); // larger squares when there are few comments
     const frag = document.createDocumentFragment();
     my.coms.forEach((c, i) => {
       const cell = el('button', { class: 'cell pend', type: 'button', 'data-id': c.id, 'aria-label': `Comment by ${c.autor}` });
@@ -288,7 +288,7 @@
     const cell = my.cells.get(it.id);
     if (cell) {
       const [g, k] = glyph(c);
-      cell.style.animationDelay = (atraso || 0) + 'ms'; // onda curta dentro do lote
+      cell.style.animationDelay = (atraso || 0) + 'ms'; // short wave within the batch
       cell.className = 'cell ok s' + sentN(c); cell.textContent = g;
       if (k) cell.dataset.g = k; else delete cell.dataset.g;
     }
@@ -325,7 +325,7 @@
   }
 
   function animarNumero(node, de, para, fmtFn) {
-    const vez = (node._vez || 0) + 1; node._vez = vez; // um lote novo cancela a animação anterior do mesmo número
+    const vez = (node._vez || 0) + 1; node._vez = vez; // a new batch cancels the previous animation of the same number
     if (de === para) { node.textContent = fmtFn(para); return; }
     const t0 = performance.now(), dur = 380;
     const step = (t) => { if (node._vez !== vez) return; const x = Math.min(1, (t - t0) / dur); node.textContent = fmtFn(de + (para - de) * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(step); };
@@ -353,7 +353,7 @@
     }
   }
 
-  // ---------- a manchete: a maior oportunidade da edição ----------
+  // ---------- the headline: the edition's biggest opportunity ----------
   const ORDENA = {
     leads: (k) => [...k.leads].sort((a, b) => b.it.compra - a.it.compra),
     perg: (k) => [...k.perg].sort((a, b) => b.it.resp * pesoLikes(b) - a.it.resp * pesoLikes(a)),
@@ -361,7 +361,7 @@
     crit: (k) => [...k.crit].sort((a, b) => b.it.tipo_p * pesoLikes(b) - a.it.tipo_p * pesoLikes(a)),
     spam: (k) => [...k.spam].sort((a, b) => b.it.tipo_p - a.it.tipo_p),
   };
-  // ordem de valor para o negócio: quem quer comprar, quem espera resposta, o que o público pede, o que criticam, o que limpar
+  // business value order: who wants to buy, who awaits a reply, what the audience asks for, what they criticize, what to clean up
   const CATS = {
       leads: { chapeu: 'Hot leads', meta: 'the biggest opportunity in this review', foco: 'lead', frase: (n, total) => `${n === 1 ? 'hot lead' : 'hot leads'} among ${fmt.int(total)} comments` },
       perg: { chapeu: 'Unanswered questions', meta: 'the biggest opportunity in this review', foco: 'perg', frase: (n) => `${n === 1 ? 'question is waiting' : 'questions are waiting'} for a channel reply` },
@@ -489,16 +489,16 @@
     s.innerHTML = h;
   }
 
-  // ---------- cartões de comentário ----------
+  // ---------- comment cards ----------
   const ROT_FOCO = { lead: 'purchase', perg: 'needs a reply', ideia: 'video request', spam: 'spam' };
   function pctFoco(c, foco) {
     const it = c.it;
     if (foco === 'lead') return Math.max(it.compra, it.tipo === 'intencao_de_compra' ? it.tipo_p : 0);
     if (foco === 'perg') return it.resp;
     if (foco === 'ideia') return it.tipo === 'pedido_de_conteudo' ? it.tipo_p : (it.tipos.find(([k2]) => k2 === 'pedido_de_conteudo') || [0, 0])[1];
-    return it.tipo_p; // spam e críticas: a probabilidade do tipo escolhido
+    return it.tipo_p; // spam and criticism: the probability of the chosen type
   }
-  // a etiqueta da decisão do Jev; na primeira página o número ganha o círculo do lápis azul
+  // the Jev decision tag; on the first page the number gets the blue pencil circle
   function etiquetaFoco(c, foco, circular) {
     const rot = foco === 'crit' ? TIPOS[c.it.tipo] : ROT_FOCO[foco];
     const num = el('b', { class: 'circ' }, [fmt.pct(pctFoco(c, foco))]);
@@ -507,7 +507,7 @@
   }
   function tagsDe(c, foco, circular) {
     const it = c.it, out = [];
-    if (!it) { out.push(el('span', { class: 'tg fila', text: 'na fila do Jev' })); return out; }
+    if (!it) { out.push(el('span', { class: 'tg fila', text: 'in Jev’s queue' })); return out; }
     if (foco) out.push(etiquetaFoco(c, foco, circular));
     if (!foco || (foco !== 'spam' && foco !== 'ideia' && foco !== 'crit')) out.push(el('span', { class: 'tg', title: 'Type selected by Jev', text: `${TIPOS[it.tipo]} ${fmt.pct(it.tipo_p)}` }));
     if (!foco) { if (isLead(c)) out.push(etiquetaFoco(c, 'lead', false)); if (isPerg(c)) out.push(etiquetaFoco(c, 'perg', false)); }
@@ -526,7 +526,7 @@
       el('div', { class: 'ft' }, [...tagsDe(c, foco, circular), el('a', { href: linkComentario(my.id, c.id), target: '_blank', rel: 'noopener', text: 'open on YouTube ↗' })]),
     ]);
   }
-  // reaproveita o cartão já desenhado de cada comentário: o lápis só risca (e a entrada só anima) quem chega agora
+  // reuses the already-drawn card of each comment: the pencil only marks (and the entrance only animates) new arrivals
   function cartoes(box, my, lista, foco, circular) {
     if (box._run !== my) { box._run = my; box._mapa = new Map(); }
     const antes = box._mapa, agora = new Map();
@@ -539,7 +539,7 @@
     box._mapa = agora;
     return nos;
   }
-  // tira primeiro quem saiu; assim os cartões que ficam não são reinseridos (reinserir reinicia a animação)
+  // removes departures first; retained cards are not reinserted (reinserting restarts the animation)
   function sincronizar(box, nos) {
     const quer = new Set(nos);
     for (const n of [...box.children]) if (!quer.has(n)) n.remove();
@@ -551,7 +551,7 @@
       ['perg', 'l-perg', 'c-perg', 'perg', ORDENA.perg, 'No relevant question is waiting for a channel reply.'],
       ['ideias', 'l-ideias', 'c-ideias', 'ideia', ORDENA.ideias, 'No one requested a new video this time.'],
       ['crit', 'l-crit', 'c-crit', 'crit', ORDENA.crit, 'No criticism or complaints in this video.'],
-    ['spam', 'l-spam', 'c-spam', 'spam', ORDENA.spam, 'Nenhum spam encontrado.'],
+    ['spam', 'l-spam', 'c-spam', 'spam', ORDENA.spam, 'No spam found.'],
   ];
   function renderListas(my, k) {
     for (const [key, boxId, cntId, foco, sel, vazio] of LISTAS) {
@@ -572,7 +572,7 @@
     }
   }
 
-  // ---------- todos + filtros (classificados) ----------
+  // ---------- all + filters (classified) ----------
   function filtrar(f) {
     if (!R) return;
     R.filtro = f; R.pagina = 1;
@@ -601,7 +601,7 @@
     more.textContent = `Show more (${fmt.int(lista.length - mostrar.length)})`;
   }
 
-  // ---------- fim (fechamento da edição) ----------
+  // ---------- end (edition closing) ----------
   function finalizar(my, e) {
     my.fim = e; clearInterval(my.timer);
     $('pfill').style.width = '100%'; $('pbar').classList.add('done');
@@ -623,7 +623,7 @@
     $('fechamento').replaceChildren(lapis('visto'), `Review closed at ${hora}`);
     }
     if (e.falhas) toast(`${e.falhas} comments could not be analyzed right now (Jev’s limit). The rest are on screen.`, 'err');
-    window.__comentariosFim = { id: my.id, n: e.n, cached: !!e.cached, total_ms: e.total_ms, cost: e.cost, at: performance.now() }; // gancho do teste e2e
+    window.__comentariosFim = { id: my.id, n: e.n, cached: !!e.cached, total_ms: e.total_ms, cost: e.cost, at: performance.now() }; // e2e test hook
   }
 
   // ---------- CSV ----------
@@ -667,7 +667,7 @@
   }
 
   // ---------- eventos ----------
-  // um link próprio (enviado ou colado) desmarca a pauta pronta que estava selecionada
+  // a custom link (submitted or pasted) clears the selected ready-made topic
   const desmarcarExemplos = () => document.querySelectorAll('#examples .ex').forEach((x) => x.classList.remove('active'));
   $('form').addEventListener('submit', (e) => { e.preventDefault(); desmarcarExemplos(); analisar($('url').value); });
   $('url').addEventListener('paste', () => setTimeout(() => { const v = $('url').value; if (extrairId(v)) { desmarcarExemplos(); analisar(v); } }, 0));

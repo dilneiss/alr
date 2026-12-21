@@ -110,24 +110,24 @@ export async function montar(api) {
   const L = spec.limiar;
   const DECKS = spec.decks;
 
-  // ---------- estado ----------
+  // ---------- state ----------
   let deck = null;              // { id, titulo, curto, emoji, slides: [{ titulo, kicker, emoji, topicos }] }
-  let atual = 0;                // slide na tela
-  let acesos = [];              // por slide: Set dos tópicos já falados (ficam acesos)
-  let visitas = [];             // por slide: quantas palavras foram ditas nele
-  let corte = 0;                // palavra onde começa a "fala recente" (andou a cada troca de slide)
-  let inicioSlide = 0;          // palavra onde começa a fala do slide atual
-  let versao = 0;               // muda a cada troca: resposta que chega atrasada é descartada
+  let atual = 0;                // slide on screen
+  let acesos = [];              // per slide: Set of topics already spoken (stay lit)
+  let visitas = [];             // per slide: how many words were said on it
+  let corte = 0;                // word where "recent speech" starts (advanced on each slide change)
+  let inicioSlide = 0;          // word where the current slide's speech starts
+  let versao = 0;               // changes on each switch: a late response is discarded
   let voando = false, querDeNovo = false, ultimoEnvio = 0, timerEnvio = null, ultimaAssinatura = '';
   let tSelo = null, tFaltou = null;
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   const raiz = el('div', { class: 'ss' });
   const cena = el('div', { class: 'ss-cena' });
   const selo = el('div', { class: 'ss-selo', role: 'status' });
   const faltouEl = el('div', { class: 'ss-faltou', role: 'status' });
   const anuncio = el('p', { class: 'ss-anuncio', 'aria-live': 'polite' });
-  const btCheia = el('button', { class: 'ss-bt ss-bt-cheia', type: 'button', title: 'Tela cheia (F)', onclick: () => alternarCheia() }, [el('span', { class: 'ic', text: '⛶' }), el('span', { class: 'tx', text: 'Tela cheia' })]);
+  const btCheia = el('button', { class: 'ss-bt ss-bt-cheia', type: 'button', title: 'Fullscreen (F)', onclick: () => alternarCheia() }, [el('span', { class: 'ic', text: '⛶' }), el('span', { class: 'tx', text: 'Fullscreen' })]);
   const btSair = el('button', { class: 'ss-sair', type: 'button', 'aria-label': 'Exit full screen', title: 'Exit full screen (Esc)', onclick: () => alternarCheia() }, ['✕']);
   const vagaFitaCheia = el('div', { class: 'ss-fita-cheia' });
   const moldura = el('div', { class: 'ss-moldura' }, [cena, selo, faltouEl, vagaFitaCheia, btSair]);
@@ -138,14 +138,14 @@ export async function montar(api) {
   const rolo = el('div', { class: 'ss-rolo' }, [filme]);
   const esq = el('section', { class: 'ss-esq', 'aria-label': 'Presentation' }, [caixaSlide, rolo]);
 
-  // painel: o que o Jev está pensando
+  // panel: what Jev is thinking
   const ponto = el('i', { class: 'ss-ponto', 'aria-hidden': 'true' });
   const estadoOuvido = el('span', { class: 'ss-ouve', text: 'Ready to listen' });
   const vagaFita = el('div', { class: 'ss-fita' });
-  const probs = el('ol', { class: 'ss-probs', 'aria-label': 'Chance de cada slide ser o assunto da sua fala' });
+  const probs = el('ol', { class: 'ss-probs', 'aria-label': 'Chance of each slide being the subject of your talk' });
   const decisao = el('div', { class: 'ss-decisao', role: 'status' }, [el('span', { class: 'ic', text: '🎙️' }), el('div', {}, [el('b', { text: 'Speak and the slide follows you' }), el('span', { text: 'Change subject, tell a joke, say "next".' })])]);
   const faltas = el('div', { class: 'ss-faltas', hidden: true });
-  const painel = el('aside', { class: 'ss-painel', 'aria-label': 'O que o Jev decidiu' }, [
+  const painel = el('aside', { class: 'ss-painel', 'aria-label': 'What Jev decided' }, [
     el('header', {}, [el('h3', {}, [ponto, estadoOuvido]), api.som.botao(el)]),
     vagaFita,
     el('div', { class: 'ss-sec-t' }, [el('span', { text: 'Which slide are you talking about?' }), el('span', { class: 'ss-leg', text: `┆ switches above ${fmt.pct(L.slide)}` })]),
@@ -160,7 +160,7 @@ export async function montar(api) {
     exemplos: EXEMPLOS['erros-ia'],
     dica: 'Press the microphone and present: the slide follows you',
     placeholder: 'Or type what you would say and press Enter',
-    onTexto: () => { if (linhaVoz) linhaVoz.scrollTop = linhaVoz.scrollHeight; },   // mostra sempre as palavras mais novas
+    onTexto: () => { if (linhaVoz) linhaVoz.scrollTop = linhaVoz.scrollHeight; },   // always shows the newest words
     onPausa: () => pedir(),
   });
   const vagaVoz = el('div', { class: 'ss-voz' }, [barra.no]);
@@ -175,11 +175,11 @@ export async function montar(api) {
     estadoOuvido.textContent = ouvindo || simulando ? 'Jev is listening' : 'Ready to listen';
   }).observe(barra.no, { attributes: true, attributeFilter: ['class'] });
 
-  // o slide (1600×900) acompanha o tamanho da moldura
+  // the slide (1600×900) follows the frame size
   const escala = new ResizeObserver((ents) => { for (const e of ents) e.target.style.setProperty('--k', (e.contentRect.width / LARG).toFixed(5)); });
   escala.observe(moldura);
 
-  // ---------- desenhar um slide ----------
+  // ---------- draw a slide ----------
   function desenhoDe(s, i) { return s.emoji || (i === 0 && deck.emoji) || (layoutDe(i) === 'resumo' ? '🏁' : ICONES[i % ICONES.length]); }
   function layoutDe(i) { return i === 0 ? 'capa' : i === deck.slides.length - 1 && deck.slides.length > 2 ? 'resumo' : 'topicos'; }
 
@@ -205,7 +205,7 @@ export async function montar(api) {
     return sl;
   }
 
-  // deck colado com texto comprido: diminui a letra até caber (o slide tem tamanho fixo, então mede uma vez só)
+  // pasted deck with long text: shrinks the font until it fits (the slide has a fixed size, so measure once)
   const medidor = el('div', { class: 'ss-medidor', 'aria-hidden': 'true' });
   raiz.append(medidor);
   const ajuste = new Map();
@@ -260,7 +260,7 @@ export async function montar(api) {
     if (b && filme.scrollWidth > filme.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: ui.reduzMovimento ? 'auto' : 'smooth' });
   }
 
-  // a lista "Faltou falar de" (slides por onde você já passou): clicar volta para o slide
+  // the "Still to cover" list (slides you already passed): clicking goes back to the slide
   function desenharFaltas() {
     const itens = [];
     deck.slides.forEach((s, i) => {
@@ -279,7 +279,7 @@ export async function montar(api) {
     faltas.hidden = !itens.length;
   }
 
-  // ---------- painel das chances ----------
+  // ---------- odds panel ----------
   let linhas = [];
   function montarProbs() {
     probs.innerHTML = ''; linhas = [];
@@ -292,7 +292,7 @@ export async function montar(api) {
       probs.append(li); linhas.push(li);
     }
     probs.classList.toggle('muitos', itens.length > 9);
-    if (itens.length > 9) linhas.forEach((li, k) => { li.hidden = li.dataset.id !== 'manter' && k >= 7; });   // deck grande: 7 linhas + conversa solta
+    if (itens.length > 9) linhas.forEach((li, k) => { li.hidden = li.dataset.id !== 'manter' && k >= 7; });   // large deck: 7 rows + loose chat
     marcarProbs();
   }
   function marcarProbs() { linhas.forEach((li) => li.classList.toggle('atual', li.dataset.id === 's' + (atual + 1))); }
@@ -305,7 +305,7 @@ export async function montar(api) {
       li.classList.toggle('fora', v == null && !!p);
       li.classList.toggle('topo', v != null && v >= L.slide);
     }
-    // muitos slides (deck colado): mostra só os mais prováveis
+    // many slides (pasted deck): show only the most likely
     if (probs.classList.contains('muitos') && p) {
       const ordem = lista.filter((x) => x.li.dataset.id !== 'manter').sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 7).map((x) => x.li);
       linhas.forEach((li) => { li.hidden = li.dataset.id !== 'manter' && !ordem.includes(li); });
@@ -318,7 +318,7 @@ export async function montar(api) {
     if (!ui.reduzMovimento) decisao.animate([{ transform: 'translateY(4px)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 
-  // ---------- trocar de slide (com a transição) ----------
+  // ---------- change slide (with transition) ----------
   function mostrarSlide(i, de) {
     const novo = el('div', { class: 'ss-folha' }, [slideCompleto(i)]);
     const velhas = [...cena.children];
@@ -346,7 +346,7 @@ export async function montar(api) {
     const de = atual;
     if (visitas[de] > 0) avisarFaltou(de);
     atual = i; versao++;
-    // a fala que já foi decidida não vale de novo; num salto por assunto, ela também conta para o slide novo
+    // speech already decided does not count again; on a subject jump, it also counts for the new slide
     const N = pk ? pk.N : n;
     corte = N;
     inicioSlide = motivo === 'assunto' && pk ? Math.max(pk.ini, N - SALTO) : N;
@@ -356,7 +356,7 @@ export async function montar(api) {
     anuncio.textContent = `Slide ${i + 1} of ${deck.slides.length}: ${deck.slides[i].titulo}`;
     som.whoosh();
     if (porque) mostrarSelo(...porque);
-    if (motivo === 'assunto') querDeNovo = true;   // a mesma fala acende os tópicos do slide novo
+    if (motivo === 'assunto') querDeNovo = true;   // the same speech lights the topics of the new slide
     agendar();
     return true;
   }
@@ -378,7 +378,7 @@ export async function montar(api) {
     clearTimeout(tFaltou); tFaltou = setTimeout(() => faltouEl.classList.remove('on'), 5200);
   }
 
-  // ---------- conversa com o Jev (uma chamada por vez, sempre com a fala mais nova) ----------
+  // ---------- talk to Jev (one call at a time, always with the newest speech) ----------
   function pedir() { querDeNovo = true; agendar(); }
   function agendar() {
     if (voando || timerEnvio || !querDeNovo) return;
@@ -398,7 +398,7 @@ export async function montar(api) {
     if (deck.id === 'proprio') dados.deck = { titulo: deck.titulo, slides: deck.slides.map((s) => ({ titulo: s.titulo, topicos: s.topicos })) };
     else dados.deck_id = deck.id;
     if (!recentes && !dados.topicos.length) return null;
-    // frase completa = o reconhecedor já fechou tudo (sem pedaço "parcial" ainda mudando)
+    // complete sentence = the recognizer already closed everything (no "partial" piece still changing)
     const completo = barra.texto.trim() === barra.final.trim();
     return { N, ini, nRec: N - ini, atual, versao, completo, deckId: deck.id, dados, assinatura: `${deck.id}|${atual}|${recentes}|${noSlide}|${dados.topicos.join(',')}` };
   }
@@ -416,7 +416,7 @@ export async function montar(api) {
     try {
       r = await api.jev('ouvir', pk.dados, `"${(pk.dados.fala_recente || pk.dados.fala_no_slide).slice(-38)}"`);
     } catch (e) {
-      if (e && e.status === 429) ultimoEnvio = Date.now() + 2500;   // passou do limite: respira antes da próxima
+      if (e && e.status === 429) ultimoEnvio = Date.now() + 2500;   // hit the limit: breathe before the next one
     } finally {
       voando = false; raiz.classList.remove('pensando');
     }
@@ -424,7 +424,7 @@ export async function montar(api) {
     agendar();
   }
 
-  // a regra da troca (a mesma medida com o Jev): pedido específico > assunto de outro slide > próximo / voltar
+  // the switch rule (the same measured with Jev): specific request > another slide's subject > next / back
   function decidirTroca(r, pk) {
     const S = r.slide, P = r.pedido;
     if (!S || !P) return null;
@@ -432,21 +432,21 @@ export async function montar(api) {
     const sl = Object.entries(S.probabilities).sort((a, b) => b[1] - a[1]);
     const pd = Object.entries(P.probabilities).sort((a, b) => b[1] - a[1]);
     const [top, p1] = sl[0], [ptop, pp] = pd[0];
-    const dentro = (i) => (Number.isInteger(i) && i >= 0 && i < n ? i : -1);   // lista fechada, conferida aqui também
+    const dentro = (i) => (Number.isInteger(i) && i >= 0 && i < n ? i : -1);   // closed list, checked here too
     const idx = top === 'manter' ? -1 : dentro(+top.slice(1) - 1);
     const alvoPedido = dentro(ptop.startsWith('ir_s') ? +ptop.slice(4) - 1 : { inicio: 0, resumo: n - 1, avancar: Math.min(n - 1, pk.atual + 1), voltar: Math.max(0, pk.atual - 1) }[ptop]);
-    // no resumo a pessoa recapitula cada slide: de lá, só sai pelo assunto com confiança bem alta
+    // in the summary the person recaps each slide: from there, only leave by subject with very high confidence
     const limiar = layoutDe(pk.atual) === 'resumo' ? (L.saidaResumo || 0.9) : L.slide;
     const d = { S, top, p1, p2: sl[1] ? sl[1][1] : 0, seg: sl[1] ? sl[1][0] : null, ptop, pp, idx, alvoPedido, limiar, tipo: 'fica' };
     const pManter = S.probabilities.manter || 0;
     const proposta = idx >= 0 && idx !== pk.atual && p1 >= limiar && pManter < (L.manterMax ?? 1) && pk.nRec >= L.minimoPalavras;
     if (alvoPedido >= 0 && pp >= L.pedido && (ptop.startsWith('ir_s') || ptop === 'inicio' || ptop === 'resumo')) d.tipo = 'pedido';
-    // pediu um slide pelo nome e o assunto aponta o mesmo slide: as duas perguntas concordam
+    // asked for a slide by name and the subject points to the same slide: both questions agree
     else if (ptop.startsWith('ir_s') && alvoPedido >= 0 && alvoPedido !== pk.atual && idx === alvoPedido && pp >= L.concorda && p1 >= L.concorda) d.tipo = 'pedido';
-    // pelo assunto, só com a frase completa (o reconhecedor já fechou o que ouviu) e pouca chance de "manter". Medido na
-    // tela: "meu tio responde tudo com áudio de sete minutos," cortado nas vírgulas ia para o slide 2 com 79–85%, duas
-    // vezes seguidas; inteira, a piada deu 73% com 27% de manter (encosta no assunto do slide 2, mas é piada). No meio
-    // da frase, só aparece "quase" no painel.
+    // by subject, only with the complete sentence (the recognizer already closed what it heard) and low chance of "manter". Measured on
+    // screen: "meu tio responde tudo com áudio de sete minutos," cut at commas went to slide 2 with 79–85%, twice // i18n-exempt: Portuguese speech fixture
+    // in a row; whole, the joke gave 73% with 27% for manter (touches slide 2's subject, but it is a joke). Mid
+    // sentence, only "almost" appears in the panel.
     else if (proposta && pk.completo) d.tipo = 'assunto';
     else if (proposta) d.tipo = 'quase';
     else if (alvoPedido >= 0 && pp >= L.pedido && (ptop === 'avancar' || ptop === 'voltar')) d.tipo = 'relativo';
@@ -455,9 +455,9 @@ export async function montar(api) {
 
   function aplicar(r, pk) {
     const d = decidirTroca(r, pk);
-    // 1) tópicos do slide que estava na tela (acendem e ficam acesos). Quando a fala nova é de outro slide (troca ou
-    //    quase troca pelo assunto), ela não acende nada no slide que está saindo (medido: "cola o contrato no chat"
-    //    acendia «exemplo» no slide 2 na mesma chamada que pulou para o 5).
+    // 1) topics of the slide that was on screen (light up and stay lit). When the new speech is from another slide (switch or
+    //    almost switch by subject), it lights nothing on the outgoing slide (measured: "cola o contrato no chat" // i18n-exempt: Portuguese speech fixture
+    //    lit «exemplo» on slide 2 in the same call that jumped to 5). // i18n-exempt: Portuguese speech fixture
     if (!d || (d.tipo !== 'assunto' && d.tipo !== 'quase')) {
       let novos = 0;
       for (const [k, a] of Object.entries(r)) {
@@ -468,7 +468,7 @@ export async function montar(api) {
       if (novos) {
         pintarTopicos(pk.atual); marcarFilme();
         const tot = deck.slides[pk.atual].topicos.length;
-        if (tot && acesos[pk.atual].size === tot) {   // falou de tudo: o slide comemora
+        if (tot && acesos[pk.atual].size === tot) {   // talked about everything: the slide celebrates
           som.acerto();
           mostrarSelo('✅', `Slide ${pk.atual + 1} complete: you covered everything`, 'completo');
           moldura.classList.remove('festa'); void moldura.offsetWidth; moldura.classList.add('festa');
@@ -476,9 +476,9 @@ export async function montar(api) {
       }
     }
     if (!d) return;
-    // 2) o painel mostra as chances de cada slide
+    // 2) the panel shows the odds for each slide
     desenharProbs(d.S.probabilities);
-    // 3) a troca
+    // 3) the switch
     const { top, p1, ptop, pp, idx, alvoPedido, limiar } = d;
     const pct = (v) => fmt.pct(Math.min(v, 0.99));
     const detalhe = `subject: ${top === 'manter' ? 'none' : 'slide ' + top.slice(1)} ${pct(p1)} · request: ${PEDIDO_CURTO[ptop] || 'slide ' + (alvoPedido + 1)} ${pct(pp)}`;
@@ -487,7 +487,7 @@ export async function montar(api) {
       const titulo = ptop.startsWith('ir_s') ? `Asked for slide ${alvoPedido + 1}` : `${PEDIU[ptop]}: slide ${alvoPedido + 1}`;
       if (irPara(alvoPedido, { motivo: 'pedido', pk, porque: [ic, `${tx} · ${pct(pp)}`, 'pedido'] })) mostrarDecisao(ic, titulo, detalhe, 'pedido');
       else {
-        corte = pk.N;   // o pedido foi ouvido: não vale de novo
+        corte = pk.N;   // the request was heard: it does not count again
         mostrarDecisao(ic, ptop === 'avancar' ? 'This is already the last slide' : ptop === 'voltar' ? 'This is already the first slide' : `${titulo} (already on it)`, detalhe);
       }
       return;
@@ -498,7 +498,7 @@ export async function montar(api) {
       mostrarDecisao('⚡', `Jumped to slide ${idx + 1}`, `you talked about «${s.titulo}» · ${pct(p1)}`, 'assunto');
       return;
     }
-    // ficou: explica por quê
+    // stayed: explains why
     const outro = d.seg && d.seg !== 'manter' && d.seg !== 's' + (pk.atual + 1) && d.p2 >= 0.25 ? +d.seg.slice(1) : 0;
     if (d.tipo === 'quase') mostrarDecisao('⏳', `Almost: slide ${idx + 1} (${pct(p1)})`, 'wait for the sentence to end before switching', 'duvida');
     else if (top === 'manter' && p1 >= 0.5) mostrarDecisao('💬', 'Loose chat: the slide stays', detalhe, 'fica');
@@ -525,7 +525,7 @@ export async function montar(api) {
   function deckProprio(md) {
     const slides = lerMarkdown(md);
     if (slides.length < 2) return null;
-    return { id: 'proprio', titulo: slides[0].titulo, curto: 'Seu deck', emoji: slides[0].emoji || '🎤', slides: slides.map((s, i) => ({ ...s, kicker: i === 0 ? 'Seu deck' : `Slide ${i + 1}` })) };
+    return { id: 'proprio', titulo: slides[0].titulo, curto: 'Your deck', emoji: slides[0].emoji || '🎤', slides: slides.map((s, i) => ({ ...s, kicker: i === 0 ? 'Your deck' : `Slide ${i + 1}` })) };
   }
   function usarDeck(id, md, { lembrar = true } = {}) {
     const d = id === 'proprio' ? deckProprio(md) : DECKS[id];
@@ -541,7 +541,7 @@ export async function montar(api) {
     prepararDeck(deck);
     if (avisar) toast('Back to the cover. The topics were cleared.');
   }
-  // os exemplos da barra de voz mudam com o deck (os botões passam pelo mesmo caminho do microfone)
+  // the voice bar examples change with the deck (buttons go through the same microphone path)
   function trocarExemplos(lista) { barra.exemplos(lista); }
 
   function abrirDecks() {
@@ -568,7 +568,7 @@ export async function montar(api) {
     janela = modal('Choose the deck', conteudo, { largo: true });
   }
 
-  // ---------- tela cheia ----------
+  // ---------- full screen ----------
   function entrarCheia() {
     raiz.classList.add('ss-cheia');
     vagaFitaCheia.append(api.fita.no);
@@ -590,7 +590,7 @@ export async function montar(api) {
   }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && raiz.classList.contains('ss-cheia')) sairCheia(); });
 
-  // teclado e passador de slides (setas, PageUp/PageDown, Home/End, F)
+  // keyboard and slide clicker (arrows, PageUp/PageDown, Home/End, F)
   document.addEventListener('keydown', (e) => {
     const t = e.target;
     if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
@@ -601,18 +601,18 @@ export async function montar(api) {
     if (e.key === 'Escape' && raiz.classList.contains('ss-cheia') && !document.fullscreenElement) sairCheia();
   });
 
-  // ---------- começo ----------
+  // ---------- start ----------
   const salvo = ler(CHAVE_DECK);
   if (!(salvo && usarDeck(salvo, ler(CHAVE_MD)))) usarDeck('erros-ia');
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajuste.clear(); }).catch(() => {});
 
-  // ---------- demonstração ----------
+  // ---------- demo ----------
   async function esperarJev(sinal) {
     await sleep(160, sinal);
     for (let i = 0; i < 40 && (voando || timerEnvio || querDeNovo); i++) await sleep(100, sinal);
   }
   async function tocar(sinal) {
-    const antes = deck.id;   // a demonstração usa o deck dos 5 erros; no fim (ou se parar) volta o deck que você tinha
+    const antes = deck.id;   // the demo uses the 5-mistakes deck; at the end (or if stopped) it returns to the deck you had
     if (raiz.classList.contains('ss-cheia')) alternarCheia();
     usarDeck('erros-ia', null, { lembrar: false });
     try {

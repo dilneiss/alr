@@ -17,7 +17,7 @@ if ($abrirDialog -ne $null) {
     # Searches for the file item by name
     $condItem = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        "comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
+        "comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
     )
     $item = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condItem)
     

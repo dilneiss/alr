@@ -290,12 +290,12 @@
         { transform: `translate(${dx * 0.4}px, ${dy * 0.42 - 34}px) scale(1.04) rotate(-2deg)`, opacity: 1, offset: 0.56 },
         { transform: 'translate(0, 0) scale(1)', opacity: 1 },
       ], { duration: S.speed > 1 ? 450 : 780, easing: 'cubic-bezier(.4,.1,.25,1)' }).finished;
-    } catch { /* animação cancelada */ }
+    } catch { /* animation cancelled */ }
     ghost.remove();
     land();
   }
 
-  // ---------------- painel de partidas: o ticket chegando ----------------
+  // ---------------- arrivals panel: the ticket arriving ----------------
   function setStage(...nodes) { $('arr-stage').replaceChildren(...nodes); }
   function stageMessage(title, text, cls) { setStage(el('div', { class: 'arr-empty ' + (cls || '') }, [el('b', { text: title }), text ? el('span', { text }) : null])); }
   function renderArrival(t, key) {
@@ -409,7 +409,7 @@
         el('span', { html: `<b>${formatInteger(s.escritos)}</b> manually written` }),
         el('span', { html: `<b>${formatInteger(s.p1)}</b> marked P1` }),
       );
-    } catch { /* contador é opcional */ }
+    } catch { /* counter is optional */ }
   }
 
   // ---------------- status / controls ----------------
@@ -455,7 +455,7 @@
     let r;
     try { r = await processTicket(t, t.id); }
     catch (e) { if (S.queue[0] !== t) S.queue.unshift(t); pauseLoop(`Paused: ${displayError(e.message || 'error')}`); updateKpis(); return; }
-    if (!r) return; // reiniciado no meio
+    if (!r) return; // restarted midway
     if (!S.queue.length) return finish();
     if (!S.running) { stageMessage('Inbox paused.', `Click “${rotuloPlay()}” — or open a ticket at a gate to see all of Jev’s decisions.`); updatePlay(); return; }
     stageMessage('Waiting for the next ticket…', `${S.queue.length} in queue`, 'waiting');
@@ -505,7 +505,7 @@
       raf = requestAnimationFrame(tickFn);
       let r;
       try {
-        r = await api('/api/triar', t.id ? { id: t.id } : { ticket: t }, { silent: true, label: t.id ? `ticket for ${t.nome}` : 'written ticket' });
+        r = await api('/api/triage', t.id ? { id: t.id } : { ticket: t }, { silent: true, label: t.id ? `ticket for ${t.nome}` : 'written ticket' });
       } catch (e) {
         cancelAnimationFrame(raf);
         if (gen !== S.gen) return null;
@@ -554,7 +554,7 @@
     if (item.loading) return false;
     item.loading = true; item.card.classList.add('loading');
     try {
-      const r = await api('/api/triar', { id: item.t.id }, { label: `detalhe de ${item.t.nome}` });
+      const r = await api('/api/triage', { id: item.t.id }, { label: `detalhe de ${item.t.nome}` });
       const novo = makeCard(item.key, item.t, r, false, false);
       if (item.card.classList.contains('done')) novo.classList.add('done');
       const antigo = item.card; item.r = r; item.full = true; item.card = novo;
@@ -689,7 +689,7 @@
       const velho = S.results.get('u' + (S.userN - 40));
       if (velho) { const col = velho.card.closest('.col'); velho.card.remove(); S.results.delete(velho.key); if (col) updateColHeader(col); }
       let r = null;
-      try { r = await processTicket(t, key, true); } catch { /* erro já exibido */ }
+      try { r = await processTicket(t, key, true); } catch { /* error already shown */ }
       if (r) { if (!S.running) stageMessage('Ticket triaged.', 'See all probabilities on the boarding pass, or write another ticket.'); openDetail(key); }
       else if (!S.running && !dicaNoErro('Try again in a few seconds.')) stageMessage('Could not triage the ticket just now.', 'Try again in a few seconds.', 'err');
       if (r) $('c-texto').value = '';
@@ -726,7 +726,7 @@
       const tick = () => { timer.textContent = `${Math.round(performance.now() - t0)} ms`; raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
       let r;
-      try { r = await api('/api/triar-lote', { ids: lote.map((t) => t.id) }, { silent: true, label: 'backlog batch' }); }
+      try { r = await api('/api/triage-batch', { ids: lote.map((t) => t.id) }, { silent: true, label: 'backlog batch' }); }
       catch (e) {
         cancelAnimationFrame(raf);
         if (gen === S.gen) { S.queue.unshift(...lote); stageMessage('Jev did not respond just now.', `${displayError(e.message || 'Batch failed.')} Try again in a few seconds.`, 'err'); toast(displayError(e.message || 'Batch failed.'), 'err'); }

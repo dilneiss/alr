@@ -2,7 +2,7 @@
 // switch to caps lock", "now add a green and white gradient to the background". Contract: dev/CONTRATO-AJUSTES.md.
 //
 // The Jev still writes nothing. It CHOOSES values from a closed scheme of "style buttons" (the aj_* questions
-// below, which go in the SAME call as the piece questions at POST /api/comando). The code turns every choice into a
+// below, which go in the SAME call as the piece questions at POST /api/command). The code turns every choice into a
 // resolved `ajuste` (colors as #hex, factors as numbers); each piece's CSS applies the adjustments on top of it.
 //
 // Shared module: the server and the browser import this file. No Node dependency.
@@ -16,7 +16,7 @@
 //            (then the CSS darkens/lightens on top). Default direcao 'vertical'.
 //   Pieces with no piece named in the sentence: the background belongs to the site (to all of them, with the "tudo" target); letters apply to all pieces,
 //   except when the same sentence changes the background (then they go with it). With "in the carousels", "in the email"… the named piece applies.
-//   At /api/comando, `modo` says what to apply: 'ajuste' → only the adjustments; 'biblioteca' → only `answers` (as before);
+//   At /api/command, `modo` says what to apply: 'ajuste' → only the adjustments; 'biblioteca' → only `answers` (as before);
 //   'ambos' → both; 'nenhum' → no visual command (description, undo, pin, conversation).
 
 export const PECAS = ['site', 'posts', 'email', 'anuncios'];

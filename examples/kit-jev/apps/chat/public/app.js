@@ -4,17 +4,17 @@
   JevKit.mountTopbar({ title: 'Live Moderated Chat', tagline: 'Every message passes through Jev before it appears' });
   const $ = (id) => document.getElementById(id);
 
-  // a entrada orquestrada (CSS) roda uma vez só; depois dela a página fica "no ar" sem reanimar
+  // the orchestrated entrance (CSS) runs only once; after that the page stays "on air" without replaying it
   setTimeout(() => document.body.classList.add('booted'), 1700);
-  // relógio de estúdio da faixa de produção (hora local)
+  // studio clock for the production strip (local time)
   const clockEl = $('clock');
   const tickClock = () => { if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
   tickClock(); setInterval(tickClock, 1000);
-  // a placa NO AR dá um "take" (pisca mais forte) quando uma mensagem aprovada entra no ar
+  // the ON AIR sign gives a "take" (flashes brighter) when an approved message goes live
   const onairEl = document.querySelector('.onair');
   function onAirTake() { if (!onairEl) return; onairEl.classList.remove('take'); void onairEl.offsetWidth; onairEl.classList.add('take'); }
 
-  // ---------------------------------------------------------------- sessão local (sid, apelido e regras ficam no navegador)
+  // ---------------------------------------------------------------- local session (sid, nickname, and rules stay in the browser)
   const store = {
     get(k, d) { try { const v = localStorage.getItem('jevchat.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('jevchat.' + k, JSON.stringify(v)); } catch { /* modo privado */ } },
@@ -46,7 +46,7 @@
   const curto = (s, n) => { const a = [...String(s)]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : s; };
   const inicial = (nick) => ([...String(nick || '?').replace(/^[@_.\-\s]+/, '')][0] || '?').toUpperCase();
 
-  // ---------------------------------------------------------------- lente (regras pessoais)
+  // ---------------------------------------------------------------- lens (personal rules)
   function lensHit(m) {
     let best = null;
     for (const r of S.rules) {
@@ -67,7 +67,7 @@
   function motivoTxt(m) {
     const mo = m.motivo || {};
     if (mo.p != null) return `${mo.label} (${fmt.pct(mo.p)})`;
-    if (mo.valor != null) return `${mo.label} (${fmt.num(mo.valor, 1)} de 3)`;
+    if (mo.valor != null) return `${mo.label} (${fmt.num(mo.valor, 1)} of 3)`;
     return mo.label || '';
   }
   function riscoDe(m) {
@@ -89,7 +89,7 @@
     return pOk != null ? `ok ${fmt.pct(pOk)}` : 'published';
   }
 
-  // ---------------------------------------------------------------- chat (o que o público vê)
+  // ---------------------------------------------------------------- chat (what the audience sees)
   function avatar(nick, cor, cls) { return el('span', { class: cls || 'av', style: { background: cor || '#B9B3A6' }, text: inicial(nick) }); }
   function fillChatNode(n, m) {
     const k = kindOf(m);
@@ -329,7 +329,7 @@
     updateKpis(); updateEmpty(); scrollChat(true);
   }
 
-  // ---------------------------------------------------------------- regras
+  // ---------------------------------------------------------------- rules
   function ruleHits(r) {
     let n = 0;
     for (const id of S.order) { const m = S.msgs.get(id); const p = m.regras ? m.regras[r.id] : null; if (globalOk(m) && p != null && p >= S.limiar) n++; }
@@ -388,7 +388,7 @@
     retro.hidden = false; retro.className = 'retro busy';
     retro.textContent = 'Jev is applying the rules to recent messages…';
     try {
-      const r = await api('/api/regras', { sid, regras: lista }, { label: 'rules × history' });
+      const r = await api('/api/rules', { sid, regras: lista }, { label: 'rules × history' });
       const antes = new Set(S.rules.map((x) => x.id));
       S.rules = r.regras;
       store.set('rules', S.rules.map((x) => x.texto));
@@ -425,7 +425,7 @@
     $('qprev').hidden = false; $('qprevCode').innerHTML = html;
   }
 
-  // ---------------------------------------------------------------- apelido, envio, silêncio
+  // ---------------------------------------------------------------- nickname, send, silence
   function setNick(nick, cor) {
     S.nick = nick || null; S.cor = cor || null;
     $('joinForm').hidden = !!S.nick; $('sendForm').hidden = !S.nick;
@@ -437,11 +437,11 @@
     if ([...apelido].length < 2) { toast('Choose a nickname with at least 2 characters.'); return; }
     $('joinBtn').disabled = true;
     try {
-      const r = await api('/api/entrar', { sid, apelido }, { label: 'nickname' });
+      const r = await api('/api/join', { sid, apelido }, { label: 'nickname' });
       setNick(r.apelido, r.cor); store.set('nick', r.apelido);
       toast(`Welcome, ${r.apelido}! Jev approved your nickname.`, 'ok');
       setTimeout(() => $('msgInput').focus(), 50);
-    } catch { /* toast já exibido */ } finally { $('joinBtn').disabled = false; }
+    } catch { /* toast already shown */ } finally { $('joinBtn').disabled = false; }
   });
   $('changeNick').addEventListener('click', () => { $('nickInput').value = S.nick || ''; setNick(null); $('nickInput').focus(); });
 
@@ -461,7 +461,7 @@
     addPending(nonce, texto);
     S.inflight++;
     try {
-      const r = await api('/api/enviar', { sid, texto, nonce }, { label: 'your message' });
+      const r = await api('/api/send', { sid, texto, nonce }, { label: 'your message' });
       if (r.stats) S.stats = r.stats;
       upsert(r.msg);
       if (r.silenciado_ate) setMuted(r.silenciado_ate, r.motivo_silencio);
@@ -476,7 +476,7 @@
     clearInterval(S.muteTimer);
     const on = S.muteUntil > Date.now();
     $('mutedBar').hidden = !on; msgInput.disabled = on; $('sendBtn').disabled = on;
-    // a barra MUDO encolhe o monitor: se o chat estava no fim, continua no fim
+    // the MUTE bar shrinks the monitor: if the chat was at the bottom, it stays at the bottom
     requestAnimationFrame(() => { if (S.stick) scrollChat(true); });
     if (!on) return;
     $('muteWhy').textContent = S.muteReason ? ` — ${S.muteReason}` : '';
@@ -488,15 +488,15 @@
     tick(); S.muteTimer = setInterval(tick, 1000);
   }
 
-  // ---------------------------------------------------------------- simulação
+  // ---------------------------------------------------------------- simulation
   $('simBtn').addEventListener('click', async () => {
     const btn = $('simBtn');
     if (S.sim && S.sim.rodando) {
-      if (S.sim.por === S.eu) { try { await api('/api/simular/parar', { sid }); } catch { /* toast */ } }
+      if (S.sim.por === S.eu) { try { await api('/api/simulate/stop', { sid }); } catch { /* toast */ } }
       return;
     }
     btn.disabled = true;
-    try { const r = await api('/api/simular', { sid, velocidade: +QS.get('velocidade') || 1 }); renderSim(r.sim); if (window.matchMedia('(max-width: 860px)').matches) setTab('chat'); }
+    try { const r = await api('/api/simulate', { sid, velocidade: +QS.get('velocidade') || 1 }); renderSim(r.sim); if (window.matchMedia('(max-width: 860px)').matches) setTab('chat'); }
     catch { btn.disabled = false; }
   });
   let simDoneTimer = null;
@@ -527,7 +527,7 @@
     } else if (!sim || !sim.fim) bar.hidden = true;
   }
 
-  // ---------------------------------------------------------------- abas (celular), log, pin
+  // ---------------------------------------------------------------- tabs (mobile), log, pin
   function setTab(t) { document.body.dataset.tab = t; document.querySelectorAll('.mtabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); if (t === 'chat') scrollChat(true); }
   document.querySelectorAll('.mtabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); logEl.dataset.f = b.dataset.f; }));
@@ -538,7 +538,7 @@
   $('ruleForm').addEventListener('submit', (e) => { e.preventDefault(); addRule($('ruleInput').value); });
   $('resetRules').addEventListener('click', () => saveRules(S.cfg.regras_padrao.map((r) => r.texto), 'padrao'));
 
-  // ---------------------------------------------------------------- conexão
+  // ---------------------------------------------------------------- connection
   function renderOnline() { $('online').textContent = fmt.int(S.online || 1); }
   function applySession(r) {
     S.eu = r.eu || S.eu;
@@ -552,7 +552,7 @@
   }
   async function syncSession() {
     try {
-      const r = await api('/api/sessao', { sid, apelido: store.get('nick', null), regras: store.get('rules', null) }, { silent: true, label: 'session' });
+      const r = await api('/api/session', { sid, apelido: store.get('nick', null), regras: store.get('rules', null) }, { silent: true, label: 'session' });
       applySession(r);
       relens(!!(r.retro && r.retro.ocultadas && r.retro.ocultadas.length));
       return r;
@@ -562,7 +562,7 @@
     S.eu = d.eu; S.stats = d.stats; S.online = d.online;
     S.msgs.clear(); S.order = [];
     for (const m of d.mensagens) addToStore(m);
-    // o servidor pode ter reiniciado e esquecido apelido/regras: ressincroniza a partir do navegador
+    // the server may have restarted and forgotten nickname/rules: resync from the browser
     const local = store.get('rules', null);
     const srv = (d.regras || []).map((r) => r.texto);
     const precisa = (Array.isArray(local) && JSON.stringify(local) !== JSON.stringify(srv)) || (!!store.get('nick', null) && !d.apelido);

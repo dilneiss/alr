@@ -10,7 +10,7 @@ $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
     $condWin
 )
 
-Write-Host "Janelas abertas:"
+Write-Host "Open windows:"
 foreach ($w in $windows) {
     $n = $w.Current.Name
     if ($n) {

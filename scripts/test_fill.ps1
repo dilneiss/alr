@@ -2,8 +2,8 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 
-$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
-$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT"
+$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
+$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT" # i18n-exempt: external document fixture
 
 $proc = Get-Process -Id 66444
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
@@ -48,10 +48,10 @@ if ($editNome -ne $null) {
     Write-Host "Edit 'Nome do material' not found!"
 }
 
-# 2. Locates the Arquivo button
+# 2. Locates the Arquivo button # i18n-exempt: external ZapMax UI label
 $btnArquivo = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "*Arquivo*") {
+    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "*Arquivo*") { # i18n-exempt: external ZapMax UI label
         $btnArquivo = $el
         break
     }
@@ -59,7 +59,7 @@ foreach ($el in $allInDoc) {
 
 if ($btnArquivo -ne $null) {
     $n = $btnArquivo.Current.Name
-    Write-Host "Arquivo button found: $n"
+    Write-Host "Arquivo button found: $n" # i18n-exempt: external ZapMax UI label
 } else {
-    Write-Host "Arquivo button not found!"
+    Write-Host "Arquivo button not found!" # i18n-exempt: external ZapMax UI label
 }

@@ -1,4 +1,4 @@
-/* Narre o Jogo — transmissão de TV: estádio à noite, campo visto de cima, placar e faixas de TV, lance a lance */
+/* Narrate the Game — TV broadcast: night stadium, field seen from above, scoreboard and TV strips, play by play */
 .nf {
   --torcida: 0;
   --casa-cor: #22c55e; --casa-cor2: #fff; --casa-camisa: #fff; --casa-num: #15803d; --casa-gk: #f97316;
@@ -15,14 +15,14 @@
 .nf-palco { display: grid; grid-template-columns: minmax(0, 1fr) clamp(318px, 27vw, 410px); gap: 14px; min-height: 0; }
 .nf-tv { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 0; min-width: 0; }
 
-/* ---------- o quadro da TV (o JS dá o tamanho: o campo cabe inteiro) ---------- */
+/* ---------- the TV frame (JS sets the size: the field fits whole) ---------- */
 .nf-campo { position: relative; min-height: 0; min-width: 0; display: grid; place-items: center; }
 .nf-quadro { position: relative; container-type: size; border-radius: 22px; overflow: hidden; background: #0c1711; box-shadow: 0 28px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .07); }
 .nf.treme .nf-quadro { animation: nf-treme .55s cubic-bezier(.2, .8, .2, 1); }
 @keyframes nf-treme { 15% { transform: translate(-5px, 2px) rotate(-.25deg); } 35% { transform: translate(5px, -2px) rotate(.25deg); } 55% { transform: translate(-3px, 1px); } 75% { transform: translate(2px, 0); } }
 .nf-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* arquibancada e torcida (pula conforme o barulho que o Jev leu) */
+/* stands and crowd (jump according to the noise Jev read) */
 .nf-arq .concreto { fill: #0d1913; }
 .nf-svg pattern .fundo { fill: #0f1d16; }
 .nf-svg pattern circle { opacity: .66; }
@@ -39,14 +39,14 @@
 .nf.torcida-ferve .nf-bandeira-torc .pano, .nf.festa-casa .nf-bandeira-torc.casa .pano, .nf.festa-vis .nf-bandeira-torc.vis .pano { animation-play-state: running; }
 @keyframes nf-tremula { from { transform: skewY(-7deg) scaleX(.94); } to { transform: skewY(8deg) scaleX(1.05); } }
 
-/* placas de LED */
+/* LED boards */
 .nf-led .placa { fill: #05090b; stroke: rgba(255, 255, 255, .08); }
 .nf-led .txt { fill: rgba(250, 204, 21, .78); font: 800 12px var(--mj-mono); letter-spacing: 3px; }
 .nf-led.gol .placa { animation: nf-led .3s steps(2, jump-none) infinite; }
 .nf-led.gol.casa .txt { fill: var(--casa-cor); } .nf-led.gol.vis .txt { fill: var(--vis-cor); }
 @keyframes nf-led { from { fill: #05090b; } to { fill: #1d2a22; } }
 
-/* gramado de TV */
+/* TV grass */
 .nf-grama .entorno { fill: #157038; }
 .nf-grama .lista.a { fill: #1d8a44; } .nf-grama .lista.b { fill: #22994c; }
 .nf-linhas rect, .nf-linhas line, .nf-linhas circle, .nf-linhas path { fill: none; stroke: rgba(255, 255, 255, .86); stroke-width: 3; }
@@ -60,7 +60,7 @@
 .nf-spray.mostra { animation: nf-spray 4.2s ease forwards; }
 @keyframes nf-spray { 0% { opacity: 0; } 10% { opacity: .95; } 75% { opacity: .9; } 100% { opacity: 0; } }
 
-/* os gols (de cima: a rede atrás da linha) */
+/* the goals (from above: the net behind the line) */
 .nf-meta .fio { stroke: rgba(255, 255, 255, .6); stroke-width: 1.1; }
 .nf-meta .caixa { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 2.2; }
 .nf-meta .rede { fill-opacity: .9; }
@@ -76,7 +76,7 @@
 .nf-canto .pano { fill: var(--nf-amarelo); transform-box: fill-box; transform-origin: left center; }
 .nf-canto.agita .pano { animation: nf-tremula .22s ease-in-out infinite alternate; }
 
-/* jogadores, juiz e bandeirinhas */
+/* players, referee, and linesmen */
 .nf-j .sombra, .nf-juiz .sombra { fill: rgba(0, 0, 0, .3); }
 .nf-j .corpo { stroke: rgba(3, 9, 5, .62); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
 .nf-j.casa .corpo { fill: var(--casa-camisa); } .nf-j.vis .corpo { fill: var(--vis-camisa); }
@@ -106,13 +106,13 @@
 .nf-assist.levanta .mastro, .nf-assist.levanta .pano { opacity: 1; }
 .nf-assist.levanta .pano { transform-box: fill-box; transform-origin: left center; animation: nf-tremula .2s ease-in-out infinite alternate; }
 
-/* bola com rastro */
+/* ball with trail */
 .nf-rastro { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s; }
 .nf-bola .gomo { fill: #1e293b; opacity: .8; }
 .nf-bola .couro { stroke: rgba(0, 0, 0, .35); stroke-width: 1; }
 .nf-bola-sombra { fill: #000; }
 
-/* ---------- letreiros de TV por cima do campo ---------- */
+/* ---------- TV overlays on the field ---------- */
 .nf-placar { position: absolute; top: 12px; left: 14px; z-index: 5; display: flex; align-items: stretch; height: 46px; border-radius: 11px; overflow: hidden; background: rgba(6, 12, 9, .93); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .nf-placar .tm { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
 .nf-placar .tm.casa { box-shadow: inset 6px 0 0 var(--casa-cor); padding-left: 16px; }
@@ -151,7 +151,7 @@
 .nf-dica span { font-size: 18px; line-height: 1.35; color: #e5e7eb; }
 .nf-dica.some { opacity: 0; transform: translate(-50%, -30%); pointer-events: none; }
 
-/* tarja de TV com o lance (embaixo) */
+/* TV lower third with the play (bottom) */
 .nf-tarja { --tc: var(--nf-amarelo); position: absolute; left: 50%; bottom: 10px; z-index: 5; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 28px); min-width: 0; padding: 8px 16px 8px 14px; border-radius: 12px; background: rgba(6, 12, 9, .92); box-shadow: inset 6px 0 0 var(--tc), 0 12px 30px rgba(0, 0, 0, .45); transform: translate(-50%, 150%); opacity: 0; transition: transform .42s cubic-bezier(.2, .8, .2, 1), opacity .3s; white-space: nowrap; }
 .nf-tarja.mostra { transform: translate(-50%, 0); opacity: 1; }
 .nf-tarja.casa { --tc: var(--casa-cor); } .nf-tarja.vis { --tc: var(--vis-cor); }
@@ -160,7 +160,7 @@
 .nf-tarja .tm { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; color: #e5e7eb; }
 .nf-tarja .pc { flex: none; font-size: 18px; color: var(--nf-amarelo); }
 
-/* faixas grandes: GOL, gol anulado, pênalti, trave, fim */
+/* big banners: GOAL, disallowed goal, penalty, post, end */
 .nf-faixa { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
 .nf-faixa .pano { --c1: #0b1410; --c2: #14532d; --tx: #fff; width: 116%; padding: 2.4cqh 0 2.8cqh; text-align: center; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 78%, #000) 0%, var(--c1) 30%, var(--c1) 70%, color-mix(in srgb, var(--c1) 78%, #000) 100%); border-top: 1.1cqh solid var(--c2); border-bottom: 1.1cqh solid var(--c2); box-shadow: 0 24px 70px rgba(0, 0, 0, .5); transform: skewY(-4deg) translateX(-120%); opacity: 0; }
 .nf-faixa.mostra .pano { animation: nf-faixa-entra .55s cubic-bezier(.2, .8, .2, 1) forwards; }
@@ -183,7 +183,7 @@
 .nf-faixa.troca .pano, .nf-faixa.fim .pano, .nf-faixa.inicio .pano { --c1: #0b1410; --tx: #fff; }
 .nf-faixa.fim .pano, .nf-faixa.inicio .pano { --c2: var(--nf-amarelo); }
 
-/* cartão erguido pelo juiz */
+/* card raised by the referee */
 .nf-cartao { position: absolute; left: 50%; top: 46%; z-index: 6; display: flex; align-items: center; gap: 18px; padding: 16px 24px 16px 18px; border-radius: 18px; background: rgba(6, 12, 9, .9); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; perspective: 600px; }
 .nf-cartao.mostra { animation: nf-cartao 2.4s cubic-bezier(.2, .8, .2, 1) forwards; }
 @keyframes nf-cartao { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.6); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } 22% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -54%) scale(.9); } }
@@ -194,12 +194,12 @@
 .nf-cartao .txt b { display: block; font: 900 28px/1.1 var(--mj-f); color: #fff; letter-spacing: .02em; }
 .nf-cartao .txt span { display: block; margin-top: 4px; font-size: 20px; color: #cbd5e1; }
 
-/* confete */
+/* confetti */
 .nf-confete { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
 .nf-confete i { position: absolute; top: -4%; width: 11px; height: 17px; border-radius: 3px; animation: nf-cai var(--d) cubic-bezier(.25, .6, .4, 1) var(--a) both; }
 @keyframes nf-cai { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(calc(var(--x) * 160px), 110cqh) rotate(var(--r)); opacity: .9; } }
 
-/* estatísticas no intervalo e no fim */
+/* stats at halftime and at the end */
 .nf-estat { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(3, 8, 5, .58); opacity: 0; pointer-events: none; transition: opacity .4s; }
 .nf-estat.mostra { opacity: 1; pointer-events: auto; }
 .nf-estat .cx { width: min(560px, 92%); max-height: 94%; overflow: auto; display: grid; gap: 8px; padding: 16px 22px 18px; border-radius: 18px; background: #0b1410; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
@@ -216,7 +216,7 @@
 .nf-estat .ln .br .casa { background: var(--casa-cor); } .nf-estat .ln .br .vis { background: var(--vis-cor); }
 .nf-estat .fecha { justify-self: center; margin-top: 6px; }
 
-/* ---------- linha do tempo + fita do Jev ---------- */
+/* ---------- timeline + Jev strip ---------- */
 .nf-linha { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 54px; padding: 0 4px; }
 .nf-linha .ponta { font-size: 18px; color: var(--mj-mudo); }
 .nf-linha .trilho { position: relative; height: 54px; min-width: 0; }
@@ -233,7 +233,7 @@
 .nf-fita .mj-fita { position: static; flex-direction: row; }
 .nf-fita .mj-fita-p:not(:first-child) { display: none; }
 
-/* ---------- lateral ---------- */
+/* ---------- sidebar ---------- */
 .nf-lado { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
 .nf-acoes { display: flex; gap: 8px; }
 .nf-bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; white-space: nowrap; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: var(--mj-texto); font: 750 18px/1 var(--mj-f); cursor: pointer; transition: background .2s, border-color .2s, transform .15s cubic-bezier(.2, .8, .2, 1); }
@@ -287,15 +287,15 @@
 .nf-lance.cancelado { opacity: .8; }
 .nf-lance.anulado { background: rgba(239, 68, 68, .12); }
 
-/* barra de voz no tema do estádio */
+/* voice bar in the stadium theme */
 .nf-voz { position: relative; z-index: 2; }
 .nf-voz .mj-voz { background: rgba(5, 13, 8, .9); border-color: rgba(34, 197, 94, .32); }
-/* a legenda da fala mostra o FIM do que foi dito (o narrador fala muito: o começo é que pode sumir) */
+/* the speech caption shows the END of what was said (the narrator talks a lot: the beginning may disappear) */
 .nf-voz .mj-voz-linha { font-size: 21px; display: flex; flex-direction: column; justify-content: flex-end; }
 .nf-voz .mj-voz-linha .fin, .nf-voz .mj-voz-linha .par { display: block; }
 .nf-voz .mj-voz-linha .par:empty { display: none; }
 
-/* modal do clássico */
+/* classic modal */
 .nf-modal-dica { margin: 0 0 12px; color: var(--mj-mudo); font-size: 18px; }
 .nf-classicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
 .nf-opcao { display: grid; gap: 6px; justify-items: start; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .12); background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 22%, transparent), color-mix(in srgb, var(--c2) 22%, transparent)); color: var(--mj-texto); text-align: left; cursor: pointer; font: 400 18px/1.3 var(--mj-f); transition: transform .15s cubic-bezier(.2, .8, .2, 1), border-color .2s; }
@@ -307,12 +307,12 @@
 .nf-opcao b { font-size: 19px; font-weight: 750; }
 .nf-opcao .est { color: var(--mj-mudo); }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .nf-palco { grid-template-columns: minmax(0, 1fr) 300px; }
 }
 @media (max-width: 760px) {
-  /* no celular a página rola: campo, depois a barra de voz (o microfone à mão), depois a leitura do Jev e os lances */
+  /* on mobile the page scrolls: field, then the voice bar (microphone at hand), then Jev's reading and the plays */
   .nf { flex: none; overflow: visible; display: flex; flex-direction: column; gap: 12px; padding: 10px 12px 14px; }
   .nf-palco { display: contents; }
   .nf-tv { order: 1; } .nf-voz { order: 2; } .nf-lado { order: 3; }
@@ -334,5 +334,5 @@
   .nf-feed { max-height: 380px; }
 }
 
-/* fonte mínima de 18 px (há navegadores configurados assim): a fita fica só com a latência e o custo */
+/* 18 px minimum font (some browsers are configured that way): the strip keeps only latency and cost */
 .mj-fonte-grande .nf-fita .mj-fita-p span:first-of-type { display: none; }

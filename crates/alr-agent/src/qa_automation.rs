@@ -443,9 +443,9 @@ impl QaAutomationEngine {
                         name: "stdout Output Assertion".to_string(),
                         passed,
                         message: if passed {
-                            format!("Trecho '{}' encontrado no stdout", expected_sub)
+                            format!("Snippet '{}' found in stdout", expected_sub)
                         } else {
-                            format!("Trecho '{}' ausente no stdout", expected_sub)
+                            format!("Snippet '{}' missing from stdout", expected_sub)
                         },
                         self_healed: false,
                         duration_ms: start.elapsed().as_millis() as u64,
@@ -454,7 +454,7 @@ impl QaAutomationEngine {
                 QaProgramAssertion::StderrIsEmpty => {
                     let passed = simulated_stderr.trim().is_empty();
                     results.push(QaAssertionResult {
-                        name: "Assert stderr Vazio".to_string(),
+                        name: "Assert Empty stderr".to_string(),
                         passed,
                         message: if passed {
                             "No errors were emitted on stderr".to_string()
@@ -468,7 +468,7 @@ impl QaAutomationEngine {
                 QaProgramAssertion::MaxDurationMs(max_ms) => {
                     let passed = simulated_duration_ms <= *max_ms;
                     results.push(QaAssertionResult {
-                        name: "Assert Desempenho e Tempo Limite".to_string(),
+                        name: "Assert Performance and Time Limit".to_string(),
                         passed,
                         message: format!(
                             "Completed in {}ms (maximum: {}ms)",

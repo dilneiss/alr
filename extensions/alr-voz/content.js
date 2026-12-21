@@ -142,7 +142,7 @@ function triggerElementClick(element, description) {
   };
 }
 
-// Efeito visual de destaque (Feedback imediato do ALR)
+// Visual highlight effect (immediate ALR feedback)
 function highlightElement(el) {
   const origOutline = el.style.outline;
   const origBoxShadow = el.style.boxShadow;

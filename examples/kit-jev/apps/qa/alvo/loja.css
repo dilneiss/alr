@@ -1,4 +1,4 @@
-/* Loja Bugada — alvo do QA Adversarial. Tema claro de e-commerce, propositalmente "normal". */
+/* Buggy Store — Adversarial QA target. Light e-commerce theme, intentionally "normal". */
 :root {
   --lb-bg: #f6f7fb; --lb-card: #ffffff; --lb-ink: #111827; --lb-muted: #6b7280; --lb-line: #e5e7eb;
   --lb-brand: #7c3aed; --lb-brand-2: #db2777; --lb-ok: #047857; --lb-okbg: #ecfdf5; --lb-err: #b91c1c; --lb-errbg: #fef2f2;
@@ -12,7 +12,7 @@ a:hover { text-decoration: underline; }
 h1, h2, h3 { margin: 0 0 .4em; line-height: 1.15; letter-spacing: -.01em; }
 .lb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* topo */
+/* top */
 .lb-top { background: #fff; border-bottom: 1px solid var(--lb-line); position: sticky; top: 0; z-index: 5; }
 .lb-top-in { max-width: 1140px; margin: 0 auto; height: 64px; padding: 0 20px; display: flex; align-items: center; gap: 22px; }
 .lb-logo { display: flex; align-items: center; gap: 8px; color: var(--lb-ink); font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
@@ -98,14 +98,14 @@ h1, h2, h3 { margin: 0 0 .4em; line-height: 1.15; letter-spacing: -.01em; }
 .lb-check form .lb-campo { margin-bottom: 12px; }
 .lb-etiqueta { width: 340px; max-width: 100%; border: 2px dashed #c4b5fd; border-radius: 14px; padding: 12px 14px; margin: 4px 0 16px; background: #faf5ff; }
 .lb-etiqueta .et-t { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lb-brand); }
-/* BUG PLANTADO (nome_longo): nowrap sem overflow/ellipsis — nome comprido vaza da etiqueta. */
+/* PLANTED BUG (nome_longo): nowrap without overflow/ellipsis — a long name spills out of the label. */
 .lb-etiqueta .et-nome { white-space: nowrap; overflow-wrap: normal; font-weight: 800; font-size: 16px; margin: 4px 0 2px; }
 .lb-etiqueta .et-end { font-size: 13px; color: #4b5563; }
 .lb-pedidos { margin-top: 16px; }
 .lb-pedidos h3 { font-size: 14px; color: #374151; }
 .lb-ped { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: #f9fafb; border: 1px solid var(--lb-line); margin-top: 6px; }
 
-/* busca / 404 */
+/* search / 404 */
 .lb-res { display: grid; gap: 10px; }
 .lb-res a { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--lb-line); border-radius: 14px; padding: 12px 14px; color: var(--lb-ink); }
 .lb-res a .lb-mini { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; flex: none; }
@@ -115,7 +115,7 @@ h1, h2, h3 { margin: 0 0 .4em; line-height: 1.15; letter-spacing: -.01em; }
 .lb-404 h1 { font-size: 34px; margin-top: 12px; }
 .lb-404 p { color: var(--lb-muted); }
 
-/* rodapé */
+/* footer */
 .lb-rodape { border-top: 1px solid var(--lb-line); background: #fff; }
 .lb-news { max-width: 1140px; margin: 0 auto; padding: 22px 20px 6px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 8px 20px; align-items: center; }
 .lb-news-txt b { display: block; font-size: 17px; }

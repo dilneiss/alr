@@ -1,6 +1,6 @@
 # Living City
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-cidade.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar cidade`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-cidade.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export cidade`.
 
 
 A city with **48 residents, each with a Jev brain**. At every game hour (1 hour every ~4 s), **all 48
@@ -72,6 +72,7 @@ browser ──SSE /api/stream──▶ server.mjs (shared loop) ──1 call/hou
 
 `state` (real example from the Monday 00:00 call, 3 of the 48 records):
 
+<!-- i18n-exempt:start: pt-BR state fixture -->
 ```json
 {
   "cidade": "Vila Jev, uma cidade pequena do interior do Brasil",
@@ -87,6 +88,7 @@ browser ──SSE /api/stream──▶ server.mjs (shared loop) ──1 call/hou
   }
 }
 ```
+<!-- i18n-exempt:end -->
 
 Words used in the record: hunger → "a little hungry" / "hungry" / "STARVING" / "STARVING, very hungry for N h —
 needs to eat before anything else"; sleep → "sleepy" (16 h awake, or late night with energy < 80) /
@@ -95,11 +97,13 @@ lonely", "bored", "almost out of money"; none of that → "in good spirits, no u
 
 Each resident's question (`m01` … `m48`):
 
+<!-- i18n-exempt:start: pt-BR request fixture -->
 ```json
 { "type": "choice",
   "instructions": "O que Carla (m01) faz das 18:00 às 19:00? Veja moradores.m01, a hora, o clima e os eventos.",
   "criteria": { "…só as opções possíveis para ela agora…": "" } }
 ```
+<!-- i18n-exempt:end -->
 
 | option | criterion sent |
 |---|---|
@@ -125,9 +129,11 @@ Each resident's question (`m01` … `m48`):
 | `tipo` | choice | party, food, danger, weather, health, sports, shopping, animals, culture, work, technology, other → becomes the map pin icon |
 | `animo` | score | 0 very bad (fear) … 4 very good (excited) |
 
+<!-- i18n-exempt:start: pt-BR input fixture -->
 Links are refused before Jev (regex), and the text is stripped of control characters. Tested: *"O prefeito é um
 idiota nojento e todo mundo devia bater nele"* → **refused** (suitable 0.05); *"A dragon 🐉 landed in the park and is
 giving free rides"* → accepted, place park, type culture, mood 3.7; *"🎉🎉🎉🎉"* → accepted, party across the whole city.
+<!-- i18n-exempt:end -->
 
 ## What we measured to get to this prompt
 
@@ -183,7 +189,9 @@ prompt (before the compact criteria):
 4. **24–38 s** — **God Mode → Free concert in the square.** The button sinks with the green LED, the little sign *"Free concert in
    the square until 23:00"* appears in the map corner and the stage lights up; in the next hour the square fills (in **Where they are
    now**, the Square row turns red, with ▲20), the crowd dances and the City Diary says *"went to the concert in the square 🎸"*.
+<!-- i18n-exempt:start: pt-BR input fixture -->
 5. **38–52 s** — Free event: type *"Chegou um circo no parque com pipoca grátis"* → **Fire** (the megaphone).
+<!-- i18n-exempt:end -->
    The notice says where Jev placed the event (*"Jev read the event and put it in "Parque"…"*), the pin appears in the
    park and, in the next hour, the park fills.
 6. **52–60 s** — **See what Jev sees** (the magnifier in the top bar): the 48-question call, the state with the records
@@ -202,9 +210,9 @@ between 8am and 10pm game time to have a full city (at night almost everyone sle
   `public/cidade.css` (the 90s city-builder chrome), `public/pixel.js` (the pixel icons) and `public/fonts/`
   (Pixelify Sans and Atkinson Hyperlegible, served by the app itself).
 
-Routes: `GET /api/stream` (SSE: `snapshot`, `pensando`, `hora`, `evento`, `fila`, `status`), `GET /api/estado`,
-`GET /api/ultima-chamada` (state + 48 questions + 48 answers of the last hour), `POST /api/evento`
-(`{tipo: show|tempestade|desconto|gripe|folga|feriado}` or `{tipo: "livre", texto}`), `GET /healthz`.
+Routes: `GET /api/stream` (SSE: `snapshot`, `pensando`, `hora`, `evento`, `fila`, `status`), `GET /api/state`,
+`GET /api/last-call` (state + 48 questions + 48 answers of the last hour), `POST /api/event`
+(`{tipo: show|tempestade|desconto|gripe|folga|feriado}` or `{tipo: "livre", texto}`), `GET /healthz`. <!-- i18n-exempt: pt-BR enum values -->
 
 ## Running and testing
 
@@ -225,7 +233,7 @@ node apps/cidade/test/avaliacao.mjs    # 27 cases, ≈ US$ 0.005
   If the gateway answers `budget_exhausted`, the city pauses for 10 min and shows a notice.
 - **SSE behind a proxy:** the server already sends `X-Accel-Buffering: no` and a heartbeat every 15 s; in nginx use
   `proxy_buffering off` and `proxy_read_timeout` ≥ 60 s. Each hour sends ~24 KB per spectator (the inspector receives a
-  sample of the call; the full call lives in `/api/ultima-chamada`).
+  sample of the call; the full call lives in `/api/last-call`).
 - The state (`cidade.json`, ~50 KB) is saved every hour and on `SIGTERM`. Deleting the file restarts the city on a
   Friday at 6am.
 

@@ -1,5 +1,5 @@
-// Leitura do orçamento escrito na busca ("até 150 reais", "no máximo R$ 80", "uns cem conto", "entre 100 e 200").
-// O Jev não faz contas: o código lê o número exato; o Jev escolhe a faixa quando o texto foge destes padrões.
+// Parses the budget written in search ("até 150 reais", "no máximo R$ 80", "uns cem conto", "entre 100 e 200").
+// Jev does not do arithmetic: the code reads the exact number; Jev chooses the range when the text falls outside these patterns.
 export const semAcento = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const UNID = {
@@ -9,14 +9,14 @@ const UNID = {
   quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900,
 };
 const PALAVRA = `(?:${[...Object.keys(UNID), 'mil'].join('|')})`;
-// não converte o que vem logo depois de algarismo: em "2 mil" o "mil" fica, e o NUM multiplica (2000, não "2 1000")
+// does not convert what follows a digit: in "2 mil", "mil" stays and NUM multiplies (2000, not "2 1000")
 const SEQ = new RegExp(String.raw`(?<!\d\s*)\b${PALAVRA}(?:(?:\s+e\s+|\s+)${PALAVRA})*\b`, 'g');
 
-// "cento e cinquenta" -> "150", "dois mil" -> "2000", "mil e quinhentos" -> "1500"
+// "cento e cinquenta" -> "150", "dois mil" -> "2000", "mil e quinhentos" -> "1500" <!-- i18n-exempt: pt-BR number inputs -->
 export function palavrasParaNumeros(s) {
   return s.replace(SEQ, (m) => {
     const ws = m.trim().split(/\s+/).filter((w) => w !== 'e');
-    if (ws.length === 1 && (ws[0] === 'um' || ws[0] === 'uma')) return m; // artigo, não número
+    if (ws.length === 1 && (ws[0] === 'um' || ws[0] === 'uma')) return m; // article, not a number
     let total = 0, cur = 0;
     for (const w of ws) {
       if (w === 'mil') { total += (cur || 1) * 1000; cur = 0; } else cur += UNID[w];
@@ -41,7 +41,7 @@ const RE_ATE = new RegExp(String.raw`(?:\bate\b|no maximo|\bmaximo\b(?: de)?|aba
 const RE_ENTRE = new RegExp(String.raw`entre\s*${CUR}${NUM}\s*(?:reais|real|conto|contos|pila|pilas)?\s*e\s*${CUR}${NUM}`);
 const RE_SOLTO = new RegExp(String.raw`(?:r\$|rs)\s*${NUM}|${NUM}\s*(?:reais|real|conto|contos|pila|pilas|mangos|dinheiros)\b`);
 
-// Devolve { max, exato, aprox?, texto } ou null.
+// Returns { max, exato, aprox?, texto } or null.
 export function parseOrcamento(q) {
   const s = palavrasParaNumeros(semAcento(q)).replace(/\s+/g, ' ');
   let m;

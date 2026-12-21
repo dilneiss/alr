@@ -1,21 +1,21 @@
-// O jogo de nave, sem DOM e sem desenho: mundo, nave, ondas, colisões, as MEDIDAS do jogador e o piloto automático.
-// Tudo em unidades do mundo: a altura é sempre 640 e a largura acompanha a proporção da tela. Passo fixo de 1/120 s.
-// O diretor (o Jev) entra por aplicarDecisao(): ele escolhe a próxima onda, a intensidade e se ajuda agora.
+// The nave game, without DOM and drawing: world, ship, waves, collisions, the player's MEASUREMENTS, and the autopilot.
+// Everything in world units: height is always 640 and width follows the screen ratio. Fixed step of 1/120 s.
+// The director (Jev) enters through aplicarDecisao(): it chooses the next wave, the intensity, and whether to help now.
 
 export const ALTURA = 640;
 export const PASSO = 1 / 120;
 
-// ondas que combinam com cada estado do jogador (trava do código: o chefe só vem para quem está entediado)
+// waves that match each player state (code lock: the boss only comes to whoever is bored)
 export const PERMITIDAS = {
   entediado: ['chefe', 'cacadores', 'meteoros'],
   no_ponto: ['formacao', 'enxame', 'meteoros', 'cacadores'],
   frustrado: ['bonus', 'respiro'],
   distraido: ['respiro', 'bonus'],
 };
-// a onda padrão, quando o diretor não respondeu a tempo
+// the default wave, when the director did not answer in time
 const ROTACAO = ['enxame', 'meteoros', 'cacadores', 'formacao', 'bonus', 'meteoros', 'enxame', 'chefe'];
 
-// multiplicadores por intensidade 0..4 (interpolados: a mudança se sente em ~1 s, sem salto)
+// multipliers by intensity 0..4 (interpolated: the change is felt in ~1 s, without a jump)
 const MULT = {
   fogo: [0.3, 0.6, 1, 1.4, 1.8],
   bala: [0.74, 0.87, 1, 1.12, 1.24],
@@ -40,7 +40,7 @@ export const TIPOS = {
   chefe: { r: 46, hp: 170, pontos: 5000, cor: '#f0abfc' },
 };
 
-// números aleatórios com semente: a demonstração sai igual toda vez
+// seeded random numbers: the demo comes out the same every time
 export function rngDe(semente) {
   let a = semente >>> 0;
   return () => {
@@ -51,15 +51,15 @@ export function rngDe(semente) {
 }
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const JANELA = 15;      // segundos que o diretor olha para trás
-const VEL_NAVE = 430;   // unidades por segundo (a tela tem 640 de altura)
+const JANELA = 15;      // seconds the director looks back
+const VEL_NAVE = 430;   // units per second (the screen is 640 high)
 
 export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = {}) {
   const H = ALTURA;
   let W = clamp(largura, 300, 1600);
   let rnd = rngDe(semente);
   const R = (a, b) => a + (b - a) * rnd();
-  const ev = (tipo, d) => { try { aoEvento(tipo, d || {}); } catch (e) { /* a tela nunca derruba o jogo */ } };
+  const ev = (tipo, d) => { try { aoEvento(tipo, d || {}); } catch (e) { /* the screen never crashes the game */ } };
 
   const J = {
     get W() { return W; }, H,
@@ -73,7 +73,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     eventosOnda: [],
   };
 
-  // ---------------- medidas do jogador (o que vira palavras para o Jev) ----------------
+  // ---------------- player measurements (what becomes words for Jev) ----------------
   const M = { inicio: 0, danos: [], mortes: [], fugas: [], abates: [], triz: [], disparos: [], amostras: [], ultimoComando: 0, ultimoDano: null };
   function reiniciarMedidas() {
     M.inicio = J.t; M.danos = []; M.mortes = []; M.fugas = []; M.abates = []; M.triz = []; M.disparos = []; M.amostras = [];
@@ -120,7 +120,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     };
   }
 
-  // ---------------- partida ----------------
+  // ---------------- match ----------------
   function novaPartida({ semente: s, primeira = 'enxame', intensidade = 2 } = {}) {
     if (s != null) rnd = rngDe(s);
     J.t = 0; J.ativo = true;
@@ -142,7 +142,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     if (J.nave) J.nave.x = clamp(J.nave.x * f, 16, W - 16);
   }
 
-  // ---------------- tiros ----------------
+  // ---------------- shots ----------------
   function balaInimiga(x, y, ang, vel, { r = 6, cor = 'rosa' } = {}) {
     J.balas.push({ x, y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, r, rc: r * 0.72, cor, perto: false, contada: false });
   }
@@ -151,7 +151,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
   const fogo = () => interp(MULT.fogo, J.intAtual);
   const surge = () => interp(MULT.surge, J.intAtual);
 
-  // ---------------- inimigos ----------------
+  // ---------------- enemies ----------------
   function criar(tipo, extra) {
     const T = TIPOS[tipo];
     const e = { tipo, r: T.r, hp: T.hp, hpMax: T.hp, pontos: T.pontos, cor: T.cor, inofensivo: !!T.inofensivo, t: 0, fl: 0, x: 0, y: -30, px: 0, py: -30, vx: 0, vy: 0, entrou: false, foge: false, rot: 0, vr: 0, ...extra };
@@ -253,12 +253,12 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
         }
       }
     }
-    // fim de onda encurtada: o que sobrou some
+    // shortened wave ending: what remains disappears
     if (o.encurtada && o.limite != null && J.t >= o.limite) {
       for (const e of J.inimigos) if (!(e.tipo === 'chefe' && e.estado === 'fugindo')) e.morto = 'sumiu';
       o.limite = null;
     }
-    // acabou?
+    // over?
     const vivos = J.inimigos.length;
     if (!o.spawn && vivos === 0) {
       ev('ondaFim', { n: o.n, tipo: o.tipo, encurtada: o.encurtada });
@@ -268,7 +268,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     }
   }
 
-  // o diretor cortou a onda: para de nascer inimigo e os que restam vão embora em ~2 s
+  // the director cut the wave: enemies stop spawning and the remaining ones leave in ~2 s
   function encurtar(porque, para, motivo) {
     const o = J.onda; if (!o || o.encurtada || o.acabou) return false;
     o.spawn = false; o.encurtada = true; o.limite = J.t + 2.2;
@@ -423,7 +423,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     }
   }
 
-  // ---------------- itens ----------------
+  // ---------------- items ----------------
   function soltarItem(tipo, x, y, { ima = false } = {}) {
     J.itens.push({ tipo, x, y, vy: 80, r: 13, ima, t: 0 });
   }
@@ -435,7 +435,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     ev('item', { tipo: it.tipo, x: it.x, y: it.y, ajuda: !!it.ima });
   }
 
-  // ---------------- dano ----------------
+  // ---------------- damage ----------------
   function levarDano(x, y) {
     const n = J.nave;
     if (n.morta > 0 || n.inv > 0) return;
@@ -449,9 +449,9 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     } else ev('dano', { x: n.x, y: n.y, vida: n.vida, de: { x, y } });
   }
 
-  // ---------------- piloto automático (a demonstração do ▶) ----------------
-  // 'bem': prevê onde cada tiro e inimigo vai estar e escolhe a direção mais segura, ficando embaixo de um alvo.
-  // 'mal': vai na direção do perigo e se distrai.
+  // ---------------- autopilot (the ▶ demo) ----------------
+  // 'bem': predicts where each shot and enemy will be and chooses the safest direction, staying below a target.
+  // 'mal': goes toward danger and gets distracted.
   const AP = { cd: 0, vx: 0, vy: 0, vagar: 0, dirX: 0, dirY: 0 };
   const DIRS = (() => { const d = [[0, 0]]; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; d.push([Math.cos(a), Math.sin(a)]); d.push([Math.cos(a) * 0.45, Math.sin(a) * 0.45]); } return d; })();
   const TEMPOS = [0.06, 0.13, 0.22, 0.34, 0.5];
@@ -463,8 +463,8 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     AP.cd = 1 / 30;
     if (n.morta > 0) { AP.vx = 0; AP.vy = 0; return [0, 0]; }
     if (J.piloto === 'mal') {
-      // persegue a bala ou o inimigo mais perto (de propósito), com distração
-      // a bala que vai passar mais cedo: o piloto vai para o ponto da trajetória dela mais perto da nave
+      // chases the nearest bullet or enemy (on purpose), with distraction
+      // the bullet that will pass earliest: the pilot goes to the point of its trajectory nearest the ship
       let alvo = null, tMin = 1.6;
       for (const b of J.balas) {
         const rx = n.x - b.x, ry = n.y - b.y; const v2 = b.vx * b.vx + b.vy * b.vy || 1;
@@ -491,7 +491,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
       const vx = (e.x - e.px) / PASSO, vy = (e.y - e.py) / PASSO;
       const dx = e.x - n.x, dy = e.y - n.y; if (dx * dx + dy * dy < 340 * 340) riscos.push([e.x, e.y, vx, vy, e.r * 0.62 + n.r + 6, 22]);
     }
-    // alvo: um item para pegar, senão ficar embaixo do inimigo mais ameaçador/próximo
+    // target: an item to pick up, otherwise stay below the most threatening/nearest enemy
     let tx = n.x, ty = H * 0.8;
     let item = null, di = 1e9;
     for (const it of J.itens) { const d = Math.hypot(it.x - n.x, it.y - n.y); if (d < di && it.y > H * 0.25) { di = d; item = it; } }
@@ -532,7 +532,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     return [AP.vx, AP.vy];
   }
 
-  // ---------------- o passo do jogo ----------------
+  // ---------------- the game step ----------------
   let amostraT = 0;
   function passo(dt = PASSO) {
     if (!J.ativo) return;
@@ -540,7 +540,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     J.intAtual += (J.intensidade - J.intAtual) * Math.min(1, dt * 1.2);
     const n = J.nave;
 
-    // nave
+    // ship
     if (n.morta > 0) {
       n.morta -= dt;
       if (n.morta <= 0) { n.vida = n.vidaMax; n.x = W / 2; n.y = H - 80; n.vx = 0; n.vy = 0; n.inv = 2.4; n.morta = 0; ev('renasce', { x: n.x, y: n.y }); }
@@ -567,7 +567,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
       if (n.inv > 0) n.inv -= dt;
       if (n.escudo > 0) n.escudo -= dt;
       if (n.triplo > 0) n.triplo -= dt;
-      // tiro automático
+      // automatic fire
       n.cd -= dt;
       if (n.cd <= 0) {
         n.cd = 0.11;
@@ -579,20 +579,20 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
       }
     }
 
-    // ondas
+    // waves
     if (!J.onda || J.onda.acabou) {
       J.entre -= dt;
       if (J.proximaTipo == null && J.entre <= 0.55) escolherProxima();
       if (J.entre <= 0 && J.proximaTipo) { const t = J.proximaTipo, m = J.proximaMotivo; J.proximaTipo = null; iniciarOnda(t, m); }
     } else atualizarOnda(dt);
 
-    // inimigos
+    // enemies
     for (const e of J.inimigos) {
       atualizarInimigo(e, dt);
       if (!e.entrou && e.y > 4 && e.x > 0 && e.x < W) e.entrou = true;
     }
 
-    // tiros da nave
+    // ship shots
     for (const s of J.tiros) {
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.y < -20) { s.morto = true; continue; }
@@ -611,7 +611,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
       }
     }
 
-    // tiros inimigos × nave (com a esquiva "por um triz")
+    // enemy shots × ship (with the "close call" dodge)
     const vivo = n.morta <= 0;
     for (const b of J.balas) {
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -630,7 +630,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
         }
       }
     }
-    // corpos dos inimigos × nave
+    // enemy bodies × ship
     if (vivo) for (const e of J.inimigos) {
       if (e.morto || (e.tipo === 'chefe' && e.estado === 'entrando')) continue;
       const rr = (e.inofensivo ? e.r + 10 : e.r * 0.62 + n.r + 2);
@@ -642,7 +642,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
         levarDano(e.x, e.y);
       }
     }
-    // itens
+    // items
     for (const it of J.itens) {
       it.t += dt;
       const dx = n.x - it.x, dy = n.y - it.y; const d = Math.hypot(dx, dy) || 1;
@@ -652,13 +652,13 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
       if (it.y > H + 30) it.morto = true;
     }
 
-    // limpeza
+    // cleanup
     if (J.tiros.some((x) => x.morto)) J.tiros = J.tiros.filter((x) => !x.morto);
     if (J.balas.some((x) => x.morto)) J.balas = J.balas.filter((x) => !x.morto);
     if (J.inimigos.some((x) => x.morto)) J.inimigos = J.inimigos.filter((x) => !x.morto);
     if (J.itens.some((x) => x.morto)) J.itens = J.itens.filter((x) => !x.morto);
 
-    // amostra de movimento (20 por segundo)
+    // movement sample (20 per second)
     amostraT -= dt;
     if (amostraT <= 0) {
       amostraT = 0.05;
@@ -667,15 +667,15 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     }
   }
 
-  // ---------------- o diretor ----------------
-  // r = respostas do Jev { estado_jogador, proxima_onda, ajudar, intensidade }; devolve o que aconteceu, para o registro
+  // ---------------- the director ----------------
+  // r = Jev answers { estado_jogador, proxima_onda, ajudar, intensidade }; returns what happened, for the log
   function aplicarDecisao(r, { limiarAjuda = 0.6, limiarCorte = 0.5 } = {}) {
     const out = { ajuda: null, corte: null };
     if (!r || !r.estado_jogador) return out;
     const pe = r.estado_jogador.probabilities || {};
     const estado = r.estado_jogador.choice;
     const pEstado = pe[estado] || 0;
-    // próxima onda: a escolha do Jev, desde que combine com o estado (senão, a mais provável entre as que combinam)
+    // next wave: Jev's choice, as long as it matches the state (otherwise, the most likely among those that match)
     const po = (r.proxima_onda && r.proxima_onda.probabilities) || {};
     const atual = J.onda && !J.onda.acabou ? J.onda.tipo : null;
     const ok = (PERMITIDAS[estado] || Object.keys(po)).filter((k) => k !== atual);
@@ -698,7 +698,7 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
         if (o.tipo === 'chefe' || o.tipo === 'formacao' || o.dur - o.t > 3) { if (encurtar('alivio', onda, { estado, p: pEstado, pOnda })) out.corte = { para: onda, estado, p: pEstado }; }
       }
     }
-    // ajuda agora (com intervalo mínimo e nunca por cima de um escudo)
+    // help now (with minimum interval and never over a shield)
     const n = J.nave;
     if (r.ajudar && r.ajudar.noul >= limiarAjuda && J.t - J.ultimaAjuda >= 9 && n.morta <= 0 && n.escudo <= 0) {
       const tipo = n.vida < n.vidaMax ? 'vida' : 'escudo';
@@ -727,11 +727,11 @@ export function criarJogo({ largura = 860, semente = 1, aoEvento = () => {} } = 
     J.plano = null;
   }
 
-  // a tela avisa quando a pessoa deu um comando (tecla, mouse, dedo): é o "parou de jogar?"
+  // the screen warns when the person gave a command (key, mouse, finger): that is "stopped playing?"
   function marcarComando() { M.ultimoComando = J.t; }
 
-  // para gravar uma pessoa jogando bem com o mouse: o ponto para onde o piloto 'bem' levaria a nave agora (a nave segue o
-  // ponteiro com ganho 16, então a velocidade v vira o alvo n + v/16). Não mexe no jogo: só sugere.
+  // to record a person playing well with the mouse: the point where the 'bem' pilot would take the ship now (the ship follows the
+  // pointer with gain 16, so velocity v becomes target n + v/16). Does not touch the game: only suggests.
   function sugerirAlvo() {
     const n = J.nave; if (!n || J.piloto) return null;
     const [vx, vy] = pilotar(1 / 60);

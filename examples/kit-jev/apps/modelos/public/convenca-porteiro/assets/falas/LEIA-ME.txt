@@ -1,14 +1,14 @@
-Falas do Seu Valdir (Convença o Porteiro)
+Seu Valdir's lines (Convince the Doorman)
 
-- 52 falas curtas em português do Brasil, uma por arquivo: <id da fala>.mp3 (o id é o mesmo de FALAS no app.config.mjs).
-- Geradas com a ElevenLabs (modelo eleven_v4), com a voz "Carlos", uma voz pronta da Voice Library da ElevenLabs.
-  Não é a voz de nenhuma pessoa real deste projeto.
-- Tratamento: silêncio das pontas cortado, volume normalizado em -16 LUFS (ffmpeg loudnorm), mp3 mono de 96 kbps.
-- Uso: o áudio gerado na ElevenLabs segue os termos da ElevenLabs para a conta que gerou. Para publicar o seu app,
-  grave as suas próprias falas.
+- 52 short Brazilian Portuguese lines, one per file: <line id>.mp3 (the id is the same as FALAS in app.config.mjs).
+- Generated with ElevenLabs (model eleven_v4), with the voice "Carlos", a stock voice from the ElevenLabs Voice Library.
+  It is not the voice of any real person in this project.
+- Processing: leading/trailing silence trimmed, volume normalized to -16 LUFS (ffmpeg loudnorm), 96 kbps mono mp3.
+- Usage: audio generated with ElevenLabs follows the ElevenLabs terms for the account that generated it. To publish your app,
+  record your own lines.
 
-Para adaptar o personagem:
-1. Troque os textos em FALAS (app.config.mjs): "texto" é o balão e "quando" é o critério que o Jev lê para escolher.
-2. Grave cada fala com o mesmo id (ElevenLabs, outro TTS ou a sua voz) e salve aqui como <id>.mp3.
-3. Teste falando ou com os exemplos da barra, e confira em "O que o Jev vê" se ele escolhe a fala certa.
-   Os testes anotados ficam em "testes", no fim do app.config.mjs: frase de exemplo e a resposta esperada.
+To adapt the character:
+1. Replace the texts in FALAS (app.config.mjs): "texto" is the balloon and "quando" is the criterion Jev reads to choose.
+2. Record each line with the same id (ElevenLabs, another TTS, or your own voice) and save it here as <id>.mp3.
+3. Test by speaking or using the bar examples, and check in "What Jev sees" whether it picks the right line.
+   The annotated tests are in "testes", at the end of app.config.mjs: sample sentence and expected answer.

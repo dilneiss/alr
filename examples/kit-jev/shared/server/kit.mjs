@@ -2,7 +2,7 @@
 // Usage:
 //   import { createApp } from '../../shared/server/kit.mjs';
 //   const app = createApp({ name: 'golpe', publicDir: new URL('./public/', import.meta.url) });
-//   app.post('/api/analisar', async ({ body, jev, ip }) => { const r = await jev({ state, questions }); return { ... , _jev: r.debug }; });
+//   app.post('/api/analyze', async ({ body, jev, ip }) => { const r = await jev({ state, questions }); return { ... , _jev: r.debug }; });
 //   app.start(4112);
 import http from 'node:http';
 import fs from 'node:fs';
@@ -138,7 +138,7 @@ export function createApp({ name, publicDir, maxBody = 300_000 }) {
     fs.stat(file, (err, st) => {
       if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
       const ext = path.extname(file).toLowerCase();
-      // HTML, JS, CSS e JSON são revalidados a cada visita (ETag): publicar um app nunca deixa arquivo velho no navegador
+      // HTML, JS, CSS, and JSON are revalidated on every visit (ETag): publishing an app never leaves a stale file in the browser
       const revalida = ['.html', '.js', '.mjs', '.css', '.json'].includes(ext);
       const etag = `W/"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
       if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag, 'Cache-Control': revalida ? 'no-cache' : 'public, max-age=300' }); return res.end(); }

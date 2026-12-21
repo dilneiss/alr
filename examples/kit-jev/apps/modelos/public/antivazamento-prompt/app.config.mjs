@@ -1,5 +1,5 @@
-// Antivazamento de Prompt — enquanto o funcionário escreve para uma IA de fora, o Jev aponta dado de cliente, senha, saúde ou segredo.
-// Para adaptar: escreva a política da SUA empresa (contexto.politica), ajuste as 6 checagens e as máscaras de regex (MASCARAS).
+// Prompt Leak Guard — while an employee writes to an outside AI, Jev flags customer data, passwords, health data, or secrets.
+// To adapt: write YOUR company policy (contexto.politica), adjust the 6 checks, and edit the regex masks (MASCARAS).
 const MASCARAS = [
   { re: /\bsk-[A-Za-z0-9_-]{8,}/g, rot: 'API KEY' },
   { re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, rot: 'EMAIL' },
@@ -8,11 +8,11 @@ const MASCARAS = [
   { re: /\(?\b\d{2}\)?\s?9\d{4}-?\d{4}\b/g, rot: 'PHONE' },
   { re: /(senha\s*(?:é|:|=)?\s*)(\S+?)(?=[.,;!?]?(?:\s|$))/gi, rot: 'PASSWORD', grupo: 2 },
 ];
-// o que regex nenhum pega (e o Jev pega): quem é a pessoa, a saúde dela, o segredo da empresa
+// what no regex catches (and Jev does): who the person is, their health, the company secret
 const SO_O_JEV = [['cliente', 'customer or personal name'], ['saude', 'health information'], ['segredo', 'trade secret']];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// troca, pelo código, os trechos que um regex reconhece; devolve o HTML mascarado e a contagem por tipo
+// replaces, in code, the spans a regex recognizes; returns the masked HTML and the count by type
 function mascarar(texto) {
   const achados = [];
   for (const m of MASCARAS) {
@@ -69,7 +69,7 @@ export default {
   decisoes: [
     {
       id: 'veredito', tipo: 'choice', papel: 'destaque', titulo: 'Verdict',
-      pergunta: 'O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.',
+      pergunta: 'What should be done with the text the person is going to send to an AI outside the company? Decide in this order: (1) it has a password, key, or token, health data of someone, or a trade secret → do not send, even after replacing the name; (2) otherwise, it has a document, name, contact, or money of a person (customer, employee) → mask; (3) otherwise → safe to send.',
       opcoes: [
         { id: 'pode_enviar', rotulo: 'Safe to send', icone: '✅', cor: '#34d399', desc: 'no sensitive data: a generic, public, or already anonymous request' },
         { id: 'mascarar', rotulo: 'Mask first', icone: '🎭', cor: '#fbbf24', desc: 'contains someone’s name, CPF number, email, phone, or amounts, but the task still works with markers in their place' },
@@ -84,7 +84,7 @@ export default {
     { id: 'financeiro', tipo: 'noul', papel: 'checklist', rotulo: 'Personal financial information', tom: 'ruim', pergunta: 'Does the text include someone’s salary, debt, balance, card number, or bank account?' },
   ],
 
-  // prévia do que iria para fora: o código mascara o que regex reconhece; o Jev aponta o que sobra
+  // preview of what would go out: the code masks what regex recognizes; Jev flags what remains
   render(r, texto) {
     const resp = r.respostas || {};
     const m = mascarar(texto || '');

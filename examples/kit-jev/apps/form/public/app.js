@@ -14,8 +14,8 @@
     try { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, (b) => abc[b % 36]).join(''); }
     catch { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); }
   }
-  const sessao = (() => {
-    const K = 'jevform.sessao';
+  const session = (() => {
+    const K = 'jevform.session';
     try { let v = localStorage.getItem(K); if (!v || !/^[a-z0-9]{12,64}$/.test(v)) { v = rid(20); localStorage.setItem(K, v); } return v; }
     catch { return rid(20); }
   })();
@@ -44,51 +44,51 @@
     bag: SVGI('<path d="M5 8h14l-1.1 12.5H6.1z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
     person: SVGI('<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-5.8 7-5.8s6.2 2 7 5.8"/>'),
   };
-  const PRESET_IC = { ceo: ICON.tie, estudante: ICON.cap, gerente: ICON.receipt, loja: ICON.bag };
+  const PRESET_IC = { ceo: ICON.tie, student: ICON.cap, manager: ICON.receipt, shop_owner: ICON.bag };
   // the preset label comes from the server with a leading emoji (e.g. "<emoji> Decisive CEO"): the interface drops the emoji and shows an SVG icon
   const semEmoji = (s) => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const pad2 = (n) => String(n).padStart(2, '0');
   function restartAnim(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
-  // ------------------------------------------------------------------ constantes de interface
-  const QKEYS = ['altamente_qualificado', 'qualificado', 'morno', 'desqualificado'];
-  const QTONE = { altamente_qualificado: ['t-hot', 'hot lead'], qualificado: ['t-warm', 'good lead'], morno: ['t-mild', 'warm'], desqualificado: ['t-cold', 'cold'] };
-  const QCOLOR = { altamente_qualificado: '#C4552D', qualificado: '#D9A441', morno: '#A89A6E', desqualificado: '#8F9EA2' };
-  const PASSO_IC = { agendar_reuniao_especialista: ICON.calendar, enviar_proposta_expressa: ICON.doc, oferecer_curso_online: ICON.cap, nutrir_com_conteudo: ICON.sprout, descartar_com_educacao: ICON.archive };
-  const PASSO_SUB = {
-    agendar_reuniao_especialista: 'hot lead: worth an expert hour', enviar_proposta_expressa: 'proposal ready by email, no meeting',
-    oferecer_curso_online: 'better to learn how to do it alone', nutrir_com_conteudo: 'mature and talk again later', descartar_com_educacao: 'not a customer right now',
+  // ------------------------------------------------------------------ interface constants
+  const QKEYS = ['highly_qualified', 'qualified', 'warm', 'disqualified'];
+  const QTONE = { highly_qualified: ['t-hot', 'hot lead'], qualified: ['t-warm', 'good lead'], warm: ['t-mild', 'warm'], disqualified: ['t-cold', 'cold'] };
+  const QCOLOR = { highly_qualified: '#C4552D', qualified: '#D9A441', warm: '#A89A6E', disqualified: '#8F9EA2' };
+  const STEP_IC = { book_expert_meeting: ICON.calendar, send_express_proposal: ICON.doc, offer_online_course: ICON.cap, nurture_with_content: ICON.sprout, politely_decline: ICON.archive };
+  const STEP_SUB = {
+    book_expert_meeting: 'hot lead: worth an expert hour', send_express_proposal: 'proposal ready by email, no meeting',
+    offer_online_course: 'better to learn how to do it alone', nurture_with_content: 'mature and talk again later', politely_decline: 'not a customer right now',
   };
-  const PASSO_CURTO = { agendar_reuniao_especialista: 'Book meeting', enviar_proposta_expressa: 'Express proposal', oferecer_curso_online: 'Online course', nutrir_com_conteudo: 'Nurture with content', descartar_com_educacao: 'Discard' };
-  const BANT_KEYS = ['orcamento', 'autoridade', 'necessidade', 'urgencia_prazo'];
-  const BANT_LETRA = { orcamento: 'B', autoridade: 'A', necessidade: 'N', urgencia_prazo: 'T' };
+  const STEP_SHORT = { book_expert_meeting: 'Book meeting', send_express_proposal: 'Express proposal', offer_online_course: 'Online course', nurture_with_content: 'Nurture with content', politely_decline: 'Discard' };
+  const BANT_KEYS = ['budget', 'authority', 'need', 'urgency'];
+  const BANT_LETTER = { budget: 'B', authority: 'A', need: 'N', urgency: 'T' };
   const BCOLORS = ['#C4552D', '#D9A441', '#93A86F', '#4F6B3B'];
-  const AREA_SOL = {
-    atendimento: '24/7 support agent on WhatsApp', vendas: 'Sales qualification and follow-up agent', marketing: 'AI-assisted content production',
-    financeiro: 'Invoice reading and automatic reconciliation', operacoes: 'Operations agent integrated with your system', rh: 'Resume screening and AI onboarding',
-    dados_ti: 'Data assistant and automatic reports', indefinido: 'AI opportunity assessment',
+  const AREA_SOLUTION = {
+    support: '24/7 support agent on WhatsApp', sales: 'Sales qualification and follow-up agent', marketing: 'AI-assisted content production',
+    finance: 'Invoice reading and automatic reconciliation', operations: 'Operations agent integrated with your system', hr: 'Resume screening and AI onboarding',
+    data_it: 'Data assistant and automatic reports', undefined: 'AI opportunity assessment',
   };
-  const ETAPA = {
-    agendar_reuniao_especialista: ['Book meeting', 'waiting for a slot'], reuniao_marcada: ['Meeting booked', ''],
-    enviar_proposta_expressa: ['Send proposal', 'express proposal ready'], proposta_enviada: ['Proposal sent', 'simulated — no email goes out'],
-    oferecer_curso_online: ['Offer course', 'online course'], curso_oferecido: ['Course offered', 'interest recorded'],
-    nutrir_com_conteudo: ['Nurture with content', 'free material'], material_enviado: ['Material sent', 'follow up in 30 days'],
-    descartar_com_educacao: ['Politely discarded', 'received free content'], encerrado: ['Closed', ''],
+  const STAGE = {
+    book_expert_meeting: ['Book meeting', 'waiting for a slot'], meeting_booked: ['Meeting booked', ''],
+    send_express_proposal: ['Send proposal', 'express proposal ready'], proposal_sent: ['Proposal sent', 'simulated — no email goes out'],
+    offer_online_course: ['Offer course', 'online course'], course_offered: ['Course offered', 'interest recorded'],
+    nurture_with_content: ['Nurture with content', 'free material'], material_sent: ['Material sent', 'follow up in 30 days'],
+    politely_decline: ['Politely discarded', 'received free content'], closed: ['Closed', ''],
   };
 
   // ------------------------------------------------------------------ state
-  let CFG = null, CAMPOS = [], N = 8;
-  const S = { step: -1, answers: {}, evol: [], livePt: null, base: null, last: null, run: rid(16), lead: null, busy: false, lastCh: null };
+  let CFG = null, FIELDS = [], N = 8;
+  const S = { step: -1, answers: {}, evolution: [], livePt: null, base: null, last: null, run: rid(16), lead: null, busy: false, lastCh: null };
   let reqSeq = 0, shownSeq = 0, lastRes = null, pending = 0, lastShowAt = 0, lastLatency = null, gen = 1;
   const inflight = new Map();
   let presetTok = 0, presetRunning = false, fast = false;
 
   function answersNow() {
     const o = {};
-    for (const c of CAMPOS) { const v = norm(S.answers[c.id]); if (v) o[c.id] = c.tipo === 'opcoes' ? v : v.slice(0, c.max || 1200); }
+    for (const c of FIELDS) { const v = norm(S.answers[c.id]); if (v) o[c.id] = c.type === 'options' ? v : v.slice(0, c.max || 1200); }
     return o;
   }
-  const keyOf = (a) => JSON.stringify(CAMPOS.map((c) => a[c.id] || ''));
+  const keyOf = (a) => JSON.stringify(FIELDS.map((c) => a[c.id] || ''));
 
   // ------------------------------------------------------------------ evaluation (discarding stale answers)
   // Every call gets a new sequence number (even when it reuses a result or an in-flight call);
@@ -100,7 +100,7 @@
     let p = inflight.get(key);
     if (!p) {
       pending++; thinking();
-      p = api('/api/avaliar', { respostas: ans, run: S.run }, { label: kind, silent: kind === 'ao vivo' })
+      p = api('/api/evaluate', { answers: ans, run: S.run }, { label: kind, silent: kind === 'live' })
         .then((r) => { if (key.startsWith(gen + '|')) lastRes = { key, r }; return r; })
         .finally(() => { if (inflight.get(key) === p) inflight.delete(key); pending = Math.max(0, pending - 1); thinking(); });
       inflight.set(key, p);
@@ -135,21 +135,21 @@
     const ans = answersNow();
     if (!Object.keys(ans).length) return;
     const step = S.step;
-    request('ao vivo', ans)
+    request('live', ans)
       .then((res) => { if (S.step === step && res.seq >= shownSeq) { shownSeq = res.seq; renderPanel(res.r, { live: true, step }); } })
       .catch((e) => onEvalError(e, false));
   }
 
   async function commit() {
     if (S.busy || S.step < 0 || S.step >= N) return false;
-    const c = CAMPOS[S.step];
+    const c = FIELDS[S.step];
     const v = norm(S.answers[c.id]);
-    if (!v || (c.tipo !== 'opcoes' && v.length < 2)) { invalid(c.tipo === 'opcoes' ? 'Choose an option to continue.' : 'Write an answer to continue.'); return false; }
+    if (!v || (c.type !== 'options' && v.length < 2)) { invalid(c.type === 'options' ? 'Choose an option to continue.' : 'Write an answer to continue.'); return false; }
     S.busy = true; liveSched.cancel(); setOkBusy(true);
     try {
       if (S.step === N - 1) return await submit();
       const step = S.step;
-      const res = await request('resposta', answersNow());
+      const res = await request('answer', answersNow());
       if (S.step !== step) return false;
       shownSeq = Math.max(shownSeq, reqSeq, res.seq);
       renderPanel(res.r, { commit: true, step });
@@ -161,8 +161,8 @@
 
   async function submit() {
     const ans = answersNow();
-    const evolucao = S.evol.slice(0, N - 1).map((p) => (p ? p.alta : 0));
-    const r = await api('/api/enviar', { respostas: ans, sessao, run: S.run, evolucao }, { label: 'envio final' });
+    const evolution = S.evolution.slice(0, N - 1).map((p) => (p ? p.high : 0));
+    const r = await api('/api/send', { answers: ans, session, run: S.run, evolution }, { label: 'final submit' });
     shownSeq = ++reqSeq;
     renderPanel(r, { commit: true, step: N - 1 });
     S.lead = r.lead;
@@ -257,9 +257,9 @@
   }
 
   // qualification ruler: from cold (left) to hot (right); the cursor stops at the expected value of the 4 probabilities
-  const RULER = ['desqualificado', 'morno', 'qualificado', 'altamente_qualificado'];
-  const RULER_POS = { desqualificado: 0.125, morno: 0.375, qualificado: 0.625, altamente_qualificado: 0.875 };
-  const RULER_SHORT = { desqualificado: 'cold', morno: 'warm', qualificado: 'good', altamente_qualificado: 'hot' }; // narrow screens
+  const RULER = ['disqualified', 'warm', 'qualified', 'highly_qualified'];
+  const RULER_POS = { disqualified: 0.125, warm: 0.375, qualified: 0.625, highly_qualified: 0.875 };
+  const RULER_SHORT = { disqualified: 'cold', warm: 'warm', qualified: 'good', highly_qualified: 'hot' }; // narrow screens
   function renderRuler(qp, ch) {
     const box = $('qbars');
     let r = box.querySelector('.ruler');
@@ -268,7 +268,7 @@
       r = el('div', { class: 'ruler empty', role: 'img', 'aria-label': 'Qualification: no data' }, [
         el('div', { class: 'rl-ticks' }),
         el('div', { class: 'rl-zones' }, RULER.map((k) => el('div', { class: 'rz z-' + k, 'data-k': k }, [
-          el('em', { text: '—' }), el('span', { class: 'l-long', text: CFG.labels.qualificacao[k] }), el('span', { class: 'l-short', text: RULER_SHORT[k] }),
+          el('em', { text: '—' }), el('span', { class: 'l-long', text: CFG.labels.qualification[k] }), el('span', { class: 'l-short', text: RULER_SHORT[k] }),
         ]))),
         el('div', { class: 'rl-cursor' }, [el('i')]),
       ]);
@@ -292,7 +292,7 @@
       z.querySelector('em').textContent = fmt.pct(qp[k]);
       z.style.setProperty('--p', String(clamp01(qp[k])));
     });
-    r.setAttribute('aria-label', 'Qualification: ' + QKEYS.map((k) => `${CFG.labels.qualificacao[k]} ${fmt.pct(qp[k])}`).join(', '));
+    r.setAttribute('aria-label', 'Qualification: ' + QKEYS.map((k) => `${CFG.labels.qualification[k]} ${fmt.pct(qp[k])}`).join(', '));
   }
 
   function resetPanel() {
@@ -307,7 +307,7 @@
     if (!box.querySelector('.bt')) {
       for (const k of BANT_KEYS) {
         box.append(          el('div', { class: 'bt', 'data-k': k, role: 'img', 'aria-label': `${CFG.labels.bant[k].label}: no data` }, [
-          el('div', { class: 'dialw', html: dialSvg(BANT_LETRA[k]) }),
+          el('div', { class: 'dialw', html: dialSvg(BANT_LETTER[k]) }),
           el('div', { class: 'bl', text: CFG.labels.bant[k].label }),
           el('div', { class: 'bv', text: '—' }),
         ]));
@@ -334,19 +334,19 @@
   function renderPanel(r, opts) {
     opts = opts || {};
     S.last = r; lastShowAt = Date.now(); lastLatency = r.latency_ms;
-    const qp = r.qualificacao.probabilidades || {};
-    const alta = clamp01(qp.altamente_qualificado), sc = clamp01(r.lead_score / 100);
-    if (opts.commit) { S.evol[opts.step] = { alta, score: sc }; S.evol.length = opts.step + 1; S.livePt = null; }
-    else if (opts.live) S.livePt = { i: opts.step, alta, score: sc };
+    const qp = r.qualification.probabilities || {};
+    const high = clamp01(qp.highly_qualified), sc = clamp01(r.lead_score / 100);
+    if (opts.commit) { S.evolution[opts.step] = { high, score: sc }; S.evolution.length = opts.step + 1; S.livePt = null; }
+    else if (opts.live) S.livePt = { i: opts.step, high, score: sc };
 
-    const ch = r.qualificacao.escolha, t = QTONE[ch] || ['t-none', ch];
+    const ch = r.qualification.choice, t = QTONE[ch] || ['t-none', ch];
     $('sum').className = 'sum t-' + ch;
     const b = $('qBadge'); b.className = 'jev-badge ' + t[0]; b.textContent = t[1];
-    $('qTitle').textContent = r.qualificacao.label;
+    $('qTitle').textContent = r.qualification.label;
     if (S.lastCh !== ch) restartAnim($('qTitle'), 'stamp');
     S.lastCh = ch;
-    $('qSub').innerHTML = `Lead score <b>${r.lead_score}</b> · certeza <b>${fmt.pct(qp[ch])}</b> · curioso/estudante <b>${fmt.pct(r.curioso)}</b>`;
-    gauge30.set(r.compra_30_dias);
+    $('qSub').innerHTML = `Lead score <b>${r.lead_score}</b> · confidence <b>${fmt.pct(qp[ch])}</b> · curious/student <b>${fmt.pct(r.curious)}</b>`;
+    gauge30.set(r.buy_in_30_days);
     renderRuler(qp, ch);
 
     for (const k of BANT_KEYS) {
@@ -354,28 +354,28 @@
       if (!tile || !v) continue;
       const prev = tile.dataset.v === undefined ? null : +tile.dataset.v;
       tile.dataset.v = String(v.score);
-      tile.dataset.n = String(v.nivel);
+      tile.dataset.n = String(v.level);
       tile.querySelector('.dv').textContent = fmt.num(v.score, 1);
-      tile.querySelector('.bv').textContent = v.texto;
+      tile.querySelector('.bv').textContent = v.text;
       tile.querySelector('.ndl').style.transform = `rotate(${dialDeg(v.score).toFixed(2)}deg)`;
-      tile.setAttribute('aria-label', `${CFG.labels.bant[k].label}: ${fmt.num(v.score, 1)} de 3 (${v.texto})`);
+      tile.setAttribute('aria-label', `${CFG.labels.bant[k].label}: ${fmt.num(v.score, 1)} of 3 (${v.text})`);
       if (prev != null && Math.abs(prev - v.score) >= 0.4) { tile.classList.add('flash'); setTimeout(() => tile.classList.remove('flash'), 750); }
     }
 
-    const pp = r.proximo_passo, ns = $('nextStep');
+    const pp = r.next_step, ns = $('nextStep');
     ns.classList.add('on');
-    if (ns.dataset.pp !== pp.escolha) { restartAnim(ns, 'swap'); ns.dataset.pp = pp.escolha; }
-    ns.querySelector('.ns-ic').innerHTML = PASSO_IC[pp.escolha] || ICON.compass;
+    if (ns.dataset.pp !== pp.choice) { restartAnim(ns, 'swap'); ns.dataset.pp = pp.choice; }
+    ns.querySelector('.ns-ic').innerHTML = STEP_IC[pp.choice] || ICON.compass;
     ns.querySelector('.ns-t b').textContent = pp.label;
-    ns.querySelector('.ns-t span').textContent = PASSO_SUB[pp.escolha] || '';
-    ns.querySelector('.ns-p').textContent = fmt.pct(pp.probabilidades[pp.escolha]);
-    $('areaTxt').textContent = r.area && r.area.escolha !== 'indefinido' ? 'area: ' + r.area.label : '';
+    ns.querySelector('.ns-t span').textContent = STEP_SUB[pp.choice] || '';
+    ns.querySelector('.ns-p').textContent = fmt.pct(pp.probabilities[pp.choice]);
+    $('areaTxt').textContent = r.area && r.area.choice !== 'undefined' ? 'area: ' + r.area.label : '';
 
     renderChanges(r, S.base);
     if (opts.commit) { S.base = r; restartAnim($('seller'), 'clack'); }
     const m = $('shMeta'); m.classList.remove('err');
-    m.innerHTML = `${ICON.bolt}<b>${fmt.ms(r.latency_ms)}</b> · ${r.n_perguntas} decisions · ${fmt.usd(r.cost)}`;
-    $('mbTxt').textContent = `${r.qualificacao.label} · ${PASSO_CURTO[pp.escolha] || pp.label}`;
+    m.innerHTML = `${ICON.bolt}<b>${fmt.ms(r.latency_ms)}</b> · ${r.question_count} decisions · ${fmt.usd(r.cost)}`;
+    $('mbTxt').textContent = `${r.qualification.label} · ${STEP_SHORT[pp.choice] || pp.label}`;
     $('mbScore').textContent = 'score ' + r.lead_score;
     $('minibar').dataset.tone = t[0];
     updateMinibar();
@@ -387,7 +387,7 @@
     const box = $('changes'); box.innerHTML = '';
     if (!base) return;
     const items = [];
-    const dA = (r.qualificacao.probabilidades.altamente_qualificado || 0) - (base.qualificacao.probabilidades.altamente_qualificado || 0);
+    const dA = (r.qualification.probabilities.highly_qualified || 0) - (base.qualification.probabilities.highly_qualified || 0);
     if (Math.abs(dA) >= 0.05) items.push({ txt: `hot ${dA > 0 ? '+' : '−'}${Math.round(Math.abs(dA) * 100)} pts`, v: dA, m: Math.abs(dA) });
     for (const k of BANT_KEYS) {
       const d = r.bant[k].score - base.bant[k].score;
@@ -415,7 +415,7 @@
   $('minibar').addEventListener('click', () => $('seller').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
   // ------------------------------------------------------------------ evolution chart (graph paper)
-  // a largura do desenho acompanha a do papel (texto sempre em escala 1:1); em telas estreitas o eixo vira 01…08
+  // the drawing width follows the paper width (text always at 1:1 scale); on narrow screens the axis becomes 01…08
   let CW = 520;
   const CHh = 120, CL = 32, CR = 14, CT = 16, CB = 22;
   let liveDisp = null, liveAnim = 0;
@@ -431,7 +431,7 @@
     const from = { ...liveDisp }, t0 = performance.now(), dur = 380;
     const tick = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      liveDisp = { i: target.i, alta: from.alta + (target.alta - from.alta) * e, score: from.score + (target.score - from.score) * e };
+      liveDisp = { i: target.i, high: from.high + (target.high - from.high) * e, score: from.score + (target.score - from.score) * e };
       renderChart(liveDisp);
       if (k < 1) liveAnim = requestAnimationFrame(tick);
     };
@@ -443,7 +443,7 @@
     CW = w ? Math.round(Math.max(280, Math.min(600, w))) : 520;
     const narrow = CW < 440;
     const pts = [];
-    for (let i = 0; i < N; i++) if (S.evol[i]) pts.push({ i, alta: S.evol[i].alta, score: S.evol[i].score });
+    for (let i = 0; i < N; i++) if (S.evolution[i]) pts.push({ i, high: S.evolution[i].high, score: S.evolution[i].score });
     const last = pts[pts.length - 1] || null;
     const colW = (CW - CL - CR) / N;
     let s = `<svg viewBox="0 0 ${CW} ${CHh}" role="img" aria-label="Evolution of the chance that the lead is highly qualified, question by question">`;
@@ -453,10 +453,10 @@
       s += `<line class="gl${edge ? ' edge' : ''}" x1="${CL}" x2="${CW - CR}" y1="${yAt(g)}" y2="${yAt(g)}"/>`;
     }
     for (const g of [0, 0.5, 1]) s += `<text class="yl" x="${CL - 6}" y="${yAt(g) + 3}" text-anchor="end">${g * 100}%</text>`;
-    CAMPOS.forEach((c, i) => { const cls = i === S.step ? 'cur' : S.evol[i] ? 'done' : ''; s += `<text class="xl ${cls}" x="${xAt(i).toFixed(1)}" y="${CHh - 6}" text-anchor="middle">${escapeHtml(narrow ? pad2(i + 1) : c.curto)}</text>`; });
+    FIELDS.forEach((c, i) => { const cls = i === S.step ? 'cur' : S.evolution[i] ? 'done' : ''; s += `<text class="xl ${cls}" x="${xAt(i).toFixed(1)}" y="${CHh - 6}" text-anchor="middle">${escapeHtml(narrow ? pad2(i + 1) : c.short)}</text>`; });
 
-    const A = pts.map((p) => [xAt(p.i), yAt(p.alta)]), Sc = pts.map((p) => [xAt(p.i), yAt(p.score)]);
-    const LA = live ? [xAt(live.i), yAt(live.alta)] : null, LS = live ? [xAt(live.i), yAt(live.score)] : null;
+    const A = pts.map((p) => [xAt(p.i), yAt(p.high)]), Sc = pts.map((p) => [xAt(p.i), yAt(p.score)]);
+    const LA = live ? [xAt(live.i), yAt(live.high)] : null, LS = live ? [xAt(live.i), yAt(live.score)] : null;
     const ahead = live && (!last || live.i > last.i);
     const area = ahead ? [...A, LA] : A;
     if (area.length) s += `<path class="area" d="M${pt(area[0][0], yAt(0))} L${area.map((p) => pt(p[0], p[1])).join(' L')} L${pt(area[area.length - 1][0], yAt(0))} Z"/>`;
@@ -464,26 +464,26 @@
     if (A.length > 1) s += `<polyline class="ln-a" points="${A.map((p) => pt(p[0], p[1])).join(' ')}"/>`;
     if (ahead && last) {
       s += `<line class="ln-s go" x1="${xAt(last.i)}" y1="${yAt(last.score)}" x2="${LS[0]}" y2="${LS[1]}"/>`;
-      s += `<line class="ln-a go" x1="${xAt(last.i)}" y1="${yAt(last.alta)}" x2="${LA[0]}" y2="${LA[1]}"/>`;
+      s += `<line class="ln-a go" x1="${xAt(last.i)}" y1="${yAt(last.high)}" x2="${LA[0]}" y2="${LA[1]}"/>`;
     }
     pts.forEach((p) => {
       s += `<circle class="pt-s" cx="${xAt(p.i)}" cy="${yAt(p.score)}" r="2.3"/>`;
-      s += `<circle class="pt-a" cx="${xAt(p.i)}" cy="${yAt(p.alta)}" r="${p === last && !live ? 4.8 : 3.5}"/>`;
+      s += `<circle class="pt-a" cx="${xAt(p.i)}" cy="${yAt(p.high)}" r="${p === last && !live ? 4.8 : 3.5}"/>`;
     });
     if (live) {
       s += `<circle class="pt-s" cx="${LS[0]}" cy="${LS[1]}" r="2.6"/>`;
       s += `<circle class="livering" cx="${LA[0]}" cy="${LA[1]}" r="9"/><circle class="livedot" cx="${LA[0]}" cy="${LA[1]}" r="5.2"/>`;
     }
     let best = null;
-    for (let k = 1; k < pts.length; k++) { const d = pts[k].alta - pts[k - 1].alta; if (d >= 0.15 && (!best || d > best.d)) best = { d, p: pts[k] }; }
+    for (let k = 1; k < pts.length; k++) { const d = pts[k].high - pts[k - 1].high; if (d >= 0.15 && (!best || d > best.d)) best = { d, p: pts[k] }; }
     if (best) {
       // the largest jump gets a note beside the middle of the segment (above the rise, away from the end-point label)
       const prev = pts[pts.indexOf(best.p) - 1];
-      const mx = (xAt(prev.i) + xAt(best.p.i)) / 2, my = (yAt(prev.alta) + yAt(best.p.alta)) / 2;
+      const mx = (xAt(prev.i) + xAt(best.p.i)) / 2, my = (yAt(prev.high) + yAt(best.p.high)) / 2;
       const left = mx - 50 > CL;
       s += `<text class="jl" x="${(left ? mx - 7 : mx + 7).toFixed(1)}" y="${(left ? my - 4 : my + 13).toFixed(1)}" text-anchor="${left ? 'end' : 'start'}">+${Math.round(best.d * 100)} pts</text>`;
     }
-    const lab = live ? { x: LA[0], y: LA[1], v: live.alta } : last ? { x: xAt(last.i), y: yAt(last.alta), v: last.alta } : null;
+    const lab = live ? { x: LA[0], y: LA[1], v: live.high } : last ? { x: xAt(last.i), y: yAt(last.high), v: last.high } : null;
     if (lab) {
       const txt = Math.round(lab.v * 100) + '%';
       const lx = Math.min(CW - CR - 20, Math.max(CL + 20, lab.x));
@@ -514,14 +514,14 @@
   }
 
   function questionSlide(i) {
-    const c = CAMPOS[i];
+    const c = FIELDS[i];
     const s = el('div', { class: 'slide q', 'data-campo': c.id });
     s.append(el('div', { class: 'qn' }, [el('span', { class: 'qn-i', text: pad2(i + 1) }), el('span', { class: 'qn-r', 'aria-hidden': 'true' }), el('span', { class: 'of', text: `of ${pad2(N)}` })]));
-    s.append(el('h2', { class: 'qt', text: c.titulo }));
-    if (c.ajuda) s.append(el('p', { class: 'qh', text: c.ajuda }));
-    if (c.tipo === 'opcoes') {
-      const box = el('div', { class: 'fopts' + (c.opcoes.length > 4 ? ' two' : ''), role: 'radiogroup', 'aria-label': c.titulo });
-      c.opcoes.forEach((o, k) => {
+    s.append(el('h2', { class: 'qt', text: c.title }));
+    if (c.help) s.append(el('p', { class: 'qh', text: c.help }));
+    if (c.type === 'options') {
+      const box = el('div', { class: 'fopts' + (c.options.length > 4 ? ' two' : ''), role: 'radiogroup', 'aria-label': c.title });
+      c.options.forEach((o, k) => {
         const sel = S.answers[c.id] === o;
         const b = el('button', { type: 'button', class: 'fopt' + (sel ? ' sel' : ''), 'data-v': o, role: 'radio', 'aria-checked': sel ? 'true' : 'false' },
           [el('kbd', { text: String.fromCharCode(65 + k) }), el('span', { class: 'ot', text: o }), el('span', { class: 'ck', html: ICON.check })]);
@@ -530,8 +530,8 @@
       });
       s.append(box);
     } else {
-      const attrs = { class: 'qi', maxlength: String(c.max), placeholder: c.placeholder || '', 'aria-label': c.titulo, autocomplete: 'off', spellcheck: 'false' };
-      const inp = c.tipo === 'longo' ? el('textarea', { ...attrs, rows: '3' }) : el('input', { ...attrs, type: 'text' });
+      const attrs = { class: 'qi', maxlength: String(c.max), placeholder: c.placeholder || '', 'aria-label': c.title, autocomplete: 'off', spellcheck: 'false' };
+      const inp = c.type === 'long' ? el('textarea', { ...attrs, rows: '3' }) : el('input', { ...attrs, type: 'text' });
       inp.value = S.answers[c.id] || '';
       inp.addEventListener('input', () => onType(c, inp));
       inp.addEventListener('keydown', (e) => {
@@ -540,12 +540,12 @@
       });
       s.append(inp);
       s.append(el('div', { class: 'qmeta' }, [el('span', { class: 'qlive', id: 'qlive' }), el('span', { class: 'qcount', id: 'qcount' })]));
-      if (c.sugestoes) s.append(el('div', { class: 'qsug' }, c.sugestoes.map((t) => el('button', { type: 'button', class: 'jev-chip', text: t, onclick: () => { stopPreset(); setVal(inp, t); inp.focus(); } }))));
+      if (c.suggestions) s.append(el('div', { class: 'qsug' }, c.suggestions.map((t) => el('button', { type: 'button', class: 'jev-chip', text: t, onclick: () => { stopPreset(); setVal(inp, t); inp.focus(); } }))));
       requestAnimationFrame(() => autoGrow(inp));
     }
     s.append(el('div', { class: 'qerr', id: 'qerr', role: 'alert' }));
-    const hint = c.tipo === 'opcoes' ? `press <kbd>A</kbd>–<kbd>${String.fromCharCode(64 + c.opcoes.length)}</kbd> to choose`
-      : c.tipo === 'longo' ? 'press <kbd>Enter ↵</kbd> · <kbd>Shift+Enter</kbd> for a new line' : 'press <kbd>Enter ↵</kbd>';
+    const hint = c.type === 'options' ? `press <kbd>A</kbd>–<kbd>${String.fromCharCode(64 + c.options.length)}</kbd> to choose`
+      : c.type === 'long' ? 'press <kbd>Enter ↵</kbd> · <kbd>Shift+Enter</kbd> for a new line' : 'press <kbd>Enter ↵</kbd>';
     s.append(el('div', { class: 'qa' }, [
       el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'okBtn', onclick: () => commit(), html: (i === N - 1 ? 'Send' : 'OK') + ICON.check }),
       el('span', { class: 'hint', html: hint }),
@@ -598,7 +598,7 @@
 
   function resetAll() {
     liveSched.cancel();
-    S.answers = {}; S.evol = []; S.livePt = null; S.lead = null; S.run = rid(16);
+    S.answers = {}; S.evolution = []; S.livePt = null; S.lead = null; S.run = rid(16);
     gen++; lastRes = null; inflight.clear(); shownSeq = ++reqSeq; // discards any answer still in flight
     resetPanel();
     goTo(-1);
@@ -609,7 +609,7 @@
     presetRunning = !!p;
     $('presetbar').hidden = !p; $('presets').hidden = !!p;
     document.querySelectorAll('#presets .jev-chip').forEach((x) => x.classList.toggle('run', !!p && x.dataset.preset === p.id));
-    if (p) $('presetTxt').textContent = `Filling as ${semEmoji(p.rotulo)}… watch the seller clipboard`;
+    if (p) $('presetTxt').textContent = `Filling as ${semEmoji(p.label)}… watch the seller clipboard`;
   }
   function stopPreset() { if (!presetRunning) return; presetTok++; fast = false; setPresetUI(null); }
 
@@ -643,8 +643,8 @@
     await sleep(450);
     for (let i = 0; i < N; i++) {
       if (tok !== presetTok) return;
-      const c = CAMPOS[i], v = p.respostas[c.id];
-      if (c.tipo === 'opcoes') {
+      const c = FIELDS[i], v = p.answers[c.id];
+      if (c.type === 'options') {
         const btn = [...document.querySelectorAll('#stage .fopt')].find((b) => b.dataset.v === v);
         await sleep(fast ? 80 : 420); if (tok !== presetTok) return;
         if (btn) btn.classList.add('hover');
@@ -666,19 +666,19 @@
   }
 
   // ------------------------------------------------------------------ custom endings
-  function nomes() {
-    const raw = norm(S.answers.nome_empresa);
+  function parseName() {
+    const raw = norm(S.answers.name_and_company);
     const [a, ...rest] = raw.split(',');
     const first = norm(a).split(' ')[0] || '';
-    return { nome: first.slice(0, 30), empresa: norm(rest.join(',')).slice(0, 60) };
+    return { name: first.slice(0, 30), company: norm(rest.join(',')).slice(0, 60) };
   }
-  function portePhrase(v) {
+  function sizePhrase(v) {
     if (!v) return '';
     if (/^\d/.test(v)) return `${v} people`;
     if (/^More than/.test(v)) return 'more than 1,000 people';
     return '';
   }
-  function verbaPhrase(v) {
+  function budgetPhrase(v) {
     if (!v) return 'budget to be defined';
     if (/^No budget/.test(v)) return 'no budget defined yet';
     if (/^Up to/.test(v)) return 'budget up to ' + v.slice(5);
@@ -690,11 +690,11 @@
   function whyBox(r) {
     const box = el('div', { class: 'why' }, [el('h5', { text: 'Why this ending? Jev chose among 5 paths' })]);
     const b = el('div'); box.append(b);
-    bars(b, r.proximo_passo.probabilidades, { labels: PASSO_CURTO });
-    const sc = r.sessao_custo;
+    bars(b, r.next_step.probabilities, { labels: STEP_SHORT });
+    const sc = r.session_cost;
     box.append(el('div', { class: 'wm', html:
-      `<span>lead score <b>${r.lead_score}</b></span><span>compra em 30 dias <b>${fmt.pct(r.compra_30_dias)}</b></span>`
-      + (sc ? `<span>qualified in <b>${sc.chamadas}</b> Jev calls · <b>${fmt.int(sc.decisoes)}</b> decisions · total cost <b>${fmt.usd(sc.custo)}</b></span>` : '') }));
+      `<span>lead score <b>${r.lead_score}</b></span><span>purchase in 30 days <b>${fmt.pct(r.buy_in_30_days)}</b></span>`
+      + (sc ? `<span>qualified in <b>${sc.calls}</b> Jev calls · <b>${fmt.int(sc.decisions)}</b> decisions · total cost <b>${fmt.usd(sc.cost)}</b></span>` : '') }));
     return box;
   }
 
@@ -709,11 +709,11 @@
     return el('div', { class: 'okbox', id: id || null }, [el('span', { class: 'ic-ok', html: ICON.stamp }), el('div', {}, [el('b', { text: title }), el('span', { text })])]);
   }
 
-  async function finalAction(acao, btn, box, okTitle, okText) {
+  async function finalAction(action, btn, box, okTitle, okText) {
     if (!S.lead) return;
     btn.disabled = true;
     try {
-      const r = await api('/api/acao-final', { lead_id: S.lead.id, sessao, acao });
+      const r = await api('/api/final-action', { lead_id: S.lead.id, session, action });
       S.lead = r.lead;
       box.replaceWith(okBox(okTitle, okText));
       refreshLeadCount();
@@ -723,17 +723,17 @@
   function calendar(onPick) {
     const days = []; const d = new Date(); d.setHours(12, 0, 0, 0);
     while (days.length < 5) { d.setDate(d.getDate() + 1); const wd = d.getDay(); if (wd !== 0 && wd !== 6) days.push(new Date(d)); }
-    const HORAS = ['09:00', '10:30', '14:00', '16:30'];
+    const HOURS = ['09:00', '10:30', '14:00', '16:30'];
     const seed = (S.lead && S.lead.id) || 'x';
     const busy = (k) => { let h = 7; for (const ch of seed + k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 10 < 3; };
     const grid = el('div', { class: 'cal', role: 'group', 'aria-label': 'Available time slots' });
     days.forEach((day, di) => {
       const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
       const col = el('div', { class: 'cal-d' }, [el('div', { class: 'cal-h', html: `<b>${escapeHtml(day.toLocaleDateString('en-US', { weekday: 'short' }).replace('.', ''))}</b>${day.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit' })}` })]);
-      HORAS.forEach((h, hi) => {
+      HOURS.forEach((h, hi) => {
         const off = busy(di + ':' + hi) && !(di === 0 && hi === 1);
-        const b = el('button', { type: 'button', class: 'slot', text: h, disabled: off, title: off ? 'busy' : `${day.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, ${h}`, 'data-dia': iso, 'data-hora': h });
-        b.addEventListener('click', () => { grid.querySelectorAll('.slot').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); onPick({ dia: iso, hora: h, date: day }); });
+        const b = el('button', { type: 'button', class: 'slot', text: h, disabled: off, title: off ? 'busy' : `${day.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, ${h}`, 'data-day': iso, 'data-hour': h });
+        b.addEventListener('click', () => { grid.querySelectorAll('.slot').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); onPick({ day: iso, hour: h, date: day }); });
         col.append(b);
       });
       grid.append(col);
@@ -744,56 +744,56 @@
   function goFinal(r) {
     S.step = N; S.livePt = null;
     updateChrome(); drawChart(); thinking();
-    const pp = r.proximo_passo.escolha;
-    const { nome, empresa } = nomes();
-    const who = nome || 'Hello';
-    const area = r.area ? r.area.escolha : 'indefinido';
-    const t = QTONE[r.qualificacao.escolha] || ['t-none', ''];
+    const pp = r.next_step.choice;
+    const { name, company } = parseName();
+    const who = name || 'Hello';
+    const area = r.area ? r.area.choice : 'undefined';
+    const t = QTONE[r.qualification.choice] || ['t-none', ''];
     const w = el('div', { class: 'slide final', 'data-final': pp });
     w.append(el('div', { class: 'fk' }, [
-      el('span', { class: 'jev-badge violet', html: ICON.bolt + escapeHtml(`final escolhido pelo Jev · ${fmt.pct(r.proximo_passo.probabilidades[pp])}`) }),
-      el('span', { class: 'jev-badge ' + t[0], text: r.qualificacao.label }),
+      el('span', { class: 'jev-badge violet', html: ICON.bolt + escapeHtml(`final choice by Jev · ${fmt.pct(r.next_step.probabilities[pp])}`) }),
+      el('span', { class: 'jev-badge ' + t[0], text: r.qualification.label }),
     ]));
     const ans = S.answers;
 
-    if (pp === 'agendar_reuniao_especialista') {
+    if (pp === 'book_expert_meeting') {
       w.append(el('h2', { text: `${who}, your project looks like a tailored implementation` }));
-      w.append(el('p', { class: 'lead-p', html: `<b>${escapeHtml(AREA_SOL[area])}</b>${empresa ? ' for ' + escapeHtml(empresa) : ''}${portePhrase(ans.porte) ? ' (' + escapeHtml(portePhrase(ans.porte)) + ')' : ''}, with ${escapeHtml(verbaPhrase(ans.orcamento))}. Pick a 30-minute slot with an expert:` }));
+      w.append(el('p', { class: 'lead-p', html: `<b>${escapeHtml(AREA_SOLUTION[area])}</b>${company ? ' for ' + escapeHtml(company) : ''}${sizePhrase(ans.company_size) ? ' (' + escapeHtml(sizePhrase(ans.company_size)) + ')' : ''}, with ${escapeHtml(budgetPhrase(ans.budget))}. Pick a 30-minute slot with an expert:` }));
       const box = el('div', { class: 'fbox agenda' });
       let chosen = null;
       const confirm = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'confirmSlot', disabled: true }, ['Confirm slot']);
-      const sel = el('span', { class: 'hint', text: 'Pick a slot above (Brasília time).' });
-      box.append(calendar((c) => { chosen = c; confirm.disabled = false; sel.textContent = `${c.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, at ${c.hora}`; }));
+      const sel = el('span', { class: 'hint', text: 'Pick a slot above (Brasilia time).' });
+      box.append(calendar((c) => { chosen = c; confirm.disabled = false; sel.textContent = `${c.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, at ${c.hour}`; }));
       box.append(el('div', { class: 'fact' }, [confirm, sel]));
       confirm.addEventListener('click', async () => {
         if (!chosen || !S.lead) return;
         confirm.disabled = true; confirm.textContent = 'Booking…';
         try {
-          const rr = await api('/api/reservar', { lead_id: S.lead.id, sessao, dia: chosen.dia, hora: chosen.hora });
+          const rr = await api('/api/reserve', { lead_id: S.lead.id, session, day: chosen.day, hour: chosen.hour });
           S.lead = rr.lead;
-          const quando = chosen.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
-          box.replaceWith(okBox(`Meeting confirmed: ${quando}, at ${chosen.hora}`, 'Brasília time · 30 minutes with an expert. Demo: no invitation was sent.', 'bookedBox'));
+          const when = chosen.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+          box.replaceWith(okBox(`Meeting confirmed: ${when}, at ${chosen.hour}`, 'Brasilia time · 30 minutes with an expert. Demo: no invitation was sent.', 'bookedBox'));
           refreshLeadCount();
         } catch { confirm.disabled = false; confirm.textContent = 'Confirm slot'; }
       });
       w.append(box);
-    } else if (pp === 'enviar_proposta_expressa') {
+    } else if (pp === 'send_express_proposal') {
       w.append(el('h2', { text: `${who}, your express proposal is ready` }));
       w.append(el('p', { class: 'lead-p', text: 'From what you told us, a lean scope is enough — no meeting needed.' }));
       const box = el('div', { class: 'fbox' });
-      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Proposal · ' + AREA_SOL[area] }), el('span', { class: 'jev-badge info', text: r.area.label })]));
-      if (ans.processo) box.append(el('p', { class: 'quote', text: '“' + cut(norm(ans.processo), 150) + '”' }));
+      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Proposal · ' + AREA_SOLUTION[area] }), el('span', { class: 'jev-badge info', text: r.area.label })]));
+      if (ans.process) box.append(el('p', { class: 'quote', text: '“' + cut(norm(ans.process), 150) + '”' }));
       box.append(el('ul', { class: 'plist' }, [
         el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Process diagnosis</b> <span class="t">— 1 week</span>' })]),
         el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>AI pilot in your process</b> <span class="t">— 3 to 4 weeks</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Implementation and training</b> <span class="t">— investment within the stated range (${escapeHtml(ans.orcamento || 'to be defined')})</span>` })]),
+        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Implementation and training</b> <span class="t">— investment within the stated range (${escapeHtml(ans.budget || 'to be defined')})</span>` })]),
       ]));
       const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.mail + 'Get the full proposal' });
-      const act = el('div', { class: 'fact' }, [btn, el('span', { class: 'hint', text: 'Desired timeline: ' + cut(norm(ans.prazo || 'to be defined'), 60) })]);
-      btn.addEventListener('click', () => finalAction('proposta', btn, act, 'Proposal recorded!', 'In a real project it would reach your inbox within minutes. Demo: no email was sent.'));
+      const act = el('div', { class: 'fact' }, [btn, el('span', { class: 'hint', text: 'Desired timeline: ' + cut(norm(ans.timeline || 'to be defined'), 60) })]);
+      btn.addEventListener('click', () => finalAction('proposal', btn, act, 'Proposal recorded!', 'In a real project it would reach your inbox within minutes. Demo: no email was sent.'));
       box.append(act);
       w.append(box);
-    } else if (pp === 'oferecer_curso_online') {
+    } else if (pp === 'offer_online_course') {
       w.append(el('h2', { text: `${who}, the best path right now is to learn how to do it` }));
       w.append(el('p', { class: 'lead-p', text: 'For your stage, a tailored project would be expensive. With the online course you build your first AI agent in a few weeks — at your own pace.' }));
       const box = el('div', { class: 'fbox' });
@@ -805,20 +805,20 @@
       ]));
       const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.cap + 'I want to know the course' });
       const act = el('div', { class: 'fact' }, [btn]);
-      btn.addEventListener('click', () => finalAction('curso', btn, act, 'Interest recorded!', 'Demo: nothing was charged or sent.'));
+      btn.addEventListener('click', () => finalAction('course', btn, act, 'Interest recorded!', 'Demo: nothing was charged or sent.'));
       box.append(act);
       w.append(box);
-    } else if (pp === 'nutrir_com_conteudo') {
-      const baixaAutoridade = r.bant.autoridade.score < 2;
+    } else if (pp === 'nurture_with_content') {
+      const lowAuthority = r.bant.authority.score < 2;
       w.append(el('h2', { text: `${who}, we put together material to help your project mature` }));
-      w.append(el('p', { class: 'lead-p', text: 'From what you told us, the next step is to move the idea forward with numbers in hand.' + (baixaAutoridade ? ' We included a template to present the project to whoever decides.' : '') }));
+      w.append(el('p', { class: 'lead-p', text: 'From what you told us, the next step is to move the idea forward with numbers in hand.' + (lowAuthority ? ' We included a template to present the project to whoever decides.' : '') }));
       const box = el('div', { class: 'fbox' });
       box.append(el('ul', { class: 'plist' }, [
         el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Guide: 12 processes to automate with AI</b> <span class="t">— and how much each one saves</span>' })]),
         el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Return (ROI) spreadsheet</b> <span class="t">— to calculate how quickly the project pays for itself</span>' })]),
-        baixaAutoridade
+        lowAuthority
           ? el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Presentation template</b> <span class="t">— to get the project approved by the board</span>' })])
-          : el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Case study</b> <span class="t">— ${escapeHtml(AREA_SOL[area])}</span>` })]),
+          : el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Case study</b> <span class="t">— ${escapeHtml(AREA_SOLUTION[area])}</span>` })]),
       ]));
       const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.book + 'Get the free material' });
       const act = el('div', { class: 'fact' }, [btn]);
@@ -842,7 +842,7 @@
   }
 
   // ------------------------------------------------------------------ leads dashboard
-  let leadFilter = 'todos', leadsData = null, leadsTimer = 0, lastLeadId = null;
+  let leadFilter = 'all', leadsData = null, leadsTimer = 0, lastLeadId = null;
   function ago(ts) {
     const s = Math.max(0, (Date.now() - ts) / 1000);
     if (s < 60) return 'now';
@@ -857,44 +857,44 @@
     const lastP = pts[pts.length - 1].split(',');
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="sp-b" x1="3" x2="${W - 3}" y1="${H - 3}" y2="${H - 3}"/><polyline class="sp-l" points="${pts.join(' ')}"/><circle class="sp-d" cx="${lastP[0]}" cy="${lastP[1]}" r="3"/></svg>`;
   }
-  function etapaInfo(l) {
-    const e = ETAPA[l.etapa] || [l.etapa, ''];
-    if (l.etapa === 'reuniao_marcada' && l.reuniao) {
-      const d = new Date(l.reuniao.dia + 'T12:00:00');
-      return [e[0], `${d.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')} · ${l.reuniao.hora}`];
+  function stageInfo(l) {
+    const e = STAGE[l.stage] || [l.stage, ''];
+    if (l.stage === 'meeting_booked' && l.meeting) {
+      const d = new Date(l.meeting.day + 'T12:00:00');
+      return [e[0], `${d.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')} · ${l.meeting.hour}`];
     }
     return e;
   }
   function leadRow(l, rank) {
-    const q = l.qualificacao || {}, t = QTONE[q.escolha] || ['t-none', ''];
-    const row = el('div', { class: 'lead' + (l.meu ? ' meu' : '') + (l.id === lastLeadId ? ' novo' : ''), 'data-id': l.id });
+    const q = l.qualification || {}, t = QTONE[q.choice] || ['t-none', ''];
+    const row = el('div', { class: 'lead' + (l.mine ? ' mine' : '') + (l.id === lastLeadId ? ' new' : ''), 'data-id': l.id });
     const btn = el('button', { type: 'button', class: 'lrow', 'aria-expanded': 'false' });
-    const [et, es] = etapaInfo(l);
+    const [et, es] = stageInfo(l);
     btn.append(
       el('span', { class: 'lrank', text: '#' + rank }),
-      el('span', { class: 'lscore', style: `--v:${l.lead_score};--c:${QCOLOR[q.escolha] || '#8F9EA2'}`, title: 'lead score' }, [el('span', { text: String(l.lead_score) })]),
+      el('span', { class: 'lscore', style: `--v:${l.lead_score};--c:${QCOLOR[q.choice] || '#8F9EA2'}`, title: 'lead score' }, [el('span', { text: String(l.lead_score) })]),
       el('span', { class: 'lwho' }, [
-        el('b', {}, [l.nome_empresa || '—', l.meu ? el('span', { class: 'jev-badge violet you', text: 'you' }) : null]),
-        el('span', { text: `${l.cargo || '—'} · ${portePhrase(l.porte) || l.porte || ''}` }),
+        el('b', {}, [l.name_and_company || '—', l.mine ? el('span', { class: 'jev-badge violet you', text: 'you' }) : null]),
+        el('span', { text: `${l.role || '—'} · ${sizePhrase(l.company_size) || l.company_size || ''}` }),
       ]),
       el('span', { class: 'lq' }, [
         el('span', { class: 'jev-badge ' + t[0], text: `${q.label || ''} ${fmt.pct(q.p)}` }),
-        el('small', { text: `30d purchase ${fmt.pct(l.compra_30_dias)} · ${(CFG.labels.area[l.area] || l.area || '')}` }),
+        el('small', { text: `30d purchase ${fmt.pct(l.buy_in_30_days)} · ${(CFG.labels.area[l.area] || l.area || '')}` }),
       ]),
       el('span', { class: 'lbant', title: 'B = budget · A = authority · N = need · T = timeline' }, BANT_KEYS.map((k) => {
-        const b = (l.bant || {})[k] || { score: 0, nivel: 0 };
-        return el('div', { style: `--w:${(b.score / 3) * 100}%;--c:${BCOLORS[b.nivel] || '#8F9EA2'}` }, [`${BANT_LETRA[k]} ${fmt.num(b.score, 1)}`, el('i')]);
+        const b = (l.bant || {})[k] || { score: 0, level: 0 };
+        return el('div', { style: `--w:${(b.score / 3) * 100}%;--c:${BCOLORS[b.level] || '#8F9EA2'}` }, [`${BANT_LETTER[k]} ${fmt.num(b.score, 1)}`, el('i')]);
       })),
-      el('span', { class: 'letapa' }, [el('b', { text: et }), el('span', { text: es })]),
-      el('span', { class: 'lspark', html: spark(l.evolucao) + `<span>${escapeHtml(ago(l.ts))}</span>` }),
+      el('span', { class: 'lstage' }, [el('b', { text: et }), el('span', { text: es })]),
+      el('span', { class: 'lspark', html: spark(l.evolution) + `<span>${escapeHtml(ago(l.ts))}</span>` }),
     );
     const det = el('div', { class: 'ldet' }, [
-      el('div', {}, [el('b', { text: 'Process' }), l.processo || '—']),
-      el('div', {}, [el('b', { text: 'Monthly cost' }), l.custo || '—']),
-      el('div', {}, [el('b', { text: 'Budget · timeline' }), `${l.orcamento || '—'} · ${l.prazo || '—'}`]),
-      el('div', {}, [el('b', { text: 'Decision' }), l.decisao || '—']),
-      el('div', {}, [el('b', { text: 'Qualification cost (Jev)' }), `${l.chamadas} calls · ${fmt.usd(l.custo_total)}`]),
-      el('div', {}, [el('b', { text: 'Jev next step' }), CFG.labels.proximo_passo[l.proximo_passo] || l.proximo_passo]),
+      el('div', {}, [el('b', { text: 'Process' }), l.process || '—']),
+      el('div', {}, [el('b', { text: 'Monthly cost' }), l.monthly_cost || '—']),
+      el('div', {}, [el('b', { text: 'Budget · timeline' }), `${l.budget || '—'} · ${l.timeline || '—'}`]),
+      el('div', {}, [el('b', { text: 'Decision' }), l.decision || '—']),
+      el('div', {}, [el('b', { text: 'Qualification cost (Jev)' }), `${l.calls} calls · ${fmt.usd(l.total_cost)}`]),
+      el('div', {}, [el('b', { text: 'Jev next step' }), CFG.labels.next_step[l.next_step] || l.next_step]),
     ]);
     btn.addEventListener('click', () => { const open = row.classList.toggle('open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
     row.append(btn, det);
@@ -907,24 +907,24 @@
     $('lvKpis').innerHTML = '';
     const kpi = (label, v, s) => el('div', { class: 'jev-kpi' }, [el('div', { class: 'k', text: label }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null]);
     $('lvKpis').append(
-      kpi('Leads (7 days)', fmt.int(k.total), `${fmt.int(k.hoje)} in the last 24\u00a0h`),
-      kpi('Hot', fmt.int(k.quentes), k.total ? `${fmt.pct(k.quentes / k.total)} of the total` : '—'),
-      kpi('Meetings booked', fmt.int(k.reunioes), 'straight from the form'),
-      kpi('Cost per lead (Jev)', fmt.usd(k.custo_medio), `${fmt.num(k.chamadas_medias, 1)} calls per lead, on average`),
+      kpi('Leads (7 days)', fmt.int(k.total), `${fmt.int(k.today)} in the last 24\u00a0h`),
+      kpi('Hot', fmt.int(k.hot), k.total ? `${fmt.pct(k.hot / k.total)} of the total` : '—'),
+      kpi('Meetings booked', fmt.int(k.meetings), 'straight from the form'),
+      kpi('Cost per lead (Jev)', fmt.usd(k.average_cost), `${fmt.num(k.average_calls, 1)} calls per lead, on average`),
     );
     let list = leadsData.leads;
-    if (leadFilter === 'quentes') list = list.filter((l) => l.qualificacao.escolha === 'altamente_qualificado');
-    if (leadFilter === 'meus') list = list.filter((l) => l.meu);
+    if (leadFilter === 'hot') list = list.filter((l) => l.qualification.choice === 'highly_qualified');
+    if (leadFilter === 'mine') list = list.filter((l) => l.mine);
     const box = $('lvList'); box.innerHTML = '';
     if (!list.length) {
-      box.append(el('div', { class: 'lv-empty' }, [el('div', { class: 'big', html: EMPTY_ART }), el('div', { html: leadFilter === 'todos' ? 'No leads yet. Fill in the form (or use a preset) and the lead shows up here, <b>already qualified by Jev</b>.' : 'No leads in this filter.' })]));
+      box.append(el('div', { class: 'lv-empty' }, [el('div', { class: 'big', html: EMPTY_ART }), el('div', { html: leadFilter === 'all' ? 'No leads yet. Fill in the form (or use a preset) and the lead shows up here, <b>already qualified by Jev</b>.' : 'No leads in this filter.' })]));
       return;
     }
     list.forEach((l, i) => box.append(leadRow(l, leadsData.leads.indexOf(l) + 1 || i + 1)));
   }
   async function loadLeads() {
     try {
-      leadsData = await api('/api/leads?sessao=' + encodeURIComponent(sessao), undefined, { silent: true });
+      leadsData = await api('/api/leads?session=' + encodeURIComponent(session), undefined, { silent: true });
       setCount(leadsData.kpis.total);
       renderLeads();
     } catch (e) { $('lvList').innerHTML = ''; $('lvList').append(el('div', { class: 'lv-empty', text: 'Could not load the leads right now.' })); }
@@ -935,7 +935,7 @@
   }
   async function refreshLeadCount(bump) {
     try {
-      const r = await api('/api/leads?sessao=' + encodeURIComponent(sessao), undefined, { silent: true });
+      const r = await api('/api/leads?session=' + encodeURIComponent(session), undefined, { silent: true });
       leadsData = r; setCount(r.kpis.total, bump);
       if (bump && S.lead) lastLeadId = S.lead.id;
       if (!$('viewLeads').hidden) renderLeads();
@@ -975,10 +975,10 @@
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
     if (S.step < 0 && e.key === 'Enter' && !typing && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); goTo(0); return; }
     if (typing || S.step < 0 || S.step >= N) return;
-    const c = CAMPOS[S.step];
-    if (c.tipo === 'opcoes') {
+    const c = FIELDS[S.step];
+    if (c.type === 'options') {
       const k = e.key.toUpperCase().charCodeAt(0) - 65;
-      if (e.key.length === 1 && k >= 0 && k < c.opcoes.length && !S.busy) { e.preventDefault(); stopPreset(); pickOption(c, c.opcoes[k], true); }
+      if (e.key.length === 1 && k >= 0 && k < c.options.length && !S.busy) { e.preventDefault(); stopPreset(); pickOption(c, c.options[k], true); }
       else if (e.key === 'Enter' && S.answers[c.id] && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); commit(); }
     }
   });
@@ -987,10 +987,10 @@
   async function boot() {
     try { CFG = await api('/api/config', undefined, { silent: true }); }
     catch { $('stage').replaceChildren(el('div', { class: 'jev-empty', text: 'Could not load the form. Reload the page.' })); return; }
-    CAMPOS = CFG.campos; N = CAMPOS.length;
-    $('heroQ').textContent = String(CFG.n_perguntas);
-    gauge30 = makeGauge($('gauge30'), 'compra em 30 dias');
-    CFG.presets.forEach((p) => $('presets').append(el('button', { type: 'button', class: 'jev-chip', 'data-preset': p.id, html: (PRESET_IC[p.id] || ICON.person) + `<span>${escapeHtml(semEmoji(p.rotulo))}</span>`, onclick: () => runPreset(p) })));
+    FIELDS = CFG.fields; N = FIELDS.length;
+    $('heroQ').textContent = String(CFG.question_count);
+    gauge30 = makeGauge($('gauge30'), 'buy in 30 days');
+    CFG.presets.forEach((p) => $('presets').append(el('button', { type: 'button', class: 'jev-chip', 'data-preset': p.id, html: (PRESET_IC[p.id] || ICON.person) + `<span>${escapeHtml(semEmoji(p.label))}</span>`, onclick: () => runPreset(p) })));
     resetPanel();
     goTo(-1);
     // instrument self-test on power-up (first time only): the needles sweep the scale and return to zero
@@ -998,7 +998,7 @@
     setTimeout(() => document.body.classList.remove('selftest'), 2600);
     refreshLeadCount();
     const qp = new URLSearchParams(location.search);
-    if (qp.get('aba') === 'leads') switchTab('leads');
+    if (qp.get('tab') === 'leads') switchTab('leads');
     const pre = CFG.presets.find((x) => x.id === qp.get('preset'));
     if (pre) runPreset(pre);
   }

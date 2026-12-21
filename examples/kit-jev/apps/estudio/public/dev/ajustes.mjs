@@ -1,11 +1,11 @@
 // Checks the FREE STYLE ADJUSTMENTS (public/js/ajustes-css.mjs) without the studio UI: it renders a piece from
-// partir de uma fixture real do Jev (public/dev/fixtures/) com uma lista de ajustes (preset ou JSON na URL).
+// a real Jev fixture (public/dev/fixtures/) with a list of adjustments (preset or JSON in the URL).
 // Local: python3 -m http.server 4136 --directory apps/estudio → http://127.0.0.1:4136/public/dev/ajustes.html
 // Parameters:
 //   ?peca=site|posts|email|anuncios   &fix=burger   &o=hero:central,paleta:luxo   (decision swaps, as in the gallery)
-//   &aj=<preset>[+<preset>…] ou &ajj=<JSON de ajustes>   &modo=painel|ampliado|exportavel
+//   &aj=<preset>[+<preset>…] or &ajj=<adjustments JSON>   &modo=painel|ampliado|exportavel
 //   site: the page BECOMES the site (document.write), so the capture has a real viewport (390, 1280…).
-// window.__pronto = true quando tudo foi desenhado (Playwright).
+// window.__pronto = true when everything has been drawn (Playwright).
 import { montar } from '../js/contexto.mjs';
 import { fontFaceCSS } from '../js/marca.mjs';
 
@@ -15,15 +15,15 @@ const MODO = qs.get('modo') || 'painel';
 const AGORA = new Date('2026-09-24T10:00:00-03:00');
 const TODAS = ['site', 'posts', 'email', 'anuncios'];
 
-// ajustes de exemplo, no formato do contrato (dev/CONTRATO-AJUSTES.md)
+// sample adjustments, in the contract format (dev/CONTRATO-AJUSTES.md)
 const aj = (prop, elemento, valor, pecas = TODAS, rotulo = '') => ({ id: `${prop}|${pecas.join('+')}|${elemento}`, prop, pecas, elemento, valor, rotulo, comando: rotulo, p: 0.9 });
 const PRESETS = {
   nenhum: [],
   // the 3 reference sentences, in order (the gradient replaces the solid background: same id)
-  ref1: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1f9d55'], direcao: 'vertical' }, ['site'], 'Fundo verde')],
-  ref2: [aj('caixa', 'tudo', 'maiusculas', TODAS, 'Todas as fontes em caixa alta')],
+  ref1: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1f9d55'], direcao: 'vertical' }, ['site'], 'Green background')],
+  ref2: [aj('caixa', 'tudo', 'maiusculas', TODAS, 'All fonts uppercase')],
   ref3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f9d55', '#ffffff'], direcao: 'vertical' }, ['site'], 'Green → white gradient background')],
-  navy: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1b2a4a'] }, ['site'], 'Fundo azul-marinho')],
+  navy: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1b2a4a'] }, ['site'], 'Navy blue background')],
   verde2: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f6f3c', '#ffffff'], direcao: 'vertical' }, TODAS, 'Dark green → white gradient')],
   verde3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#22c55e', '#ffffff'], direcao: 'vertical' }, TODAS, 'Lime green → white gradient')],
   dvt: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#2e9e4f', '#ffffff'], direcao: 'vertical' }, TODAS)],
@@ -84,7 +84,7 @@ const FONTES = new URL('../fonts/', location.href).pathname;
 
 if (PECA === 'iframe') {
   // as in the studio: the site in a sandboxed iframe (no scripts), WITHOUT adjustments; the test applies the adjustments afterwards,
-  // pelo helper do agente B (aplicarAjustesNoDocumento), sem recarregar — e troca blocos como o renderSite faz
+  // by agent B's helper (aplicarAjustesNoDocumento), without reloading — and swaps blocks as renderSite does
   const site = await import('../js/site.mjs');
   const aj = await import('../js/ajustes-css.mjs');
   const ctx0 = contexto(fixtures[0]); ctx0.ajustes = [];
@@ -111,7 +111,7 @@ if (PECA === 'iframe') {
   st.textContent = fontFaceCSS(FONTES);
   document.head.append(st);
   const PAINEL = { posts: [184, null], email: [291, 490], anuncios: [281, 266] };
-  document.getElementById('topo').innerHTML = `<b>Ajustes · ${PECA} · ${MODO}</b><span>${AJUSTES.map((a) => `${a.prop}/${a.elemento}`).join(' · ') || 'sem ajustes'}</span>`;
+  document.getElementById('topo').innerHTML = `<b>Adjustments · ${PECA} · ${MODO}</b><span>${AJUSTES.map((a) => `${a.prop}/${a.elemento}`).join(' · ') || 'no adjustments'}</span>`;
   const g = document.getElementById('galeria');
   for (const f of fixtures) {
     const ctx = contexto(f);
@@ -135,7 +135,7 @@ if (PECA === 'iframe') {
       const fr = document.createElement('iframe');
       fr.style.cssText = `width:${PECA === 'email' ? 680 : 1000}px;height:1400px;border:0;background:#fff;border-radius:8px`;
       fr.srcdoc = doc;
-      fr.addEventListener('load', () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 'px'; } catch { /* sem acesso */ } });
+      fr.addEventListener('load', () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 'px'; } catch { /* no access */ } });
       caixa.append(fr);
     }
     item.append(caixa);

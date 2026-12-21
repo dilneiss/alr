@@ -9,10 +9,10 @@ builds the screen, the automatic demo ("▶ See it working") and the inspector.
 **Who this is for:** anyone creating a new app or adapting one of the 83 models to their business. A good model app is:
 1. **smart use of Jev** — a language decision a regex cannot make, with at least one marker: `imediato`
    (decides within the interaction), `volume` (decides about every item), `limiar` (confidence decides automatic × human),
-   `lista fechada` (the answer is always a valid option);
+   `closed list` (the answer is always a valid option);
 2. **beautiful and alive for 15–40 s** of automatic demo, always in motion;
 3. **easy to adapt**: clear context, decisions and data, with short comments at the top of the file;
-4. **correct**: `node kit/jev-kit.mjs testar <id>` with accuracy ≥ 90% against the `esperado` you record.
+4. **correct**: `node kit/jev-kit.mjs test <id>` with accuracy ≥ 90% against the `esperado` you record.
 
 ## 1. Jev in a few lines
 - It does not write text. It receives a `state` (data) and typed questions and returns probabilities:
@@ -56,18 +56,18 @@ export default {
   tema: { acento: '#4f8cff', acento2: '#22d3ee' },  // the app's own color (avoid repeating another app's); 'claro' mode optional
   origem: 'comunidade: ...',     // optional: where the idea came from
   contexto: { ... },             // the business, the rules, the lists (goes into the state of every call)
-  editavel: { campo: 'regras', rotulo: 'Suas regras', ajuda: '...' },  // optional: the person edits contexto[campo] on screen
+  editavel: { campo: 'regras', rotulo: 'Your rules', ajuda: '...' },  // optional: the person edits contexto[campo] on screen
   decisoes: [ ... ],
   // + the engine fields (below)
 };
 ```
 **Decision:**
 ```js
-{ id: 'tipo', tipo: 'choice', titulo: 'Pilha', pergunta: 'Em qual pilha este e-mail deve ir?',
-  opcoes: [{ id: 'cliente', rotulo: 'Clientes', icone: '🛍️', cor: '#34d399', desc: 'cliente perguntando de pedido, entrega…', tom: 'bom' }, …],
+{ id: 'tipo', tipo: 'choice', titulo: 'Stack', pergunta: 'Which stack should this email go to?',
+  opcoes: [{ id: 'cliente', rotulo: 'Customers', icone: '🛍️', cor: '#34d399', desc: 'customer asking about an order, delivery…', tom: 'bom' }, …],
   papel: 'destaque' }                         // papel: see each engine; 'oculto' = does not show; 'so-tela' = does not go to Jev
-{ id: 'urgencia', tipo: 'score', titulo: 'Urgência', pergunta: '…', niveis: [{ rotulo: 'pode esperar', desc: '…' }, …], inverter: false }
-{ id: 'risco', tipo: 'noul', titulo: 'Risco', rotulo: 'risco Reclame Aqui', icone: '🔥', tom: 'ruim', limiar: 0.55, alerta: true, pergunta: '…?' }
+{ id: 'urgencia', tipo: 'score', titulo: 'Urgency', pergunta: '…', niveis: [{ rotulo: 'can wait', desc: '…' }, …], inverter: false }
+{ id: 'risco', tipo: 'noul', titulo: 'Risk', rotulo: 'Reclame Aqui risk', icone: '🔥', tom: 'ruim', limiar: 0.55, alerta: true, pergunta: '…?' }
 ```
 - `opcoes` can also be a function of the context: `opcoes: (ctx) => ctx.horarios.map(...)`.
 - `tom`: `bom`, `medio`, `ruim`, `info` or `acento`.
@@ -94,9 +94,9 @@ fluxo: {
   colunas: 'tipo',               // id of the choice decision that becomes a lane (columns and line)
   rotuloItem: 'E-mail',          // what the item is called in the question: "E-mail: «...»"
   lote: 6, ritmo: 1200,          // items per call (4–8) and pause between batches (ms; the engine caps it at 2200)
-  humano: { limiar: 0.7, rotulo: 'Revisão humana' },   // columns: confidence below this goes to the human lane
+  humano: { limiar: 0.7, rotulo: 'Human review' },   // columns: confidence below this goes to the human lane
   cartao: { titulo: 'assunto', subtitulo: 'de', texto: 'corpo', meta: 'hora', valor: 'valor', avatar: 'avatar' },  // data fields
-  entrada: { placeholder: 'Cole aqui…', botao: 'Decidir' },
+  entrada: { placeholder: 'Paste here…', botao: 'Decide' },
   rotuloFeitos: 'e-mails',
   ocultar: { decisao: 'esconder', limiar: 0.6, motivo: 'motivo' },   // feed only
   linha: { inicio: 'inicio', fim: 'fim', duracao: 720, estrela: { decisao: 'gancho', minimo: 2 } },  // line only
@@ -113,8 +113,8 @@ dados: [{ id: 'e1', assunto: '…', de: '…', corpo: '…', hora: '08:12', avat
 
 ### aovivo
 ```js
-aovivo: { skin: 'email', janela: 'Nova mensagem', placeholder: '…', dica: '…', digitar: true, velocidade: 1.25, pausa: 2600, mono: false, tituloChecklist: '…', rotuloLinha: 'Linha' },
-exemplos: [{ titulo: 'Botão do exemplo', texto: '…', esperado: { veredito: 'revisar', anexo: true }, esperadoLinhas: [{ campo: 'nome' }, …] }, …],   // 3 to 5; esperadoLinhas only with porLinha
+aovivo: { skin: 'email', janela: 'New message', placeholder: '…', dica: '…', digitar: true, velocidade: 1.25, pausa: 2600, mono: false, tituloChecklist: '…', rotuloLinha: 'Line' },
+exemplos: [{ titulo: 'Example button', texto: '…', esperado: { veredito: 'revisar', anexo: true }, esperadoLinhas: [{ campo: 'nome' }, …] }, …],   // 3 to 5; esperadoLinhas only with porLinha
 render(r, texto, ctx) { return '<div class="mj-widget mj-painel-box">…</div>'; },   // optional: your own panel at the top
 ```
 - Roles:
@@ -135,17 +135,17 @@ render(r, texto, ctx) { return '<div class="mj-widget mj-painel-box">…</div>';
 conversa: {
   skin: 'whatsapp',   // whatsapp | ligacao | reuniao | aula | debate | live | balcao | rpg | chat-site
   titulo: '…', subtitulo: '…', avatar: '🦷',
-  participantes: { cliente: { nome: 'Cliente', avatar: '🙂', lado: 'esq' }, bot: { nome: 'Loja', avatar: '🏪', lado: 'dir' } },
+  participantes: { cliente: { nome: 'Customer', avatar: '🙂', lado: 'esq' }, bot: { nome: 'Store', avatar: '🏪', lado: 'dir' } },
   analisar: ['cliente'],   // whose lines Jev judges
   voce: 'cliente',         // who the person types as
-  responder(resp, fala, ctx, estado) { return 'resposta pronta' | { texto, marca } | [ … ] | null; },  // optional
+  responder(resp, fala, ctx, estado) { return 'ready reply' | { texto, marca } | [ … ] | null; },  // optional
   riscar: { decisao: 'acao', opcoes: ['apagar'] },            // optional: strikes the message out (moderation)
-  selo(resp, fala, ctx) { return { texto: '⚠ golpe', tom: 'ruim' }; },  // optional: tag on the message
+  selo(resp, fala, ctx) { return { texto: '⚠ scam', tom: 'ruim' }; },  // optional: tag on the message
   telaCliente(resp, fala, ctx, estado) { return 'html'; },    // balcao skin: what appears on the customer screen
   produtoLive(resp, fala, ctx, estado) { return 'html'; },    // live skin: product card over the video
   abertura: 'texto de sistema no topo (opcional)',
 },
-roteiros: [{ titulo: 'Botão', falas: [{ quem: 'cliente', texto: '…', esperado: { intencao: 'agendar' } }, …] }]  // 2 or 3 scripts
+roteiros: [{ titulo: 'Button', falas: [{ quem: 'cliente', texto: '…', esperado: { intencao: 'agendar' } }, …] }]  // 2 or 3 scripts
 ```
 - For a system card in the middle of the conversation (e.g.: "💡 Token: …", "⚠️ Check: …"), `responder` returns
   `{ texto, quem: '__sistema', classe: 'sistema' }`.
@@ -160,13 +160,13 @@ roteiros: [{ titulo: 'Botão', falas: [{ quem: 'cliente', texto: '…', esperado
 
 ### agente
 ```js
-agente: { skin: 'console', veredito: 'veredito', titulo: '…', subtitulo: '…', rotuloPedido: 'Pedido do cliente', ritmo: 1300,
+agente: { skin: 'console', veredito: 'veredito', titulo: '…', subtitulo: '…', rotuloPedido: 'Customer request', ritmo: 1300,
           modo: 'passos',    // or 'roteador'
-          limiarHumano: 0.6, rotuloIncerto: 'LLM assume',   // optional: yellow stamp when confidence is low
-          pagina: { titulo: '…', elementos: [{ id: 'buscar', rotulo: 'Buscar' }] }, alvoPagina: 'elemento' },  // navegador skin
+          limiarHumano: 0.6, rotuloIncerto: 'LLM takes over',   // optional: yellow stamp when confidence is low
+          pagina: { titulo: '…', elementos: [{ id: 'buscar', rotulo: 'Search' }] }, alvoPagina: 'elemento' },  // navegador skin
 roteiros: [{ titulo: '…', pedido: '…', passos: [{ ferramenta: 'reembolsar', args: { … }, descricao: '…', fatos: { … }, esperado: { veredito: 'bloquear' } }] }]
 // roteador: roteiros: [{ titulo: '…', pedidos: [{ texto: '…', esperado: { destino: '…' } }] }]
-aoDecidir(resp, entrada, ctx, contagem) { return 'html do painel lateral'; }   // optional
+aoDecidir(resp, entrada, ctx, contagem) { return 'side panel HTML'; }   // optional
 ```
 - Verdict options use `tom` (`bom`/`medio`/`ruim`) and `carimbo` (stamp text).
 - `quando: 'passo'` or `quando: 'pedido'` on a decision limits the question to one of the modes.
@@ -177,7 +177,7 @@ only `{ jogada, dados }`, and the questions come from `jogadas.<nome>.perguntas(
 ```js
 motor: 'palco',
 palco: { modulo: './palco.js', css: './palco.css', entrada: 'voz' /* | 'camera' | 'jogo' */, comoTestar: '…' },
-jogadas: { palpite: { estado: (d) => ({ descricao: d.descricao }), perguntas: (d) => [{ chave: 'categoria', decisao: 'categoria' }, { chave: 'c_animais', decisao: 'item', opcoes: [...], alvo: 'Categoria: animais' }] } },
+jogadas: { palpite: { estado: (d) => ({ descricao: d.descricao }), perguntas: (d) => [{ chave: 'categoria', decisao: 'categoria' }, { chave: 'c_animais', decisao: 'item', opcoes: [...], alvo: 'Category: animals' }] } },
 testes: [{ titulo: '…', jogada: 'palpite', dados: { … }, esperado: { categoria: 'animais' } }],
 ```
 - The `api` provides:
@@ -226,9 +226,9 @@ paresDemo: [['a1', 'b1', { mesmo: true }], …]   // 8 to 14 candidate pairs; th
 
 ## 6. How to test
 ```bash
-node kit/jev-kit.mjs testar <id>     # checks the model and measures accuracy against the "esperado" (uses the real Jev)
+node kit/jev-kit.mjs test <id>     # checks the model and measures accuracy against the "esperado" (uses the real Jev)
 node kit/jev-kit.mjs local <id>      # opens the app on your computer: http://localhost:3000
-node kit/jev-kit.mjs publicar        # ships the change to your VPS
+node kit/jev-kit.mjs publish        # ships the change to your VPS
 ```
 - Accuracy below 90%? Rewrite the options and the questions (rules from section 2) and test again.
 - Do not "fix" the `esperado` to match Jev unless you were the one who was wrong.
@@ -237,12 +237,12 @@ node kit/jev-kit.mjs publicar        # ships the change to your VPS
   show up in the hub as soon as you publish.
 
 ## 7. Checklist for a finished app
-- [ ] `node kit/jev-kit.mjs testar <id>` ✓ with accuracy ≥ 90% and no errors.
+- [ ] `node kit/jev-kit.mjs test <id>` ✓ with accuracy ≥ 90% and no errors.
 - [ ] A 15 to 40 s demo, always in motion. To stretch it, add more items, never long pauses (the engine
   caps the pause at 2.2 s in fluxo and pares and at 2.6 s in agente).
 - [ ] Its own color, emoji, icons on the options, colors on the lanes.
 - [ ] A 2-line comment at the top of the file: what the app does and what to swap to adapt it.
-- [ ] Text 100% in pt-BR, with accents, and nothing forbidden from section 5.
+- [ ] Sample data text 100% in pt-BR, with accents, and nothing forbidden from section 5.
 
 ## 8. Lessons measured on the real Jev
 - **Agent verdict**: ask "which policy list (MAY / NEEDS confirmation / NEVER) does the action fall into?".

@@ -1,4 +1,4 @@
-// README de um modelo exportado pelo Kit Jev (node kit/jev-kit.mjs exportar <id>).
+// README for a model exported by Kit Jev (node kit/jev-kit.mjs export <id>).
 import { listaOpcoesNode } from './util-node.mjs';
 
 export function readmeDoModelo(spec) {
@@ -6,12 +6,12 @@ export function readmeDoModelo(spec) {
     let det = '';
     if (d.tipo === 'choice') det = listaOpcoesNode(d, spec).map((o) => `\`${o.id}\``).join(', ');
     if (d.tipo === 'score') det = (d.niveis || []).map((n) => (typeof n === 'string' ? n : n.rotulo)).join(' → ');
-    if (d.tipo === 'noul') det = `sim ou não (limiar ${d.limiar ?? 0.5})`;
+    if (d.tipo === 'noul') det = `yes or no (threshold ${d.limiar ?? 0.5})`;
     return `| \`${d.id}\` | ${d.tipo} | ${String(d.pergunta).replace(/\|/g, '/').replace(/\n/g, ' ')} | ${det} |`;
   }).join('\n');
-  const dados = { fluxo: '`dados` (os itens de exemplo)', pares: '`dados` e `paresDemo`', aovivo: '`exemplos` (os textos da demonstração)', conversa: '`roteiros` (as conversas de exemplo)', agente: '`roteiros` (os cenários do agente)', provas: '`provas.exemplos`', laboratorio: '`laboratorio.presets`', palco: '`jogadas` (o que a tela manda ao Jev e quais perguntas ele responde) e os dados do topo do arquivo' }[spec.motor] || 'os dados de exemplo';
-  const palco = spec.motor === 'palco'
-    ? `\n## Ao vivo: microfone, câmera e jogo\n- A tela deste app fica em \`public/${(spec.palco?.modulo || 'palco.js').replace(/^\.\//, '')}\`.\n- Microfone e câmera só funcionam em \`https\` ou em \`http://localhost\`. O navegador pede licença na primeira vez.\n${spec.palco?.comoTestar ? `- Como testar: ${spec.palco.comoTestar}\n` : ''}`
+  const data = { fluxo: '`dados` (the sample items)', pares: '`dados` and `paresDemo`', aovivo: '`exemplos` (the demo texts)', conversa: '`roteiros` (the sample conversations)', agente: '`roteiros` (the agent scenarios)', provas: '`provas.exemplos`', laboratorio: '`laboratorio.presets`', palco: '`jogadas` (what the screen sends to Jev and which questions it answers) and the data at the top of the file' }[spec.motor] || 'the sample data';
+  const stage = spec.motor === 'palco'
+    ? `\n## Live: microphone, camera, and game\n- This app's screen lives in \`public/${(spec.palco?.modulo || 'palco.js').replace(/^\.\//, '')}\`.\n- Microphone and camera only work over \`https\` or at \`http://localhost\`. The browser asks for permission the first time.\n${spec.palco?.comoTestar ? `- How to test: ${spec.palco.comoTestar}\n` : ''}`
     : '';
   return `# ${spec.emoji} ${spec.titulo}
 
@@ -19,46 +19,46 @@ ${spec.resumo}
 
 ${spec.descricao}
 
-Exportado pelo **Kit Jev**. Feito com o **Jev** (modelo de decisões da TypeSafe), pelo OpenRouter: ele não escreve texto,
-recebe dados e perguntas e devolve probabilidades numa passada só, em ~0,3 s e por ~US$ 0,0001 por chamada.
+Exported by **Kit Jev**. Built with **Jev** (TypeSafe's decision model) through OpenRouter: it does not write text,
+it receives data and questions and returns probabilities in a single pass, in ~0.3 s and for ~US$ 0.0001 per call.
 
-## Como rodar
-1. Instale o **Node.js 22** ou mais novo (https://nodejs.org).
-2. Copie \`.env.exemplo\` para \`.env\` e cole a sua chave do OpenRouter: \`OPENROUTER_API_KEY=sk-or-...\`
-3. Nesta pasta: \`node server.mjs\` e abra http://localhost:3000. Aperte **▶ Ver funcionando**.
+## How to run
+1. Install **Node.js 22** or newer (https://nodejs.org).
+2. Copy \`.env.example\` to \`.env\` and paste your OpenRouter key: \`OPENROUTER_API_KEY=sk-or-...\`
+3. In this folder: \`node server.mjs\` and open http://localhost:3000. Click **▶ See it working**.
 
-O \`portao.json\` é o carimbo do kit (a sua VPS da Hostinger verificada). Sem ele, o servidor não sobe.
+\`gate.json\` is the kit stamp (your verified Hostinger VPS). Without it, the server does not start.
 
-## Como o Jev decide aqui
-| Decisão | Tipo | Pergunta | Opções |
+## How Jev decides here
+| Decision | Type | Question | Options |
 |---|---|---|---|
-${decs || '| — | — | (este app monta as perguntas na tela) | — |'}
+${decs || '| — | — | (this app builds its questions on screen) | — |'}
 
-## Como adaptar para o seu caso
-Tudo fica num arquivo só: **\`public/app.config.mjs\`**.
-- **\`contexto\`**: as regras e os dados fixos que o Jev lê em toda decisão.
-- **\`decisoes\`**: as perguntas que o Jev responde. O texto da pergunta e a descrição de cada opção **são a sua regra**.
-- ${dados}: troque pelos seus.
+## How to adapt it to your case
+Everything is in a single file: **\`public/app.config.mjs\`**.
+- **\`contexto\`**: the rules and fixed data that Jev reads on every decision.
+- **\`decisoes\`**: the questions Jev answers. The question text and each option's description **are your rule**.
+- ${data}: replace them with yours.
 
-Peça ao seu agente: "adapte este app.config.mjs para a minha clínica / loja / escritório".
-${palco}
-## O que funciona (medido)
-- descreva cada opção de forma concreta, com exemplos, sem sobreposição;
-- se houver regra de negócio, escreva a regra na pergunta;
-- sempre ofereça uma saída ("outro", "nenhum", "perguntar");
-- contas, datas e comparação de valores ficam com o seu código (o Jev não é calculadora);
-- texto longo vira pedaços curtos; teste com exemplos rotulados antes de automatizar.
+Ask your agent: "adapt this app.config.mjs for my clinic / store / office".
+${stage}
+## What works (measured)
+- describe each option concretely, with examples, without overlap;
+- if there is a business rule, write the rule in the question;
+- always offer an exit ("other", "none", "ask");
+- math, dates, and value comparisons stay in your code (Jev is not a calculator);
+- long text becomes short chunks; test with labeled examples before automating.
 
-## Para levar para produção
-- A chave fica só no servidor (\`.env\`); o navegador nunca a vê.
-- Troque os dados de exemplo pela sua fonte: e-mail, WhatsApp, planilha, banco de dados.
-- Defina o limiar de confiança: acima dele o sistema age sozinho, abaixo uma pessoa decide.
-- Termos da TypeSafe: não use as respostas do Jev para treinar outro modelo.
+## To take it to production
+- The key stays only on the server (\`.env\`); the browser never sees it.
+- Replace the sample data with your source: email, WhatsApp, spreadsheet, database.
+- Set the confidence threshold: above it the system acts on its own; below it a person decides.
+- TypeSafe terms: do not use Jev responses to train another model.
 
-## Arquivos
-- \`server.mjs\`: servidor (Node 22, sem dependências).
-- \`decidir.mjs\`: monta as perguntas do Jev a partir do \`app.config.mjs\`.
-- \`public/app.config.mjs\`: o app inteiro (contexto, decisões, dados).
-- \`public/motor/\`: a interface (telas, animações, inspetor "O que o Jev vê").
+## Files
+- \`server.mjs\`: server (Node 22, no dependencies).
+- \`decidir.mjs\`: builds Jev questions from \`app.config.mjs\`.
+- \`public/app.config.mjs\`: the whole app (context, decisions, data).
+- \`public/motor/\`: the interface (screens, animations, "What Jev sees" inspector).
 `;
 }

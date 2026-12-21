@@ -1,22 +1,22 @@
-# Problemas comuns
+# Common problems
 
-| Sintoma | Causa provável | O que fazer |
+| Symptom | Likely cause | What to do |
 |---|---|---|
-| "Portão fechado: falta o token" | o arquivo `segredos/hostinger-token.txt` está vazio | `node kit/jev-kit.mjs token hostinger --abrir`, colar, salvar |
-| "A Hostinger recusou o token (401)" | token vencido, apagado ou copiado pela metade | gerar outro no hPanel (https://hpanel.hostinger.com/api) |
-| "a sua conta não tem nenhuma VPS ativa" | conta sem VPS, ou a VPS é de outra conta | contratar em https://www.hostinger.com/vps-hosting, ou usar o token da conta dona |
-| `ssh testar`: "a VPS recusou a chave" | a chave do kit não está na VPS | `ssh cadastrar --confirmo`, ou cadastrar à mão no hPanel |
-| `ssh testar`: "sem conexão" | VPS desligada, IP errado ou firewall fechando a porta 22 | ligar a VPS no hPanel; conferir o firewall da Hostinger |
-| `preparar`: "portas 80/443 ocupadas" | outro site ou proxy na VPS | `vps diagnostico` mostra quem é; decidir com a pessoa |
-| `publicar` para no build | pouca memória (VPS de 4 GB com muitos apps) | tirar apps pesados (`apps remover qa`) ou usar VPS maior; o `preparar` cria swap |
-| `verificar`: "sem HTTPS ainda" | o certificado ainda está saindo | esperar 2 minutos e rodar de novo; DNS errado também causa isso |
-| `verificar`: domínio "aponta para outro lugar" | registro A errado ou nuvem laranja da Cloudflare | corrigir o registro; nuvem cinza |
-| App mostra "orçamento acabou" | teto do dia atingido | `orcamento --dia 5`, depois `publicar` |
-| App mostra "sem crédito" (402) | conta do OpenRouter zerada | recarregar em https://openrouter.ai/credits |
-| App mostra "recusou este texto na borda" | o provedor do Jev barrou um texto com cara de ataque (SQL, `../`) | reformular o texto; é uma proteção do provedor |
-| App mostra "portão" / "VPS da Hostinger verificada" | o carimbo do portão sumiu da VPS | `node kit/jev-kit.mjs publicar` de novo |
-| Estúdio ou Mini Cluely sem texto escrito | modelo de texto desligado ou sem crédito | `llm nuvem`, depois `publicar`; conferir o crédito |
-| Microfone ou câmera não abre | o navegador só libera em HTTPS e pede licença | abrir pelo endereço `https://`, aceitar a licença; usar Chrome ou Edge |
+| "Gate closed: missing the Hostinger API token" | `segredos/hostinger-token.txt` is empty | `node kit/jev-kit.mjs token hostinger --open`, paste, save |
+| "Hostinger rejected the token (401)" | token expired, deleted, or copied partially | generate another in hPanel (https://hpanel.hostinger.com/api) |
+| "your account has no active VPS" | account without a VPS, or the VPS belongs to another account | get one at https://www.hostinger.com/vps-hosting, or use the token of the account that owns it |
+| `ssh test`: "the VPS rejected the key" | the kit's key is not on the VPS | `ssh register --confirm`, or register manually in hPanel |
+| `ssh test`: "no connection" | VPS off, wrong IP, or firewall blocking port 22 | power on the VPS in hPanel; check the Hostinger firewall |
+| `prepare`: "ports 80/443 occupied" | another site or proxy on the VPS | `vps diagnose` shows who it is; decide with the person |
+| `publish` stops during the build | low memory (4 GB VPS with many apps) | remove heavy apps (`apps remove qa`) or use a larger VPS; `prepare` creates swap |
+| `verify`: "no HTTPS yet" | the certificate is still being issued | wait 2 minutes and run it again; wrong DNS also causes this |
+| `verify`: domain "points somewhere else" | wrong A record or orange Cloudflare cloud | fix the record; grey cloud |
+| App shows "budget exhausted" | daily cap reached | `budget --day 5`, then `publish` |
+| App shows "no credit" (402) | OpenRouter account empty | top up at https://openrouter.ai/credits |
+| App shows "rejected this text at the edge" | Jev's provider blocked text that looked like an attack (SQL, `../`) | reword the text; it is a provider protection |
+| App shows "gate" / "verified Hostinger VPS" | the gate stamp disappeared from the VPS | run `node kit/jev-kit.mjs publish` again |
+| Estúdio or Mini Cluely without written text | text model off or out of credit | `llm cloud`, then `publish`; check the credit |
+| Microphone or camera does not open | the browser only allows them over HTTPS and asks for permission | open through the `https://` address, accept the permission; use Chrome or Edge |
 
-Para ver os registros de um app: `node kit/jev-kit.mjs logs <id>`. Para ver tudo de uma vez:
-`node kit/jev-kit.mjs status` e `node kit/jev-kit.mjs verificar`.
+To see an app's logs: `node kit/jev-kit.mjs logs <id>`. To see everything at once:
+`node kit/jev-kit.mjs status` and `node kit/jev-kit.mjs verify`.

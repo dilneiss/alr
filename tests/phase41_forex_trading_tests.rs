@@ -20,7 +20,7 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
     assert!(is_forex_symbol("GBP-USD"));
     assert!(!is_forex_symbol("BTC-USDT"));
 
-    // 2. Pip Size e Casas Decimais
+    // 2. Pip Size and Decimal Places
     assert_eq!(ForexPipCalculator::pip_size("EUR-USD"), 0.0001);
     assert_eq!(ForexPipCalculator::pip_size("GBP-USD"), 0.0001);
     assert_eq!(ForexPipCalculator::pip_size("USD-JPY"), 0.01);
@@ -34,14 +34,14 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
     let pips_jpy = ForexPipCalculator::calculate_pips("USD-JPY", 154.20, 154.50);
     assert!((pips_jpy - 30.0).abs() < 1e-4);
 
-    // 4. Lotes e Unidades
+    // 4. Lots and units
     assert_eq!(ForexLotType::Standard.units(), 100_000.0);
     assert_eq!(ForexLotType::Mini.units(), 10_000.0);
     assert_eq!(ForexLotType::Micro.units(), 1_000.0);
     assert_eq!(ForexLotType::from_lots(0.10).units(), 10_000.0);
     assert_eq!(ForexLotType::from_lots(0.01).units(), 1_000.0);
 
-    // 5. Pip Value em USD
+    // 5. Pip value in USD
     // 1 Pip on EUR/USD with 100k units (Standard Lot) = 0.0001 * 100_000 = $10.00
     let pip_val_std = ForexPipCalculator::pip_value_usd("EUR-USD", 100_000.0, 1.0850);
     assert!((pip_val_std - 10.0).abs() < 1e-4);
@@ -66,7 +66,7 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
 
 #[tokio::test]
 async fn test_oanda_v20_candles_parsing_and_market_order() {
-    // 1. JSON fixture similar ao endpoint /v3/instruments/EUR_USD/candles da OANDA v20
+    // 1. JSON fixture similar to the OANDA v20 /v3/instruments/EUR_USD/candles endpoint
     let oanda_json = serde_json::json!({
         "instrument": "EUR_USD",
         "granularity": "M1",
@@ -96,7 +96,7 @@ async fn test_oanda_v20_candles_parsing_and_market_order() {
         ]
     });
 
-    let candles = parse_oanda_candles_response(&oanda_json).expect("Deve parsear velas OANDA");
+    let candles = parse_oanda_candles_response(&oanda_json).expect("Must parse OANDA candles");
     assert_eq!(candles.len(), 2);
     assert_eq!(candles[0].open, 1.08500);
     assert_eq!(candles[0].high, 1.08540);
@@ -112,14 +112,14 @@ async fn test_oanda_v20_candles_parsing_and_market_order() {
     let fetched = oanda
         .fetch_candles("EUR-USD", "M1", 20)
         .await
-        .expect("Deve gerar velas determinísticas de fallback");
+        .expect("Must generate deterministic fallback candles");
     assert_eq!(fetched.len(), 20);
 
     // 3. Market Order Dispatch
     let order_resp = oanda
         .place_market_order("EUR-USD", 10_000.0, Some(1.0800), Some(1.0950))
         .await
-        .expect("Deve executar ordem OANDA");
+        .expect("Must execute OANDA order");
     assert_eq!(order_resp.status, "FILLED");
     assert_eq!(order_resp.instrument, "EUR_USD");
     assert_eq!(order_resp.units, 10_000.0);
@@ -141,7 +141,7 @@ async fn test_metatrader_5_bridge_order_simulation() {
     let ord_resp = mt5
         .send_order("EUR-USD", "BUY", 0.10, Some(1.0800), Some(1.0950))
         .await
-        .expect("Deve despachar ordem para o MT5 Bridge");
+        .expect("Must dispatch order to the MT5 Bridge");
     assert_eq!(ord_resp.symbol, "EURUSD");
     assert_eq!(ord_resp.order_type, "BUY");
     assert_eq!(ord_resp.lots, 0.10);
@@ -162,7 +162,7 @@ async fn test_forex_connector_facade_and_quote_generation() {
     let pos = connector
         .place_order("EUR-USD", OrderSide::Long, 0.10, Some(1.0800), Some(1.0950))
         .await
-        .expect("Deve abrir posição de paper trading Forex");
+        .expect("Must open a Forex paper trading position");
     assert_eq!(pos.symbol, "EUR-USD");
     assert_eq!(pos.lots, 0.10);
     assert_eq!(pos.units, 10_000.0);
@@ -195,7 +195,7 @@ fn test_multi_asset_trader_engine_forex_basket() {
         .assets
         .iter()
         .find(|a| a.asset == "EUR-USD")
-        .expect("Deve encontrar EUR-USD");
+        .expect("Must find EUR-USD");
     assert!(eur.is_forex);
     assert!(eur.spread_pips > 0.0);
     assert!(eur.bid > 0.0);

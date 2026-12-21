@@ -1,6 +1,6 @@
-﻿// O desenho do jogo em canvas: cÃ©u neon em camadas, naves e tiros com brilho, partÃ­culas, tremor de tela e o HUD do jogo.
-// Os brilhos sÃ£o desenhados uma vez em canvases pequenos (sprites) e sÃ³ copiados a cada quadro: 60 fps sem shadowBlur.
-// A cor do cÃ©u acompanha o que o Jev acha do jogador (humor): roxo no ponto, vermelho entediado, ciano frustrado.
+﻿// The game drawing on canvas: layered neon sky, glowing ships and shots, particles, screen shake, and the game HUD.
+// Glows are drawn once into small canvases (sprites) and only copied every frame: 60 fps without shadowBlur.
+// The sky color follows what Jev thinks of the player (mood): purple on track, red bored, cyan frustrated.
 
 const ALTURA = 640;
 const TAU = Math.PI * 2;
@@ -40,7 +40,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
   }
   semearEstrelas();
 
-  // ---------------- tamanho ----------------
+  // ---------------- size ----------------
   function redimensionar(w, h) {
     cssW = Math.max(2, w); cssH = Math.max(2, h);
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -83,7 +83,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       g.fillStyle = gr; g.fillRect(-16, -16, 32, 32);
     });
   }
-  // traÃ§o neon: borrÃ£o largo + linha viva (sÃ³ na criaÃ§Ã£o do sprite)
+  // neon stroke: wide blur + bright line (only when creating the sprite)
   function neon(g, cor, largura, desenhaCaminho, preenche) {
     g.save();
     g.shadowColor = cor; g.shadowBlur = 12;
@@ -175,7 +175,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     }),
   };
 
-  // ---------------- efeitos ----------------
+  // ---------------- effects ----------------
   function faiscas(x, y, cor, n, { v0 = 60, v1 = 240, vida = 0.6, tam = 0.55, arrasto = 2.4 } = {}) {
     if (reduzMovimento) n = Math.ceil(n / 5);
     for (let i = 0; i < n && part.length < MAXP; i++) {
@@ -243,7 +243,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
 
   function definirHumor(nome) { humor.alvo = [...(HUMOR[nome] || HUMOR.neutro)]; }
 
-  // ---------------- quadro ----------------
+  // ---------------- frame ----------------
   function desenhar(jogo, dtReal, extra = {}) {
     const J = jogo.J;
     const dt = Math.min(0.05, dtReal);
@@ -261,7 +261,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     const k = dpr * esc;
     ctx.setTransform(k, 0, 0, k, 0, 0);
 
-    // fundo
+    // background
     const fundo = ctx.createLinearGradient(0, 0, 0, ALTURA);
     fundo.addColorStop(0, '#0d0620'); fundo.addColorStop(0.6, '#07031a'); fundo.addColorStop(1, '#04020c');
     ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, ALTURA);
@@ -272,12 +272,12 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     neb2.addColorStop(0, 'rgba(34,211,238,.10)'); neb2.addColorStop(1, 'rgba(34,211,238,0)');
     ctx.fillStyle = neb2; ctx.fillRect(0, 0, W, ALTURA);
 
-    // tremor
+    // shake
     let sx = 0, sy = 0;
     if (tremor > 0.05) { sx = (Math.random() - 0.5) * tremor; sy = (Math.random() - 0.5) * tremor; tremor *= Math.pow(0.0009, dt); } else tremor = 0;
     ctx.setTransform(k, 0, 0, k, sx * k, sy * k);
 
-    // grade em perspectiva rolando
+    // scrolling perspective grid
     const vel = 40 + warp * 260;
     const off = (t * vel) % 48;
     ctx.strokeStyle = hum(0.13); ctx.lineWidth = 1;
@@ -289,7 +289,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     sombra.addColorStop(0, 'rgba(7,3,26,.75)'); sombra.addColorStop(0.45, 'rgba(7,3,26,.15)'); sombra.addColorStop(1, 'rgba(7,3,26,0)');
     ctx.fillStyle = sombra; ctx.fillRect(0, 0, W, ALTURA);
 
-    // estrelas
+    // stars
     ctx.globalCompositeOperation = 'lighter';
     const vels = [16, 38, 80];
     for (const e of estrelas) {
@@ -302,25 +302,25 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     ctx.globalCompositeOperation = 'source-over';
 
     if (J.ativo && J.nave) {
-      // itens
+      // items
       for (const it of J.itens) {
         if (it.ima) { ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(it.x, it.y - 120, it.x, it.y); gr.addColorStop(0, rgba(COR_ITEM[it.tipo], 0)); gr.addColorStop(1, rgba(COR_ITEM[it.tipo], 0.5)); ctx.strokeStyle = gr; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(it.x, it.y - 120); ctx.lineTo(it.x, it.y); ctx.stroke(); blit(brilho(COR_ITEM[it.tipo]), it.x, it.y, 2.6 + Math.sin(t * 8) * 0.3); ctx.globalCompositeOperation = 'source-over'; }
         blitRot(SPR.item(it.tipo), it.x, it.y + Math.sin(t * 4 + it.x) * 2, Math.sin(t * 2) * 0.2, 1);
       }
-      // inimigos
+      // enemies
       for (const e of J.inimigos) desenharInimigo(e, J);
-      // tiros inimigos e da nave (aditivo)
+      // enemy and ship shots (additive)
       ctx.globalCompositeOperation = 'lighter';
       const bRosa = brilho('#ff4fd8'), bLar = brilho('#fb923c');
       for (const b of J.balas) blit(b.cor === 'laranja' ? bLar : bRosa, b.x, b.y, (b.r * 4.6) / 32);
       const spT = SPR.tiro();
       for (const s of J.tiros) { if (s.vx) blitRot(spT, s.x, s.y, Math.atan2(s.vx, -s.vy), 1); else blit(spT, s.x, s.y, 1); }
       ctx.globalCompositeOperation = 'source-over';
-      // nave
+      // ship
       desenharNave(J);
     }
 
-    // partÃ­culas
+    // particles
     ctx.globalCompositeOperation = 'lighter';
     for (let i = part.length - 1; i >= 0; i--) {
       const p = part[i];
@@ -349,7 +349,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     }
     ctx.globalCompositeOperation = 'source-over';
 
-    // textos que sobem
+    // rising texts
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = textos.length - 1; i >= 0; i--) {
       const x = textos[i];
@@ -364,7 +364,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     }
     ctx.globalAlpha = 1;
 
-    // brilho de dano, alarme do chefe
+    // damage flash, boss alarm
     ctx.setTransform(k, 0, 0, k, 0, 0);
     if (flash > 0.01) {
       const v = ctx.createRadialGradient(W / 2, ALTURA / 2, ALTURA * 0.25, W / 2, ALTURA / 2, ALTURA * 0.85);
@@ -403,7 +403,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     ctx.globalAlpha = 0.55; blit(brilho(fase === 2 ? '#f97316' : '#a855f7'), e.x, e.y, 6.5); ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     blitRot(SPR.casco(fase), e.x, e.y, Math.sin(e.t * 0.8) * 0.06, 1);
-    // anel de torres girando
+    // spinning ring of towers
     ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 6; k++) { const a = e.t * (fase === 2 ? 1.6 : 0.9) + k * TAU / 6; blit(brilho(cor), e.x + Math.cos(a) * 30, e.y + Math.sin(a) * 25, 0.9); }
     const pulso = 1.6 + Math.sin(e.t * (fase === 2 ? 9 : 5)) * 0.35;
@@ -416,7 +416,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     const n = J.nave;
     if (n.morta > 0) return;
     const pisca = n.inv > 0 && Math.floor(t * 12) % 2 === 0;
-    // chama do motor
+    // engine flame
     ctx.globalCompositeOperation = 'lighter';
     const fl = 0.75 + Math.random() * 0.35 + Math.max(0, -n.vy / 430) * 0.4;
     blit(brilho('#22d3ee'), n.x, n.y + 15, 0.9 * fl);
@@ -426,7 +426,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     ctx.globalAlpha = pisca ? 0.3 : 1;
     blitRot(SPR.nave(), n.x, n.y, n.inclina * 0.12, 1, 1 - Math.abs(n.inclina) * 0.2);
     ctx.globalAlpha = 1;
-    // o ponto que conta na colisÃ£o (justo: sÃ³ o miolo)
+    // the point that counts in collision (tight: only the core)
     ctx.globalCompositeOperation = 'lighter';
     blit(brilho('#ffffff'), n.x, n.y + 1, 0.34);
     if (n.escudo > 0 && !(n.escudo < 1.5 && Math.floor(t * 8) % 2 === 0)) {
@@ -442,13 +442,13 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
   function desenharHud(J, extra) {
     const n = J.nave, o = J.onda;
     ctx.textBaseline = 'alphabetic';
-    // placar
+    // scoreboard
     ctx.textAlign = 'left';
     ctx.font = '800 26px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = '#f5f3ff'; ctx.fillText(fmtPts(J.pontos), 16, 36);
     let fimPlacar = 16 + ctx.measureText(fmtPts(J.pontos)).width;
-    if (J.mult > 1) { ctx.font = '800 20px "JetBrains Mono", ui-monospace, monospace'; ctx.fillStyle = '#67e8f9'; ctx.fillText('Ã—' + J.mult, fimPlacar + 10, 35); fimPlacar += 10 + ctx.measureText('Ã—' + J.mult).width; }
-    // vidas e poderes
+    if (J.mult > 1) { ctx.font = '800 20px "JetBrains Mono", ui-monospace, monospace'; ctx.fillStyle = '#67e8f9'; ctx.fillText('×' + J.mult, fimPlacar + 10, 35); fimPlacar += 10 + ctx.measureText('×' + J.mult).width; }
+    // lives and powers
     for (let i = 0; i < n.vidaMax; i++) blit(SPR.coracao(n.morta <= 0 && i < n.vida), W - 26 - i * 30, 28, 1);
     let px = W - 26 - n.vidaMax * 30 - 8;
     for (const [tipo, tempo, max] of [['escudo', n.escudo, 6], ['triplo', n.triplo, 10]]) {
@@ -458,16 +458,16 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       px -= 46;
     }
     const inicioDireita = px + 20;
-    // onda (no chefe, a pÃ­lula vira o nome dele e a barra de vida fica logo embaixo)
+    // wave (on the boss, the pill becomes its name and the health bar sits right below)
     const c = J.inimigos.find((e) => e.tipo === 'chefe');
     let yOnda = 30;
     if (o) {
       ctx.textAlign = 'center';
       ctx.font = '750 16px "JetBrains Mono", ui-monospace, monospace';
-      // cabe entre o placar e as vidas? senÃ£o, nome curto; e se ainda nÃ£o couber, desce para a segunda linha
+      // does it fit between the score and the lives? otherwise, use a short name; if it still does not fit, move to the second line
       const livre = Math.min(W / 2 - fimPlacar, inicioDireita - W / 2) * 2 - 40;
-    let nome = c ? `WAVE ${o.n} Â· MOTHERSHIP${c.fase === 2 ? ' Â· FURY' : ''}` : `WAVE ${o.n} Â· ${NOME_ONDA[o.tipo] || ''}`;
-    if (ctx.measureText(nome).width > livre) nome = c ? `WAVE ${o.n} Â· MOTHERSHIP` : `WAVE ${o.n} Â· ${NOME_CURTO[o.tipo] || ''}`;
+    let nome = c ? `WAVE ${o.n} · MOTHERSHIP${c.fase === 2 ? ' · FURY' : ''}` : `WAVE ${o.n} · ${NOME_ONDA[o.tipo] || ''}`;
+    if (ctx.measureText(nome).width > livre) nome = c ? `WAVE ${o.n} · MOTHERSHIP` : `WAVE ${o.n} · ${NOME_CURTO[o.tipo] || ''}`;
       const tw = ctx.measureText(nome).width;
       const y = tw > livre ? 70 : 30;
       yOnda = y;
@@ -478,7 +478,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       if (o.dur && o.tipo !== 'formacao') prog = Math.min(1, o.t / o.dur);
       if (prog != null && !o.acabou && !c) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(W / 2 - 60, y + 14, 120, 3); ctx.fillStyle = '#c084fc'; ctx.fillRect(W / 2 - 60, y + 14, 120 * prog, 3); }
     }
-    // vida do chefe
+    // boss health
     if (c) {
       const bw = Math.min(300, W * 0.5), bx = W / 2 - bw / 2, by = yOnda + 16;
       ctx.fillStyle = 'rgba(255,255,255,.1)'; roundRect(bx, by, bw, 9, 5); ctx.fill();

@@ -125,7 +125,7 @@ export default {
     { titulo: 'refaz o segundo item', jogada: 'frase', dados: { frase: P.p8, anteriores: ant([P.p5, 'mantida'], [P.p6, 'mantida'], [P.p7, 'cortada_bastidor']), comparar: P.p6 }, esperado: { tipo: 'conteudo', refaz: true } },
     { titulo: 'terceiro item', jogada: 'frase', dados: { frase: P.p9, anteriores: ant([P.p6, 'cortada_refeita'], [P.p7, 'cortada_bastidor'], [P.p8, 'mantida']), comparar: P.p8 }, esperado: { tipo: 'conteudo', refaz: false } },
     { titulo: 'repeats what was already said', jogada: 'frase', dados: { frase: 'como eu falei o editor corta os erros sozinho', anteriores: ant([P.p7, 'cortada_bastidor'], [P.p8, 'mantida'], [P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: 'repeticao', refaz: false } },
-    // outros jeitos de errar numa gravação
+    // other ways to make a mistake in a recording
     { titulo: 'greeting', jogada: 'frase', dados: { frase: 'fala pessoal tudo bem', abertura: true }, esperado: { tipo: 'conteudo', gancho: 0 } },
     { titulo: 'deixa eu ver', jogada: 'frase', dados: { frase: 'deixa eu ver', anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'hesitacao', refaz: false } },
     { titulo: 'cut that', jogada: 'frase', dados: { frase: 'corta essa parte', anteriores: ant(['o preço é trezentos reais', 'mantida']) }, esperado: { tipo: 'bastidor' } },

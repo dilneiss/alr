@@ -1,8 +1,8 @@
 // FREE STYLE ADJUSTMENTS → real CSS, per piece (contract: dev/CONTRATO-AJUSTES.md, section 3).
 // An adjustment is { id, prop, pecas, elemento, valor, rotulo, comando, p } (the Jev chooses, the code resolves the values).
 // Here each adjustment becomes CSS, in list order (the last one wins), scoped to the piece container:
-//   site     → <style id="ajustes"> no documento, depois de todo o CSS (preview, ampliado e download);
-//   posts    → <style> escopado a .car / .car-amp (painel e ampliado);
+//   site     → <style id="ajustes"> in the document, after all the CSS (preview, enlarged view, and download);
+//   posts    → <style> scoped to .car / .car-amp (panel and enlarged);
 //   email    → <style> scoped to .em-tpl (panel and enlarged) and in the <head> of the exportable email;
 //   anuncios → <style> scoped to .ad (panel, enlarged and exportable kit).
 // Color never goes in blind: a new background recomputes ink, support, lines, cards and buttons by contrast (text
@@ -22,7 +22,7 @@ const VALORES = {
 };
 const TRANSFORM = { maiusculas: 'uppercase', minusculas: 'lowercase', capitalizada: 'capitalize', normal: 'none' };
 
-// ------------------------------------------------------------------ normalizar e resolver
+// ------------------------------------------------------------------ normalize and resolve
 export function hexNorm(c) {
   if (typeof c !== 'string') return null;
   let s = c.trim().toLowerCase();
@@ -33,7 +33,7 @@ export function hexNorm(c) {
   return /^#[0-9a-f]{6}$/.test(s) ? s : null;
 }
 
-// um ajuste bem formado (ou null): valores dentro do esquema, cores em #hex, "pagina" = "tudo" nas props de texto
+// a well-formed adjustment (or null): values within the schema, #hex colors, "pagina" = "tudo" on text props
 export function normalizarAjuste(a) {
   if (!a || typeof a !== 'object' || !PROPS.has(a.prop)) return null;
   let elemento = ELEMENTOS.has(a.elemento) ? a.elemento : 'tudo';
@@ -89,7 +89,7 @@ export function resolverAjustes(ajustes, peca) {
   for (const k of Object.keys(out)) out[k].sort((x, y) => geral(k, y.elemento) - geral(k, x.elemento));
   return out;
 }
-// valor final de uma prop para um elemento (considerando "tudo"); null se nada pedido
+// final value of a prop for an element (considering "tudo"); null if nothing was requested
 export function valorPara(res, prop, ...elementos) {
   const L = res[prop] || [];
   let v = null;
@@ -97,7 +97,7 @@ export function valorPara(res, prop, ...elementos) {
   return v;
 }
 
-// ------------------------------------------------------------------ cor
+// ------------------------------------------------------------------ color
 const crMin = (x, bgs) => Math.min(...bgs.map((b) => contraste(x, b)));
 export function mediaCor(cores) {
   const rs = cores.map(hexRgb);
@@ -133,7 +133,7 @@ export function ajustarContraste(cor, bgs, alvo = 4.5) {
   return tintaPara(bgs);
 }
 const dist = (a, b) => { const A = hexRgb(a), B = hexRgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
-// texto de apoio: a tinta puxada para o fundo enquanto ainda passa de 4,6:1
+// supporting text: ink pulled toward the background while still above 4.6:1
 function apoio(ink, bgs) {
   const m = mediaCor(bgs);
   for (let t = 0.42; t > 0.01; t -= 0.04) { const x = mix(ink, m, t); if (crMin(x, bgs) >= 4.6) return x; }
@@ -173,7 +173,7 @@ export function fundoDe(valor, base = '#ffffff', tinta = null) {
   return { css: gradiente(cs, valor.direcao), cores: cs, solida: null, direcao: valor.direcao || 'vertical' };
 }
 
-// ------------------------------------------------------------------ tema do site sobre um fundo novo
+// ------------------------------------------------------------------ site theme on a new background
 // c = brand colors (palette tokens). bgs = the background colors (1 = solid; several = samples of a gradient).
 // cartao: the card color (on solid, the background itself, with a border; on a gradient, a light/dark tone from the middle).
 function tema(bgs, c, { cartao = null } = {}) {
@@ -186,7 +186,7 @@ function tema(bgs, c, { cartao = null } = {}) {
   const T = tokensPaleta({ c: { bg: card, surf, ink, muted, pri: c.pri, sec: c.sec, acc: c.acc } });
   T.onPri = c.onPri; T.onSec = c.onSec; T.onAcc = c.onAcc; // the buttons stay the brand ones
   // the brand color as TEXT (12 px eyebrows, prices, numbers): the first one above 4.5:1; if needed
-  // escurecer demais (vira outra cor), fica a tinta
+  // darkening too much (turns into another color), keeps the ink
   const ajustada = ajustarContraste(c.pri, todos, 4.5);
   T.priTxt = [c.pri, c.acc, c.priTxt].find((x) => x && crMin(x, todos) >= 4.5) || (dist(ajustada, c.pri) < 90 ? ajustada : ink);
   T.secTxt = [c.sec, c.pri, c.acc].find((x) => x && crMin(x, todos) >= 4.5) || T.priTxt;
@@ -345,14 +345,14 @@ function cssSite(res, I) {
     if (elemento === 'tudo' || elemento === 'menu' || elemento === 'rodape') out.push(`${W('.marca,svg')}{text-transform:none!important}`);
     if (up || valor === 'capitalizada') out.push(...folgaTexto());
     if (up) {
-      // caixa alta pede um respiro entre as letras e nunca pode estourar a coluna no celular
+      // uppercase needs letter spacing and must never overflow the column on mobile
       const pre = SITE.regiao[elemento] ? `${W(SITE.regiao[elemento])} ` : '';
       if (elemento !== 'textos' && elemento !== 'botoes') out.push(`${pre}${W(SITE.titulos)}{letter-spacing:${Math.max(I.dtr || 0, 0.004)}em!important;overflow-wrap:break-word}`);
       if (elemento !== 'titulos' && elemento !== 'botoes') out.push(`${pre}${W('p,li,.lead,blockquote,summary,dd,.selo')}:not(${W(SITE.rotulos)}){letter-spacing:.018em!important}`);
     }
   }
 
-  // tamanho: zoom nas folhas de texto (o layout reflui); no celular, metade do aumento
+  // size: zoom on text sheets (the layout reflows); on mobile, half the increase
   for (const { elemento, valor } of res.tamanho || []) {
     const alvos = alvosZoom(elemento);
     if (!alvos.length) continue;
@@ -362,7 +362,7 @@ function cssSite(res, I) {
     if (valor > 1 && (elemento === 'titulos' || elemento === 'tudo' || elemento === 'topo')) out.push(`${W('h1,h2,h3')}{overflow-wrap:break-word}`);
   }
 
-  // peso
+  // weight
   for (const { elemento, valor } of res.peso || []) {
     const neg = valor === 'negrito';
     const tit = neg ? 800 : 300, txt = neg ? 700 : 300, btn = neg ? 800 : 500;
@@ -399,13 +399,13 @@ function cssSite(res, I) {
   // alignment: text and flex rows (buttons, badges, section headers) follow along
   for (const { elemento, valor } of res.alinhamento || []) out.push(...alinhamentoSite(elemento, valor));
 
-  // sombra
+  // shadow
   for (const { elemento, valor } of res.sombra || []) out.push(...sombraSite(elemento, valor, E));
 
   return out.join('\n');
 }
 
-// texto mais largo (caixa alta, letras maiores): as colunas podem encolher e as linhas quebrar, sem rolagem lateral
+// wider text (uppercase, larger letters): columns may shrink and lines may wrap, without horizontal scroll
 let folgaFeita = false;
 function folgaTexto() {
   if (folgaFeita) return [];
@@ -422,7 +422,7 @@ export function apoioPara(ink, bgs) { return apoio(ink, bgs); }
 function corTexto(valor, bgs, alvo = 4.5) {
   if (valor === 'claro' || valor === 'escuro') {
     // "light": near-white (tinted by the background) if readable; on a light background, the lightest one that still passes the target.
-    // "escuro": o mesmo, na outra ponta
+    // "dark": the same, at the other end
     const x = mix(mediaCor(bgs), valor === 'claro' ? '#ffffff' : '#000000', valor === 'claro' ? 0.93 : 0.9);
     return ajustarContraste(x, bgs, alvo);
   }
@@ -451,7 +451,7 @@ function fundoPaginaSite(v, I, out, E) {
   out.push(`${W('body')}{--dh:0px!important}`, `${W('.sec.alt')}::before,${W('.sec.alt')}::after{display:none!important}`);
   if (F.direcao !== 'vertical') {
     // horizontal / diagonal / radial: the whole gradient behind everything; a single ink (the ends are softened
-    // se nenhuma tinta passar nas duas)
+    // if no ink passes on both)
     const cores = suavizar(F.cores);
     const bgs = amostras(cores);
     const T = tema(bgs, c);
@@ -666,7 +666,7 @@ function fundoPlacaSite(elemento, v, I, out) {
     `${W('.hero-central,.hero-minimal,.sec-cab.center,.cta-final')} ${W(sel)}{margin-inline:auto!important}`);
 }
 
-// ---------- alinhamento
+// ---------- alignment
 function alinhamentoSite(elemento, valor) {
   const L = [];
   const pre = SITE.regiao[elemento] ? `${W(SITE.regiao[elemento])} ` : '';
@@ -684,7 +684,7 @@ function alinhamentoSite(elemento, valor) {
       `${pre}${W('.sec-cab.lado')}{grid-template-columns:1fr!important;justify-items:center!important}`, `${pre}${W('.checks')}{justify-items:center!important}`);
     else L.push(`${pre}${W('.sec-meta')}{justify-content:center!important}`, `${pre}${W('.sec-cab')}{margin-inline:auto!important}`, `${pre}${W('.sec-cab.lado')}{grid-template-columns:1fr!important}`);
   } else {
-    // no topo central, os objetos soltos da esquerda passam para a direita (o texto agora mora na esquerda)
+    // in the centered header, loose objects move from the left to the right (the text now lives on the left)
     if (!pre || elemento === 'topo') L.push(`${W('.hero-central .hc-obj.o0')}{left:auto!important;right:24%!important}`, `${W('.hero-central .hc-obj.o2')}{left:auto!important;right:20%!important}`);
     L.push(`${pre}${W('.sec-cab.center,.hero-central h1,.hero-central .lead,.hero-minimal .lead,.cta-final h2,.hm-sym,.hm')}{margin-left:0!important}`,
       `${pre}${W('.hero-central,.hero-minimal,.cta-final,.sec-cab.center,.hm-fatos')}{text-align:left!important}`);
@@ -693,7 +693,7 @@ function alinhamentoSite(elemento, valor) {
   return L;
 }
 
-// ---------- sombra
+// ---------- shadow
 function sombraSite(elemento, valor, E) {
   const L = [];
   const pre = SITE.regiao[elemento] && elemento !== 'cartoes' ? `${W(SITE.regiao[elemento])} ` : '';
@@ -737,7 +737,7 @@ const PECA_SEL = {
     rotulos: '.em-x-p',
     zoomTxt: '',
   },
-  // classes que anuncios.mjs gera de verdade (conferidas nos 6 tamanhos × 6 estilos × 7 conceitos, com e sem oferta):
+  // classes that anuncios.mjs actually generates (checked across 6 sizes × 6 styles × 7 concepts, with and without an offer):
   // titles = everything in the display font (title, number, slogan and feature panel names, price, coupon value);
   // texts = the text font (eyebrow, description, testimonial, captions, coupon line and code, item name);
   // buttons = the button (.ad-cta) and the round arrow of the 1st frame, which uses its color. The badge (.ad-selo) is not a card:
@@ -868,7 +868,7 @@ export function ajustesCSS(ajustes, peca, ctx = null) {
   if (!Object.keys(res).length) return '';
   if (peca === 'site') {
     const I = infoSite(ctx) || { c: tokensPaleta({ c: { bg: '#ffffff', surf: '#f3f3f3', ink: '#141414', muted: '#5f6368', pri: '#2563eb', sec: '#94a3b8', acc: '#f59e0b' } }), hero: 'split', apos: [], textura: 'lisa' };
-    return `/* ajustes de estilo (${ajustesDa(ajustes, peca).length}) */\n${cssSite(res, I)}`;
+    return `/* style adjustments (${ajustesDa(ajustes, peca).length}) */\n${cssSite(res, I)}`;
   }
   return cssPeca(peca, res, ctx);
 }
@@ -882,7 +882,7 @@ export function estiloAjustes(ajustes, peca, ctx = null, { escopo = null } = {})
 
 // Updates (or creates) the <style id="ajustes"> of the site document, without reloading the iframe. Always last in the
 // <head>, to beat all the site CSS. ctx is optional: without it, the palette and blocks are read from the document.
-// Devolve o CSS aplicado.
+// Returns the applied CSS.
 export function aplicarAjustesNoDocumento(doc, ajustes, ctx = null) {
   if (!doc || !doc.head) return '';
   const I = infoSite(ctx) || infoDoDocumento(doc);

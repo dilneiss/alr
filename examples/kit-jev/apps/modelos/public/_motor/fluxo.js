@@ -1,4 +1,4 @@
-// Motor FLUXO: itens chegam, o Jev decide em lotes e cada um vai para o lugar certo.
+// FLUXO engine: items arrive, Jev decides in batches, and each one goes to the right place.
 // Layouts: 'colunas' (lanes per option, with a human review lane by threshold), 'feed' (hides what is useless),
 // 'linha' (excerpts on a timeline, e.g. video cuts).
 import { el, esc, fmt, sleep, toast, modal, barras, medidor, anel, chip, voar, listaOpcoes, listaNiveis, confiancaDe, topo } from './ui.js';
@@ -20,7 +20,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const estado = { feitos: 0, decisoes: 0, custo: 0, ms: 0, chamadas: 0, porOpcao: {}, extra: {} };
   let resumoEl = null;
 
-  // ---------- montagem comum ----------
+  // ---------- shared setup ----------
   const fila = el('div', { class: 'mj-fila-lista', 'aria-live': 'polite' });
   const nFila = el('span', { class: 'n', text: '0' });
   const orbe = el('div', { class: 'mj-orbe', html: BOLT });
@@ -102,7 +102,7 @@ export function criar({ spec, area, decidir, contexto }) {
 
   function montarLinha() {
     const L = F.linha || {};
-    trilho = el('div', { class: 'mj-trilho', role: 'img', 'aria-label': 'Linha do tempo dos trechos' });
+    trilho = el('div', { class: 'mj-trilho', role: 'img', 'aria-label': 'Timeline of excerpts' });
     const dur = L.duracao || Math.max(...dados.map((d) => +d[L.fim || 'fim'] || 0), 1);
     const regua = el('div', { class: 'mj-regua' });
     for (let i = 0; i <= 6; i++) regua.append(el('span', { text: tempo((dur * i) / 6) }));
@@ -117,7 +117,7 @@ export function criar({ spec, area, decidir, contexto }) {
     opcoesCol.forEach((o, i) => { if (o.cor) legenda.children[i].style.borderColor = o.cor; });
     area.append(
       el('section', { class: 'mj-linha-box mj-painel-box' }, [
-        el('h3', { class: 'mj-sec-t' }, [L.titulo || 'Linha do tempo', el('span', { class: 'n dim', text: tempo(dur) })]),
+        el('h3', { class: 'mj-sec-t' }, [L.titulo || 'Timeline', el('span', { class: 'n dim', text: tempo(dur) })]),
         trilho, regua, legenda,
         el('div', { class: 'mj-nucleo', style: { flexDirection: 'row', justifyContent: 'flex-start', marginTop: '12px' } }, [orbe, info]),
         listaLinha,
@@ -210,7 +210,7 @@ export function criar({ spec, area, decidir, contexto }) {
     if (estado.feitos) kMil.textContent = fmt.usd((estado.custo / estado.feitos) * 1e6).replace(/,\d+$/, '');
   }
 
-  // ---------- decidir um lote ----------
+  // ---------- decide a batch ----------
   async function decidirLote(itens, nos) {
     nos.forEach((n) => n.classList.add('pensando'));
     nucleo(true, `<b>${itens.length}</b> ${itens.length === 1 ? 'item' : 'items'} in the batch<br>${itens.length * decs.filter((d) => d.papel !== 'so-tela').length} questions`);
@@ -281,7 +281,7 @@ export function criar({ spec, area, decidir, contexto }) {
         if (dm && resp[dm.id]) { const o = listaOpcoes(dm, contexto).find((x) => x.id === resp[dm.id].choice); motivo = o ? `${o.icone || ''} ${o.rotulo}`.trim() : ''; }
         motivo = motivo || (dO.tipo === 'noul' ? `${dO.rotulo || dO.titulo || ''} ${fmt.pct(a.noul)}` : '');
       }
-      no.querySelector('.faixa-esc span').textContent = `Escondido pelo Jev${motivo ? ' · ' + motivo : ''}`;
+      no.querySelector('.faixa-esc span').textContent = `Hidden by Jev${motivo ? ' · ' + motivo : ''}`;
       if (esconde) { no.classList.add('escondido'); estado.porOpcao.esc = (estado.porOpcao.esc || 0) + 1; }
       else estado.porOpcao.most = (estado.porOpcao.most || 0) + 1;
       kMost.textContent = estado.porOpcao.most || 0; kEsc.textContent = estado.porOpcao.esc || 0;

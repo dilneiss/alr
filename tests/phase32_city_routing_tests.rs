@@ -22,8 +22,8 @@ fn test_city_routing_50_stops_optimization() {
     assert_eq!(plan.itinerary.len(), 50);
     assert!(plan.total_distance_km > 10.0);
     assert!(plan.total_journey_hours > 0.0);
-    assert!(plan.optimization_latency_micros < 50_000); // Sub-50ms em debug, < 5ms em release
-    assert!(plan.distance_savings_pct > 15.0); // 2-Opt deve economizar mais de 15% vs sequencial
+    assert!(plan.optimization_latency_micros < 50_000); // Sub-50 ms in debug, < 5 ms in release
+    assert!(plan.distance_savings_pct > 15.0); // 2-Opt must save more than 15% vs sequential
     assert!(!plan.route_polyline.is_empty());
     assert!(!plan.route_lat_lng_polyline.is_empty());
     assert_eq!(plan.stops.len(), 50);
@@ -48,7 +48,7 @@ fn test_city_routing_cep_and_real_map_coordinates() {
 
     let plan = optimizer
         .optimize_delivery_route(&params)
-        .expect("Otimização com coordenadas de CEP deve suceder");
+        .expect("ZIP-coordinate optimization must succeed");
 
     assert_eq!(plan.total_deliveries, 25);
     assert_eq!(plan.stops.len(), 25);
@@ -60,12 +60,12 @@ fn test_city_routing_cep_and_real_map_coordinates() {
     for stop in &plan.stops {
         assert!(
             stop.lat < -23.0 && stop.lat > -24.0,
-            "Latitude fora da Grande SP: {}",
+            "Latitude outside Greater São Paulo: {}",
             stop.lat
         );
         assert!(
             stop.lng < -46.0 && stop.lng > -47.5,
-            "Longitude fora da Grande SP: {}",
+            "Longitude outside Greater São Paulo: {}",
             stop.lng
         );
     }

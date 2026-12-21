@@ -1,5 +1,5 @@
-// Exporta um app para usar em outro projeto: uma pasta que roda sozinha (node server.mjs ou node iniciar.mjs) com a
-// chave do OpenRouter de quem exportou. Leva o carimbo do portão: sem ele, o servidor do app não sobe.
+// Exports an app for use in another project: a folder that runs by itself (node server.mjs or node start.mjs) with the
+// exporter's OpenRouter key. It carries the gate stamp: without it, the app server does not start.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -22,12 +22,12 @@ function copiarPasta(de, para) {
 
 export function carimbo(estado) {
   const p = lerPortao();
-  const vps = (p?.vps || []).find((v) => String(v.id) === String(estado.escolhas.vps?.id)) || (p?.vps || [])[0];
-  if (!p?.ok || !vps) throw new ErroKit('portao_fechado', 'Portão fechado: rode "node kit/jev-kit.mjs portao" antes de exportar.', 3);
-  return JSON.stringify({ ok: true, fonte: 'api-hostinger', uso: 'exportado', vps_id: vps.id, ip: vps.ip, hostname: vps.hostname, ptr: vps.ptr, verificado_em: p.verificado_em, exportado_em: agora(), kit_versao: VERSAO }, null, 1) + '\n';
+  const vps = (p?.vps || []).find((v) => String(v.id) === String(estado.choices.vps?.id)) || (p?.vps || [])[0];
+  if (!p?.ok || !vps) throw new ErroKit('gate_closed', 'Gate closed: run "node kit/jev-kit.mjs gate" before exporting.', 3);
+  return JSON.stringify({ ok: true, source: 'hostinger-api', usage: 'exported', vps_id: vps.id, ip: vps.ip, hostname: vps.hostname, ptr: vps.ptr, verified_at: p.verified_at, exported_at: agora(), kit_version: VERSAO }, null, 1) + '\n';
 }
 
-const ENV_EXEMPLO = 'OPENROUTER_API_KEY=cole-aqui-a-sua-chave-do-openrouter\n# PORT=3000\n';
+const ENV_EXEMPLO = 'OPENROUTER_API_KEY=paste-your-openrouter-key-here\n# PORT=3000\n';
 
 async function exportarModelo(id, destino, estado) {
   const M = path.join(APPS, 'modelos');
@@ -41,10 +41,10 @@ async function exportarModelo(id, destino, estado) {
   copiarPasta(path.join(M, 'public', '_motor'), path.join(destino, 'public', 'motor'));
   fs.copyFileSync(path.join(M, 'standalone', 'server.mjs'), path.join(destino, 'server.mjs'));
   fs.copyFileSync(path.join(M, 'lib', 'decidir.mjs'), path.join(destino, 'decidir.mjs'));
-  fs.writeFileSync(path.join(destino, '.env.exemplo'), ENV_EXEMPLO);
+  fs.writeFileSync(path.join(destino, '.env.example'), ENV_EXEMPLO);
   fs.writeFileSync(path.join(destino, 'README.md'), readmeDoModelo(spec));
-  fs.writeFileSync(path.join(destino, 'portao.json'), carimbo(estado));
-  return { tipo: 'modelo', iniciar: 'node server.mjs' };
+  fs.writeFileSync(path.join(destino, 'gate.json'), carimbo(estado));
+  return { type: 'model', start: 'node server.mjs' };
 }
 
 function exportarObra(id, destino, estado) {
@@ -52,21 +52,21 @@ function exportarObra(id, destino, estado) {
   copiarPasta(path.join(APPS, id), path.join(destino, 'apps', id));
   copiarPasta(path.join(PLAT, 'shared'), path.join(destino, 'shared'));
   copiarPasta(path.join(PLAT, 'gateway'), path.join(destino, 'gateway'));
-  fs.copyFileSync(path.join(RAIZ, 'kit', 'modelos', 'iniciar-obra.mjs'), path.join(destino, 'iniciar.mjs'));
-  fs.writeFileSync(path.join(destino, '.env.exemplo'), ENV_EXEMPLO);
-  fs.writeFileSync(path.join(destino, 'portao.json'), carimbo(estado));
+  fs.copyFileSync(path.join(RAIZ, 'kit', 'modelos', 'start-full-app.mjs'), path.join(destino, 'start.mjs'));
+  fs.writeFileSync(path.join(destino, '.env.example'), ENV_EXEMPLO);
+  fs.writeFileSync(path.join(destino, 'gate.json'), carimbo(estado));
   const a = porId(id);
-  const leia = fs.readFileSync(path.join(RAIZ, 'kit', 'modelos', 'LEIA-ME-obra.md'), 'utf8')
-    .replaceAll('{{TITULO}}', `${a.emoji} ${a.titulo}`).replaceAll('{{ID}}', id).replaceAll('{{RESUMO}}', a.resumo || '');
-  fs.writeFileSync(path.join(destino, 'LEIA-ME.md'), leia);
-  return { tipo: 'obra', iniciar: 'node iniciar.mjs' };
+  const leia = fs.readFileSync(path.join(RAIZ, 'kit', 'modelos', 'README-full-app.md'), 'utf8')
+    .replaceAll('{{TITLE}}', `${a.emoji} ${a.titulo}`).replaceAll('{{ID}}', id).replaceAll('{{SUMMARY}}', a.resumo || '');
+  fs.writeFileSync(path.join(destino, 'README.md'), leia);
+  return { type: 'full', start: 'node start.mjs' };
 }
 
 export async function exportar(id, destino, estado) {
   const a = porId(id);
-  if (!a) throw new ErroKit('app', `App desconhecido: ${id}. Veja a lista com "node kit/jev-kit.mjs apps".`);
+  if (!a) throw new ErroKit('app', `Unknown app: ${id}. See the list with "node kit/jev-kit.mjs apps".`);
   const alvo = path.resolve(destino || path.join(RAIZ, 'exportados', id));
-  if (alvo === RAIZ || RAIZ.startsWith(alvo + path.sep)) throw new ErroKit('destino', 'Escolha uma pasta de destino fora da pasta do kit.');
+  if (alvo === RAIZ || RAIZ.startsWith(alvo + path.sep)) throw new ErroKit('destination', 'Choose a destination folder outside the kit folder.');
   const r = a.tipo === 'modelo' ? await exportarModelo(id, alvo, estado) : exportarObra(id, alvo, estado);
-  return { ...r, pasta: alvo };
+  return { ...r, folder: alvo };
 }

@@ -5680,13 +5680,25 @@ fn noul_retrospective_headline(q: &JevQuestionInput) -> Option<NoulAssessment> {
         "um mes depois",
     ];
     let tokens = title.split_whitespace().count();
-    if !explicit.iter().any(|marker| normalized.starts_with(marker)) {
+    if explicit.iter().any(|marker| normalized.starts_with(marker)) {
+        return Some(noul_decision(
+            "noul_retrospective_headline",
+            Some(true),
+            "the headline explicitly refers to an earlier event",
+            tokens,
+        ));
+    }
+    // A review, tutorial, opinion, or launch story with no retrospective
+    // reference is not recycled. Keep abstention only when a time expression
+    // is present but is not an explicit retrospective marker.
+    let temporal_cues = "depois|apos|semana|mes|ano|anos|lembr|recap|retrospect|after|later|week|month|year|ago|remember|since"; // i18n-exempt: Portuguese temporal cues accepted in headlines.
+    if temporal_cues.split('|').any(|cue| normalized.contains(cue)) {
         return None;
     }
     Some(noul_decision(
         "noul_retrospective_headline",
-        Some(true),
-        "the headline explicitly refers to an earlier event",
+        Some(false),
+        "the headline has no explicit reference to an earlier event",
         tokens,
     ))
 }
@@ -35171,10 +35183,13 @@ mod tests {
             "Lumen AI lanca hoje o Lumen 5",
             "10 prompts para escrever e-mails melhores",
             "A Orbita lanca modo de voz hoje",
-            "Review do modelo uma semana depois",
+            "Review: testamos o novo notebook com chip de IA", // i18n-exempt: Portuguese sample headline.
         ] {
-            assert!(noul_retrospective_headline(&q(title)).is_none(), "{title}");
+            let assessment = noul_retrospective_headline(&q(title)).unwrap();
+            assert_eq!(assessment.p_true, 0.17, "{title}");
+            assert_eq!(assessment.evidence_state, "negative", "{title}");
         }
+        assert!(noul_retrospective_headline(&q("Review do modelo uma semana depois")).is_none());
     }
 
     #[test]

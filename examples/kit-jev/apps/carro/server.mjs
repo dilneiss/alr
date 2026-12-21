@@ -1,5 +1,5 @@
 // Autonomous Car — Jev is the brain of a car in a 2D simulator. The browser runs physics at 60 fps and, every
-// ~0.35 s, sends the sensors (numbers only) to /api/decidir; here we build the state and the 3 typed questions
+// ~0.35 s, sends the sensors (numbers only) to /api/decide; here we build the state and the 3 typed questions
 // (action, reason, danger), call Jev ONCE and return the decision with probabilities.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,9 +37,9 @@ setInterval(() => {
 const app = createApp({ name: 'carro', publicDir: new URL('./public/', import.meta.url), maxBody: 20_000 });
 
 app.get('/api/stats', () => ({ ok: true, decisoes: stats.decisoes, km: +(stats.metros / 1000).toFixed(2), sessoes: stats.sessoes }));
-app.get('/api/politica', () => ({ ok: true, acoes: ACOES, motivos: MOTIVOS }));
+app.get('/api/policy', () => ({ ok: true, acoes: ACOES, motivos: MOTIVOS }));
 
-app.post('/api/decidir', async ({ body, jev, ip }) => {
+app.post('/api/decide', async ({ body, jev, ip }) => {
   if (!permitido(ip)) throw new HttpError(429, 'You have driven a lot this hour — Jev needs a break. Come back in a few minutes!', 'rate_limited');
   let b;
   try { b = build(body && body.s); } catch (e) { throw new HttpError(400, e.message || 'Invalid sensors.'); }

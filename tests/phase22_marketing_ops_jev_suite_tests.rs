@@ -222,7 +222,7 @@ fn test_task4_internal_link_map_noul_decision() {
 
     // 5. Matriz de links
     let matrix = link_engine.build_matrix(&[pillar, cluster_child, unrelated]);
-    assert_eq!(matrix.len(), 6); // 3 * 2 pares
+    assert_eq!(matrix.len(), 6); // 3 * 2 pairs
 }
 
 #[test]
@@ -463,7 +463,7 @@ fn test_marketing_ops_engine_full_demo_and_latency() {
     let engine = MarketingOpsEngine::new();
     let demo_report = engine.run_demo_suite();
 
-    // Validar integridade das 9 amostras
+    // Validate the integrity of the 9 samples
     assert_eq!(
         demo_report.search_triage_sample.category,
         SearchIntentCategory::JobSeeker

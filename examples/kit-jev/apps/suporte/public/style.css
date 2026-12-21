@@ -1,4 +1,4 @@
-/* Central de Suporte com Triagem · painel de partidas de aeroporto
+/* Support Center with Triage · airport departures board
     Each incoming ticket appears on the split-flap board and boards at a gate (department).
     Jev's triage assigns a gate; the suggested reply is the boarding pass.
     Fonts are served by the app: Sofia Sans Extra Condensed (board), Red Hat Text (interface),
@@ -9,15 +9,15 @@
 @font-face { font-family: "Red Hat Mono"; src: url("fonts/red-hat-mono-latin-wght.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
 
 :root {
-  /* paleta do conceito */
-  --preto: #0F1011;       /* painel */
-  --placa: #1C1D1F;       /* placa */
+  /* concept palette */
+  --preto: #0F1011;       /* panel */
+  --placa: #1C1D1F;       /* sign */
   --placa-2: #242528;
-  --casco: #0A0B0C;       /* fundo do painel de partidas */
+  --casco: #0A0B0C;       /* match board background */
   --trilho: #151618;      /* gate background */
   --amarelo: #FFD23F;     /* split-flap */
   --verde: #32D74B;       /* gate */
-  --vermelho: #FF453A;    /* atraso */
+  --vermelho: #FF453A;    /* delay */
   --branco: #F5F5F0;
   --papel: #F5F5F0;       /* boarding pass */
   --papel-2: #EAE8DF;
@@ -121,13 +121,13 @@ svg.i.fill { fill: currentColor; stroke: none; }
 @keyframes supflash { 0% { border-color: var(--amarelo); box-shadow: 0 0 0 1px rgba(255, 210, 63, .45); } 100% { border-color: var(--filete); box-shadow: none; } }
 .jev-topbar .jev-btn { background: transparent; border: 1px solid var(--filete-2); color: var(--branco); font: 600 13px/1 var(--font); }
 .jev-topbar .jev-btn:hover { border-color: var(--amarelo); color: var(--amarelo); background: rgba(255, 210, 63, .06); }
-/* a lupa em emoji do kit vira SVG */
+/* the kit's search emoji becomes an SVG */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 7px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--i-lupa) center / contain no-repeat; mask: var(--i-lupa) center / contain no-repeat; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; }
 .jev-topbar > .row:empty { display: none; }
 
-/* ---------------- entrada orquestrada ---------------- */
+/* ---------------- orchestrated input ---------------- */
 .rv { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
@@ -158,7 +158,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .kpi.bump .v { animation: kflip .42s var(--ease); }
 @keyframes kflip { 0% { transform: perspective(240px) rotateX(0); } 38% { transform: perspective(240px) rotateX(-72deg); color: #fff; } 100% { transform: none; } }
 
-/* ---------------- painel de partidas (a caixa de entrada) ---------------- */
+/* ---------------- departures board (the inbox) ---------------- */
 .arrival {
   --tw: 21px; --th: 32px; --tf: 24px; --tg: 3px; --gap: 18px;
   --c-hora: 52px; --c-voo: 70px;
@@ -303,7 +303,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .nx .fl-cli b { font: 700 20px/var(--th) var(--disp); letter-spacing: .04em; text-transform: uppercase; color: rgba(245, 245, 240, .82); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .nx .who-meta { font-size: 12px; color: var(--text-dim); flex: none; }
 
-/* lote: 48 tickets de uma vez */
+/* batch: 48 tickets at once */
 .arr-row.lote .arr-ticket { display: flex; flex-direction: column; gap: 9px; }
 .arr-row.lote .arr-decision { display: flex; flex-direction: column; width: calc(var(--c-dest) + var(--c-gate) + var(--c-sit) + 2 * var(--gap)); }
 .stack-hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
@@ -381,7 +381,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .tk .fm.lv3 i.on, .tk .fm.lv4 i.on { background: var(--vermelho); }
 .fr.hot { color: var(--vermelho-tinta); }
 .tk.done { opacity: .5; }
-.tk.done::after { content: "Respondido"; position: absolute; right: 8px; top: 30px; padding: 4px 7px 3px; border: 2px solid var(--verde-tinta); border-radius: 3px; transform: rotate(-8deg); font: 800 13px/1 var(--disp); letter-spacing: .16em; text-transform: uppercase; color: var(--verde-tinta); background: rgba(245, 245, 240, .72); pointer-events: none; }
+.tk.done::after { content: "Answered"; position: absolute; right: 8px; top: 30px; padding: 4px 7px 3px; border: 2px solid var(--verde-tinta); border-radius: 3px; transform: rotate(-8deg); font: 800 13px/1 var(--disp); letter-spacing: .16em; text-transform: uppercase; color: var(--verde-tinta); background: rgba(245, 245, 240, .72); pointer-events: none; }
 .tk.loading { cursor: progress; }
 .tk.loading::after { content: "Loading details…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px; background: rgba(15, 16, 17, .8); font: 700 14px/1 var(--disp); letter-spacing: .14em; text-transform: uppercase; color: var(--amarelo); }
 .tk.landed { animation: landed 1.3s var(--ease); }
@@ -392,7 +392,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .foot-note:not(:empty)::before { content: "Global dashboard"; font: 700 12.5px/1 var(--disp); letter-spacing: .18em; text-transform: uppercase; color: var(--amarelo); }
 .foot-note b { font: 600 12.5px var(--mono); color: var(--branco); }
 
-/* ---------------- modais ---------------- */
+/* ---------------- modals ---------------- */
 .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 22px; background: rgba(6, 7, 8, .8); animation: fade .18s ease; }
 .sheet { width: min(1120px, 100%); max-height: calc(100vh - 44px); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; animation: pass .3s var(--ease); }
 .sheet--sm { width: min(680px, 100%); }
@@ -533,7 +533,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .jev-toast.ok { border-left-color: var(--verde); }
 .jev-toast.err { border-left-color: var(--vermelho); }
 
-/* ---------------- camada do Jev (inspetor, arquitetura, chamadas): escura, com o acento do painel ---------------- */
+/* ---------------- Jev layer (inspector, architecture, calls): dark, with the panel accent ---------------- */
 .jev-drawer { background: #111213; border-left: 1px solid var(--filete-2); box-shadow: none; transition: transform .25s var(--ease), box-shadow .25s ease; }
 .jev-drawer.open { box-shadow: -30px 0 80px rgba(0, 0, 0, .6); } /* Prevent the shadow from spilling past the edge when closed */
 .jev-drawer header { background: var(--placa); border-bottom-color: #000; }

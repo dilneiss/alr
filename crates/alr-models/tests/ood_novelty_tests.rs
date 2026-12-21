@@ -1,7 +1,7 @@
 use alr_core::State;
 use std::sync::Mutex;
 
-/// Os dois testes abaixo mexem no GlobalEmergencyStop (estado global): sem serializar,
+/// The two tests below touch the global GlobalEmergencyStop state: without serialization,
 /// a reset of one wipes the emergency stop of the other and the test fails on a race.
 static EMERGENCIA: Mutex<()> = Mutex::new(());
 use alr_execution::emergency::{EmergencyStopReason, GlobalEmergencyStop};

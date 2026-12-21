@@ -1,11 +1,11 @@
-// Cliente do MODELO DE TEXTO (recurso extra, acionado por botão). Fala a API OpenAI-compatível:
-//   no kit: o gateway repassa ao OpenRouter → LOCAL_LLM_URL=http://gateway:8787/v1/llm/<app> (a chave fica no gateway)
-//   produção: llama.cpp no próprio VPS  → LOCAL_LLM_URL=http://llm:8080/v1   (Qwen3-30B-A3B-Instruct-2507 Q4_K_M)
-//   desenvolvimento no Mac: Ollama      → LOCAL_LLM_URL=http://127.0.0.1:11434/v1  LOCAL_LLM_MODEL=qwen2.5:3b
-// Uma geração por vez (fila), para não estrangular a CPU do VPS. Sem custo por uso.
+// TEXT MODEL client (extra feature, triggered by a button). Speaks the OpenAI-compatible API:
+//   in the kit: the gateway forwards to OpenRouter → LOCAL_LLM_URL=http://gateway:8787/v1/llm/<app> (the key stays in the gateway)
+//   production: llama.cpp on the VPS itself  → LOCAL_LLM_URL=http://llm:8080/v1   (Qwen3-30B-A3B-Instruct-2507 Q4_K_M)
+//   development on Mac: Ollama      → LOCAL_LLM_URL=http://127.0.0.1:11434/v1  LOCAL_LLM_MODEL=qwen2.5:3b
+// One generation at a time (queue), so the VPS CPU is not overwhelmed. No cost per use.
 const BASE = (process.env.LOCAL_LLM_URL || 'http://127.0.0.1:11434/v1').replace(/\/$/, '');
 const MODEL = process.env.LOCAL_LLM_MODEL || 'qwen2.5:3b';
-const LABEL = process.env.LOCAL_LLM_LABEL || (BASE.includes('11434') ? 'Qwen2.5 3B (Ollama, dev)' : 'Gemini 2.5 Flash-Lite na nuvem (OpenRouter)');
+const LABEL = process.env.LOCAL_LLM_LABEL || (BASE.includes('11434') ? 'Qwen2.5 3B (Ollama, dev)' : 'Gemini 2.5 Flash-Lite in the cloud (OpenRouter)');
 const CONCURRENCY = +(process.env.LOCAL_LLM_CONCURRENCY || 1);
 const MAX_QUEUE = +(process.env.LOCAL_LLM_MAX_QUEUE || 8);
 
@@ -14,7 +14,7 @@ const waiting = [];
 
 function acquire() {
   if (running < CONCURRENCY) { running++; return Promise.resolve(); }
-  if (waiting.length >= MAX_QUEUE) return Promise.reject(Object.assign(new Error('Fila do modelo local cheia. Tente de novo em instantes.'), { status: 429, code: 'llm_busy' }));
+  if (waiting.length >= MAX_QUEUE) return Promise.reject(Object.assign(new Error('Local model queue is full. Try again in a moment.'), { status: 429, code: 'llm_busy' }));
   return new Promise((resolve) => waiting.push(resolve));
 }
 function release() {
@@ -26,7 +26,7 @@ export function localInfo() {
   return { model: MODEL, label: LABEL, running, waiting: waiting.length };
 }
 
-// Verifica se o servidor do modelo está pronto (llama.cpp demora alguns minutos para carregar 18 GB).
+// Checks whether the model server is ready (llama.cpp takes a few minutes to load 18 GB).
 export async function localReady(timeoutMs = 2500) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -36,8 +36,8 @@ export async function localReady(timeoutMs = 2500) {
   } catch { return false; } finally { clearTimeout(t); }
 }
 
-// Gera com streaming. onToken(textoParcialDoDelta, textoAcumulado) é chamado a cada pedaço.
-// Retorna { text, ms, tokens, tok_s, model }.
+// Generates with streaming. onToken(partialDeltaText, accumulatedText) is called for each chunk.
+// Returns { text, ms, tokens, tok_s, model }.
 export async function streamLocal({ messages, max_tokens = 450, temperature = 0.7, top_p = 0.9, stop, onToken, signal, onQueued }) {
   if (running >= CONCURRENCY && onQueued) onQueued(waiting.length + 1);
   await acquire();
@@ -56,9 +56,9 @@ export async function streamLocal({ messages, max_tokens = 450, temperature = 0.
       });
     } catch (e) {
       clearTimeout(kill);
-      throw Object.assign(new Error('Modelo local indisponível agora (ele pode estar carregando).'), { status: 503, code: 'llm_down' });
+      throw Object.assign(new Error('Local model unavailable right now (it may be loading).'), { status: 503, code: 'llm_down' });
     }
-    if (!r.ok || !r.body) { clearTimeout(kill); throw Object.assign(new Error(`Modelo local respondeu ${r.status}.`), { status: 502, code: 'llm_error' }); }
+    if (!r.ok || !r.body) { clearTimeout(kill); throw Object.assign(new Error(`Local model answered ${r.status}.`), { status: 502, code: 'llm_error' }); }
     const reader = r.body.getReader();
     const dec = new TextDecoder();
     let buf = '';

@@ -1,11 +1,11 @@
-// Tela da "A Vitrine que Lê o Seu Rosto": a loja em cima (loja.js) e, embaixo, o painel "O que a vitrine percebeu":
-// a câmera com a malha do rosto, os 8 números, as palavras que vão para o Jev e a leitura dele.
-// A cada ~1,5 s (ou na hora, num sinal forte), se os sinais mudaram, vai UMA chamada (jogada "ler") com 3 decisões:
-// o que a pessoa sente, que módulo mostrar e se vale interromper. A vitrine só muda quando vale.
+// Screen for "The Display That Reads Your Face": the store on top (loja.js) and, below, the "What the display noticed" panel:
+// the camera with the face mesh, the 8 numbers, the words that go to Jev, and his reading.
+// Every ~1.5 s (or immediately, on a strong signal), if the signals changed, ONE call goes out (play "ler") with 3 decisions:
+// what the person feels, which module to show, and whether it is worth interrupting. The display only changes when it is worth it.
 import { criarCamera, criarSimulador, criarLeitor, desenharRosto, medidasDe, NEUTRO, SINAIS } from './rosto.js';
 import { criarLoja, AREAS, AREAS_CURTAS } from './loja.js';
 
-// expressões simuladas (botões e demonstração): o rosto simulado passa pelo MESMO leitor da câmera
+// simulated expressions (buttons and demo): the simulated face goes through the SAME camera reader
 const EXPRESSOES = [
   { id: 'gostei', rotulo: 'Liked it', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.95, escala: 1.06 }, aceno: 'sim', area: 'fotos' },
   { id: 'caro', rotulo: 'Found it pricey', img: 'face_with_raised_eyebrow', expr: { testa: 0.95, boca: 0.85 }, aceno: 'nao', area: 'preco' },
@@ -13,7 +13,7 @@ const EXPRESSOES = [
   { id: 'distraido', rotulo: 'Distracted', img: 'eyes', expr: { yaw: 42, olharX: 1 }, area: 'longe' },
 ];
 
-// a demonstração do ▶: uma linha do tempo de sinais simulados (marcada "simulação")
+// the ▶ demo: a timeline of simulated signals (marked "simulation")
 const ROTEIRO = [
   { ms: 3000, legenda: 'Looking at the photos, no expression', expr: {}, area: 'fotos' },
   { ms: 4300, legenda: 'Smiling at the photos', img: 'smiling_face_with_smiling_eyes', expr: { sorriso: 0.92 }, area: 'fotos' },
@@ -27,7 +27,7 @@ const ROTEIRO = [
   { ms: 4800, legenda: 'Leaning in, smiling and saying "yes"', img: 'smiling_face_with_heart-eyes', expr: { sorriso: 0.95, escala: 1.24 }, aceno: 'sim', area: 'comprar' },
 ];
 
-const balde = (s) => String(s).replace(/há (\d+) s/g, (_, n) => { n = +n; return 'há ' + (n <= 3 ? n : n <= 5 ? 4 : n <= 8 ? 6 : 9) + ' s'; });
+const balde = (s) => String(s).replace(/(\d+) s ago/g, (_, n) => { n = +n; return (n <= 3 ? n : n <= 5 ? 4 : n <= 8 ? 6 : 9) + ' s ago'; });
 
 export async function montar(api) {
   const { area, spec, ui, som } = api;
@@ -39,10 +39,10 @@ export async function montar(api) {
   const perguntar = api.ultima();
   const agora = () => performance.now();
 
-  // ---------- a loja ----------
+  // ---------- the store ----------
   const loja = criarLoja({ ui, url: api.url, som, spec, aoLimpar: () => { ultimaMudanca = null; ultimaChave = ''; } });
 
-  // ---------- o painel "O que a vitrine percebeu" ----------
+  // ---------- the "What the display noticed" panel ----------
   const video = el('video', { class: 'vr-cam-video', muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' });
   const cvTeste = el('canvas', { class: 'vr-cam-teste', 'aria-hidden': 'true' });
   const cvMalha = el('canvas', { class: 'vr-cam-malha', 'aria-hidden': 'true' });
@@ -97,7 +97,7 @@ export async function montar(api) {
   const raiz = el('div', { class: 'vr' }, [loja.no, painel]);
   area.append(raiz);
 
-  // ---------- sensor: câmera, simulação e o leitor ----------
+  // ---------- sensor: camera, simulation, and the reader ----------
   const camera = criarCamera({ url: api.url, aoEstado: (e) => { estadoCam = e; mostrarStatus(); } });
   const sim = criarSimulador();
   const ocioso = criarSimulador();
@@ -119,7 +119,7 @@ export async function montar(api) {
     status.textContent = t;
   }
 
-  // ---------- o laço: lê um quadro, alimenta o leitor, desenha a malha e as barras ----------
+  // ---------- the loop: reads a frame, feeds the reader, draws the mesh and bars ----------
   let ultimoVideoT = -1, ultimaBarra = 0, ultimaLeitura = 0;
   function passo() {
     const t = agora();
@@ -140,7 +140,7 @@ export async function montar(api) {
     } else if (f === 'nenhuma') {
       m = ocioso.quadro();
     }
-    // no vídeo de verdade os pontos ficam mais leves, para a expressão da pessoa continuar visível
+    // on real video the points become lighter, so the person's expression stays visible
     if (m) desenharRosto(cvMalha, m, f === 'nenhuma' ? null : leitor.numeros, { pontosAlfa: f === 'nenhuma' ? 0.28 : f === 'camera' ? 0.36 : 0.5 });
     if (t - ultimaBarra > 80) { ultimaBarra = t; desenharBarras(); }
     requestAnimationFrame(passo);
@@ -158,14 +158,14 @@ export async function montar(api) {
     }
   }
 
-  // ---------- o mouse em palavras (o de verdade e o de mentira passam pelo mesmo caminho) ----------
+  // ---------- the mouse in words (real and fake go through the same path) ----------
   const mouse = { area: null, desde: 0, mov: 0, hist: [], conhecido: false };
   let mouseFalso = false;
   function nomeArea(a, por) {
     if (a.startsWith('mod-')) { const r = loja.rotuloDe(a.slice(4)); return por ? `through the module «${r}»` : `the module «${r}»`; }
     return AREAS[a] ? AREAS[a][por ? 1 : 0] : por ? 'through the page' : 'the page';
   }
-  // o cursor de mentira não vale como mouse de verdade depois que a simulação acaba
+  // the fake cursor does not count as a real mouse after the simulation ends
   function esquecerMouse() { Object.assign(mouse, { area: null, desde: 0, mov: 0, hist: [], conhecido: false }); ultimaChave = ''; }
   function mouseEm(a) {
     const t = agora();
@@ -190,7 +190,7 @@ export async function montar(api) {
     return `mouse moving ${nomeArea(a, true)}`;
   }
 
-  // ---------- a conversa com o Jev ----------
+  // ---------- the conversation with Jev ----------
   let emVoo = false, ultimaChamada = 0, ultimaChave = '', ultimaMudanca = null, pausado = false;
   function dadosAgora() {
     const rosto = leitor.palavras();
@@ -219,7 +219,7 @@ export async function montar(api) {
     finally { emVoo = false; }
     if (r) aplicar(r, d, f);
   }
-  // a linha curta do mouse no painel (a frase inteira vai para o Jev e aparece em "Em palavras")
+  // the short mouse line in the panel (the full sentence goes to Jev and appears in "In words")
   function mouseCurto() {
     if (!mouse.conhecido) return 'has not moved yet';
     const CURTO_MOD = { mais_barata: 'Lite', comparar: 'comparison', avaliacoes: 'reviews', troca: 'exchange', video: 'video', chat: 'chat' };
@@ -261,7 +261,7 @@ export async function montar(api) {
     mostrarDecisao(mos, int, mostrou, pMos);
   }
 
-  // "porque: testa franzida forte + mouse no PREÇO" (curto, para caber no cartão)
+  // "because: strong furrowed brow + mouse on the PRICE" (short, to fit the card)
   const CURTAS = [[/^smile (light|strong)/, 'smile $1'], [/^frowning brow (light|strong)/, 'frown $1'], [/^raised eyebrows/, 'surprised face'],
     [/^pressed lips/, 'tense mouth'], [/^yawned/, 'yawn'], [/^eyes almost closed/, 'eyes closing'], [/^looking away/, 'looked away'],
     [/^shook the head/, '"no" with the head'], [/^nodded the head/, '"yes" with the head'], [/^leaned the face toward/, 'leaned in'], [/^leaned the face away/, 'leaned away'],
@@ -299,7 +299,7 @@ export async function montar(api) {
     }
   }
 
-  // o que a vitrine fez com as 3 respostas, numa linha: o módulo, a certeza e se mudou ou esperou (e por quê)
+  // what the display did with the 3 answers, in one line: the module, the certainty, and whether it changed or waited (and why)
   function mostrarDecisao(mos, int, mostrou, pMos) {
     const m = MODS[mos.choice] || { rotulo: mos.choice, img: 'hourglass_not_done' };
     const pI = fmt.pct(int.noul);
@@ -320,7 +320,7 @@ export async function montar(api) {
     );
   }
 
-  // ---------- câmera ----------
+  // ---------- camera ----------
   btLigar.addEventListener('pointerenter', () => camera.preaquecer(), { once: true });
   btLigar.addEventListener('focus', () => camera.preaquecer(), { once: true });
   async function ligarCamera() {
@@ -346,7 +346,7 @@ export async function montar(api) {
     mostrarStatus();
   }
 
-  // ---------- expressões simuladas (botões) ----------
+  // ---------- simulated expressions (buttons) ----------
   let fimSim = null;
   function voltarFonte() {
     simulando = false; mouseFalso = false; exprAtual = ''; loja.esconderCursor(); esquecerMouse();
@@ -375,7 +375,7 @@ export async function montar(api) {
     fimSim = setTimeout(() => { sim.definir({}); fimSim = setTimeout(voltarFonte, 1600); }, 5600);
   }
 
-  // ---------- teste do caminho real com imagens (para quem desenvolve; não aparece na tela) ----------
+  // ---------- test of the real path with images (for developers; does not appear on screen) ----------
   async function testarImagens(urls, msCada = 2600) {
     await camera.carregar();
     leitor.trocarFonte('camera'); camLigada = true; fonteEl = cvTeste; caixa.classList.add('teste'); mostrarStatus();
@@ -392,7 +392,7 @@ export async function montar(api) {
   }
   window.vitrineRosto = { testarImagens, leitor, camera, loja };
 
-  // ---------- demonstração (▶) ----------
+  // ---------- demo (▶) ----------
   async function tocar(sinal) {
     demo = true; pausado = false;
     clearTimeout(fimSim); simulando = false; btsExpr.forEach((b) => b.classList.remove('on'));
@@ -426,7 +426,7 @@ export async function montar(api) {
         if (p.aceno) setTimeout(() => sim.acenar(p.aceno), 700);
         await sleep(p.ms - 380, sinal);
       }
-      pausado = true;   // a última leitura (gostou, Comprar brilhando) fica na tela
+      pausado = true;   // the last reading (liked, Buy glowing) stays on screen
       legenda.querySelector('.vr-leg-tx').textContent = 'End of the simulation: now turn on the camera and test it with your face';
       legenda.querySelector('.vr-leg-ic').innerHTML = '';
       await sleep(2600, sinal);

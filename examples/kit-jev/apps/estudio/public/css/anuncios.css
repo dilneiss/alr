@@ -2,7 +2,7 @@
    Prefix ad-. Each banner has an exact size in px (.ad[data-w][data-h]); colors, fonts and corners arrive via variables
    (--ad-*) set by js/anuncios.mjs. Motion in CSS only (transform/opacity), with prefers-reduced-motion. */
 
-/* ------------------------------------------------------------------ raiz do banner */
+/* ------------------------------------------------------------------ banner root */
 .ad{position:relative;flex:none;overflow:hidden;isolation:isolate;box-sizing:border-box;contain:layout paint style;color:var(--ad-ink);background:var(--ad-bg);font-family:var(--ad-fb);font-size:12px;line-height:1.25;text-align:left;letter-spacing:normal;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal;font-variant-numeric:lining-nums;-webkit-user-select:none;user-select:none;--ad-n:infinite}
 .ad *,.ad *::before,.ad *::after{box-sizing:border-box}
 .ad svg{display:block}
@@ -22,7 +22,7 @@
 .ad-tx-pontos .ad-bgl::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.1;background-image:radial-gradient(var(--ad-ink) .7px,transparent 1.1px);background-size:7px 7px}
 .ad-tx-linhas .ad-bgl::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:linear-gradient(var(--ad-ink) 1px,transparent 1px),linear-gradient(90deg,var(--ad-ink) 1px,transparent 1px);background-size:16px 16px}
 
-/* ------------------------------------------------------------------ grade: pilhas e linhas */
+/* ------------------------------------------------------------------ grid: stacks and rows */
 .ad-pilha{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .ad-pilha>*{flex:none;max-width:100%}
 .ad-pilha.ad-al-c{align-items:center;text-align:center}
@@ -159,7 +159,7 @@
 .ad-painel-rod{position:absolute;z-index:3;display:flex;justify-content:center}
 .ad-painel-rod.ad-al-r{justify-content:flex-end}
 
-/* ------------------------------------------------------------------ cupom recortado */
+/* ------------------------------------------------------------------ cut-out coupon */
 .ad-cup-w{position:absolute;z-index:3;filter:drop-shadow(0 .55em .9em rgba(0,0,0,.3))}
 .ad-cup-w--f{position:relative;flex:none;align-self:stretch}
 .ad-cup{--px:70%;--n:9px;position:relative;display:flex;width:100%;height:100%;background:var(--ad-card);color:var(--ad-card-ink);border-radius:.5em}
@@ -192,7 +192,7 @@
 .ad-cup--mini .ad-cup-a{flex-basis:100%;padding:.2em .5em;align-items:center}
 .ad-cup--mini .ad-cup-b,.ad-cup--mini .ad-cup-fr,.ad-cup--mini .ad-cup-tes,.ad-cup--mini .ad-cup-a::before{display:none}
 
-/* ------------------------------------------------------------------ depoimento e nota */
+/* ------------------------------------------------------------------ testimonial and note */
 .ad-depo{position:absolute;z-index:3;margin:0;display:flex;flex-direction:column;gap:.5em;padding:.95em 1.05em .9em;background:var(--ad-card);color:var(--ad-card-ink);border-radius:var(--ad-r);box-shadow:0 0 0 1px var(--ad-card-borda),0 .8em 1.8em -.9em rgba(0,0,0,.55)}
 .ad-depo--f{position:relative;flex:none}
 .ad-depo-asp{position:absolute;right:.3em;top:-.12em;font:400 4.6em/1 var(--ad-fd);color:var(--ad-card-acc);opacity:.85;pointer-events:none}
@@ -232,7 +232,7 @@
 .ad-seta-q svg{width:16px;height:16px}
 .ad-seta-q--baixo svg{rotate:90deg}
 
-/* ------------------------------------------------------------------ premium: moldura fina e reflexo */
+/* ------------------------------------------------------------------ premium: thin frame and reflection */
 .ad-moldura{position:absolute;inset:7px;z-index:6;pointer-events:none;border:1px solid color-mix(in srgb,var(--ad-ouro) 50%,transparent)}
 .ad-moldura::before,.ad-moldura::after{content:"";position:absolute;width:10px;height:10px;border:1.5px solid var(--ad-ouro)}
 .ad-moldura::before{left:-4px;top:-4px;border-right:0;border-bottom:0}
@@ -346,7 +346,7 @@
 .ad-kit-caixa{position:relative;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 10px 18px -12px rgba(0,0,0,.8)}
 .ad-kit-esc{position:absolute;left:0;top:0;transform-origin:0 0}
 
-/* ------------------------------------------------------------------ vitrine ampliada */
+/* ------------------------------------------------------------------ enlarged showcase */
 .ad-amp{--amp-ink:#e8eaf0;--amp-sub:#9aa3b2;display:flex;flex-direction:column;gap:44px;padding:clamp(16px,3vw,40px);color:var(--amp-ink);background:radial-gradient(1200px 500px at 0% 0%,rgba(99,102,241,.1),transparent 60%),#10131a;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;container-type:inline-size}
 .ad-amp-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 30px}
 .ad-amp-cab h2{margin:6px 0 6px;font:800 clamp(22px,3.2vw,34px)/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.02em}
@@ -361,7 +361,7 @@
 .ad-amp-sec>h3::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}
 .ad-fit{width:100%;container-type:inline-size}
 .ad-fit-in{width:calc(var(--dw) * 1px);zoom:min(1,tan(atan2(100cqw,calc(var(--dw) * 1px))))}
-/* navegador + portal */
+/* browser + portal */
 .ad-nav{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 80px -40px rgba(0,0,0,.8)}
 .ad-nav-cab{display:flex;align-items:center;gap:16px;height:44px;padding:0 16px;background:#eef0f4;border-bottom:1px solid #dde1e8}
 .ad-nav-dots{display:flex;gap:7px}
@@ -400,7 +400,7 @@
 .ad-site-mais span{font:900 24px/1 Georgia,serif;color:#d1d5db}
 .ad-site-mais p{flex:1;margin:4px 0 0}
 .ad-site-mais .ad-site-bar{margin:0;gap:8px}
-/* celulares */
+/* phones */
 .ad-amp-cels{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px}
 .ad-cel{flex:none;width:344px;padding:12px;border-radius:46px;background:linear-gradient(145deg,#2b2f38,#16181d);box-shadow:inset 0 0 0 1.5px #3b404b,0 30px 60px -30px rgba(0,0,0,.9)}
 .ad-cel-tela{position:relative;height:640px;overflow:hidden;border-radius:36px;background:#fff;color:#1d2330}

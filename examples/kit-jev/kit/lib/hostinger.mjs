@@ -1,10 +1,10 @@
-// Cliente da API oficial da Hostinger (https://developers.hostinger.com), com as regras de segurança do kit.
+// Official Hostinger API client (https://developers.hostinger.com), with the kit's safety rules.
 //
-// O token da API vale para a CONTA INTEIRA (não existe token só de leitura). Com ele dá para comprar VPS no cartão
-// cadastrado, reinstalar o sistema, apagar regras de firewall e reescrever DNS. Por isso:
-//   • o kit só LÊ, a não ser nas poucas escritas da lista ESCRITAS (cada uma reversível e pequena);
-//   • toda escrita exige confirmo: true, que o kit só passa quando a pessoa disse "sim" naquela hora (--confirmo);
-//   • comprar, reinstalar, apagar, ligar/desligar a VPS, trocar senha e cobrança ficam bloqueados aqui no código.
+// The API token is valid for the WHOLE ACCOUNT (there is no read-only token). With it, someone could buy a VPS with the
+// registered card, reinstall the system, delete firewall rules, and rewrite DNS. Therefore:
+//   • the kit only READS, except for the few writes in the WRITES list (each one small and reversible);
+//   • every write requires confirm: true, which the kit only passes when the person said "yes" at that moment (--confirm);
+//   • buying, reinstalling, deleting, powering the VPS on/off, changing passwords, and billing are blocked here in code.
 import fs from 'node:fs';
 import path from 'node:path';
 import { lerSegredo, ErroKit, rodar, KIT_DIR, esperar, VERSAO } from './util.mjs';
@@ -13,26 +13,26 @@ const BASE = 'https://developers.hostinger.com';
 const UA = `jev-kit/${VERSAO}`;
 
 const ESCRITAS = [
-  ['POST', /^\/api\/vps\/v1\/virtual-machines\/\d+\/ssh-keys$/, 'cadastrar a chave SSH do kit na VPS'],
-  ['DELETE', /^\/api\/vps\/v1\/virtual-machines\/\d+\/ssh-keys$/, 'remover a chave SSH do kit da VPS'],
-  ['POST', /^\/api\/vps\/v1\/virtual-machines\/\d+\/snapshot$/, 'criar o snapshot da VPS (substitui o anterior)'],
-  ['POST', /^\/api\/vps\/v1\/firewall\/\d+\/rules$/, 'abrir uma porta no firewall da Hostinger'],
-  ['POST', /^\/api\/vps\/v1\/firewall\/\d+\/sync\/\d+$/, 'aplicar o firewall na VPS'],
-  ['PUT', /^\/api\/dns\/v1\/zones\/[a-z0-9.-]+$/, 'criar registros DNS do seu domínio'],
-  ['POST', /^\/api\/dns\/v1\/zones\/[a-z0-9.-]+\/validate$/, 'validar registros DNS (não muda nada)', true],
+  ['POST', /^\/api\/vps\/v1\/virtual-machines\/\d+\/ssh-keys$/, 'register the kit SSH key on the VPS'],
+  ['DELETE', /^\/api\/vps\/v1\/virtual-machines\/\d+\/ssh-keys$/, 'remove the kit SSH key from the VPS'],
+  ['POST', /^\/api\/vps\/v1\/virtual-machines\/\d+\/snapshot$/, 'create the VPS snapshot (replaces the previous one)'],
+  ['POST', /^\/api\/vps\/v1\/firewall\/\d+\/rules$/, 'open a port on the Hostinger firewall'],
+  ['POST', /^\/api\/vps\/v1\/firewall\/\d+\/sync\/\d+$/, 'apply the firewall to the VPS'],
+  ['PUT', /^\/api\/dns\/v1\/zones\/[a-z0-9.-]+$/, 'create DNS records for your domain'],
+  ['POST', /^\/api\/dns\/v1\/zones\/[a-z0-9.-]+\/validate$/, 'validate DNS records (changes nothing)', true],
 ];
 
 function erroDaApi(status, corpo) {
   const msg = (corpo && (corpo.message || corpo.error)) || '';
-  if (status === 401) return new ErroKit('token_invalido', 'A Hostinger recusou o token (401). Ele pode ter expirado, sido apagado ou copiado pela metade.', 2);
-  if (status === 403) return new ErroKit('sem_permissao', `A Hostinger negou o acesso (403). ${msg}`.trim(), 2);
-  if (status === 404) return Object.assign(new ErroKit('nao_encontrado', `Não encontrado na Hostinger (404). ${msg}`.trim()), { status });
-  if (status === 422) return new ErroKit('invalido', `A Hostinger recusou o pedido (422): ${JSON.stringify(corpo?.errors || msg).slice(0, 300)}`);
-  if (status === 429) return new ErroKit('limite', 'Muitas chamadas seguidas à API da Hostinger (429). Espere um minuto.');
-  return Object.assign(new ErroKit('api', `Erro ${status} da API da Hostinger. ${String(msg).slice(0, 200)}`.trim()), { status });
+  if (status === 401) return new ErroKit('invalid_token', 'Hostinger rejected the token (401). It may have expired, been deleted, or copied only partially.', 2);
+  if (status === 403) return new ErroKit('forbidden', `Hostinger denied access (403). ${msg}`.trim(), 2);
+  if (status === 404) return Object.assign(new ErroKit('not_found', `Not found on Hostinger (404). ${msg}`.trim()), { status });
+  if (status === 422) return new ErroKit('invalid', `Hostinger rejected the request (422): ${JSON.stringify(corpo?.errors || msg).slice(0, 300)}`);
+  if (status === 429) return new ErroKit('rate_limit', 'Too many calls in a row to the Hostinger API (429). Wait a minute.');
+  return Object.assign(new ErroKit('api', `Hostinger API error ${status}. ${String(msg).slice(0, 200)}`.trim()), { status });
 }
 
-// fetch do Node; se a Cloudflare da Hostinger barrar (403 "error code: 1010"), tenta pelo curl
+// Node fetch; if Hostinger's Cloudflare blocks it (403 "error code: 1010"), try through curl
 async function chamar(metodo, caminho, corpo, token) {
   const url = BASE + caminho;
   const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json', 'User-Agent': UA };
@@ -51,13 +51,13 @@ async function chamar(metodo, caminho, corpo, token) {
     const viaCurl = chamarCurl(metodo, url, corpo, token);
     if (viaCurl) ({ status, texto } = viaCurl);
   }
-  if (status === 0) throw new ErroKit('sem_rede', `Não consegui falar com a API da Hostinger: ${texto.slice(0, 160)}`);
+  if (status === 0) throw new ErroKit('no_network', `Could not reach the Hostinger API: ${texto.slice(0, 160)}`);
   let json = null;
   try { json = texto ? JSON.parse(texto) : null; } catch { json = { message: texto.slice(0, 300) }; }
   return { status, json };
 }
 
-// O token vai num arquivo de cabeçalho temporário (não aparece na lista de processos)
+// The token goes into a temporary header file (it does not appear in the process list)
 function chamarCurl(metodo, url, corpo, token) {
   fs.mkdirSync(KIT_DIR, { recursive: true });
   const cab = path.join(KIT_DIR, `.cab-${process.pid}`);
@@ -72,16 +72,16 @@ function chamarCurl(metodo, url, corpo, token) {
     const i = r.stdout.lastIndexOf('\n');
     return { status: +r.stdout.slice(i + 1).trim() || 0, texto: r.stdout.slice(0, i) };
   } finally {
-    for (const f of [cab, dados]) try { fs.unlinkSync(f); } catch { /* já saiu */ }
+    for (const f of [cab, dados]) try { fs.unlinkSync(f); } catch { /* already gone */ }
   }
 }
 
-export async function api(metodo, caminho, corpo, { confirmo = false, token = lerSegredo('hostinger') } = {}) {
-  if (!token) throw new ErroKit('sem_token', 'Falta o token da API da Hostinger (segredos/hostinger-token.txt).', 2);
+export async function api(metodo, caminho, corpo, { confirm = false, token = lerSegredo('hostinger') } = {}) {
+  if (!token) throw new ErroKit('missing_token', 'Missing Hostinger API token (segredos/hostinger-token.txt).', 2);
   if (metodo !== 'GET') {
     const regra = ESCRITAS.find(([m, re]) => m === metodo && re.test(caminho));
-    if (!regra) throw new ErroKit('escrita_proibida', `O kit não faz ${metodo} ${caminho} na sua conta da Hostinger (bloqueado no código).`);
-    if (!confirmo && !regra[3]) throw new ErroKit('precisa_confirmar', `Para ${regra[2]}, a pessoa precisa dizer "sim" antes. Rode de novo com --confirmo depois da resposta dela.`, 4);
+    if (!regra) throw new ErroKit('write_forbidden', `The kit does not perform ${metodo} ${caminho} on your Hostinger account (blocked in code).`);
+    if (!confirm && !regra[3]) throw new ErroKit('needs_confirmation', `To ${regra[2]}, the person must say "yes" first. Run again with --confirm after their answer.`, 4);
   }
   let { status, json } = await chamar(metodo, caminho, corpo, token);
   if (status === 429) { await esperar(4000); ({ status, json } = await chamar(metodo, caminho, corpo, token)); }
@@ -93,11 +93,11 @@ export async function api(metodo, caminho, corpo, { confirmo = false, token = le
 function resumoVps(v) {
   const ip4 = (v.ipv4 || [])[0] || {};
   return {
-    id: v.id, plano: v.plan || '', estado: v.state, trava: v.actions_lock,
-    ram_mb: v.memory, cpus: v.cpus, disco_mb: v.disk,
+    id: v.id, plan: v.plan || '', state: v.state, lock: v.actions_lock,
+    ram_mb: v.memory, cpus: v.cpus, disk_mb: v.disk,
     ip: ip4.address || null, ip_id: ip4.id || null, ptr: ip4.ptr || null,
-    hostname: v.hostname || '', so: (v.template && v.template.name) || '', so_id: v.template && v.template.id,
-    firewall_id: v.firewall_group_id ?? null, criado_em: v.created_at,
+    hostname: v.hostname || '', os: (v.template && v.template.name) || '', os_id: v.template && v.template.id,
+    firewall_id: v.firewall_group_id ?? null, created_at: v.created_at,
   };
 }
 
@@ -109,38 +109,38 @@ export async function detalheVps(id) { return resumoVps(await api('GET', `/api/v
 
 export async function lerSnapshot(id) {
   try { return await api('GET', `/api/vps/v1/virtual-machines/${+id}/snapshot`); }
-  catch (e) { if (e.status === 404 || e.codigo === 'nao_encontrado') return null; throw e; }
+  catch (e) { if (e.status === 404 || e.code === 'not_found') return null; throw e; }
 }
-export async function criarSnapshot(id, { confirmo }) { return api('POST', `/api/vps/v1/virtual-machines/${+id}/snapshot`, undefined, { confirmo }); }
+export async function criarSnapshot(id, { confirm }) { return api('POST', `/api/vps/v1/virtual-machines/${+id}/snapshot`, undefined, { confirm }); }
 export async function ultimasAcoes(id) {
   const r = await api('GET', `/api/vps/v1/virtual-machines/${+id}/actions`);
   return Array.isArray(r) ? r : r?.data || [];
 }
 
 export async function lerFirewall(id) { return api('GET', `/api/vps/v1/firewall/${+id}`); }
-export async function abrirPortaFirewall(fwId, porta, { confirmo }) {
-  return api('POST', `/api/vps/v1/firewall/${+fwId}/rules`, { protocol: 'TCP', port: String(porta), source: 'any', source_detail: 'any' }, { confirmo });
+export async function abrirPortaFirewall(fwId, porta, { confirm }) {
+  return api('POST', `/api/vps/v1/firewall/${+fwId}/rules`, { protocol: 'TCP', port: String(porta), source: 'any', source_detail: 'any' }, { confirm });
 }
-export async function sincronizarFirewall(fwId, vmId, { confirmo }) { return api('POST', `/api/vps/v1/firewall/${+fwId}/sync/${+vmId}`, undefined, { confirmo }); }
+export async function sincronizarFirewall(fwId, vmId, { confirm }) { return api('POST', `/api/vps/v1/firewall/${+fwId}/sync/${+vmId}`, undefined, { confirm }); }
 
 export async function chavesSshDaVps(id) {
   const r = await api('GET', `/api/vps/v1/virtual-machines/${+id}/public-keys`);
   return Array.isArray(r) ? r : r?.data || [];
 }
-export async function adicionarChaveSsh(id, chavePub, { confirmo }) {
-  return api('POST', `/api/vps/v1/virtual-machines/${+id}/ssh-keys`, { keys: [chavePub.trim()] }, { confirmo });
+export async function adicionarChaveSsh(id, chavePub, { confirm }) {
+  return api('POST', `/api/vps/v1/virtual-machines/${+id}/ssh-keys`, { keys: [chavePub.trim()] }, { confirm });
 }
-export async function removerChaveSsh(id, chavePub, { confirmo }) {
-  return api('DELETE', `/api/vps/v1/virtual-machines/${+id}/ssh-keys`, { keys: [chavePub.trim()] }, { confirmo });
+export async function removerChaveSsh(id, chavePub, { confirm }) {
+  return api('DELETE', `/api/vps/v1/virtual-machines/${+id}/ssh-keys`, { keys: [chavePub.trim()] }, { confirm });
 }
 
-// ---------- DNS (só se o domínio estiver nesta conta da Hostinger) ----------
+// ---------- DNS (only if the domain is in this Hostinger account) ----------
 export async function lerZonaDns(dominio) {
   try { return await api('GET', `/api/dns/v1/zones/${encodeURIComponent(dominio)}`); }
-  catch (e) { if (['nao_encontrado', 'invalido', 'sem_permissao'].includes(e.codigo) || e.status === 404) return null; throw e; }
+  catch (e) { if (['not_found', 'invalid', 'forbidden'].includes(e.code) || e.status === 404) return null; throw e; }
 }
-export async function gravarRegistrosA(dominio, nomes, ip, { confirmo }) {
+export async function gravarRegistrosA(dominio, nomes, ip, { confirm }) {
   const corpo = { overwrite: true, zone: nomes.map((name) => ({ name, type: 'A', ttl: 300, records: [{ content: ip }] })) };
   await api('POST', `/api/dns/v1/zones/${encodeURIComponent(dominio)}/validate`, corpo);
-  return api('PUT', `/api/dns/v1/zones/${encodeURIComponent(dominio)}`, corpo, { confirmo });
+  return api('PUT', `/api/dns/v1/zones/${encodeURIComponent(dominio)}`, corpo, { confirm });
 }

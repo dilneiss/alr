@@ -2,7 +2,7 @@
    The template and the signature carry their own inline styles (they are the exportable HTML); only the frame lives here:
    email client, compose window, tabs, scrolling and the designer notes. Prefix em- everywhere. */
 
-/* ------------------------------------------------------------------ comum */
+/* ------------------------------------------------------------------ common */
 .em-painel, .em-amp { --em-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; --em-mono: ui-monospace, "SF Mono", Menlo, monospace; --em-nota: #f472b6; }
 .em-luzes { display: inline-flex; gap: 5px; flex: none; }
 .em-luzes i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
@@ -13,7 +13,7 @@
 .em-tpl [data-campo] { transition: color .3s, background-color .3s; }
 .em-tpl .ia-escrevendo, .em-painel .ia-escrevendo, .em-amp .ia-escrevendo { background: rgba(244, 114, 182, .16); border-radius: 3px; }
 
-/* ------------------------------------------------------------------ painel */
+/* ------------------------------------------------------------------ panel */
 .em-painel { position: relative; display: flex; flex-direction: column; gap: 7px; height: 100%; min-height: 430px; font-family: var(--em-f); color: #1d1d1f; }
 .em-abas { flex: none; display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09); }
 .em-aba { flex: none; height: 23px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: #9ca3af; font: 700 11px/1 var(--em-f); letter-spacing: .01em; cursor: pointer; transition: background-color .25s, color .25s, box-shadow .25s; }
@@ -171,7 +171,7 @@
 .em-an { display: flex; gap: 10px; align-items: flex-start; }
 .em-an .em-nota-n { background: #a5f3fc; }
 
-/* larguras menores: some a caixa de entrada; depois as notas viram legenda e o template encolhe */
+/* narrower widths: the inbox disappears; then notes become captions and the template shrinks */
 @container em-a (max-width: 1204px) {
   .em-lista { display: none; }
   .em-app-corpo { grid-template-columns: 656px; }

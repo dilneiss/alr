@@ -1,17 +1,17 @@
-// O sensor do rosto da vitrine: câmera + MediaPipe Face Landmarker (roda no navegador), o rosto simulado (a demonstração
-// passa pelo MESMO caminho), os 8 números do rosto e as PALAVRAS que vão para o Jev. Nenhuma imagem sai daqui: só frases.
+// The showcase face sensor: camera + MediaPipe Face Landmarker (runs in the browser), the simulated face (the demo
+// goes through the SAME path), the 8 face numbers, and the WORDS that go to Jev. No image leaves here: sentences only.
 //
-//   criarCamera()     → liga a webcam e devolve, a cada quadro, as medidas do MediaPipe (pontos + blendshapes)
-//   criarSimulador()  → produz as mesmas medidas a partir de uma expressão (sorriso, testa franzida…), com a malha canônica
-//   criarLeitor()     → recebe as medidas, calibra o rosto neutro, calcula os 8 números e os transforma em palavras
-//   desenharRosto()   → desenha a malha (pontos + contornos) por cima do vídeo, acendendo a parte do rosto que mexeu
+//   criarCamera()     → turns on the webcam and returns MediaPipe measurements on every frame (points + blendshapes)
+//   criarSimulador()  → produces the same measurements from an expression (smile, furrowed brow…), with the canonical mesh
+//   criarLeitor()     → receives measurements, calibrates the neutral face, computes the 8 numbers and turns them into words
+//   desenharRosto()   → draws the mesh (points + contours) over the video, lighting up the face part that moved
 import { MALHA, LIGACOES } from './malha.js';
 
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const agora = () => performance.now();
 
-// os 8 números que o painel mostra (e que viram palavras)
+// the 8 numbers the panel shows (and that become words)
 export const SINAIS = [
   { id: 'sorriso', rotulo: 'Smile' },
   { id: 'testa', rotulo: 'Frown' },
@@ -24,7 +24,7 @@ export const SINAIS = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// câmera + MediaPipe
+// camera + MediaPipe
 // ---------------------------------------------------------------------------------------------------------------
 export function criarCamera({ url, aoEstado }) {
   let vision = null, fl = null, carregando = null, stream = null;
@@ -33,8 +33,8 @@ export function criarCamera({ url, aoEstado }) {
     if (fl) return fl;
     if (carregando) return carregando;
     carregando = (async () => {
-      // o MediaPipe escreve avisos de rotina ("INFO: Created TensorFlow Lite XNNPACK delegate…") como erro no console:
-      // só essas linhas "INFO:" são caladas; qualquer erro de verdade continua aparecendo
+      // MediaPipe writes routine warnings ("INFO: Created TensorFlow Lite XNNPACK delegate…") as console errors:
+      // only those "INFO:" lines are silenced; any real error still appears
       if (!console.error.__vitrine) {
         const orig = console.error.bind(console);
         const filtrado = (...a) => { if (typeof a[0] === 'string' && a[0].startsWith('INFO:')) return; orig(...a); };
@@ -54,7 +54,7 @@ export function criarCamera({ url, aoEstado }) {
     try { return await carregando; } finally { carregando = null; }
   }
 
-  // pré-carrega o leitor quando a pessoa chega perto do botão (a câmera só liga no clique)
+  // preloads the reader when the person gets close to the button (the camera only turns on on click)
   function preaquecer() { carregar().catch(() => {}); }
 
   async function ligar(video) {
@@ -81,7 +81,7 @@ export function criarCamera({ url, aoEstado }) {
   }
 
   let ultimoTs = 0;
-  // uma leitura de um quadro (vídeo ou canvas): devolve as medidas ou null se não deu para ler
+  // one frame reading (video or canvas): returns measurements or null if it could not read
   function ler(fonte) {
     if (!fl) return null;
     const W = fonte.videoWidth || fonte.width, H = fonte.videoHeight || fonte.height;
@@ -100,14 +100,14 @@ export function criarCamera({ url, aoEstado }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// rosto simulado: a malha canônica do MediaPipe deformada por uma expressão → as mesmas medidas da câmera
+// simulated face: the canonical MediaPipe mesh deformed by an expression → the same camera measurements
 // ---------------------------------------------------------------------------------------------------------------
 const N = 468;
 const PX = (i) => MALHA[i * 3], PY = (i) => MALHA[i * 3 + 1], PZ = (i) => MALHA[i * 3 + 2];
 const CANTO_D = 61, CANTO_E = 291;
 const LABIOS = new Set(LIGACOES.labios.flat());
 const SOBR_D = new Set(LIGACOES.sobrD.flat()), SOBR_E = new Set(LIGACOES.sobrE.flat());
-// pálpebras: pontos de cada olho acima e abaixo da linha do olho (pelo contorno do FaceLandmarker)
+// eyelids: points for each eye above and below the eye line (from the FaceLandmarker contour)
 const OLHO_D = [...new Set(LIGACOES.olhoD.flat())], OLHO_E = [...new Set(LIGACOES.olhoE.flat())];
 const centro = (ids) => { let x = 0, y = 0, z = 0; for (const i of ids) { x += PX(i); y += PY(i); z += PZ(i); } return [x / ids.length, y / ids.length, z / ids.length]; };
 const C_OD = centro(OLHO_D), C_OE = centro(OLHO_E);
@@ -121,7 +121,7 @@ export function criarSimulador() {
   const t0 = agora();
 
   function definir(p = {}) { alvo = { ...NEUTRO, ...p }; falando = !!p.falando; }
-  function acenar(tipo) { aceno = { tipo, t: agora() }; }   // 'sim' (cabeça para cima e para baixo) ou 'nao' (de um lado para o outro)
+  function acenar(tipo) { aceno = { tipo, t: agora() }; }   // 'sim' (head up and down) or 'nao' (side to side)
   function zerar() { atual = { ...NEUTRO }; alvo = { ...NEUTRO }; falando = false; aceno = null; }
 
   function quadro() {
@@ -130,7 +130,7 @@ export function criarSimulador() {
     for (const c of Object.keys(NEUTRO)) atual[c] += (alvo[c] - atual[c]) * k;
     const s = (t - t0) / 1000;
     const p = { ...atual };
-    // vida: balanço leve da cabeça e piscadas de 140 ms
+    // life: gentle head sway and blinks of 140 ms
     p.yaw += 1.4 * Math.sin(s * 0.7); p.pitch += 0.9 * Math.sin(s * 0.9 + 1); p.roll += 0.6 * Math.sin(s * 0.5 + 2);
     if (t > proximaPiscada) { piscada = t; proximaPiscada = t + 2600 + Math.random() * 2600; }
     const pisc = t - piscada < 150 ? Math.sin(((t - piscada) / 150) * Math.PI) : 0;
@@ -147,7 +147,7 @@ export function criarSimulador() {
   return { definir, acenar, zerar, quadro, get params() { return { ...atual }; } };
 }
 
-// expressão → blendshapes (na escala do MediaPipe) + os 478 pontos normalizados de um quadro 640×480
+// expression → blendshapes (on the MediaPipe scale) + the 478 normalized points of a 640×480 frame
 export function medidasDe(p) {
   const W = 640, H = 480;
   const bs = {
@@ -169,7 +169,7 @@ function malhaDe(p, W, H) {
   const s = 12.2 * p.escala, cx = W / 2, cy = H * 0.5, f = 70;
   const out = new Array(478);
   const proj = (x, y, z) => {
-    // yaw (eixo y) → pitch (eixo x; positivo = olhando para baixo) → roll (eixo z); pivô atrás do rosto
+    // yaw (y axis) → pitch (x axis; positive = looking down) → roll (z axis); pivot behind the face
     z += 2;
     let X = x * ca + z * sa, Z = -x * sa + z * ca;
     let Y = y * cb - Z * sb; Z = y * sb + Z * cb;
@@ -180,7 +180,7 @@ function malhaDe(p, W, H) {
   };
   for (let i = 0; i < N; i++) {
     let x = PX(i), y = PY(i), z = PZ(i);
-    // sorriso: cantos da boca para fora e para cima (com os vizinhos), bochechas sobem
+    // smile: mouth corners outward and upward (with neighbors), cheeks rise
     for (const [cIdx, lado] of [[CANTO_D, -1], [CANTO_E, 1]]) {
       const d2 = (x - PX(cIdx)) ** 2 + (y - PY(cIdx)) ** 2;
       const w = Math.exp(-d2 / (2 * 1.15 * 1.15));
@@ -188,11 +188,11 @@ function malhaDe(p, W, H) {
       const dc = (x - lado * 3.6) ** 2 + (y + 1.2) ** 2;
       y += p.sorriso * 0.35 * Math.exp(-dc / (2 * 1.6 * 1.6));
     }
-    // boca tensa: os lábios se apertam contra a linha da boca
+    // tense mouth: lips press against the mouth line
     if (LABIOS.has(i)) y += (BOCA_Y - y) * 0.45 * p.boca;
-    // boca aberta: lábio de baixo e queixo descem
+    // open mouth: lower lip and chin move down
     if (y < BOCA_Y - 0.05) { const w = clamp((BOCA_Y - y) / 2 + 0.35); y -= p.jaw * 2.3 * w; }
-    // sobrancelhas: franzir (desce e junta no meio) e levantar (surpresa)
+    // eyebrows: frown (moves down and together in the middle) and raise (surprise)
     if (SOBR_D.has(i) || SOBR_E.has(i) || (y > 4.2 && y < 6.2 && Math.abs(x) < 5.6)) {
       const nucleo = SOBR_D.has(i) || SOBR_E.has(i) ? 1 : 0.45;
       const dentro = clamp(1 - (Math.abs(x) - 1) / 3);
@@ -201,7 +201,7 @@ function malhaDe(p, W, H) {
       y += p.sobr * (0.85 - 0.2 * (1 - dentro)) * nucleo;
     }
     if (y > 6.2) y += p.sobr * 0.25;
-    // pálpebras: fecham para a linha do meio do olho; arregalar abre
+    // eyelids: close toward the middle eye line; widening opens them
     for (const C of [C_OD, C_OE]) {
       if (Math.abs(x - C[0]) < 2.4 && Math.abs(y - C[1]) < 1.3) {
         if (y > C[1]) { y -= (y - C[1]) * clamp(p.olhos + p.testa * 0.15 + p.sorriso * 0.12) * 0.95; y += p.arreg * 0.28 + p.sobr * 0.1; }
@@ -210,7 +210,7 @@ function malhaDe(p, W, H) {
     }
     out[i] = proj(x, y, z);
   }
-  // íris (468–477): centro do olho + olhar, com 4 pontos em volta
+  // iris (468–477): eye center + gaze, with 4 points around it
   const iris = (C, base) => {
     const ab = clamp(1 - p.olhos);
     const cx2 = C[0] + p.olharX * 0.5, cy2 = C[1] + p.olharY * 0.3;
@@ -223,19 +223,19 @@ function malhaDe(p, W, H) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// o leitor: medidas → 8 números → níveis com histerese → eventos → PALAVRAS
+// the reader: measurements → 8 numbers → hysteresis levels → events → WORDS
 // ---------------------------------------------------------------------------------------------------------------
 const CHAVES_BS = ['mouthSmileLeft', 'mouthSmileRight', 'browDownLeft', 'browDownRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'jawOpen', 'eyeBlinkLeft', 'eyeBlinkRight', 'mouthPressLeft', 'mouthPressRight', 'mouthFrownLeft', 'mouthFrownRight', 'noseSneerLeft', 'noseSneerRight', 'eyeWideLeft', 'eyeWideRight', 'eyeLookDownLeft', 'eyeLookDownRight', 'eyeLookUpLeft', 'eyeLookUpRight', 'eyeLookOutLeft', 'eyeLookOutRight', 'eyeLookInLeft', 'eyeLookInRight'];
-// teto da calibração: se a pessoa já sorria ao ligar, o "neutro" não pode engolir o sorriso
+// calibration ceiling: if the person was already smiling when turning it on, "neutral" cannot swallow the smile
 const TETO = { mouthSmile: 0.3, browDown: 0.45, browInnerUp: 0.3, browOuterUp: 0.3, jawOpen: 0.15, eyeBlink: 0.45, mouthPress: 0.35, mouthFrown: 0.2, noseSneer: 0.2, eyeWide: 0.2, eyeLook: 0.45 };
 const teto = (k) => { for (const [p, v] of Object.entries(TETO)) if (k.startsWith(p)) return v; return 0.4; };
-// liga (leve, forte); desliga abaixo de 70% do leve; o tempo mínimo evita piscadas e caretas de meio segundo
+// turns on (mild, strong); turns off below 70% of mild; the minimum time avoids blinks and half-second grimaces
 const LIM = { sorriso: [0.3, 0.6, 300], testa: [0.3, 0.6, 300], surpresa: [0.38, 0.65, 220], boca: [0.38, 0.65, 350], olhos: [0.55, 0.8, 700], fora: [0.6, 0.85, 450] };
 
 function geometria(m) {
   const P = m.pontos, W = m.W, H = m.H;
   const px = (i) => P[i].x * W, py = (i) => P[i].y * H;
-  // só pontos que a boca não mexe (bochechas, cantos dos olhos, ponta do nariz): bocejar não vira "cabeça mexendo"
+  // only points the mouth does not move (cheeks, eye corners, nose tip): yawning does not become "head moving"
   const meioX = (px(234) + px(454)) / 2, larg = Math.abs(px(454) - px(234)) || 1;
   const yawR = (px(1) - meioX) / larg;
   const iod = Math.hypot(px(263) - px(33), py(263) - py(33)) || 1;
@@ -246,7 +246,7 @@ function geometria(m) {
 }
 
 export function criarLeitor({ aoEvento } = {}) {
-  let fonte = 'nenhuma';          // nenhuma · camera · simulacao
+  let fonte = 'nenhuma';          // none · camera · simulation
   let base = null, amostras = [], calibrandoDesde = 0;
   let presente = false, ausenteDesde = agora(), presenteDesde = 0, neutroDesde = agora();
   const num = Object.fromEntries(SINAIS.map((s) => [s.id, s.centro ? 0.5 : 0]));
@@ -267,20 +267,20 @@ export function criarLeitor({ aoEvento } = {}) {
   }
   function recalibrar() { base = null; amostras = []; calibrandoDesde = agora(); }
 
-  function calibrarCom(m) {   // calibração instantânea (simulação: o neutro é conhecido)
+  function calibrarCom(m) {   // instant calibration (simulation: the neutral value is known)
     const g = geometria(m);
     base = { bs: Object.fromEntries(CHAVES_BS.map((k) => [k, Math.min(teto(k), (m.bs && m.bs[k]) || 0)])), ...g };
   }
 
   function evento(tipo) { ev[tipo] = agora(); aoEvento && aoEvento(tipo); }
 
-  // conta as idas e voltas da cabeça (não = yaw, sim = pitch)
+  // counts head back-and-forth movements (nao = yaw, sim = pitch)
   function oscilacao(o, v, t, amp, tipo) {
     if (o.ext == null) { o.ext = v; return; }
     const d = v - o.ext;
     if (o.dir >= 0 && d > 0) { o.ext = v; o.dir = 1; return; }
     if (o.dir <= 0 && d < 0) { o.ext = v; o.dir = -1; return; }
-    if (Math.abs(d) >= amp) {   // virou de direção com amplitude: conta uma volta
+    if (Math.abs(d) >= amp) {   // changed direction with amplitude: counts one turn
       if (t - o.t > 900) o.n = 0;
       o.n++; o.t = t; o.dir = -o.dir; o.ext = v;
       if (o.n >= 3) { o.n = 0; evento(tipo); }
@@ -291,7 +291,7 @@ export function criarLeitor({ aoEvento } = {}) {
     const t = agora(), dt = Math.min(0.2, (t - ultimoQuadro) / 1000); ultimoQuadro = t;
     if (fonte === 'nenhuma') return;
     if (!m || !m.rosto) {
-      // some só depois de ~0,4 s sem rosto (um quadro perdido não conta)
+      // disappears only after ~0.4 s without a face (one lost frame does not count)
       if (presente && t - ultimoRostoT > 400) { presente = false; ausenteDesde = ultimoRostoT; }
       if (!presente && t - ausenteDesde > 900 && ev.sumiu !== ausenteDesde) { ev.sumiu = ausenteDesde; aoEvento && aoEvento('sumiu'); }
       for (const s of SINAIS) num[s.id] += ((s.centro ? 0.5 : 0) - num[s.id]) * 0.2;
@@ -302,7 +302,7 @@ export function criarLeitor({ aoEvento } = {}) {
     ultimoRostoT = t;
     if (!presente) { presente = true; presenteDesde = t; neutroDesde = t; if (t - ausenteDesde > 1500) aoEvento && aoEvento('voltou'); }
     const g = geometria(m); geo = g;
-    // calibração: ~1,2 s de rosto parado e natural (mediana)
+    // calibration: ~1.2 s of still, natural face (median)
     if (!base) {
       amostras.push({ bs: m.bs || {}, ...g });
       if (amostras.length >= 24 && t - calibrandoDesde > 1200) {
@@ -318,7 +318,7 @@ export function criarLeitor({ aoEvento } = {}) {
     const rel = (k) => Math.max(0, (bs[k] || 0) - base.bs[k]) / Math.max(0.25, 1 - base.bs[k]);
     const m2 = (a, b) => (rel(a) + rel(b)) / 2;
     const yawDeg = (g.yawR - base.yawR) / 0.0135, pitchDeg = (g.pitchR - base.pitchR) / 0.0075, rollDeg = g.roll - base.roll;
-    // falando: a boca abre e fecha várias vezes por segundo
+    // speaking: the mouth opens and closes several times per second
     jawSerie.push([t, bs.jawOpen || 0]); while (jawSerie.length && t - jawSerie[0][0] > 1500) jawSerie.shift();
     let cruz = 0, media = jawSerie.reduce((s, x) => s + x[1], 0) / jawSerie.length, lado = 0, dp = 0;
     for (const [, v] of jawSerie) { dp += (v - media) ** 2; const l = v > media + 0.025 ? 1 : v < media - 0.025 ? -1 : 0; if (l && l !== lado) { if (lado) cruz++; lado = l; } }
@@ -331,34 +331,34 @@ export function criarLeitor({ aoEvento } = {}) {
     const arreg = clamp(m2('eyeWideLeft', 'eyeWideRight') * 1.6);
     ult.jaw = jaw; ult.arreg = arreg;
     const cru = {
-      // falando, os lábios esticam em algumas sílabas: o sorriso precisa passar de uma margem
+      // while speaking, lips stretch on some syllables: the smile must pass a margin
       sorriso: clamp(m2('mouthSmileLeft', 'mouthSmileRight') * 1.35 - (falando ? 0.18 : 0)),
       testa: clamp(m2('browDownLeft', 'browDownRight') * 1.8),
       surpresa: falando ? clamp(sobr > 0.6 ? sobr * 0.9 : sobr * 0.5) : clamp(sobr * (0.55 + 0.45 * Math.max(jaw, arreg)) * 1.25),
       boca: falando ? 0 : clamp(Math.max(m2('mouthPressLeft', 'mouthPressRight') * 1.5, m2('mouthFrownLeft', 'mouthFrownRight') * 2, m2('noseSneerLeft', 'noseSneerRight') * 1.6)),
       olhos: clamp(m2('eyeBlinkLeft', 'eyeBlinkRight') * 1.25),
     };
-    // olhar fora: cabeça virada (yaw), para baixo/cima (pitch) ou os olhos bem para o lado
+    // looking away: head turned (yaw), down/up (pitch), or eyes far to the side
     const olharLado = Math.max(m2('eyeLookOutLeft', 'eyeLookInRight'), m2('eyeLookInLeft', 'eyeLookOutRight'));
-    // olhar o painel embaixo da tela inclina a cabeça uns 10°: "para baixo" só conta acima de ~17° (celular no colo: 30°+)
+    // looking at a panel below the screen tilts the head about 10°: "down" only counts above ~17° (phone on the lap: 30°+)
     const fLado = Math.abs(yawDeg) / 30, fBaixo = pitchDeg / 28, fCima = -pitchDeg / 24;
     cru.fora = clamp(Math.max(fLado, fBaixo, fCima, olharLado * 0.9));
     foraDir = fBaixo >= Math.max(fLado, fCima) ? 'down' : fCima > fLado ? 'up' : 'the side';
-    // perto/longe: distância entre os olhos (corrigida pelo giro da cabeça) contra a calibrada (0,5 = como no começo)
+    // near/far: eye distance (corrected for head turn) against the calibrated one (0.5 = like at the start)
     const r = g.tam / Math.cos((Math.min(25, Math.abs(yawDeg)) * Math.PI) / 180) / (base.tam || g.tam);
     const deFrente = Math.abs(yawDeg) < 18 && Math.abs(pitchDeg) < 18;
     if (deFrente) cru.perto = clamp(0.5 + (r - 1) * 2.2); else cru.perto = num.perto;
     if (deFrente) { if (pertoEstado <= 0 && r > 1.16) { pertoEstado = 1; evento('aproximou'); } else if (pertoEstado >= 0 && r < 0.86) { pertoEstado = -1; evento('afastou'); } else if (r > 0.93 && r < 1.07) pertoEstado = 0; }
-    // cabeça mexendo: quanto o yaw e o pitch variaram no último segundo
+    // head moving: how much yaw and pitch varied in the last second
     yawSerie.push([t, yawDeg]); pitchSerie.push([t, pitchDeg]);
     while (yawSerie.length && t - yawSerie[0][0] > 1000) yawSerie.shift();
     while (pitchSerie.length && t - pitchSerie[0][0] > 1000) pitchSerie.shift();
     const dpv = (sr) => { const mm = sr.reduce((s, x) => s + x[1], 0) / sr.length; return Math.sqrt(sr.reduce((s, x) => s + (x[1] - mm) ** 2, 0) / sr.length); };
     cru.cabeca = clamp(Math.max(dpv(yawSerie) / 7, dpv(pitchSerie) / 5));
-    // amplitude mínima por ida e volta: acima do balanço natural de quem fala (~3–5°)
+    // minimum amplitude per back-and-forth: above the natural sway of someone speaking (~3–5°)
     oscilacao(os.yaw, yawDeg, t, 7, 'nao');
     oscilacao(os.pitch, pitchDeg, t, 5.5, 'sim');
-    // suaviza os números (o painel mexe liso) e atualiza os níveis com histerese
+    // smooths the numbers (the panel moves smoothly) and updates levels with hysteresis
     const a = 1 - Math.exp(-dt / 0.11);
     for (const s of SINAIS) num[s.id] += (cru[s.id] - num[s.id]) * a;
     for (const [k, [leve, forte, minMs]] of Object.entries(LIM)) {
@@ -373,9 +373,9 @@ export function criarLeitor({ aoEvento } = {}) {
         if (n.nivel && v < leve * 0.7) { if (!n.baixo) n.baixo = t; if (t - n.baixo > 250) { n.nivel = 0; n.desde = 0; } }
       }
     }
-    // bocejo: boca bem aberta por ~1 s sem estar falando
+    // yawn: mouth wide open for ~1 s while not speaking
     if (!falando && jaw > 0.5 && sobr < 0.45) { if (!bocejoDesde) bocejoDesde = t; if (t - bocejoDesde > 900 && t - ev.bocejo > 4000) evento('bocejo'); } else bocejoDesde = 0;
-    // cabeça inclinada (roll) por quase 1 s
+    // tilted head (roll) for almost 1 s
     if (Math.abs(rollDeg) > 11) { if (!inclinadaDesde) inclinadaDesde = t; } else inclinadaDesde = 0;
     const algum = Object.values(niv).some((x) => x.nivel) || t - ev.nao < 2500 || t - ev.sim < 2500 || t - ev.bocejo < 3000 || (inclinadaDesde && t - inclinadaDesde > 800);
     if (algum) neutroDesde = t;
@@ -386,7 +386,7 @@ export function criarLeitor({ aoEvento } = {}) {
   const dur = (ms) => (ms < 1000 ? 'just now' : ms > 20000 ? 'more than 20 s ago' : `${Math.floor(ms / 1000)} s ago`);
   const recente = (tEv, ms) => tEv && agora() - tEv < ms;
 
-  // as frases que vão para o Jev (as mais fortes primeiro)
+  // the sentences that go to Jev (strongest first)
   function palavras() {
     const t = agora();
     if (fonte === 'nenhuma') return ['camera off: no face signals, only the mouse'];
@@ -427,7 +427,7 @@ export function criarLeitor({ aoEvento } = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// desenho da malha por cima do vídeo (o canvas é espelhado junto com o vídeo, pelo CSS)
+// mesh drawing over the video (the canvas is mirrored with the video by CSS)
 // ---------------------------------------------------------------------------------------------------------------
 const GRUPOS = [
   ['oval', (n) => Math.max(n.fora, n.cabeca, Math.abs(n.perto - 0.5) * 2)],
@@ -449,11 +449,11 @@ export function desenharRosto(cv, m, numeros, { pontosAlfa = 0.5, fundo = false 
   const k = Math.max(bw / m.W, bh / m.H), ox = (bw - m.W * k) / 2, oy = (bh - m.H * k) / 2;
   const P = m.pontos;
   const X = (i) => ox + P[i].x * m.W * k, Y = (i) => oy + P[i].y * m.H * k;
-  // pontos da malha
+  // mesh points
   ctx.fillStyle = `rgba(255, 244, 232, ${pontosAlfa})`;
   const r = Math.max(0.9, k * 1.6);
   for (let i = 0; i < 468; i++) { ctx.beginPath(); ctx.arc(X(i), Y(i), r, 0, 6.283); ctx.fill(); }
-  // contornos, acesos pela parte do rosto que mexeu
+  // contours, lit by the face part that moved
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const [g, f] of GRUPOS) {
     const v = clamp(f(numeros || {}) || 0);
@@ -465,7 +465,7 @@ export function desenharRosto(cv, m, numeros, { pontosAlfa = 0.5, fundo = false 
     ctx.stroke();
   }
   ctx.shadowBlur = 0;
-  // íris
+  // iris
   if (P.length >= 478) {
     ctx.fillStyle = 'rgba(255, 183, 3, .95)';
     for (const c of [468, 473]) { const rr = Math.max(2, Math.hypot(X(c + 1) - X(c + 3), Y(c + 1) - Y(c + 3)) / 2); ctx.beginPath(); ctx.arc(X(c), Y(c), Math.min(rr, 9), 0, 6.283); ctx.fill(); }

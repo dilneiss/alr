@@ -112,7 +112,7 @@ app.get('/api/config', () => ({
   stats: { colunas: stats.colunas, linhas: stats.linhas, decisoes: stats.decisoes },
 }));
 
-app.get('/api/planilhas/:id', ({ params }) => {
+app.get('/api/sheets/:id', ({ params }) => {
   const d = PLANILHAS[params.id];
   if (!d) throw new HttpError(404, 'Spreadsheet not found.');
   return { ok: true, ...d };
@@ -344,7 +344,7 @@ function avaliarLinha(spec, row, contexto = '') {
 }
 
 // Create (or rerun) an AI column. NDJSON response: type → plan → batch… → end.
-app.post('/api/coluna', async ({ body, jev, res }) => {
+app.post('/api/column', async ({ body, jev, res }) => {
   const titulo = limparTitulo(body.titulo);
   const forcado = body.modelo == null || body.modelo === '' ? null : String(body.modelo);
   if (forcado && !MODELOS[forcado]) throw new HttpError(400, 'Unknown column type.');
@@ -424,7 +424,7 @@ app.post('/api/coluna', async ({ body, jev, res }) => {
     }
   });
   } catch (e) {
-    console.error('[planilha] falha no stream', e);
+    console.error('[planilha] stream failed', e);
     envia({ t: 'erro', code: 'internal', message: 'Internal error while filling the column.' }); // i18n-exempt: stable stream event key
   } finally {
     const ms = Math.round(performance.now() - t0);

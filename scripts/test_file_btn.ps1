@@ -13,18 +13,18 @@ $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [Sy
 
 $btnFile = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") {
+    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
         $btnFile = $el
         break
     }
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Arquivo button found: $($btnFile.Current.Name)"
+    Write-Host "Arquivo button found: $($btnFile.Current.Name)" # i18n-exempt: external ZapMax UI label
     $patterns = $btnFile.GetSupportedPatterns()
     foreach ($p in $patterns) {
         Write-Host " - Pattern: $($p.ProgrammaticName)"
     }
 } else {
-    Write-Host "Arquivo button not found!"
+    Write-Host "Arquivo button not found!" # i18n-exempt: external ZapMax UI label
 }

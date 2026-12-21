@@ -1,11 +1,11 @@
-// Como cada personagem e objeto do catálogo aparece em cena. As imagens são os emoji 3D da Microsoft (Fluent Emoji,
-// em assets/); quem no emoji é só cabeça ou busto ganha aqui um corpo desenhado em SVG, no mesmo estilo,
-// com braços e pernas separados (classes braco-e/braco-d/perna-e/perna-d) para o CSS mexer conforme a ação.
-// Para adaptar: um personagem novo precisa só de uma linha em CAIXA (a parte desenhada do PNG de 256 px).
-// Os personagens das 100 histórias entram por CORPO_POR_ID (historias-catalogo.mjs): arquétipo → corpo.
+// How each character and catalog object appears on stage. The images are Microsoft 3D emoji (Fluent Emoji,
+// in assets/); whoever in the emoji is only a head or bust gets a body drawn here in SVG, in the same style,
+// with separate arms and legs (classes braco-e/braco-d/perna-e/perna-d) so CSS can move them with the action.
+// To adapt: a new character only needs one line in CAIXA (the drawn part of the 256 px PNG).
+// The characters from the 100 stories enter through CORPO_POR_ID (historias-catalogo.mjs): archetype → body.
 import { CORPO_POR_ID } from './historias-catalogo.mjs';
 
-// parte desenhada de cada PNG [x, y, largura, altura] — a base da caixa é o chão (o pé do personagem)
+// drawn part of each PNG [x, y, width, height] — the bottom of the box is the floor (the character's foot)
 const CAIXA = {
   cachorro: [16, 40, 224, 200], gato: [16, 24, 224, 216], dragao: [24, 17, 215, 224], fantasma: [16, 16, 224, 224],
   sereia: [45, 17, 166, 222], dinossauro: [16, 32, 224, 208], coruja: [40, 16, 176, 224], macaco: [17, 44, 223, 196],
@@ -15,7 +15,7 @@ const CAIXA = {
   cogumelo: [33, 33, 189, 193], boneco_neve: [16, 16, 217, 224],
 };
 
-// gradientes usados pelos corpos (definidos uma vez na página, num <svg> escondido)
+// gradients used by the bodies (defined once on the page, in a hidden <svg>)
 export const DEFS = `
 <linearGradient id="cn-g-pele" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".55" stop-color="#ffbc34"/><stop offset="1" stop-color="#f09a3c"/></linearGradient>
 <linearGradient id="cn-g-rosa" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffa3cd"/><stop offset="1" stop-color="#e2457f"/></linearGradient>
@@ -61,10 +61,10 @@ export const DEFS = `
 <linearGradient id="cn-g-tunica-aldeao" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#8d5b34"/><stop offset="1" stop-color="#5a381d"/></linearGradient>
 `;
 
-// ---------- peças comuns ----------
+// ---------- common pieces ----------
 const pele = 'var(--cn-corpo, url(#cn-g-pele))';
 const brilho = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linecap="round"/>`;
-// braço: retângulo arredondado pendurado no ombro + mão; o grupo gira em volta do ombro (topo da caixa)
+// arm: rounded rectangle hanging from the shoulder + hand; the group rotates around the shoulder (top of the box)
 function braco(lado, x, y, comp, larg, manga, mao = pele) {
   return `<g class="braco braco-${lado}"><rect x="${x}" y="${y}" width="${larg}" height="${comp}" rx="${larg / 2}" fill="${manga}"/>`
     + `<circle cx="${x + larg / 2}" cy="${y + comp + 3}" r="${larg * 0.62}" fill="${mao}"/></g>`;
@@ -75,7 +75,7 @@ function perna(lado, x, y, comp, larg, cor, sapato, sx, sy, srx, sry) {
     + `<ellipse cx="${sx - srx * 0.35}" cy="${sy - sry * 0.35}" rx="${srx * 0.32}" ry="${sry * 0.3}" fill="#fff" fill-opacity=".35"/></g>`;
 }
 const cabeca = (u, arq, x = 0, y = 0, t = 256) => `<image class="cab" href="${u(arq)}" x="${x}" y="${y}" width="${t}" height="${t}"/>`;
-// Slots vazios e em coordenadas locais do sprite; conteúdo pode ser inserido sem alterar o desenho-base.
+// Empty slots in local sprite coordinates; content can be inserted without changing the base drawing.
 function socketsDe(item) {
   if (item.tipo !== 'personagem') return '';
   const c = COMPOSTO[item.id];
@@ -88,8 +88,8 @@ function socketsDe(item) {
   }).join('');
 }
 
-// Regiões vetoriais sobre a cabeça do boneco composto. Ocultas inicialmente para preservar o emoji original;
-// palco/CSS pode revelar cada região e variar os elementos filhos via classes/data attributes.
+// Vector regions over the composite character's head. Hidden at first to preserve the original emoji;
+// stage/CSS can reveal each region and vary child elements through classes/data attributes.
 export function faceOverlay() {
   return `<g class="cn-face-overlay" data-face-overlay="true" pointer-events="none">`
     + `<g class="cn-face-region cn-face-sobrancelhas" data-face-region="sobrancelhas" opacity="0"><path class="sobrancelha sob-e" d="M96 118 Q108 111 119 118" fill="none" stroke="#49312b" stroke-width="5" stroke-linecap="round"/><path class="sobrancelha sob-d" d="M137 118 Q148 111 160 118" fill="none" stroke="#49312b" stroke-width="5" stroke-linecap="round"/></g>`
@@ -100,7 +100,7 @@ export function faceOverlay() {
 }
 
 
-// ---------- corpos desenhados (unidades da cabeça de 256) ----------
+// ---------- drawn bodies (256 head units) ----------
 const CORPOS = {
   menina: (u) => ({
     caixa: [12, 12, 232, 352],
@@ -245,7 +245,7 @@ const CORPOS = {
       + brilho('M170 232 C230 214 300 214 350 228')
       + cabeca(u, 'unicornio.png'),
   }),
-  // objetos compostos
+  // composite objects
   bau: (u) => ({
     caixa: [26, 58, 204, 182],
     svg: `<path d="M40 120 C40 62 216 62 216 120 L216 134 L40 134 Z" fill="url(#cn-g-bau-tampa)"/><path d="M40 120 C40 62 216 62 216 120" fill="none" stroke="url(#cn-g-ouro)" stroke-width="7"/>`
@@ -418,10 +418,10 @@ const CORPOS = {
     caixa: [0, 0, 180, 220],
     svg: `<rect x="30" y="20" width="120" height="180" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
       <rect x="42" y="34" width="96" height="152" rx="6" fill="#0284c7"/>
-      <!-- bateria interna -->
+      <!-- internal battery -->
       <rect x="50" y="50" width="40" height="80" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
       <text x="70" y="94" font-family="system-ui, sans-serif" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">BAT</text>
-      <!-- placa-mãe -->
+      <!-- motherboard -->
       <rect x="96" y="50" width="34" height="60" rx="3" fill="#15803d"/>
       <circle cx="113" cy="70" r="5" fill="#facc15"/>`,
   }),
@@ -441,7 +441,7 @@ const CORPOS = {
   }),
 };
 
-// quem usa corpo desenhado (o resto é a imagem sozinha)
+// who uses a drawn body (the rest is the image alone)
 const COMPOSTO = {
   menina: 'menina', menino: 'menino', vovo: 'vovo', pirata: 'pirata', robo: 'robo', alienigena: 'alien', astronauta: 'astronauta',
   super_heroi: 'heroi', bruxa: 'bruxa', mago: 'mago', leao: 'leao', sapo: 'sapo', unicornio: 'unicornio', bau: 'bau', flor: 'flor', foguete: 'foguete', barco: 'barco',
@@ -463,10 +463,10 @@ const COMPOSTO = {
   mkt_calendario_horarios: 'mkt_calendario_horarios',
 };
 
-// personagens das histórias: cada id aponta para o corpo do seu arquétipo
+// story characters: each id points to its archetype's body
 Object.assign(COMPOSTO, CORPO_POR_ID);
 
-// devolve { caixa:[x,y,w,h], svg } de um item do catálogo; u(arquivo) = endereço do asset
+// returns { caixa:[x,y,w,h], svg } for a catalog item; u(file) = asset address
 const USA_ROUPA = new Set([
   'menina', 'menino', 'vovo', 'pirata', 'robo', 'alien', 'alienigena', 'astronauta', 'heroi', 'super_heroi', 'bruxa', 'mago',
   'zumbi', 'mc_zumbi', 'mc_zumbi_bebe', 'esqueleto', 'mc_esqueleto', 'mc_esqueleto_wither',
@@ -512,22 +512,22 @@ export function desenhoCubico(item, u, perfil = null) {
   const sapato = '#4a4a4a';
   const caixa = [12, 12, 232, 352];
 
-  // Identificação de mobs especiais de Minecraft
+  // Identification of special Minecraft mobs
   const id = item.id || '';
   if (id.includes('creeper')) {
     return {
       caixa,
       svg: `<g class="cn-voxel-creeper">
-        <!-- 4 pernas cúbicas -->
+        <!-- 4 cubic legs -->
         <rect x="88" y="270" width="34" height="80" fill="#4fa83b" stroke="#2e7d32" stroke-width="4"/>
         <rect x="134" y="270" width="34" height="80" fill="#4fa83b" stroke="#2e7d32" stroke-width="4"/>
         <rect x="80" y="325" width="44" height="25" fill="#1b4d1b"/>
         <rect x="132" y="325" width="44" height="25" fill="#1b4d1b"/>
-        <!-- corpo retangular -->
+        <!-- rectangular body -->
         <rect x="94" y="150" width="68" height="124" fill="#57b842" stroke="#2e7d32" stroke-width="4"/>
-        <!-- cabeça quadrada -->
+        <!-- square head -->
         <rect x="82" y="54" width="92" height="92" fill="#57b842" stroke="#2e7d32" stroke-width="4"/>
-        <!-- rosto icônico do creeper em pixels -->
+        <!-- iconic creeper face in pixels -->
         <g fill="#1a3318">
           <rect x="98" y="78" width="18" height="18"/>
           <rect x="140" y="78" width="18" height="18"/>
@@ -549,15 +549,15 @@ export function desenhoCubico(item, u, perfil = null) {
         <rect x="94" y="336" width="32" height="14" fill="#333"/>
         <rect x="130" y="336" width="32" height="14" fill="#333"/>
         <rect x="88" y="154" width="80" height="116" fill="#009688" stroke="#004d40" stroke-width="4"/>
-        <!-- braços esticados para frente -->
+        <!-- arms stretched forward -->
         <rect x="60" y="156" width="28" height="96" fill="#009688"/>
         <rect x="60" y="228" width="28" height="24" fill="#4caf50"/>
         <rect x="168" y="156" width="28" height="96" fill="#009688"/>
         <rect x="168" y="228" width="28" height="24" fill="#4caf50"/>
-        <!-- cabeça quadrada verde -->
+        <!-- green square head -->
         <rect x="84" y="62" width="88" height="88" fill="#4caf50" stroke="#2e7d32" stroke-width="4"/>
         <rect x="84" y="62" width="88" height="24" fill="#1b5e20"/>
-        <!-- olhos zumbi -->
+        <!-- zombie eyes -->
         <rect x="98" y="96" width="16" height="14" fill="#1b5e20"/>
         <rect x="142" y="96" width="16" height="14" fill="#1b5e20"/>
       </g>`,
@@ -571,16 +571,16 @@ export function desenhoCubico(item, u, perfil = null) {
         <rect x="104" y="270" width="16" height="80" fill="#dcdcdc" stroke="#9e9e9e" stroke-width="2"/>
         <rect x="136" y="270" width="16" height="80" fill="#dcdcdc" stroke="#9e9e9e" stroke-width="2"/>
         <rect x="98" y="154" width="60" height="116" fill="#e0e0e0" stroke="#9e9e9e" stroke-width="3"/>
-        <!-- costelas -->
+        <!-- ribs -->
         <rect x="104" y="180" width="48" height="8" fill="#757575"/>
         <rect x="104" y="204" width="48" height="8" fill="#757575"/>
         <rect x="104" y="228" width="48" height="8" fill="#757575"/>
-        <!-- braços -->
+        <!-- arms -->
         <rect x="76" y="156" width="18" height="96" fill="#dcdcdc"/>
         <rect x="162" y="156" width="18" height="96" fill="#dcdcdc"/>
-        <!-- crânio quadrado -->
+        <!-- square skull -->
         <rect x="84" y="62" width="88" height="88" fill="#ededed" stroke="#9e9e9e" stroke-width="4"/>
-        <!-- olhos vazados -->
+        <!-- hollow eyes -->
         <rect x="98" y="94" width="18" height="18" fill="#212121"/>
         <rect x="140" y="94" width="18" height="18" fill="#212121"/>
         <rect x="120" y="122" width="16" height="12" fill="#212121"/>
@@ -588,11 +588,11 @@ export function desenhoCubico(item, u, perfil = null) {
     };
   }
 
-  // Humanoide padrão (Steve, Alex ou personagem transformado em bloco)
+  // Default humanoid (Steve, Alex, or block-transformed character)
   return {
     caixa,
     svg: `<g class="cn-voxel-steve">
-      <!-- pernas retangulares cúbicas -->
+      <!-- cubic rectangular legs -->
       <g class="perna perna-e">
         <rect x="96" y="270" width="28" height="80" fill="${calca}" stroke="#1a237e" stroke-width="3"/>
         <rect x="94" y="336" width="32" height="14" fill="${sapato}"/>
@@ -601,7 +601,7 @@ export function desenhoCubico(item, u, perfil = null) {
         <rect x="132" y="270" width="28" height="80" fill="${calca}" stroke="#1a237e" stroke-width="3"/>
         <rect x="130" y="336" width="32" height="14" fill="${sapato}"/>
       </g>
-      <!-- braços articulados em blocos -->
+      <!-- jointed block arms -->
       <g class="braco braco-e">
         <rect x="62" y="154" width="26" height="50" fill="${roupa}"/>
         <rect x="62" y="204" width="26" height="66" fill="${pele}" stroke="#8d5b34" stroke-width="2"/>
@@ -610,20 +610,20 @@ export function desenhoCubico(item, u, perfil = null) {
         <rect x="168" y="154" width="26" height="50" fill="${roupa}"/>
         <rect x="168" y="204" width="26" height="66" fill="${pele}" stroke="#8d5b34" stroke-width="2"/>
       </g>
-      <!-- tronco cúbico -->
+      <!-- cubic torso -->
       <rect x="88" y="154" width="80" height="116" fill="${roupa}" stroke="#00695c" stroke-width="3"/>
-      <!-- cabeça quadrada de bloco (88x88) -->
+      <!-- square block head (88x88) -->
       <rect x="84" y="62" width="88" height="88" fill="${pele}" stroke="#8d5b34" stroke-width="4"/>
-      <!-- cabelo de bloco no topo -->
+      <!-- block hair on top -->
       <rect x="84" y="62" width="88" height="24" fill="#4a2e18"/>
       <rect x="84" y="86" width="14" height="20" fill="#4a2e18"/>
       <rect x="158" y="86" width="14" height="20" fill="#4a2e18"/>
-      <!-- olhos retos de pixel (branco + azul/íris) -->
+      <!-- straight pixel eyes (white + blue/iris) -->
       <rect x="98" y="100" width="18" height="10" fill="#ffffff"/>
       <rect x="108" y="100" width="8" height="10" fill="#2b3990"/>
       <rect x="140" y="100" width="18" height="10" fill="#ffffff"/>
       <rect x="140" y="100" width="8" height="10" fill="#2b3990"/>
-      <!-- nariz e boca retos -->
+      <!-- straight nose and mouth -->
       <rect x="120" y="112" width="16" height="8" fill="#bc7a4c"/>
       <rect x="114" y="126" width="28" height="8" fill="#6a351d"/>
     </g>` + socketsDe(item),
@@ -631,7 +631,7 @@ export function desenhoCubico(item, u, perfil = null) {
 }
 
 export function desenho(item, u, perfil = null, { voxel = false } = {}) {
-  // só personagem ganha corpo cúbico: objeto (arco, flecha, baú) continua sendo o próprio desenho
+  // only characters get a cubic body: an object (bow, arrow, chest) remains its own drawing
   if (voxel && item.tipo === 'personagem') {
     return desenhoCubico(item, u, perfil);
   }
@@ -652,7 +652,7 @@ const CORES_APARENCIA = [
 const TEXTO_APARENCIA = (texto) => String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const hashAparencia = (id) => [...String(id)].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 2166136261);
 
-// Perfil determinístico; qualificadores citados no trecho substituem só os campos correspondentes.
+// Deterministic profile; qualifiers cited in the excerpt replace only the corresponding fields.
 export function resolverAparencia(item, texto = '', anterior = null) {
   if (!item || item.tipo !== 'personagem') return null;
   const hash = hashAparencia(item.id);
@@ -687,7 +687,7 @@ export function resolverAparencia(item, texto = '', anterior = null) {
   return base;
 }
 
-// onde fica a cabeça de cada um (para pôr os efeitos: zzz, lágrimas, notas…): [x, y] em fração da caixa
+// where each one's head is (to place effects: zzz, tears, notes…): [x, y] as a fraction of the box
 export function cabecaDe(item) {
   const c = COMPOSTO[item.id];
   if (['menina', 'menino', 'vovo', 'robo', 'alien', 'astronauta', 'heroi', 'bruxa', 'mago'].includes(c)) return { x: 0.5, y: 0.18, olhos: 0.36 };

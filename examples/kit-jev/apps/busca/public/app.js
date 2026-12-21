@@ -9,20 +9,20 @@
   let CAT = [], CATS = {}, BY = new Map();
   let seq = 0, inflight = '', lastJev = null, lastJevKey = '';
   const MAX_LIST = 8;
-  const FRESH = new URLSearchParams(location.search).has('fresh'); // ?fresh=1: ignora o cache (para gravar o vídeo com a latência real)
+  const FRESH = new URLSearchParams(location.search).has('fresh'); // ?fresh=1: ignores cache (to record the video with real latency)
 
   const brl = (v) => fmt.brl(v);
   const nivel = (s) => Math.max(0, Math.min(3, Math.round(s)));
   const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const keyOf = (s) => norm(s).toLowerCase();
 
-  // ---------------- peças do catálogo (só apresentação) ----------------
-  const UNDERSTOOD0 = $('understood').innerHTML; // o cupom em branco
-  let speedEmpty = $('speed').innerHTML;         // o recibo antes da 1ª busca
-  const DEP_INDEX = {};                           // departamento -> posição (cor do fundo da "foto")
+  // ---------------- catalog pieces (presentation only) ----------------
+  const UNDERSTOOD0 = $('understood').innerHTML; // the blank coupon
+  let speedEmpty = $('speed').innerHTML;         // the receipt before the first search
+  const DEP_INDEX = {};                           // department -> position (background color of the "photo")
   const CHAVES = { intencao: 'Intent', categoria: 'Department', para_quem: 'Recipient', ocasiao: 'Occasion', orcamento: 'Budget' };
   const frag = (markup) => { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; };
-  // barbante: laço que passa pelo furo, nó logo depois da ponta e o rabo subindo (a etiqueta fica "pendurada")
+  // string: loop through the hole, knot just after the tip and tail going up (the tag ends up "hanging")
   const TWINE = '<svg class="twine" viewBox="0 0 46 44" aria-hidden="true"><path d="M44.5 38.6C40 36.4 35.6 34 31.6 30.2M44.5 41.4C39.4 43.4 33.4 38.8 31.6 30.2C29.6 22.6 34.4 15.4 30.4 7.6 29 4.8 26.6 2.6 24.4 1"/><circle class="knot" cx="31.6" cy="30.2" r="2"/></svg>';
   const RING = '<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="100" d="M26.8 6.4C33.6 9 36.4 15.6 35 22.6 33.4 30.6 26.4 35.6 18.4 34.6 10.2 33.6 4.8 27 5.6 19 6.4 11.4 12.4 5.4 20.4 5.2 24.6 5.1 28.4 6.4 31 8.8"/></svg>';
   const ICON_NADA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h22l-2.5 15h-17z"/><path d="M11 12a5 5 0 0 1 10 0"/><path d="M12.5 18.5l7 5m0-5-7 5"/></svg>';
@@ -45,7 +45,7 @@
       el('span', { class: 'ph', text: p.emoji }), el('span', { class: 'n', text: String(n) }), el('span', { class: 'sku', text: sku(p) }),
     ]);
   }
-  // etiqueta de preço: furo com anel de reforço + barbante; a cor diz o nível de relevância
+  // price tag: hole with reinforcement ring + string; the color indicates the relevance level
   function etiqueta(lv, texto, cls, comBarbante) {
     const w = el('span', { class: (cls || 'ptag') + ' lv' + lv });
     if (comBarbante !== false) w.append(frag(TWINE));
@@ -56,7 +56,7 @@
   // ---------------- carga ----------------
   async function boot() {
     try {
-      const [c, ex] = await Promise.all([api('/api/catalogo', undefined, { silent: true }), api('/api/exemplos', undefined, { silent: true })]);
+      const [c, ex] = await Promise.all([api('/api/catalog', undefined, { silent: true }), api('/api/examples', undefined, { silent: true })]);
       CAT = c.produtos; CATS = c.categorias; BY = new Map(CAT.map((p) => [p.id, p]));
       $('ncat').textContent = CAT.length;
       KeywordSearch.build(CAT, CATS);
@@ -83,7 +83,7 @@
   function buildChips(exemplos) {
     const box = $('chips');
     exemplos.forEach((ex, i) => {
-      // o rótulo vem com um emoji na frente: ele vira a "foto" redonda do adesivo
+      // the label comes with an emoji in front: it becomes the sticker's round "photo"
       const m = /^([\p{Extended_Pictographic}\u200d\ufe0f]+)\s*(.+)$/u.exec(ex.rotulo);
       const kids = m ? [el('span', { class: 'chip-ph', 'aria-hidden': 'true', text: m[1] }), el('span', { class: 'chip-t', text: m[2] })] : [ex.rotulo];
       const b = el('button', { class: 'jev-chip', type: 'button', title: ex.q, 'data-q': ex.q, onclick: (e) => {
@@ -96,7 +96,7 @@
     });
   }
 
-  // ---------------- página de índice (mosaico por departamento) ----------------
+  // ---------------- index page (department mosaic) ----------------
   const tiles = new Map();
   function buildMosaic() {
     const m = $('mosaic'); m.innerHTML = '';
@@ -162,7 +162,7 @@
       t.classList.toggle('hot', s >= 1.5);
       t.classList.toggle('over', max != null && BY.get(id).preco > max && s >= 1.5);
       const k = rank.get(id);
-      if (k && k <= 5) { // os 5 primeiros ganham o círculo de caneta, como num catálogo marcado à mão
+      if (k && k <= 5) { // the first 5 get a pen circle, like in a hand-marked catalog
         const ring = frag(RING); ring.style.setProperty('--k', k); t.append(ring);
         const b = el('b', { class: 'rk', text: String(k) }); b.style.setProperty('--k', k); t.append(b);
       }
@@ -172,7 +172,7 @@
     for (const t of tiles.values()) clearTile(t);
   }
 
-  // ---------------- balcão 1: palavra-chave ----------------
+  // ---------------- counter 1: keyword ----------------
   let kwState = { q: '', results: [] };
   function renderKw(q, typing) {
     const list = $('kwlist'), ph = $('kwph'), cnt = $('kwcount');
@@ -209,7 +209,7 @@
     });
   }
 
-  // ---------------- balcão 2: Jev ----------------
+  // ---------------- counter 2: Jev ----------------
   function setBusy(on) {
     $('st').hidden = !on;
     $('mosaic').classList.toggle('scanning', on);
@@ -228,8 +228,8 @@
     setBusy(true);
     const t0 = performance.now();
     try {
-      const r = await api('/api/buscar', FRESH ? { q, fresh: true } : { q }); // cada chamada já vem rotulada (entendimento, lote 1/3…)
-      if (my !== seq) return; // resposta velha: a pessoa já digitou outra coisa
+      const r = await api('/api/search', FRESH ? { q, fresh: true } : { q }); // each call is already labeled (understanding, batch 1/3…)
+      if (my !== seq) return; // stale response: the person already typed something else
       r._client_ms = Math.round(performance.now() - t0);
       renderJev(r);
     } catch (e) {
@@ -239,7 +239,7 @@
     }
   }
 
-  // o cupom "O Jev entendeu": cada escolha do Jev vira um campo preenchido
+  // the "Jev understood" receipt: each Jev choice becomes a filled field
   function renderPills(r) {
     const box = $('understood'); box.innerHTML = '';
     box.append(el('span', { class: 'lbl', text: 'Jev understood' }));
@@ -272,7 +272,7 @@
     renderPills(r);
     paintMosaic(r);
 
-    // ranking da busca comum para a MESMA frase (para mostrar onde cada achado do Jev ficaria)
+    // plain search ranking for the SAME phrase (to show where each Jev finding would land)
     const kw = KeywordSearch.search(r.q).results;
     const kwPos = new Map(kw.map((x, i) => [x.id, i + 1]));
 
@@ -312,7 +312,7 @@
       ]));
     });
 
-    // relevantes mas acima do orçamento
+    // relevant but over budget
     const ob = $('overbudget');
     const over = max != null ? r.ordem.filter((id) => BY.get(id).preco > max && r.scores[id][0] >= 1.5).slice(0, 3) : [];
     if (over.length) {
@@ -320,7 +320,7 @@
       ob.innerHTML = ICON_ACIMA + `Also relevant, but over <b>${escapeHtml(brl(max))}</b>: ` + over.map((id) => `${escapeHtml(BY.get(id).nome)} (<b>${escapeHtml(brl(BY.get(id).preco))}</b>)`).join(' · ');
     } else ob.hidden = true;
 
-    // o recibo: velocidade e custo
+    // the receipt: speed and cost
     const sp = $('speed');
     const lotes = r.lotes.map((l) => `batch ${l.i}: ${l.n} in ${fmt.ms(l.latency_ms)}`).join(' · ');
     if (r.cached) {
@@ -341,9 +341,9 @@
     if (r.parcial) { cs.className = 'jev-badge mid'; cs.textContent = `${r.n_produtos} of 120 scored`; toast(`Jev did not answer in time for ${r.parcial.produtos_sem_nota} products — showing the other ${r.n_produtos}.`, 'err'); }
     ringBell();
 
-    // coluna da palavra-chave ganha o veredito do Jev se for a mesma frase
+    // keyword column gets Jev's verdict if it is the same phrase
     if (keyOf(kwState.q) === keyOf(r.q)) renderKw(r.q, false);
-    window.__buscaLast = { q: r.q, cached: !!r.cached, latency_ms: r.latency_ms, client_ms: r._client_ms, cost: r.cost, at: performance.now(), top: show.slice(0, 5) }; // gancho para o teste e2e
+    window.__buscaLast = { q: r.q, cached: !!r.cached, latency_ms: r.latency_ms, client_ms: r._client_ms, cost: r.cost, at: performance.now(), top: show.slice(0, 5) }; // hook for the e2e test
   }
 
   function clearJev() {
@@ -378,6 +378,6 @@
   });
 
   boot();
-  // fim da entrada orquestrada (ver busca.css): daqui em diante, só as reações às decisões do Jev se mexem
+  // end of the orchestrated entrance (see busca.css): from here on, only reactions to Jev decisions move
   setTimeout(() => document.documentElement.classList.remove('entrando'), 2200);
 })();

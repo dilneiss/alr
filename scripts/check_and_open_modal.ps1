@@ -37,7 +37,7 @@ Write-Host "Modal is not open. Looking for the 'Adicionar material' button..." #
     $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     foreach ($b in $allBtns) {
         if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external Zap Max UI selector
-            Write-Host ("Button encontrado: " + $b.Current.Name)
+            Write-Host ("Button found: " + $b.Current.Name)
             $inv = [System.Windows.Automation.InvokePattern]$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
 Write-Host "Clicked the 'Adicionar material' button!" # i18n-exempt: external ZapMax UI label

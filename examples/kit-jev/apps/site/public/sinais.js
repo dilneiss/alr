@@ -1,17 +1,17 @@
-// sinais.js — o rastreador. Transforma o que a pessoa faz (abrir, ler, buscar, rolar, parar, sair) no objeto `sinais`
-// que vai para POST /api/decidir. O formato bate campo a campo com limpar() em server.mjs.
+// sinais.js — the tracker. Turns what the person does (open, read, search, scroll, stop, leave) into the `sinais` object
+// that goes to POST /api/decide. The format matches limpar() in server.mjs field by field.
 import { S, $, now, r1, on, emit, SEC, FORM, nomeSecao, item, auto, topoUtil, fracaoVisivel } from './core.js';
 
-const LEU_MS = 4000;        // item aberto e na tela por 4 s = "leu"
-const PASSOU_MS = 1200;     // mouse parado sobre um item fechado por 1,2 s = "passou"
-const PRECO_VEZ_MS = 400;   // passada de mouse no preço que conta como "olhou"
-const PRECO_FORTE_MS = 1500; // fim de uma passada longa no preço chama o Jev
+const LEU_MS = 4000;        // item open and on screen for 4 s = "read"
+const PASSOU_MS = 1200;     // mouse resting on a closed item for 1.2 s = "hovered"
+const PRECO_VEZ_MS = 400;   // mouse pass on the price that counts as "looked"
+const PRECO_FORTE_MS = 1500; // end of a long pass on the price calls Jev
 const OCIOSO_MS = 12000;
 
 const nomeIt = (secao, id) => { const x = item(secao, id); return x ? x.nome : String(id); };
 const curto = (t) => (t.length <= 60 ? t : t.slice(0, 59) + '…');
 
-// ------------------------------------------------------------------ registro de eventos
+// ------------------------------------------------------------------ event log
 export function evento(txt, forte) {
   txt = curto(txt);
   S.eventos.push({ t: now(), txt });
@@ -19,7 +19,7 @@ export function evento(txt, forte) {
   emit('evento', { txt, forte: !!forte });
   if (forte) emit('pedir', { motivo: txt, urgente: forte === 'urgente' });
 }
-// o que a pessoa fez, em linguagem de gente, para as etiquetas "porque você abriu X e Y"
+// what the person did, in plain language, for labels like "because you opened X and Y"
 export function feito(txt) {
   const ult = S.feitos[S.feitos.length - 1];
   if (ult && ult.txt === txt) return;
@@ -42,19 +42,19 @@ function itemReg(secao, id) {
   return e;
 }
 
-// ------------------------------------------------------------------ eventos da página
+// ------------------------------------------------------------------ page events
 on('secao', ({ id, aberta, origem }) => {
   const st = S.sec[id];
   if (aberta) {
     if (!st.vezes) st.ordem = ++S.ordemAb;
     st.vezes++; st.aberta = true; st.abertaEm = now(); st.fechouRapido = false;
     evento(`opened ${nomeSecao(id)}${origem === 'jev' ? ' (Jev suggestion)' : ''}`, true);
-    feito(`abriu ${nomeSecao(id)}`);
+    feito(`opened ${nomeSecao(id)}`);
   } else {
     st.aberta = false;
     if (now() - st.abertaEm < 3500) st.fechouRapido = true;
     for (const e of S.itens) if (e.secao === id) e.aberto = false;
-    evento(`fechou ${nomeSecao(id)}${st.fechouRapido ? ' logo depois de abrir' : ''}`, true);
+    evento(`closed ${nomeSecao(id)}${st.fechouRapido ? ' soon after opening' : ''}`, true);
   }
 });
 
@@ -66,11 +66,11 @@ on('item', ({ secao, id, aberto, viaBusca }) => {
     if (!e.abriu) { e.abriu = true; e.acao = viaBusca ? 'buscou' : 'abriu'; }
     const tipo = SEC(secao).tipo;
     const verbo = tipo === 'depoimentos' ? `opened the testimonial from ${nome}` : tipo === 'trilhas' ? `opened the ${nome} trail` : `opened ${nome}`;
-    evento(verbo + (viaBusca ? ' (pela busca)' : ''), true);
-    feito(tipo === 'depoimentos' ? `leu ${nome}` : `abriu ${nome}`);
+    evento(verbo + (viaBusca ? ' (via search)' : ''), true);
+    feito(tipo === 'depoimentos' ? `read ${nome}` : `opened ${nome}`);
   } else {
     e.aberto = false;
-    evento(`fechou ${nome}`);
+    evento(`closed ${nome}`);
   }
 });
 
@@ -80,45 +80,45 @@ on('bloco', ({ aberto, titulo }) => {
   S.blocos = S.blocos.filter((b) => b !== t);
   S.blocos.push(t);
   if (S.blocos.length > 6) S.blocos.shift();
-  evento(`abriu ${t}`, true);
-  feito(`abriu ${t.split(' · ').slice(0, 2).join(' · ')}`);
+  evento(`opened ${t}`, true);
+  feito(`opened ${t.split(' · ').slice(0, 2).join(' · ')}`);
 });
 
 on('faq', ({ id, aberto, pergunta }) => {
   if (!aberto) return;
   if (!S.faq.includes(id)) S.faq.push(id);
-  evento(`abriu “${pergunta}”`, true);
-  feito(`abriu “${pergunta}”`);
+  evento(`opened “${pergunta}”`, true);
+  feito(`opened “${pergunta}”`);
 });
 
 let ultBusca = { t: -1e9, q: '' };
 on('busca', ({ secao, q }) => {
   const n = String(q || '').trim().slice(0, 40);
   if (n.length < 2) return;
-  // digitando devagar: "ro" → "rot" → "roteiro" vira uma busca só
+  // typing slowly: "ro" → "rot" → "route" becomes one search
   const ult = S.buscas[S.buscas.length - 1];
   if (ult && now() - ultBusca.t < 5000 && (n.startsWith(ult) || ult.startsWith(n))) S.buscas[S.buscas.length - 1] = n;
   else S.buscas.push(n);
   if (S.buscas.length > 4) S.buscas.shift();
   ultBusca = { t: now(), q: n };
-  evento(`buscou “${n}” em ${nomeSecao(secao)}`, true);
+  evento(`searched “${n}” in ${nomeSecao(secao)}`, true);
   const fl = S.feitos[S.feitos.length - 1];
-  if (fl && /^buscou “/.test(fl.txt) && now() - fl.t < 5000) S.feitos.pop();
-  feito(`buscou “${n}”`);
+  if (fl && /^searched “/.test(fl.txt) && now() - fl.t < 5000) S.feitos.pop();
+  feito(`searched “${n}”`);
 });
 
 on('cta', ({ tipo, n }) => {
   const c = S.cta;
   const f = FORM(), conv = S.D.conversao;
-  if (tipo === 'clique') { c.cliques++; evento(`clicou em “${conv.cta}”`, 'urgente'); }
+  if (tipo === 'clique') { c.cliques++; evento(`clicked “${conv.cta}”`, 'urgente'); }
   else if (tipo === 'abriu') { c.checkout_aberto = true; evento(`opened the ${f} (demo)`, true); }
-  else if (tipo === 'campos') { evento(`preencheu ${n} campo(s) do ${f}`); }
-  else if (tipo === 'erro') { c.erros++; evento(`erro ao concluir o ${f}`, true); }
-  else if (tipo === 'entrou') { c.entrou = true; evento(`${conv.concluida} (demonstração)`, 'urgente'); }
-  else if (tipo === 'fechou') { c.checkout_aberto = false; evento(`fechou o ${f}`, true); }
+  else if (tipo === 'campos') { evento(`filled ${n} field(s) in ${f}`); }
+  else if (tipo === 'erro') { c.erros++; evento(`error finishing ${f}`, true); }
+  else if (tipo === 'entrou') { c.entrou = true; evento(`${conv.concluida} (demo)`, 'urgente'); }
+  else if (tipo === 'fechou') { c.checkout_aberto = false; evento(`closed ${f}`, true); }
 });
 
-// ------------------------------------------------------------------ rolagem, mouse, cliques, cópia, saída
+// ------------------------------------------------------------------ scroll, mouse, clicks, copy, exit
 const R = { lastY: window.scrollY, dir: 0, runStart: window.scrollY, hist: [] };
 window.addEventListener('scroll', () => {
   if (!S.D) return;
@@ -153,11 +153,11 @@ let raivaEm = -1e9;
 document.addEventListener('click', (e) => {
   const tg = e.target;
   if (!S.D || !tg || !tg.closest || tg.closest(FORA)) return;
-  if (e.detail === 0) return; // teclado
+  if (e.detail === 0) return; // keyboard
   const t = now(), x = e.clientX, y = e.clientY;
   cliquesRec.push({ t, x, y });
   while (cliquesRec.length && t - cliquesRec[0].t > 1000) cliquesRec.shift();
-  if (cliquesRec.filter((c) => Math.hypot(c.x - x, c.y - y) < 60).length >= 3 && t - raivaEm > 1200) { raivaEm = t; S.cliques.raiva++; evento('cliques de raiva (3 em menos de 1 s)', true); }
+  if (cliquesRec.filter((c) => Math.hypot(c.x - x, c.y - y) < 60).length >= 3 && t - raivaEm > 1200) { raivaEm = t; S.cliques.raiva++; evento('rage clicks (3 in less than 1 s)', true); }
   if (!tg.closest('a[href], button, input, select, textarea, label, summary, [role="button"], [role="tab"]')) { S.cliques.mortos++; evento('clicked on something unresponsive'); }
 }, true);
 
@@ -165,8 +165,8 @@ document.addEventListener('copy', () => {
   if (!S.D) return;
   const s = String(window.getSelection() || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!s) return;
-  if (/R\$/.test(s)) { S.preco.copiou = true; evento(`copiou “${s}”`, true); }
-  else evento(`copiou “${s}”`);
+  if (/R\$/.test(s)) { S.preco.copiou = true; evento(`copied “${s}”`, true); }
+  else evento(`copied “${s}”`);
 });
 
 document.addEventListener('mouseout', (e) => {
@@ -175,10 +175,10 @@ document.addEventListener('mouseout', (e) => {
   const t = now();
   if (S.saida.em != null && t - S.saida.em < 1500) return;
   S.saida.vezes++; S.saida.em = t;
-  evento('mouse saiu pelo topo da janela', 'urgente');
+  evento('mouse left through the top of the window', 'urgente');
 });
 
-// ------------------------------------------------------------------ passar o mouse: preço e itens fechados
+// ------------------------------------------------------------------ mouse hover: price and closed items
 const H = { preco: null, precoEm: 0, item: null, itemEm: 0, itemMarcado: false };
 document.addEventListener('mouseover', (e) => {
   const t = e.target;
@@ -199,7 +199,7 @@ function fimPreco() {
   if (dur >= PRECO_FORTE_MS) evento(`hovered over the price (${Math.round(dur / 1000)} s)`, true);
 }
 
-// ------------------------------------------------------------------ tique de 250 ms: onde a pessoa está, quanto leu, se parou
+// ------------------------------------------------------------------ 250 ms tick: where the person is, how much they read, whether they stopped
 let ultTique = now();
 function linhaLeitura() { const top = topoUtil(); return top + (window.innerHeight - top) * 0.36; }
 function secaoNaTela() {
@@ -221,41 +221,41 @@ setInterval(() => {
   ultTique = t;
   if (document.hidden || !S.D) return;
   const sec = secaoNaTela();
-  if (sec !== S.secaoAtual) { S.secaoAtual = sec; if (sec !== 'topo') evento(`olhando ${nomeSecao(sec)}`); }
-  // lista em foco: uma lista ABERTA cuja área de conteúdo cruza a janela (60 px de folga)
+  if (sec !== S.secaoAtual) { S.secaoAtual = sec; if (sec !== 'topo') evento(`looking at ${nomeSecao(sec)}`); }
+  // focused list: an OPEN list whose content area crosses the window (60 px margin)
   let lista = '';
   if (S.LISTAS.includes(sec) && S.sec[sec].aberta) {
     const c = document.getElementById('c-' + sec);
     if (c && !c.hidden) { const r = c.getBoundingClientRect(); if (r.top < window.innerHeight - 60 && r.bottom > topoUtil() + 60) lista = sec; }
   }
   S.listaEmFoco = lista;
-  // tempo com a seção aberta e na tela
+  // time with the section open and on screen
   for (const id of S.SECOES) {
     const st = S.sec[id];
     if (st.aberta && fracaoVisivel(document.getElementById('s-' + id)) > 0.05) st.abertaMs += dt;
   }
-  // tempo de leitura de cada item aberto
+  // reading time for each open item
   for (const e of S.itens) {
     if (!e.aberto) continue;
     const art = document.getElementById(`i-${e.secao}-${e.id}`);
     if (!art || fracaoVisivel(art) < 0.2) continue;
     e.ms += dt;
-    if (!e.lido && e.ms >= LEU_MS) { e.lido = true; e.acao = 'leu'; evento(`leu ${nomeIt(e.secao, e.id)} (${Math.round(e.ms / 1000)} s)`); feito(`leu ${nomeIt(e.secao, e.id)}`); }
+    if (!e.lido && e.ms >= LEU_MS) { e.lido = true; e.acao = 'leu'; evento(`read ${nomeIt(e.secao, e.id)} (${Math.round(e.ms / 1000)} s)`); feito(`read ${nomeIt(e.secao, e.id)}`); }
   }
-  // preço: tempo total com o mouse em cima
+  // price: total time with the mouse over it
   if (H.preco) S.preco.hoverMs += dt;
-  // item fechado com o mouse parado em cima = "passou"
+  // closed item with the mouse resting on it = "hovered"
   if (H.item && !H.itemMarcado && t - H.itemEm >= PASSOU_MS) {
     H.itemMarcado = true;
     const { secao, item: id } = H.item.dataset;
     if (secao && id && !S.itens.some((x) => x.secao === secao && x.id === id)) { itemReg(secao, id); evento(`hovered over ${nomeIt(secao, id)}`); }
   }
-  // parado
+  // idle
   if (!S.ocioso && t - S.ultimaAtividade >= OCIOSO_MS) { S.ocioso = true; evento('idle for 12 s', true); }
   emit('tique', { dt });
 }, 250);
 
-// ------------------------------------------------------------------ o resumo enviado ao Jev (contrato de limpar() em server.mjs)
+// ------------------------------------------------------------------ the summary sent to Jev (limpar() contract in server.mjs)
 const seg = (ms) => r1(ms / 1000);
 export function sinais() {
   const t = now(), ro = S.rolagem;
@@ -293,7 +293,7 @@ export function sinais() {
   };
 }
 
-// só mudanças que importam disparam uma nova decisão (tempo correndo sozinho não gasta chamada)
+// only meaningful changes trigger a new decision (time passing alone does not spend a call)
 export function chave(s) {
   return JSON.stringify([
     s.secao_atual, s.lista_em_foco, Math.floor(s.rolagem.max / 10), s.rolagem.inversoes_20s, s.rolagem.rapidas_20s, s.rolagem.desceu_rapido, s.rolagem.subiu_rapido,

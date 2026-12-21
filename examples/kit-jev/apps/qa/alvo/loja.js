@@ -1,6 +1,6 @@
-/* Loja Bugada — o alvo do QA Adversarial.
-   Uma lojinha de verdade (vitrine, produto, carrinho, cupom, frete, checkout, busca, newsletter)
-   com 9 bugs plantados DE PROPÓSITO. Cada um está marcado com "BUG PLANTADO" e documentado em data/bugs.json. */
+/* Buggy Store — the Adversarial QA target.
+   A real mini store (showcase, product, cart, coupon, shipping, checkout, search, newsletter)
+   with 9 bugs planted ON PURPOSE. Each one is marked with "PLANTED BUG" and documented in data/bugs.json. */
 (function () {
   'use strict';
   const L = window.LOJA;
@@ -10,10 +10,10 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const grad = (p) => `background:linear-gradient(135deg,${p.cores[0]},${p.cores[1]})`;
 
-  // BUG PLANTADO (qtd_vazia_nan, qtd_negativa): a formatação não protege NaN nem valores negativos.
+  // PLANTED BUG (qtd_vazia_nan, qtd_negativa): formatting does not protect NaN or negative values.
   const brl = (v) => 'R$ ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  // ---------- armazenamento local (cada visitante/navegador tem o seu carrinho) ----------
+  // ---------- local storage (each visitor/browser has their own cart) ----------
   const mem = {};
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
@@ -42,7 +42,7 @@
     if (a) a.textContent = 'Cart (' + n + ')';
   }
 
-  // ---------- páginas ----------
+  // ---------- pages ----------
   const paginas = {
     home() {
       const vitrine = L.produtos.filter((p) => p.vitrine);
@@ -68,7 +68,7 @@
               </div>
             </a>`).join('')}
         </div>`;
-      // BUG PLANTADO (link_404): o card da Cadeira Gamer Pro usa "link_da_vitrine" (cadeira-gamer-pro), um slug que não existe.
+      // PLANTED BUG (link_404): the Cadeira Gamer Pro card uses "link_da_vitrine" (cadeira-gamer-pro), a slug that does not exist.
     },
 
     produto() {
@@ -97,8 +97,8 @@
       });
       $('#formCarrinho').addEventListener('submit', (e) => {
         e.preventDefault();
-        // BUG PLANTADO (qtd_negativa / qtd_vazia_nan): nenhuma validação — 0, negativos e vazio entram no
-        // carrinho, e o subtotal acima já mostra "R$ -…" ou "R$ NaN". Fica na página (padrão de loja real).
+        // PLANTED BUG (qtd_negativa / qtd_vazia_nan): no validation — 0, negatives, and empty values go into the
+        // cart, and the subtotal above already shows "R$ -…" or "R$ NaN". It stays on the page (real-store behavior).
         const c = carrinho();
         c.push({ slug: p.slug, qtd: qtd.value });
         salvar(c);
@@ -156,7 +156,7 @@
       function aplicarCupom(codigo) {
         const st = $('#cartStatus');
         if (!codigo.trim()) { status(st, 'Enter a discount coupon.', 'erro'); return; }
-        // BUG PLANTADO (cupom_regex): o código entra cru numa expressão regular — "(" "[" "*" lançam SyntaxError.
+        // PLANTED BUG (cupom_regex): the code goes raw into a regular expression — "(" "[" "*" throw SyntaxError.
         const valido = Object.keys(L.cupons).find((k) => new RegExp('^' + codigo.trim() + '$', 'i').test(k));
         if (!valido) { status(st, 'Coupon “' + codigo.trim() + '” is invalid or expired.', 'erro'); return; }
         desconto = L.cupons[valido]; cupom = valido; resumo();
@@ -164,7 +164,7 @@
       }
       function calcularFrete(cep) {
         const st = $('#cartStatus');
-        // BUG PLANTADO (frete_excecao): match() devolve null para CEP fora do padrão e ninguém confere.
+        // PLANTED BUG (frete_excecao): match() returns null for a ZIP outside the pattern and nobody checks it.
         const m = cep.replace(/\s/g, '').match(/^(\d{5})-?(\d{3})$/);
         const regiao = Number(m[1][0]);
         const tabela = [12.9, 14.9, 16.9, 18.9, 19.9, 21.9, 23.9, 25.9, 27.9, 29.9];
@@ -208,14 +208,14 @@
         if (!lista || !lista.length) { $('#pedidos').innerHTML = ''; return; }
         $('#pedidos').innerHTML = '<h3>Orders in this session</h3>' + lista.map((p) => `<div class="lb-ped"><span>#${p.id} · ${esc(p.nome.slice(0, 40))}</span><b>${esc(p.hora)}</b></div>`).join('');
       }
-      fetch('/alvo/api/pedidos?sid=' + encodeURIComponent(sid())).then((r) => r.json()).then((j) => listar(j.pedidos)).catch(() => {});
+      fetch('/alvo/api/orders?sid=' + encodeURIComponent(sid())).then((r) => r.json()).then((j) => listar(j.pedidos)).catch(() => {});
       $('#formPedido').addEventListener('submit', async (e) => {
         e.preventDefault();
         const st = $('#pedStatus');
         status(st, 'Placing order…');
-        // BUG PLANTADO (pedido_duplicado): o botão não é desativado durante o envio e a API não tem idempotência.
+        // PLANTED BUG (pedido_duplicado): the button is not disabled during submit and the API has no idempotency.
         try {
-          const r = await fetch('/alvo/api/pedidos', {
+          const r = await fetch('/alvo/api/orders', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sid: sid(), nome: nome.value, email: email.value, itens: carrinho(), total }),
           });
@@ -232,7 +232,7 @@
       const campo = $('.lb-busca input'); if (campo) campo.value = q;
       app.innerHTML = `<div class="lb-sec-tit"><h2>Results for “${esc(q)}”</h2></div><div class="lb-res" id="res">Searching…</div>`;
       try {
-        const r = await fetch('/alvo/api/busca?q=' + encodeURIComponent(q));
+        const r = await fetch('/alvo/api/search?q=' + encodeURIComponent(q));
         const res = $('#res');
         if (!r.ok) { res.innerHTML = `<div class="lb-erro" role="status">😵 Oops! Something went wrong in the search (error ${r.status}). Try again later.</div>`; return; }
         const j = await r.json();
@@ -253,12 +253,12 @@
     },
   };
 
-  // ---------- newsletter (rodapé de todas as páginas) ----------
+  // ---------- newsletter (footer of every page) ----------
   $('#formNews').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('#newsEmail').value.trim();
     const st = $('#newsStatus');
-    // BUG PLANTADO (email_fraco): a validação só confere se existe um "@" — "a@" passa.
+    // PLANTED BUG (email_fraco): validation only checks that an "@" exists — "a@" passes.
     if (!v.includes('@')) { status(st, 'Enter a valid email.', 'erro'); return; }
     status(st, '✅ Subscription confirmed for ' + v + '! Coupons on the way.', 'ok');
   });

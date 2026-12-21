@@ -1,7 +1,7 @@
-/* Copiloto de Vendas ao Vivo — terminal de mesa de operações.
-   A ligação é um ticker ao vivo, a chance de fechar é uma cotação, objeções e sinais de compra entram como eventos
-   do livro e cada card do copiloto é uma ordem com a sua tecla de função (F1 Contornar, F2 Fechar…).
-   Fontes servidas pelo app: IBM Plex Mono (dados) e IBM Plex Sans Condensed (rótulos e texto). */
+/* Live Sales Copilot — trading-desk terminal.
+   The call is a live ticker, chance to close is a quote, objections and buying signals enter as book events,
+   and each copilot card is an order with its function key (F1 Address, F2 Close…).
+   Fonts served by the app: IBM Plex Mono (data) and IBM Plex Sans Condensed (labels and text). */
 
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
@@ -29,9 +29,9 @@
   --blue: #3D8BFD;
   --tape-h: 30px;
   --topbar-h: 48px;
-  --ico-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.6' cy='6.6' r='4.7' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M10.1 10.1l4.4 4.4' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E");
+  --ico-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.6' cy='6.6' r='4.7' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M10.1 10.1l4.4 4.4' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E");
 
-  /* variáveis do kit (camada do Jev) trazidas para o terminal */
+  /* kit variables (Jev layer) brought into the terminal */
   --bg: #000000;
   --bg-elev: #0A0A0A;
   --bg-elev-2: #111111;
@@ -76,7 +76,7 @@ kbd { font-family: var(--mono); }
 .ki { display: inline-flex; flex: none; }
 .ki svg { display: block; width: 14px; height: 14px; }
 
-/* ------------------------------------------------------------------ camada do Jev: topbar, rodapé, toasts */
+/* ------------------------------------------------------------------ Jev layer: topbar, footer, toasts */
 .jev-topbar {
   height: var(--topbar-h); gap: 12px; padding: 0 14px; background: #000;
   -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--grid-2);
@@ -109,12 +109,12 @@ kbd { font-family: var(--mono); }
 .jev-btn--jev { background: var(--amber); border-color: var(--amber); color: #000; }
 .jev-btn--sm { min-height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 0; }
 .jev-topbar .jev-btn { height: 32px; }
-/* "Ver o que o Jev vê": o kit põe um emoji como ícone (nó de texto); aqui ele some e entra uma lupa desenhada */
+/* "See what Jev sees": the kit puts an emoji as the icon (text node); here it disappears and a drawn magnifier takes its place */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 12.5px; margin-left: 7px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
   content: ""; flex: none; width: 15px; height: 15px; background: currentColor;
-  -webkit-mask: var(--ico-lupa) center / contain no-repeat; mask: var(--ico-lupa) center / contain no-repeat;
+  -webkit-mask: var(--ico-search) center / contain no-repeat; mask: var(--ico-search) center / contain no-repeat;
 }
 .jev-arch-btn .jev-ico svg { width: 15px; height: 15px; }
 
@@ -130,7 +130,7 @@ kbd { font-family: var(--mono); }
 .jev-toast.err { border-color: var(--grid-2); border-left-color: var(--red); }
 .jev-toast.ok { border-color: var(--grid-2); border-left-color: var(--green); }
 
-/* inspetor ("Ver o que o Jev vê") */
+/* inspector ("See what Jev sees") */
 .jev-drawer-backdrop { background: rgba(0, 0, 0, .6); }
 .jev-drawer { background: #050505; border-left: 1px solid var(--grid-2); box-shadow: -30px 0 80px rgba(0, 0, 0, .85); }
 .jev-drawer header { border-bottom: 1px solid var(--grid-2); }
@@ -149,7 +149,7 @@ kbd { font-family: var(--mono); }
 .jev-badge.info { color: #8DB8FF; background: rgba(61, 139, 253, .1); border-color: rgba(61, 139, 253, .4); }
 .jev-empty { border-radius: 0; border-color: var(--grid-2); }
 
-/* diálogo "Arquitetura" */
+/* "Architecture" dialog */
 .jev-dg::backdrop { background: rgba(0, 0, 0, .82); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .jev-dg-panel { background: #050505; border: 1px solid var(--grid-2); border-top: 2px solid var(--amber); border-radius: 0; box-shadow: 0 30px 120px rgba(0, 0, 0, .85); }
 .jev-dg-head { border-bottom-color: var(--grid); }
@@ -162,7 +162,7 @@ kbd { font-family: var(--mono); }
 .jev-dg-why b { color: var(--amber); }
 .jev-dg-foot { border-top-color: var(--grid); }
 
-/* ------------------------------------------------------------------ página */
+/* ------------------------------------------------------------------ page */
 .cop { max-width: 1680px; padding: 10px 14px 12px; }
 .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 28px; margin: 0 0 10px; }
 .hero-t { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -171,7 +171,7 @@ kbd { font-family: var(--mono); }
 .hero p { margin: 0; max-width: 1000px; font: 400 14.5px/1.45 var(--font); color: var(--ink-2); }
 .hero p b { color: var(--ink); font-weight: 600; }
 
-/* ------------------------------------------------------------------ barra de teclas de função */
+/* ------------------------------------------------------------------ function key bar */
 .deck { margin-bottom: 8px; border: 1px solid var(--grid-2); background: #070707; }
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 10px; }
 .fgrp { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -201,7 +201,7 @@ kbd { font-family: var(--mono); }
 .key--mic.unsupported { opacity: .6; }
 .key--sm { height: 32px; padding: 0 11px; font-size: 13px; }
 
-/* ligações simuladas: teclas amarelas de "setor", acesa a escolhida */
+/* simulated calls: yellow "sector" keys, the selected one lit */
 .scen button {
   display: inline-flex; align-items: stretch; height: 36px; padding: 0; border: 1px solid rgba(255, 159, 28, .42); border-radius: 0;
   background: #0B0B0B; color: var(--ink); font: 500 14px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s;
@@ -224,14 +224,14 @@ kbd { font-family: var(--mono); }
 .segctl button:hover { color: var(--ink); }
 .segctl button[aria-checked="true"] { background: var(--key-hi); color: var(--amber); box-shadow: inset 0 -2px 0 var(--amber); }
 
-/* F1…F4: as lâmpadas dos tipos de ordem, acendem quando o Jev emite uma */
+/* F1…F4: lamps for order types, they light up when Jev emits one */
 .fkeys { display: flex; align-items: stretch; min-height: 30px; padding-right: 12px; border-top: 1px solid var(--grid); background: #000; overflow: hidden; }
 .fk {
   --k: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; padding-right: 12px; border-right: 1px solid var(--grid);
   color: var(--ink-3); font: 600 11px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
 }
-.fk[data-tipo="objecao"] { --k: var(--red); } .fk[data-tipo="sinal"] { --k: var(--green); }
-.fk[data-tipo="risco"] { --k: var(--amber); } .fk[data-tipo="sugestao"] { --k: var(--blue); }
+.fk[data-type="objection"] { --k: var(--red); } .fk[data-type="signal"] { --k: var(--green); }
+.fk[data-type="risk"] { --k: var(--amber); } .fk[data-type="suggestion"] { --k: var(--blue); }
 .fk kbd { align-self: stretch; display: grid; place-items: center; min-width: 32px; padding: 0 6px; background: #151515; color: var(--ink-2); border-right: 1px solid var(--grid); font: 600 11.5px/1 var(--mono); letter-spacing: 0; }
 .fk-c { min-width: 2ch; text-align: right; font: 600 12px/1 var(--mono); letter-spacing: 0; }
 .fk.on { color: var(--k); }
@@ -239,7 +239,7 @@ kbd { font-family: var(--mono); }
 .rnote { align-self: center; padding-left: 12px; font: 400 12px/1.3 var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rnote b { color: var(--amber); font-weight: 500; }
 
-/* ------------------------------------------------------------------ grade de painéis numerados */
+/* ------------------------------------------------------------------ numbered panel grid */
 .main { display: grid; grid-template-columns: minmax(300px, 27fr) minmax(0, 73fr); gap: 1px; background: var(--grid-2); border: 1px solid var(--grid-2); }
 .radar {
   display: grid; gap: 1px; min-width: 0; min-height: 0; background: var(--grid-2);
@@ -253,7 +253,7 @@ kbd { font-family: var(--mono); }
 .ph h2 { margin: 0; font: 600 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); white-space: nowrap; }
 .ph-r { font: 400 11.5px/1 var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
-/* 1 · fita da ligação */
+/* 1 · call tape */
 .rec { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 var(--mono); color: var(--ink-3); }
 .rec i { width: 8px; height: 8px; background: #333; }
 .rec-l { display: none; font: 600 10.5px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
@@ -279,13 +279,13 @@ kbd { font-family: var(--mono); }
 .b .who, .b .txt, .b .tags { grid-column: 2; }
 .b .who { font: 600 11px/1.3 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .b .txt { margin-top: 2px; font: 400 15px/1.45 var(--font); color: var(--ink-2); word-break: break-word; }
-.b.vendedor .who { color: var(--blue); }
-.b.cliente { border-left-color: var(--amber); background: rgba(255, 159, 28, .035); }
-.b.cliente .who { color: var(--amber); }
-.b.cliente .txt { color: var(--ink); font-weight: 500; }
-.b[data-alerta="objecao"] { border-left-color: var(--red); background: rgba(255, 59, 59, .07); }
-.b[data-alerta="sinal"] { border-left-color: var(--green); background: rgba(0, 210, 106, .06); }
-.b[data-alerta="risco"] { border-left-color: var(--amber); background: rgba(255, 159, 28, .07); }
+.b.salesperson .who { color: var(--blue); }
+.b.customer { border-left-color: var(--amber); background: rgba(255, 159, 28, .035); }
+.b.customer .who { color: var(--amber); }
+.b.customer .txt { color: var(--ink); font-weight: 500; }
+.b[data-alert="objection"] { border-left-color: var(--red); background: rgba(255, 59, 59, .07); }
+.b[data-alert="signal"] { border-left-color: var(--green); background: rgba(0, 210, 106, .06); }
+.b[data-alert="risk"] { border-left-color: var(--amber); background: rgba(255, 159, 28, .07); }
 .b.live .txt::after { content: ""; display: inline-block; width: .5em; height: 1.05em; margin-left: 3px; vertical-align: -2px; background: var(--amber); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @keyframes rowin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -298,7 +298,7 @@ kbd { font-family: var(--mono); }
 .tag.buy { color: #000; background: var(--green); border-color: var(--green); font-weight: 600; }
 .tag.lat { color: var(--amber); border-color: rgba(255, 159, 28, .3); }
 .tag.prov { color: var(--amber); border-style: dashed; border-color: rgba(255, 159, 28, .6); animation: tagin .2s ease-out, jevpulse 1.2s ease-in-out infinite; }
-.b[data-analise="aguardando"] .tags::after { content: "Jev analisando…"; font: 500 11px/20px var(--mono); color: var(--ink-3); animation: jevpulse 1s ease-in-out infinite; }
+.b[data-analysis="waiting"] .tags::after { content: "Jev analyzing…"; font: 500 11px/20px var(--mono); color: var(--ink-3); animation: jevpulse 1s ease-in-out infinite; }
 @keyframes tagin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
 .typer { flex: none; display: flex; align-items: stretch; border-top: 1px solid var(--grid-2); background: #000; }
@@ -313,7 +313,7 @@ kbd { font-family: var(--mono); }
 .typer .jev-input::placeholder { color: var(--ink-3); }
 #send { height: auto; min-height: 46px; padding: 0 16px; border-width: 0 0 0 1px; }
 
-/* 2 · chance de fechar como cotação */
+/* 2 · chance to close as a quote */
 .lg { display: inline-flex; align-items: center; gap: 4px 10px; min-width: 0; overflow: hidden; font: 400 11px/1 var(--font); letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
 .lg i { display: inline-block; width: 12px; height: 2px; margin-right: -5px; }
 .lg .l-up { background: var(--green); } .lg .l-dn { background: var(--red); }
@@ -355,7 +355,7 @@ kbd { font-family: var(--mono); }
 .g-flt { font-size: 9.5px; font-weight: 600; fill: #000; }
 .g-evbu { fill: var(--green); }
 
-/* o painel decide o arranjo pela própria largura (não pela da janela): sem saltos quando chega uma leitura parcial */
+/* the panel decides the arrangement by its own width (not the window's): no jumps when a partial reading arrives */
 @container cot (max-width: 560px) { .q-sym { display: none; } }
 @container cot (max-width: 470px) {
   .qt { flex-wrap: wrap; }
@@ -364,7 +364,7 @@ kbd { font-family: var(--mono); }
 }
 @container cot (max-width: 340px) { .q-last { font-size: 38px; } .q-sym { display: none; } }
 
-/* 3 · livro da fala */
+/* 3 · turn book */
 .book { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12px 10px; overflow: hidden; }
 .bk-l { font: 600 10.5px/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); white-space: nowrap; }
 .bk-row { flex: none; display: flex; align-items: center; gap: 10px; min-height: 38px; border-bottom: 1px solid var(--grid); }
@@ -377,13 +377,13 @@ kbd { font-family: var(--mono); }
 .dp-buy .bk-l { justify-self: start; } .dp-sell .bk-l { justify-self: end; }
 .dp-v { font: 600 18px/1 var(--mono); color: var(--ink); white-space: nowrap; }
 .dp-buy .dp-v { justify-self: end; padding-right: 5px; } .dp-sell .dp-v { justify-self: start; padding-left: 5px; }
-#v-sinal.hot { color: var(--green); }
-#v-risco.hot { color: var(--red); }
+#v-signal.hot { color: var(--green); }
+#v-risk.hot { color: var(--red); }
 .dp .trk { display: flex; height: 12px; background: #101010; }
 .dp-buy .trk { justify-content: flex-end; }
 .dp .trk i { display: block; height: 100%; width: 0; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
-#b-sinal { background: var(--green); }
-#b-risco { background: var(--red); }
+#b-signal { background: var(--green); }
+#b-risk { background: var(--red); }
 .dp-v[data-dir="up"]::after, .dp-v[data-dir="down"]::after, #v-sent[data-dir="up"]::after, #v-sent[data-dir="down"]::after { margin-left: 3px; font-size: 10px; vertical-align: 2px; }
 .dp-v[data-dir="up"]::after, #v-sent[data-dir="up"]::after { content: "▲"; }
 .dp-v[data-dir="down"]::after, #v-sent[data-dir="down"]::after { content: "▼"; }
@@ -405,7 +405,7 @@ kbd { font-family: var(--mono); }
 .rk-p { font: 500 12px/1 var(--mono); color: var(--amber); }
 .rk-empty { font: 400 13px/1.4 var(--font); color: var(--ink-3); }
 
-/* 4 · estágio */
+/* 4 · stage */
 .stepper { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; padding: 10px 14px; }
 .stepper::before { content: ""; position: absolute; left: 20px; top: var(--rail-top, 26px); height: var(--rail-h, 152px); width: 2px; background: #222; }
 .stepper .fillbar { position: absolute; left: 20px; top: var(--rail-top, 26px); width: 2px; height: 0; background: var(--amber); transition: height .5s cubic-bezier(.2, .8, .2, 1); }
@@ -418,7 +418,7 @@ kbd { font-family: var(--mono); }
 .st.now i { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 159, 28, .22); }
 .st.now span { background: var(--amber); color: #000; }
 
-/* 5 · ordens do copiloto */
+/* 5 · copilot orders */
 .feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .feed-empty { margin: auto 0; padding: 14px 10px; color: var(--ink-2); font: 400 14.5px/1.5 var(--font); }
 .feed-empty p { margin: 0 0 16px; max-width: 440px; }
@@ -461,10 +461,10 @@ kbd { font-family: var(--mono); }
 .frow .rp { font: 400 11px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
 .frow-say { flex: none; margin: -6px 0 0; padding: 8px 12px 9px 13px; background: #060606; border: 1px solid #1A1A1A; border-top: 0; border-left: 3px solid var(--c); font-size: 14px; }
 
-/* ------------------------------------------------------------------ fita de ticker (rodapé) */
+/* ------------------------------------------------------------------ ticker tape (footer) */
 .tape { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: var(--tape-h); display: flex; align-items: center; overflow: hidden; background: #000; border-top: 1px solid var(--amber); }
 .tape::before {
-  content: "JEV · FITA"; position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; display: grid; place-items: center; padding: 0 10px;
+  content: "JEV · TICKER"; position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; display: grid; place-items: center; padding: 0 10px;
   background: var(--amber); color: #000; font: 600 11px/1 var(--mono); letter-spacing: .14em; box-shadow: 10px 0 14px #000;
 }
 .tape-track { display: flex; width: max-content; animation: tape var(--tape-dur, 60s) linear infinite; will-change: transform; }
@@ -475,12 +475,12 @@ kbd { font-family: var(--mono); }
 .tk-v { display: inline-block; padding: 3px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tk-v[data-tone="pos"] { color: var(--green); } .tk-v[data-tone="neg"] { color: var(--red); }
 .tk-sym .tk-v { background: var(--amber); color: #000; font-weight: 600; text-align: center; letter-spacing: .08em; }
-.tk-nome .tk-v { color: var(--ink-2); }
+.tk-name .tk-v { color: var(--ink-2); }
 .tk-r { color: var(--ink-2); } .tk-r b { color: var(--amber); font-weight: 600; } .tk-r + .tk-r { margin-left: 10px; }
 .tk-jev .tk-v { color: var(--ink-2); }
 @keyframes tape { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 
-/* ------------------------------------------------------------------ resumo da ligação */
+/* ------------------------------------------------------------------ call summary */
 .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 22px; background: rgba(0, 0, 0, .8); animation: fade .18s ease; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .sheet { width: min(1040px, 100%); max-height: calc(100vh - 44px); display: flex; flex-direction: column; background: #050505; border: 1px solid var(--grid-2); border-top: 2px solid var(--amber); box-shadow: 0 40px 120px rgba(0, 0, 0, .9); overflow: hidden; animation: rise .22s cubic-bezier(.2, .8, .2, 1); }
@@ -510,7 +510,7 @@ kbd { font-family: var(--mono); }
 .s-evo .up { color: var(--green); } .s-evo .down { color: var(--red); }
 #s-chart { display: block; width: 100%; height: 190px; overflow: visible; }
 
-/* ------------------------------------------------------------------ entrada: o terminal "liga" painel por painel */
+/* ------------------------------------------------------------------ entrance: the terminal "powers on" panel by panel */
 @keyframes boot { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes tapein { from { transform: translateY(100%); } to { transform: none; } }
 .hero { animation: boot .5s cubic-bezier(.2, .8, .2, 1) both; }
@@ -520,14 +520,14 @@ kbd { font-family: var(--mono); }
 .p-stage { animation-delay: .31s; } .p-orders { animation-delay: .36s; }
 .tape { animation: tapein .45s .42s cubic-bezier(.2, .8, .2, 1) both; }
 
-/* ------------------------------------------------------------------ desktop: a tela inteira é o terminal */
-@media (min-width: 1101px) and (min-height: 640px) { /* abaixo de 1101 px a grade empilha (ver max-width: 1100px) e a página rola */
+/* ------------------------------------------------------------------ desktop: the whole screen is the terminal */
+@media (min-width: 1101px) and (min-height: 640px) { /* below 1101 px the grid stacks (see max-width: 1100px) and the page scrolls */
   .cop { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h) - var(--tape-h)); min-height: 700px; }
   .hero, .deck { flex: none; }
   .main { flex: 1; min-height: 0; }
 }
 
-/* ------------------------------------------------------------------ responsivo */
+/* ------------------------------------------------------------------ responsive */
 @media (max-width: 1360px) {
   .hero h1 { font-size: 27px; }
   .hero p { font-size: 14px; }

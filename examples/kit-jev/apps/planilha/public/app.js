@@ -62,14 +62,14 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     const r = regra(t);
     if (r.erro) return esc(r.erro);
   if (r.regra === 'pergunta') return '→ <b>yes/no</b> column (chance of "yes")'; // i18n-exempt: stable rule enum value
-    if (r.regra === 'categorias') return `→ <b>${r.opcoes.length} categorias</b> + outro`;
-    return '→ <b>o Jev escolhe o tipo</b> da coluna';
+    if (r.regra === 'categorias') return `→ <b>${r.opcoes.length} categories</b> + other`;
+    return '→ <b>Jev chooses the column type</b>';
   }
   const iconeRegra = (t) => { const r = regra(t); return r.regra === 'pergunta' ? 'sn' : r.regra === 'categorias' ? 'cat' : 'bolt'; }; // i18n-exempt: stable rule enum values
 
   function compactoNum(v) {
     if (typeof v !== 'number') return esc(v);
-    if (v >= 1e6) return fmt.num(v / 1e6, 1) + ' mi';
+    if (v >= 1e6) return fmt.num(v / 1e6, 1) + 'M';
     if (v >= 1e4) return fmt.num(v / 1e3, v >= 1e5 ? 0 : 1) + ' mil';
     return fmt.int(v);
   }
@@ -81,7 +81,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
 
   async function carregar(s) {
     if (s.linhas) return;
-    const d = await JevKit.api('/api/planilhas/' + encodeURIComponent(s.id), undefined, { silent: true });
+    const d = await JevKit.api('/api/sheets/' + encodeURIComponent(s.id), undefined, { silent: true });
     s.linhas = d.linhas.map((r, i) => ({ ...r, _rid: 'r' + (i + 1), _i: i }));
     s.n = s.linhas.length;
   }
@@ -118,7 +118,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     $('sheet').hidden = false; $('importView').hidden = true;
     renderTabs();
     if (!s.linhas) {
-      $('tbody').innerHTML = `<tr><td class="pp-carrega" colspan="${2 + s.colunas.length}"><span class="jev-spinner"></span>Abrindo a folha ${esc(s.nome)}…</td></tr>`;
+      $('tbody').innerHTML = `<tr><td class="pp-carrega" colspan="${2 + s.colunas.length}"><span class="jev-spinner"></span>Opening spreadsheet ${esc(s.nome)}…</td></tr>`;
   try { await carregar(s); } catch (e) { toast('Could not load the spreadsheet. Try again.', 'err'); return; }
       if (S.active !== id) return;
     }
@@ -127,7 +127,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     $('gridwrap').scrollTo({ top: 0, left: 0 });
   }
 
-  // ------------------------------------------------------------------ abas
+  // ------------------------------------------------------------------ tabs
   function renderTabs() {
     const tabs = $('tabs'); tabs.innerHTML = '';
   // Index tabs use the sheet's divider letter (A, B, C…) instead of an icon.
@@ -135,11 +135,11 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
       const s = S.sheets[id];
       tabs.append(el('button', { class: 'pp-tab' + (S.active === id ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': String(S.active === id), 'data-id': id, onclick: () => ativar(id) }, [
         el('span', { class: 'ix', 'aria-hidden': 'true', text: letra(i) }), el('span', { class: 'nm', text: s.nome }), el('span', { class: 'n', text: fmt.int(s.n) }),
-        s.ai.length ? el('span', { class: 'ai-n', title: `${s.ai.length} coluna(s) IA`, html: ico('bolt') + s.ai.length }) : null,
+        s.ai.length ? el('span', { class: 'ai-n', title: `${s.ai.length} AI column(s)`, html: ico('bolt') + s.ai.length }) : null,
     s.importada ? el('span', { class: 'x', title: 'Close this spreadsheet', role: 'button', 'aria-label': 'Close spreadsheet', html: ico('x'), onclick: (e) => { e.stopPropagation(); fecharImportada(id); } }) : null,
       ]));
     });
-    tabs.append(el('button', { class: 'pp-tab imp' + (S.active === '__import' ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': String(S.active === '__import'), 'data-id': '__import', onclick: () => ativar('__import') }, [el('span', { class: 'ix', 'aria-hidden': 'true', html: ico('subir') }), el('span', { class: 'nm', text: 'Importar CSV' })]));
+    tabs.append(el('button', { class: 'pp-tab imp' + (S.active === '__import' ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': String(S.active === '__import'), 'data-id': '__import', onclick: () => ativar('__import') }, [el('span', { class: 'ix', 'aria-hidden': 'true', html: ico('subir') }), el('span', { class: 'nm', text: 'Import CSV' })]));
   }
 
   function fecharImportada(id) {
@@ -171,7 +171,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
   if (col.estado === 'interpretando' || !col.spec) return `<span class="jev-spinner spin"></span> Jev is figuring out what ${t} means…`; // i18n-exempt: stable state enum values
     const sp = col.spec;
   if (sp.fonte === 'pergunta') return `${ico('sn', 'li')} ${t} → <b>yes/no</b> column <span class="dim">(the title ends with "?")</span> · % is the chance of "yes"`; // i18n-exempt: stable source enum value
-    if (sp.fonte === 'categorias') return `${ico('cat', 'li')} ${t} → <b>categorias</b>: ${sp.opcoes.map(esc).join(' · ')}`;
+    if (sp.fonte === 'categorias') return `${ico('cat', 'li')} ${t} → <b>categories</b>: ${sp.opcoes.map(esc).join(' · ')}`;
   if (col.interp && (!col.modelo || col.modelo === col.interp.modelo)) return `${ico('bolt', 'li')} Jev understood ${t} as: <b>${esc(sp.rotulo)}</b> — <b>${pct(col.interp.confianca)}</b> <span class="dim">· decided in ${fmt.ms(col.interp.latency_ms)}</span>`;
   return `${ico('troca', 'li')} ${t} → <b>${esc(sp.rotulo)}</b> <span class="dim">(type you selected)</span>`;
   }
@@ -231,7 +231,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
   }
 
   function seletorTipo(s, col) {
-    const sel = el('select', { class: 'jev-select tipo-sel', id: 'tipoSel', title: 'Trocar o tipo desta coluna', 'aria-label': 'Tipo da coluna' });
+    const sel = el('select', { class: 'jev-select tipo-sel', id: 'tipoSel', title: 'Change this column type', 'aria-label': 'Column type' });
     const atual = col.modelo || (col.spec.fonte === 'modelo' ? col.spec.modelo : '__regra');
     const add = (parent, value, label) => parent.append(el('option', { value, selected: value === atual ? true : null }, [label]));
     const interp = col.interp || col.interpOriginal;
@@ -333,7 +333,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
 
   function atualizaVista(s) { renderFiltros(s); renderBody(s); renderHead(s); ajustaLarguras(s); if (S.panel) renderPainel(); }
 
-  // ---------- grade ----------
+  // ---------- grid ----------
   function largura(s, c) { return c.w || W[c.tipo] || W.texto; }
   function larguraIA(col) { return col.spec ? W[col.spec.kind] : W.score; }
 
@@ -393,8 +393,8 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     if (sp.kind === 'noul') {
       const sim = vals.filter((a) => a.noul >= 0.7).length, nao = vals.filter((a) => a.noul <= 0.3).length, meio = vals.length - sim - nao;
       return [
-        { label: 'sim (≥ 70%)', n: sim, cor: sp.alerta ? HEX.vermelho : HEX.verde, filtro: { op: 'gte', v: 0.7, label: `${tituloCurto(col)} ≥ 70%` } },
-        { label: 'incerto', n: meio, cor: HEX.ambar, filtro: { op: 'mid', v: 0, label: `${tituloCurto(col)} incerto (30–70%)` } },
+        { label: 'yes (≥ 70%)', n: sim, cor: sp.alerta ? HEX.vermelho : HEX.verde, filtro: { op: 'gte', v: 0.7, label: `${tituloCurto(col)} ≥ 70%` } },
+        { label: 'uncertain', n: meio, cor: HEX.ambar, filtro: { op: 'mid', v: 0, label: `${tituloCurto(col)} uncertain (30–70%)` } },
     { label: 'no (≤ 30%)', n: nao, cor: sp.alerta ? '#9CC7AE' : '#CDD2CC', filtro: { op: 'lte', v: 0.3, label: `${tituloCurto(col)} ≤ 30%` } },
       ];
     }
@@ -516,7 +516,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
       for (const col of s.ai) { const a = col.res[r._rid]; const v = valorDado(col, a); h += `<td class="ai" data-col="${col.id}"${v !== '' ? ` data-v="${esc(v)}"` : ''}>${celulaIA(col, a, r._rid)}</td>`; }
       h += '<td class="new"></td></tr>';
     }
-    if (!rows.length) h = `<tr><td class="pp-vazio" colspan="${2 + s.colunas.length + s.ai.length}">${ico('funil')}<p>Nenhuma linha com esses filtros.</p><button class="jev-btn jev-btn--sm" type="button" data-acao="limpar-filtros">${ico('x')}Limpar filtros</button></td></tr>`;
+    if (!rows.length) h = `<tr><td class="pp-vazio" colspan="${2 + s.colunas.length + s.ai.length}">${ico('funil')}<p>No rows match these filters.</p><button class="jev-btn jev-btn--sm" type="button" data-acao="limpar-filtros">${ico('x')}Clear filters</button></td></tr>`;
     const tb = $('tbody');
     tb.innerHTML = h;
     s._trs = new Map();
@@ -635,7 +635,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
 
     let res;
     try {
-      res = await fetch('/api/coluna', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify(body), signal: ctrl.signal });
+      res = await fetch('/api/column', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify(body), signal: ctrl.signal });
     } catch (e) {
       col.ctrl = null;
       if (ctrl.signal.aborted) return;
@@ -677,7 +677,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
       col.spec = ev.spec;
       if (ev.interp) { col.interp = ev.interp; if (!col.modelo) col.interpOriginal = ev.interp; }
       else if (!col.modelo) col.interp = null;
-      if (ev._jev) JevKit.record(ev._jev, 'tipo da coluna');
+      if (ev._jev) JevKit.record(ev._jev, 'column type');
       col.estado = 'preenchendo';
       if (ativa) { atualizaCabecalhoIA(s, col); renderStatus(s); ajustaLarguras(s); }
     } else if (ev.t === 'plano') {
@@ -768,7 +768,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     th.animate([{ outline: '3px solid #FFF2A8', outlineOffset: '-3px', boxShadow: 'inset 0 0 0 4px #1E6B47' }, { outline: '3px solid rgba(255,242,168,0)', outlineOffset: '-3px', boxShadow: 'inset 0 0 0 0 rgba(30,107,71,0)' }], { duration: 1200 });
   }
 
-  // ------------------------------------------------------------------ menu da coluna
+  // ------------------------------------------------------------------ column menu
   function abrirMenu(anchor, s, col) {
     if (S.menu && S.menu.col === col.id && !$('menu').hidden) { fecharMenu(); return; }
     S.menu = { sid: s.id, col: col.id, anchor };
@@ -831,7 +831,7 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
 
   function fecharMenu() { const m = $('menu'); if (m && !m.hidden) { m.hidden = true; m.innerHTML = ''; } S.menu = null; }
 
-  // ------------------------------------------------------------------ painel da linha
+  // ------------------------------------------------------------------ row panel
   function abrirPainel(s, rid, colId) {
     S.panel = { sid: s.id, rid, col: colId || null };
     renderPainel();
@@ -858,8 +858,8 @@ const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomor
     const r = s.linhas.find((x) => x._rid === S.panel.rid);
     if (!r) { fecharPainel(); return; }
     const c0 = s.colunas[0];
-    $('pnTitle').textContent = String(r[c0.key] == null ? '' : r[c0.key]) || `Linha ${r._i + 1}`;
-    $('pnSub').textContent = `Linha ${r._i + 1} de ${fmt.int(s.n)} · ${s.nome}`;
+    $('pnTitle').textContent = String(r[c0.key] == null ? '' : r[c0.key]) || `Row ${r._i + 1}`;
+    $('pnSub').textContent = `Row ${r._i + 1} of ${fmt.int(s.n)} · ${s.nome}`;
     const body = $('pnBody'); body.innerHTML = '';
     const dl = el('dl', { class: 'src' });
     s.colunas.forEach((c) => {

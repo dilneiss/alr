@@ -1,5 +1,5 @@
-/* Plateia que Reage — um teatro visto do palco: cortinas de veludo, luz de palco que muda com o humor da plateia,
-   fileiras em arco, o termômetro em cima, a curva da fala embaixo e o relatório quando a cortina fecha. */
+/* Audience That Reacts — a theater seen from the stage: velvet curtains, stage light that changes with the audience's mood,
+   rows in an arc, the thermometer above, the speech curve below, and the report when the curtain closes. */
 @property --luz-c { syntax: '<color>'; inherits: true; initial-value: #fbbf24; }
 
 .pl {
@@ -12,7 +12,7 @@
     linear-gradient(180deg, #1c0610 0%, #0e0308 100%);
 }
 
-/* ---------- topo: plateia, termômetro e "% com você" ---------- */
+/* ---------- top: audience, thermometer, and "% with you" ---------- */
 .pl-barra { position: relative; z-index: 60; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .pl-escolha-wrap { position: relative; min-width: 0; }
 .pl-escolha {
@@ -68,7 +68,7 @@
 .pl-com.pisca .n { animation: pl-pisca .6s var(--mj-ease); }
 @keyframes pl-pisca { 0% { transform: scale(1.2); color: #fff; } 100% { transform: none; } }
 
-/* ---------- o auditório ---------- */
+/* ---------- the auditorium ---------- */
 .pl-sala {
   --cl: 84px; --ct: 46px; --cs: 56px; --luz-c: #fbbf24;
   position: relative; min-height: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: #12040a;
@@ -89,7 +89,7 @@
     repeating-radial-gradient(ellipse 150% 70% at 50% 125%, rgba(255, 255, 255, .03) 0 2px, transparent 2px 44px),
     linear-gradient(180deg, #19060f, #0b0206);
 }
-.pl-fundo::after { /* lâmpadas do balcão */
+.pl-fundo::after { /* balcony lamps */
   content: ""; position: absolute; left: 14%; right: 14%; top: calc(var(--ct) + 6%); height: 8px; opacity: .55;
   background: radial-gradient(circle, #fde68a 0 2px, rgba(251, 191, 36, .5) 3px, transparent 6px) 0 0 / 46px 8px repeat-x;
 }
@@ -109,7 +109,7 @@
 }
 .pl-sala:not([data-clima="calmo"]) .pl-tinta { opacity: 1; }
 
-/* assentos: encosto de veludo, a pessoa (ombros na cor da camisa + o rosto) e o brilho da reação */
+/* seats: velvet back, the person (shoulders in shirt color + the face), and the reaction glow */
 .pl-fileiras { position: absolute; inset: 0; z-index: 10; }
 .pl-assento {
   --rc: #71717a; --w: 100px; position: absolute; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit;
@@ -154,7 +154,7 @@
   font: 700 17px/1.1 var(--mj-f); color: #fff; white-space: nowrap;
 }
 
-/* chão do palco, ribalta e a placa do tipo da frase */
+/* stage floor, footlights, and the sentence-type sign */
 .pl-chao {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--cs); z-index: 24; pointer-events: none;
   clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
@@ -185,7 +185,7 @@
 .pl-placa.troca { animation: pl-placa .45s var(--mj-ease); }
 @keyframes pl-placa { from { transform: translateX(-50%) translateY(8px) scale(.94); opacity: .4; } }
 
-/* cortinas laterais e bambinela */
+/* side curtains and valance */
 .pl-cortina {
   position: absolute; top: 0; bottom: 0; width: var(--cl); z-index: 40; pointer-events: none;
   background:
@@ -195,7 +195,7 @@
 }
 .pl-cortina.esq { left: 0; border-bottom-right-radius: 80% 26%; }
 .pl-cortina.dir { right: 0; border-bottom-left-radius: 80% 26%; }
-.pl-cortina::after { /* a corda dourada que prende a cortina */
+.pl-cortina::after { /* the gold rope that ties the curtain */
   content: ""; position: absolute; top: 60%; height: 10px; width: 92%; border-radius: 6px;
   background: linear-gradient(180deg, #fef3c7, #fbbf24 45%, #b45309); box-shadow: 0 3px 8px rgba(0, 0, 0, .55);
 }
@@ -214,12 +214,12 @@
   background: radial-gradient(ellipse 50% 100% at 50% 0, #a3133a 0 60%, #fbbf24 61% 69%, transparent 71%) 0 0 / 92px 16px repeat-x;
 }
 
-/* a fita do Jev: só a pílula mais nova, no canto */
+/* Jev's strip: only the newest pill, in the corner */
 .pl-fita { position: absolute; top: max(4px, calc((var(--ct) - 34px) / 2)); right: calc(var(--cl) + 8px); z-index: 42; pointer-events: none; }
 .pl-fita .mj-fita { position: static; flex-direction: row; }
 .pl-fita .mj-fita-p:not(:first-child) { display: none; }
 
-/* balões e ondas */
+/* balloons and waves */
 .pl-baloes { position: absolute; inset: 0; z-index: 34; pointer-events: none; }
 .pl-balao {
   --rc: #fbbf24; --cauda: 50%; position: absolute; max-width: 16ch; padding: 7px 13px 9px; border-radius: 16px; text-align: center;
@@ -238,7 +238,7 @@
 .pl-grilo { position: absolute; left: 50%; bottom: calc(var(--cs) + 18px); transform: translateX(-50%); font: 800 26px/1 var(--mj-f); color: #d9f99d; text-shadow: 0 2px 12px rgba(0, 0, 0, .85); animation: pl-grilo 2.6s ease-in-out forwards; }
 @keyframes pl-grilo { 0% { opacity: 0; transform: translate(-50%, 10px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
-/* ficha de uma pessoa (clique no assento) */
+/* person card (click the seat) */
 .pl-ficha {
   position: absolute; z-index: 50; width: min(540px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow: auto; padding: 14px 16px 16px;
   border-radius: 18px; background: rgba(29, 8, 17, .97); border: 1px solid rgba(251, 191, 36, .55); box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
@@ -262,7 +262,7 @@
 .pl-ficha .hist { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 8px 0 0; font-size: 20px; line-height: 1; }
 .pl-ficha .hist .r { margin-right: 6px; font: 600 13px/1 var(--mj-mono); color: #fda4af; text-transform: uppercase; letter-spacing: .06em; }
 
-/* ---------- embaixo: a curva da fala ---------- */
+/* ---------- below: the speech curve ---------- */
 .pl-baixo { position: relative; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
 .pl-curva-t { max-width: 8ch; font: 700 13px/1.2 var(--mj-mono); letter-spacing: .1em; text-transform: uppercase; color: #fda4af; }
 .pl-curva { position: relative; height: 64px; min-width: 0; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .22); }
@@ -294,7 +294,7 @@
 .pl-acoes .mj-som { height: 46px; padding: 0 12px; border-radius: 14px; font-size: 15px; }
 .pl-voz { position: relative; z-index: 3; }
 
-/* ---------- a cortina fecha: relatório (e troca de plateia) ---------- */
+/* ---------- the curtain closes: report (and changing audience) ---------- */
 .pl-pano {
   position: absolute; top: 0; bottom: 0; width: 51%; z-index: 80; pointer-events: none; transition: transform .5s cubic-bezier(.65, 0, .25, 1);
   background:
@@ -351,7 +351,7 @@
 
 .pl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- telas menores ---------- */
+/* ---------- smaller screens ---------- */
 @media (max-width: 980px) {
   .pl-barra { grid-template-columns: minmax(0, 1fr) auto; }
   .pl-termo { grid-column: 1 / -1; grid-row: 2; }

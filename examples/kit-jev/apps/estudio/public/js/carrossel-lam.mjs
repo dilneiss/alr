@@ -49,7 +49,7 @@ export function tipografia(ctx, E) {
   const cx = !!(S.caixa || f.caixa);
   let tr = S.tr + (parseFloat(f.tr) || 0) * 0.5;
   if (condensada) tr = Math.max(0.004, tr + 0.012);
-  else if (cx) tr = Math.max(tr, capsLarga ? 0.004 : 0.006); // caixa alta larga: um respiro entre as letras
+  else if (cx) tr = Math.max(tr, capsLarga ? 0.004 : 0.006); // wide uppercase: some breathing room between letters
   if (E === 'luxo' && cx) tr = 0.05;
   // style adjustments (ajustes-css.mjs): title case and size enter the FITTING CALCULATION
   // (uppercase is wider; a bigger title needs more room): the text never overflows the slide
@@ -72,7 +72,7 @@ export function tipografia(ctx, E) {
 const AJ = new WeakMap();
 export function ajustesPosts(ctx) {
   if (!ctx || !Array.isArray(ctx.ajustes) || !ctx.ajustes.length) return null;
-  const sig = JSON.stringify(ctx.ajustes), memo = AJ.get(ctx); // a lista pode mudar no mesmo ctx: confere a assinatura
+  const sig = JSON.stringify(ctx.ajustes), memo = AJ.get(ctx); // the list may change in the same ctx: checks the signature
   if (memo && memo.sig === sig) return memo.r;
   let r = resolverAjustes(ctx.ajustes, 'posts');
   if (!Object.keys(r).length) r = null;
@@ -82,7 +82,7 @@ export function ajustesPosts(ctx) {
 
 // ------------------------------------------------------------------ measure and fit (titles at the right size)
 // Measures on the canvas with the brand font. The cache key includes whether the font has loaded: before loading, the canvas
-// mede a fonte de reserva; quando a da marca chega, as medidas novas entram sozinhas (e o app redesenha).
+// measures the fallback font; when the brand one arrives, the new measurements enter on their own (and the app redraws).
 const MED = new Map();
 const PRONTA = new Map();
 export function limparMedidas() { MED.clear(); PRONTA.clear(); }
@@ -119,7 +119,7 @@ function palavras(texto, { cx, tr, fam, peso }) {
   const pal = t.split(/\s+/).filter(Boolean);
   return { pal, wp: pal.map((p) => larg(p, fam, peso) + p.length * tr), esp: larg(' ', fam, peso) + tr };
 }
-// maior tamanho (cqw) em que o texto cabe em W × H, simulando a quebra de linha palavra por palavra
+// largest size (cqw) at which the text fits in W × H, simulating line breaks word by word
 export function caber(texto, T, { W, H, max, min = 4, lh = T.lh, cx = T.cx, tr = T.tr, fam = T.fd, peso = T.dw }) {
   const { pal, wp, esp } = palavras(texto, { cx, tr, fam, peso });
   if (!pal.length) return max;
@@ -137,10 +137,10 @@ export function reajustar(raiz) {
     if (String(s) !== el.style.getPropertyValue(v).trim()) el.style.setProperty(v, String(s));
   }
 }
-// ajuste completo: calcula e devolve o atributo style + data-fit
+// full adjustment: calculates and returns the style + data-fit attribute
 function ajuste(texto, T, o, v = '--ts') {
   const op = { min: 4, lh: T.lh, cx: T.cx, tr: T.tr, fam: T.fd, peso: T.dw, ...o };
-  if (T.fz && T.fz !== 1) { // ajuste de tamanho: o teto cresce (ou encolhe) e, se crescer, ganha altura para caber
+  if (T.fz && T.fz !== 1) { // size adjustment: the ceiling grows (or shrinks) and, if it grows, gains height to fit
     op.max = Math.round(op.max * T.fz * 100) / 100;
     if (T.fz > 1) op.H = Math.round(op.H * Math.min(T.fz, 1.15) * 100) / 100;
     op.min = Math.min(op.min, op.max);
@@ -148,10 +148,10 @@ function ajuste(texto, T, o, v = '--ts') {
   const s = caber(texto, T, op);
   return { s, attr: ` style="${v}:${s}${o.extra || ''}"${fitAttr(v, op)}` };
 }
-// tamanho de texto corrido pelo comprimento (corpo)
+// body text size by length
 const corpo = (t, base = 4.6, fator = 1) => { const n = String(t || '').length * fator; return n > 190 ? base - 0.9 : n > 150 ? base - 0.6 : n > 110 ? base - 0.3 : n < 60 ? base + 0.5 : base; };
 
-// ------------------------------------------------------------------ cores: esquema A (principal) e B (contraste) de cada carrossel
+// ------------------------------------------------------------------ colors: scheme A (main) and B (contrast) for each carousel
 function hsl(h) {
   const [r, g, b] = hexRgb(h).map((v) => v / 255);
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
@@ -220,7 +220,7 @@ export function esquemas(ctx, P, E) {
       case 'escuro': A = Vn(preto, `radial-gradient(110% 80% at 50% 0%, ${mix(preto, c.pri, 0.16)} 0%, ${preto} 62%)`); B = Vn(creme); break;
       case 'claro': A = Vn(creme); B = Vn(preto); break;
       case 'padrao': A = Vn(creme, null, { padrao: true }); B = Vn(joia); break;
-      default: A = Vn(preto, null, { cena: true }); B = Vn(creme); // cena
+      default: A = Vn(preto, null, { cena: true }); B = Vn(creme); // scene
     }
   } else {
     switch (P.bg) {
@@ -229,7 +229,7 @@ export function esquemas(ctx, P, E) {
       case 'escuro': A = Vn(noite, `radial-gradient(115% 85% at 88% 0%, ${mix(noite, c.pri, 0.26)} 0%, ${noite} 62%)`); B = Vp(c.pri); break;
       case 'claro': A = Vn(papel); B = E === 'minimal' || E === 'tech' ? Vn(noite) : Vp(c.pri); break;
       case 'padrao': A = Vn(c.dark ? mix(c.bg, c.pri, 0.1) : c.soft, null, { padrao: true }); B = Vp(c.pri); break;
-      default: A = Vn(c.dark ? c.surf : c.soft2, null, { cena: true }); B = Vn(noite); // cena
+      default: A = Vn(c.dark ? c.surf : c.soft2, null, { cena: true }); B = Vn(noite); // scene
     }
   }
   // background adjustments: the main slide (A) takes the requested background; the contrast one (B), a tone of the same color (solid)
@@ -290,7 +290,7 @@ export function imgDe(ctx, E) {
   return !r || r[0].includes(j) ? j : r[1];
 }
 
-// ------------------------------------------------------------------ pecinhas
+// ------------------------------------------------------------------ pieces
 const ic = (miolo, cls = '', sw = 1.8) => svgIcone(miolo || '', { size: 24, sw, cls: `car-ic ${cls}`.trim() });
 const icId = (id, cls, sw) => ic((ICONE[id] || ICONE.estrela).svg, cls, sw);
 const icUI = (id, cls, sw) => ic(UI[id] || UI.seta, cls, sw);
@@ -432,7 +432,7 @@ function titulo(R, texto, o = {}) {
 }
 const tx = (t, cls = '', base = 4.6) => `<p class="car-tx ${cls}" style="--tz:${corpo(t, base)}">${esc(t)}</p>`;
 
-// ------------------------------------------------------------------ CAPA
+// ------------------------------------------------------------------ COVER
 // offer text size on the cover (width × height available per style)
 const OF_CAPA = { editorial: [34, 26, 13], impacto: [86, 34, 30], minimal: [84, 30, 24], colagem: [30, 24, 14], luxo: [66, 15, 11], tech: [34, 26, 13] };
 function heroCapa(R) {
@@ -442,7 +442,7 @@ function heroCapa(R) {
   if (R.V.cena && ['vitrine', 'apresentacao', 'manifesto'].includes(P.fmt)) return P.fmt === 'vitrine' ? `<div class="car-hero car-h-cena"><div class="car-tagbox">${etiqueta(P.item.preco)}</div></div>` : '<div class="car-hero car-h-cena"></div>';
   switch (P.fmt) {
     case 'motivos': return h('num', '<b>3</b>');
-    case 'historia': return h('ano', `<small>desde</small><b>${ctx.ano}</b>`);
+    case 'historia': return h('ano', `<small>since</small><b>${ctx.ano}</b>`);
     case 'oferta': {
       const g = ctx.oferta ? ctx.oferta.curta : (precoPartes(P.item.preco) ? P.item.preco : P.item.nome);
       const [w, hh, mx] = OF_CAPA[E] || OF_CAPA.editorial;
@@ -463,7 +463,7 @@ function heroCapa(R) {
     case 'dica': return h('dica', icId('lampada', '', 1.5));
     case 'manifesto': return h('sym', simboloSVG(ctx, { tamanho: 80, classe: 'car-h-s', variante: contraste(R.V.b, ctx.marca.cores.pri) < 1.5 ? 'inv' : 'cor' }));
     case 'vitrine': return `<div class="car-hero car-h-prod">${pedestal(R, 0, P.item.preco)}</div>`;
-    default: return h('arte', E === 'minimal' || E === 'luxo' ? icId(ctx.icone.id, '', E === 'luxo' ? 1.2 : 1.6) : ilustra(R, { sem: 'cp' })); // apresentacao: pure icon in the styles without ornament
+    default: return h('arte', E === 'minimal' || E === 'luxo' ? icId(ctx.icone.id, '', E === 'luxo' ? 1.2 : 1.6) : ilustra(R, { sem: 'cp' })); // presentation: pure icon in the styles without ornament
   }
 }
 function deckCapa(R) {
@@ -485,10 +485,10 @@ function deckCapa(R) {
 }
 function arraste(R) {
   const { E } = R;
-  if (E === 'colagem') return `<div class="car-arr"><span>arraste</span>${rab('seta', 'car-arr-r')}</div>`;
-  if (E === 'tech') return `<div class="car-arr"><span>ARRASTE</span><b>→</b></div>`;
+  if (E === 'colagem') return `<div class="car-arr"><span>swipe</span>${rab('seta', 'car-arr-r')}</div>`;
+  if (E === 'tech') return `<div class="car-arr"><span>SWIPE</span><b>→</b></div>`;
   if (E === 'impacto') return `<div class="car-arr">${seta('car-arr-s')}</div>`;
-  return `<div class="car-arr"><span>Arraste</span>${seta('car-arr-s', E === 'luxo' || E === 'editorial')}</div>`;
+  return `<div class="car-arr"><span>Swipe</span>${seta('car-arr-s', E === 'luxo' || E === 'editorial')}</div>`;
 }
 function capa(R) {
   const { P, ctx, E } = R;
@@ -507,7 +507,7 @@ function capa(R) {
   }[E];
   const tt = titulo(R, P.hook, { ...lim, tag: 'h3', cls: 'car-tt-capa', campo: `hook${P.n}` });
   let dados = '';
-  if (E === 'tech') { // leitura de dados ao lado da figura
+  if (E === 'tech') { // data readout next to the figure
     const R0 = rnd(ctx.segId + 'capa' + P.n);
     dados = `<div class="car-dados">${ctx.pack.nums.slice(0, 2).map(([v, r], j) => `<div><b>${esc(v)}</b><span>${esc(r)}</span><svg class="car-spark" viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true"><polyline points="${Array.from({ length: 9 }, (_, q) => `${(q * 7.5).toFixed(1)},${(14 - (q / 8) * (8 + j * 2) - R0() * 4).toFixed(1)}`).join(' ')}"/></svg></div>`).join('')}</div>`;
   }
@@ -515,7 +515,7 @@ function capa(R) {
   return `<div class="car-cx car-cx-capa">${kk(kick, 'car-kk-capa')}${heroCapa(R)}${tt}${orn}${deck ? `<p class="car-deck">${esc(deck)}</p>` : ''}${dados}${arraste(R)}</div>`;
 }
 
-// ------------------------------------------------------------------ CHAMADA FINAL
+// ------------------------------------------------------------------ CLOSING CALL
 function chamada(R) {
   const { P, ctx, E, V, T } = R;
   const c = ctx.marca.cores, S = ESTILOS[E], W = 100 - 2 * S.m;
@@ -648,7 +648,7 @@ const TIPOS = {
   passos(R, d) {
     const { ctx } = R;
     const pas = ctx.pack.passos.map(([t, x], j) => `<li><span class="car-pa-n">${j + 1}</span><div><b>${esc(t)}</b><span class="car-pa-x">${esc(x)}</span></div></li>`).join('');
-    const tit = d.titulo || 'Em 3 passos';
+    const tit = d.titulo || 'In 3 steps';
     return `<div class="car-cx car-cx-passos">${kk(mesmo(d.rot, tit) ? '' : d.rot)}${titulo(R, tit, { H: 14, max: R.E === 'impacto' ? 12 : 9.5, cls: 'car-tt-pa' })}<ol class="car-pa">${pas}</ol></div>`;
   },
 
@@ -671,7 +671,7 @@ const TIPOS = {
     return `<div class="car-cx car-cx-prod" data-lay="${d.j % 4}">${d.j % 4 === 2 ? texto + fill : fill + texto}</div>`;
   },
 
-  // oferta: cupom recortado
+  // offer: clipped coupon
   cupom(R, d) {
     const { ctx, P, E, T } = R;
     const W = 100 - 2 * ESTILOS[E].m;
@@ -691,7 +691,7 @@ const TIPOS = {
     return `<div class="car-cx car-cx-prazo">${kk(d.rot)}<div class="car-cal"><div class="car-cal-t">${esc(DIAS[dt.getDay()])}</div><div class="car-cal-d">${dt.getDate()}</div><div class="car-cal-m">${esc(MESES_L[dt.getMonth()])}</div></div>${titulo(R, rot, { H: 20, max: 10, cls: 'car-tt-pz' })}<p class="car-pz-h">${icUI('relogio', 'car-pz-ic')}<span>${esc(ctx.pack.horario)}</span></p></div>`;
   },
 
-  // pergunta e resposta
+  // question and answer
   qa(R, d) {
     const { E, T } = R;
     const S = ESTILOS[E], W = 100 - 2 * S.m, alto = 100 - S.t - S.b;
@@ -721,7 +721,7 @@ const TIPOS = {
     return `<div class="car-cx car-cx-depo" data-lay="1"><div class="car-fill car-dp-fill"><b class="car-dp-q">“</b></div>${estrelas('car-dp-e')}${texto}${autor}</div>`;
   },
 
-  // equipe: avatares com iniciais
+  // team: avatars with initials
   equipe(R, d) {
     const { ctx } = R;
     const pes = ctx.pack.equipe.slice(0, 3).map(([n, p], j) => `<li class="car-eq-${j}"><span class="car-av-i">${esc(iniciaisPessoa(n))}</span><b>${esc(n)}</b><small>${esc(p)}</small></li>`).join('');
@@ -759,16 +759,16 @@ const TIPOS = {
     }
     const disp = !(E === 'tech' || E === 'minimal');
     const { attr } = ajuste(lead, T, { W: W * (E === 'luxo' ? 0.95 : 1) - (col ? 8 : 0), H: alto - kkH - anoH - restoH - 5 - (col ? 7 : 0), max: 7.6, min: 4.4, fam: disp ? T.fd : T.fb, peso: disp ? T.dw : 600, cx: false, tr: disp ? T.tr : -0.01, lh: 1.16 }, '--tz');
-    return `<div class="car-cx car-cx-sobre">${kk(d.rot)}${d.ano ? `<div class="car-so-ano"><small>desde</small><b>${d.ano}</b></div>` : ''}<p class="car-so-l"${attr}>${esc(lead)}</p>${resto ? `<p class="car-tx car-so-r" style="--tz:${rz}">${esc(resto)}</p>` : ''}</div>`;
+    return `<div class="car-cx car-cx-sobre">${kk(d.rot)}${d.ano ? `<div class="car-so-ano"><small>since</small><b>${d.ano}</b></div>` : ''}<p class="car-so-l"${attr}>${esc(lead)}</p>${resto ? `<p class="car-tx car-so-r" style="--tz:${rz}">${esc(resto)}</p>` : ''}</div>`;
   },
 
-  // o comum × o nosso jeito
+  // the usual way × our way
   compara(R, d) {
     const { E } = R;
-    return `<div class="car-cx car-cx-cmp" data-lay="${d.n}">${kk(d.rot)}<div class="car-cmp-c"><span class="car-cmp-l">O comum</span><p>${esc(d.comum)}</p>${icUI('mais', 'car-cmp-x', 2.2)}</div><div class="car-cmp-v"><span>×</span></div><div class="car-cmp-n"><span class="car-cmp-l">${esc(d.nosso)}</span>${titulo(R, d.texto, { W: E === 'colagem' ? 64 : 100 - 2 * ESTILOS[E].m - 10, H: E === 'colagem' ? 19 : 24, max: E === 'impacto' ? 9 : 7.6, min: 4.4, cls: 'car-tt-cmp' })}${icUI('check', 'car-cmp-ok', 2.4)}</div></div>`;
+    return `<div class="car-cx car-cx-cmp" data-lay="${d.n}">${kk(d.rot)}<div class="car-cmp-c"><span class="car-cmp-l">The usual way</span><p>${esc(d.comum)}</p>${icUI('mais', 'car-cmp-x', 2.2)}</div><div class="car-cmp-v"><span>×</span></div><div class="car-cmp-n"><span class="car-cmp-l">${esc(d.nosso)}</span>${titulo(R, d.texto, { W: E === 'colagem' ? 64 : 100 - 2 * ESTILOS[E].m - 10, H: E === 'colagem' ? 19 : 24, max: E === 'impacto' ? 9 : 7.6, min: 4.4, cls: 'car-tt-cmp' })}${icUI('check', 'car-cmp-ok', 2.4)}</div></div>`;
   },
 
-  // antes × depois lado a lado
+  // before × after side by side
   ad(R, d) {
     const { ctx } = R;
     const [a, b] = ctx.pack.ad;
@@ -790,10 +790,10 @@ const TIPOS = {
     return `<div class="car-cx car-cx-local">${kk(d.rot)}<div class="car-mapa"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="car-mapa-r">${ruas}</g><path class="car-mapa-v" d="M-5 70C20 60 40 78 60 62s30-10 50-20"/></svg><span class="car-mapa-p">${icUI('pin', '', 2)}</span></div><div class="car-lc"><p>${icUI('relogio', '', 2)}<span>${esc(ctx.pack.horario)}</span></p><p>${icUI('pin', '', 2)}<span>${esc(ctx.endereco)}</span></p></div></div>`;
   },
 
-  // "salve este post"
+  // "save this post"
   salve(R, d) {
     const { ctx } = R;
-    return `<div class="car-cx car-cx-salve"><div class="car-sv-ic">${icUI('salvar', '', 1.6)}</div>${titulo(R, 'Salve este post', { H: 24, max: 12, cls: 'car-tt-sv' })}<p class="car-sv-t">${esc(d.lembrete || ctx.pack.dica[0])}</p><div class="car-sv-ui"><span>${icUI('coracao', '', 2)}</span><span>${icUI('comentario', '', 2)}</span><span>${icUI('enviar', '', 2)}</span><span class="on">${icUI('salvar', '', 2)}</span></div></div>`;
+    return `<div class="car-cx car-cx-salve"><div class="car-sv-ic">${icUI('salvar', '', 1.6)}</div>${titulo(R, 'Save this post', { H: 24, max: 12, cls: 'car-tt-sv' })}<p class="car-sv-t">${esc(d.lembrete || ctx.pack.dica[0])}</p><div class="car-sv-ui"><span>${icUI('coracao', '', 2)}</span><span>${icUI('comentario', '', 2)}</span><span>${icUI('enviar', '', 2)}</span><span class="on">${icUI('salvar', '', 2)}</span></div></div>`;
   },
 
   // part of a tip: number in the free space, title (on the 1st) and the text
@@ -811,14 +811,14 @@ export function roteiro(ctx, P) {
   const pk = ctx.pack;
   const angs = angsDoPost(ctx, P);
   const A = (j) => angs[j % angs.length];
-  const capaD = { tipo: 'capa', rot: 'Capa' };
-  const ctaD = { tipo: 'cta', rot: 'Chamada' };
+  const capaD = { tipo: 'capa', rot: 'Cover' };
+  const ctaD = { tipo: 'cta', rot: 'Closing call' };
   const angFr = (j, n, lay, v) => ({ tipo: 'frase', rot: ANG[A(j)][0], texto: cap(pk.ang[A(j)]), ic: ANG[A(j)][1], n, lay, v });
   switch (P.fmt) {
     case 'manifesto':
       return [capaD, angFr(0, 1, 1), angFr(1, 2, 2, 'b'), angFr(2, 3, 3), angFr(3, 4, 4, 'b'), ctaD];
     case 'motivos':
-      return [capaD, ...[0, 1, 2].map((j) => ({ tipo: 'motivo', rot: ANG[A(j)][0], texto: cap(pk.ang[A(j)]), ic: ANG[A(j)][1], n: j + 1 })), { tipo: 'numeros', rot: 'A prova', v: 'b', gg: pk.nums[0][0] }, ctaD];
+      return [capaD, ...[0, 1, 2].map((j) => ({ tipo: 'motivo', rot: ANG[A(j)][0], texto: cap(pk.ang[A(j)]), ic: ANG[A(j)][1], n: j + 1 })), { tipo: 'numeros', rot: 'Proof', v: 'b', gg: pk.nums[0][0] }, ctaD];
     case 'apresentacao':
       return [capaD, { tipo: 'sobre', rot: 'Who we are', texto: ctx.site && ctx.site.sobreLib ? ctx.site.sobreLib : pk.sobre }, { tipo: 'lista', rot: 'What we do', titulo: pk.itensTitulo }, { tipo: 'passos', rot: 'How it works' }, { tipo: 'numeros', rot: 'In numbers', v: 'b', gg: pk.nums[0][0] }, ctaD];
     case 'historia':
@@ -889,7 +889,7 @@ export function lamina(ctx, i, k, op = {}) {
   const d = plano[k] || plano[0];
   let V = d.v === 'b' ? cores.B : cores.A;
   if (k === 0 && cores.capa) V = cores.capa;
-  if (d.v === 'c') { // "antes": o mesmo fundo, dessaturado
+  if (d.v === 'c') { // "before": the same background, desaturated
     const cinza = V.esc ? '#26272b' : '#e4e3df';
     V = variante(ctx, [cinza], null, [V.esc ? '#f2f2f2' : '#1e1e1e']);
   }

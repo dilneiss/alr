@@ -28,8 +28,8 @@ public class NativeInput {
 }
 '@
 
-$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
-$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT"
+$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
+$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT" # i18n-exempt: external document fixture
 
 Write-Host "========================================================================"
 Write-Host "  ALR AUTOMATION: MATERIAL UPLOAD TO ZAP MAX (COMET)               "
@@ -52,7 +52,7 @@ $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDo
 
 $condModal = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::NameProperty,
-    "Ensinar algo novo ao agente"
+    "Ensinar algo novo ao agente" # i18n-exempt: external ZapMax UI label
 )
 $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
@@ -77,7 +77,7 @@ foreach ($el in $allModal) {
     if ($t -eq "ControlType.Edit" -and $n -like "*Nome do material*") {
         $editNome = $el
     }
-    if ($t -eq "ControlType.Button" -and $n -like "Arquivo (opcional)*") {
+    if ($t -eq "ControlType.Button" -and $n -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
         $btnArquivo = $el
     }
 }
@@ -131,13 +131,13 @@ if ($editNome -ne $null) {
 Start-Sleep -Milliseconds 500
 
 # STEP 3: ATTACH FILE
-Write-Host "`n[3/3] Attaching the file in the 'Arquivo (opcional)' field..."
+Write-Host "`n[3/3] Attaching the file in the 'Arquivo (opcional)' field..." # i18n-exempt: external ZapMax UI label
 if ($btnArquivo -ne $null) {
     $rectArq = $btnArquivo.Current.BoundingRectangle
     $cxArq = [int]($rectArq.X + 80)
     $cyArq = [int]($rectArq.Y + ($rectArq.Height / 2))
 
-    Write-Host ("Clicking the 'Escolher arquivo' button at (" + $cxArq + ", " + $cyArq + ")...")
+    Write-Host ("Clicking the 'Escolher arquivo' button at (" + $cxArq + ", " + $cyArq + ")...") # i18n-exempt: external ZapMax UI label
     [NativeInput]::Click($cxArq, $cyArq)
 
     Write-Host "Waiting for the native 'Abrir' file selection window..."
@@ -190,7 +190,7 @@ $allModalFinal = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendan
 foreach ($el in $allModalFinal) {
     $n = $el.Current.Name
     $t = $el.Current.ControlType.ProgrammaticName
-    if ($n -and ($n -like "*Documento*" -or $n -like "*Nome do material*" -or $n -like "*Arquivo*" -or $n -like "*Acervo*")) {
+    if ($n -and ($n -like "*Documento*" -or $n -like "*Nome do material*" -or $n -like "*Arquivo*" -or $n -like "*Acervo*")) { # i18n-exempt: external ZapMax UI label
         Write-Host ("  [" + $t + "] " + $n)
     }
 }

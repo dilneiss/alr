@@ -512,9 +512,9 @@ pub async fn run(port: u16) -> anyhow::Result<()> {
     println!(
         "  - Teacher:    {}",
         if llm_configured {
-            "LLM configurado (fallback ativo)"
+            "LLM configured (fallback active)"
         } else {
-            "LLM ausente (apenas decisão local)"
+            "LLM unavailable (local decision only)"
         }
     );
     println!("============================================================");

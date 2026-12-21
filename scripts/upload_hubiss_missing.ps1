@@ -56,7 +56,7 @@ function Upload-HubissSingleItem {
     )
     $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
     foreach ($t in $tabs) {
-        if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") {
+        if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") { # i18n-exempt: external ZapMax UI label
             try {
                 $sel = [System.Windows.Automation.SelectionItemPattern]$t.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
                 $sel.Select()
@@ -81,10 +81,10 @@ function Upload-HubissSingleItem {
     }
     if ($doc -eq $null) { $doc = $docs[0] }
 
-    # 3. Checks the modal or clicks '+ Adicionar material'
+    # 3. Checks the modal or clicks '+ Adicionar material' # i18n-exempt: external ZapMax UI label
     $condModal = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        "Ensinar algo novo ao agente"
+        "Ensinar algo novo ao agente" # i18n-exempt: external ZapMax UI label
     )
     $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
@@ -96,7 +96,7 @@ function Upload-HubissSingleItem {
         $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
         $btnAdicionar = $null
         foreach ($b in $allBtns) {
-            if ($b.Current.Name -like "*Adicionar material*") {
+            if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external ZapMax UI label
                 $btnAdicionar = $b
                 break
             }
@@ -113,7 +113,7 @@ function Upload-HubissSingleItem {
     }
 
     if ($modal -eq $null) {
-        throw "Modal 'Ensinar algo novo ao agente' did not open!"
+        throw "Modal 'Ensinar algo novo ao agente' did not open!" # i18n-exempt: external ZapMax UI label
     }
 
     # 4. Finds and clicks "Documento"
@@ -179,7 +179,7 @@ function Upload-HubissSingleItem {
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnArquivo = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "Arquivo (opcional)*") {
+        if ($b.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
             $btnArquivo = $b
             break
         }
@@ -230,11 +230,11 @@ function Upload-HubissSingleItem {
 
     Start-Sleep -Milliseconds 500
 
-    # 8. Clicks 'Adicionar ao acervo'
+    # 8. Clicks 'Adicionar ao acervo' # i18n-exempt: external ZapMax UI label
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnEnviar = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "*Adicionar ao acervo*") {
+        if ($b.Current.Name -like "*Adicionar ao acervo*") { # i18n-exempt: external ZapMax UI label
             $btnEnviar = $b
             break
         }
@@ -244,7 +244,7 @@ function Upload-HubissSingleItem {
         $invEnv = [System.Windows.Automation.InvokePattern]$btnEnviar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invEnv.Invoke()
     } else {
-        throw "Button 'Adicionar ao acervo' not found!"
+        throw "Button 'Adicionar ao acervo' not found!" # i18n-exempt: external ZapMax UI label
     }
 
     # Waits for processing and modal close

@@ -2,15 +2,15 @@
 // the calls to Jev (moves), the voice, the call tape, the sound effects, the inspector, the demonstration and the package.
 //
 // The app module exports: montar(api) → { tocar(sinal) }   (tocar = the automatic ▶ demonstration)
-//   api.jev(jogada, dados, rotulo, { silencioso }) → respostas do Jev ({ chave: resposta }) — as perguntas saem da jogada
+//   api.jev(jogada, dados, rotulo, { silencioso }) → Jev answers ({ chave: resposta }) — the questions come from the move
 //                                     in app.config.mjs; silencioso: fails with no on-screen warning (periodic game calls)
 //   api.ultima()                    → a version of api.jev where only the NEWEST call's answer counts (older ones become null)
 //   api.voz.barraVoz({...})         → microphone + typing + examples (see voz.js); api.voz.SR = the browser's speech recognizer
 //                                     (null when there is none: then only typing and examples)
-//   api.som                         → efeitos de som (pop, acerto, erro, apito, torcida… e laser, explosao, poder)
+//   api.som                         → sound effects (pop, hit, error, whistle, crowd… and laser, explosion, power)
 //   api.ui                          → el, esc, fmt, toast, modal, sleep, debounce, reduzMovimento, barras, anel
 //   api.fita                        → the tape that shows each call arriving (latency, decisions, cost)
-//   api.area, api.spec, api.contexto, api.url(caminho) → address of a file in the app folder
+//   api.area, api.spec, api.contexto, api.url(path) → address of a file in the app folder
 import { el, esc, fmt, toast, modal, sleep, debounce, reduzMovimento, barras, anel, topo, confiancaDe, nivelDe } from './ui.js';
 import * as voz from './voz.js';
 import { som } from './som.js';

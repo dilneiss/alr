@@ -79,7 +79,7 @@ export default {
       if (valores[a.choice] == null) {
         valores[a.choice] = (LIMPA[a.choice] || ((s) => s))(l.texto).trim();
         origem[a.choice] = { linha: i + 1, conf: (a.probabilities || {})[a.choice] ?? 0 };
-      } else extras[a.choice] = (extras[a.choice] || 0) + 1;   // a 1ª linha de cada campo vence
+      } else extras[a.choice] = (extras[a.choice] || 0) + 1;   // the 1st line for each field wins
     });
     const campos = ['nome', 'cargo', 'empresa', 'telefone', 'email', 'site', 'cnpj', 'endereco'].map((id) => CAMPOS.find((c) => c.id === id));
     const preenchidos = campos.filter((c) => valores[c.id]).length;

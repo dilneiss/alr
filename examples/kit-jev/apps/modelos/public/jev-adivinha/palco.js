@@ -288,7 +288,7 @@ export async function montar(api) {
         if (fase === 'arriscou') {
           const certo = palpite && palpite.id === r.alvo;
           await sleep(500, sinal);
-          await barra.simular(certo ? 'Acertou!' : 'Não é.', { sinal });
+          await barra.simular(certo ? 'Got it!' : 'Not it.', { sinal });
           await esperarJev(sinal);
           if (fase === 'arriscou') confirmar(certo);
           if (certo) break;

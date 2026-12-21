@@ -1,5 +1,5 @@
-// Ajudante de Conceitos — durante a aula, quando aparece um termo do glossário que a turma talvez não conheça, surge um cartão 💡 com a explicação.
-// Para adaptar: troque o GLOSSARIO (o texto do cartão sai daqui, nunca do Jev) e os roteiros da sua aula ou reunião.
+// Concept Helper — during class, when a glossary term appears that the group may not know, a 💡 card with the explanation appears.
+// To adapt: replace the GLOSSARIO (the card text comes from here, never from Jev) and the scripts of your class or meeting.
 const GLOSSARIO = [
   { id: 'llm', termo: 'LLM', tambem: 'large language model', explica: 'A language model trained on a large amount of text to predict the next word. It powers chatbots.' },
   { id: 'prompt', termo: 'Prompt', tambem: 'written instructions for an AI', explica: 'The instructions you write for an AI. More context and examples usually lead to a better answer.' },
@@ -15,7 +15,7 @@ const GLOSSARIO = [
   { id: 'funil', termo: 'Sales funnel', tambem: 'steps leading to a purchase', explica: 'The steps between discovering a brand and buying: visit, interest, cart, purchase. It shows where customers drop off.' },
 ];
 const sistema = (texto) => ({ texto, quem: '__sistema', classe: 'sistema' });
-const naFrase = (t) => (/^[A-Z]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));   // "Alucinação" → "alucinação"; siglas ficam
+const naFrase = (t) => (/^[A-Z]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));   // "Alucinação" → "alucinação"; acronyms stay
 const termoDe = (resp) => GLOSSARIO.find((g) => g.id === (resp.conceito && resp.conceito.choice));
 const novo = (resp) => !!(resp.pode_ser_novo && resp.pode_ser_novo.noul >= 0.5);
 
@@ -40,7 +40,7 @@ export default {
   decisoes: [
     {
       id: 'conceito', tipo: 'choice', papel: 'destaque', titulo: 'Term',
-      pergunta: 'Qual termo do glossário a fala atual usa ou descreve? Vale o nome, a sigla, um sinônimo claro ou a descrição da ideia ("a IA inventou um preço" é alucinação). Se a fala usa mais de um termo, escolha o que ainda NÃO foi explicado na conversa (por um cartão 💡 ou por alguém dizendo o que ele é). Escolha "nenhum" se nenhum termo do glossário aparece.',
+      pergunta: 'Which glossary term does the speech in the current turn use or describe? Match the name, the acronym, a clear synonym, or the description of the idea ("a IA inventou um preço" is hallucination). If the speech uses more than one term, choose the one that is NOT yet explained in the conversation (through a 💡 card or someone saying what it is). Choose "None" if no glossary term appears.',
       opcoes: () => [
         ...GLOSSARIO.map((g) => ({ id: g.id, rotulo: g.termo, icone: '💡', desc: `${g.termo}: ${g.tambem}` })),
         { id: 'nenhum', rotulo: 'None', icone: '·', desc: 'the speech does not use or describe a glossary term' },
@@ -48,7 +48,7 @@ export default {
     },
     {
       id: 'pode_ser_novo', tipo: 'noul', papel: 'contador', titulo: 'New terms', rotuloSim: 'new: show', rotuloNao: 'do not show', tom: 'bom', limiar: 0.5,
-      pergunta: 'A fala atual usa um termo do glossário que ainda NÃO FOI EXPLICADO nesta conversa? "Explicado" quer dizer: um cartão 💡 sobre ele já apareceu, ou alguém disse o que ele é ("ticket médio é quanto cada cliente gasta…"), inclusive na própria fala atual. Só usar o termo numa frase não é explicar. Regra: SIM sempre que a fala usa um termo do glossário (pelo nome ou pela ideia, como "a IA inventar um preço") que ninguém explicou ainda. NÃO quando o termo já foi explicado, ou quando a fala não usa nenhum termo do glossário.',
+      pergunta: 'Does the speech in the current turn use a glossary term that has NOT YET BEEN EXPLAINED in this conversation? "Explained" means: a 💡 card about it has already appeared, or someone said what it is ("ticket médio é quanto cada cliente gasta…"), including in the current speech itself. Only using the term in a sentence is not explaining it. Rule: YES whenever the speech uses a glossary term (by name or by idea, such as "a IA inventar um preço") that nobody has explained yet. NO when the term has already been explained, or when the speech does not use any glossary term.',
     },
   ],
 
@@ -77,7 +77,7 @@ export default {
       const g = termoDe(resp);
       if (!g || !novo(resp)) return null;
       estado.vistos ||= [];
-      if (estado.vistos.includes(g.id)) return null;   // o código também não repete cartão
+      if (estado.vistos.includes(g.id)) return null;   // the code does not repeat a card either
       estado.vistos.push(g.id);
       return sistema(`💡 What is ${naFrase(g.termo)}? ${g.explica}`);
     },

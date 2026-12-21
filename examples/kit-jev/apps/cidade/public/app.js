@@ -10,11 +10,11 @@
     ocupacao: {}, ocupAnterior: null, felHist: [], felicidade: null, sel: null, userSel: false, estado: 'pausado',
     recebidoEm: 0, segPorHora: 4, feedIds: new Set(),
   };
-  // ganchos de leitura para o teste de ponta a ponta
+  // read hooks for the end-to-end test
   const T = window.__cidade = { pronto: false, horas: [], ocupacoes: [], feed: [], eventos: [], aplicados: [], estado: '' };
 
   const PL_NOME = { casa: 'Home', escritorio: 'Office', fabrica: 'Factory', escola: 'School', hospital: 'Hospital', restaurante: 'Restaurant', cafe: 'Cafe', mercado: 'Market', praca: 'Square', academia: 'Gym', bar: 'Bar', parque: 'Park' };
-  // ícones de interface em pixel (pixel.js); os emojis que sobram são conteúdo: moradores, atividades e a categoria que o Jev deu ao evento livre
+  // pixel UI icons (pixel.js); the remaining emojis are content: residents, activities and the category Jev gave the free event
   const icoLugar = (l) => Pix.svg(Pix.LUGAR[l] || (CidadeMapa.isHouse(l) ? 'casa' : 'mapa'));
   const icoEvento = (tipo) => Pix.svg(Pix.EVENTO[tipo] || 'megafone');
   const ATV_AGORA = {
@@ -104,8 +104,8 @@
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharPop(); });
 
-  // ------------------------------------------------------------------ relógio / pulso
-  // a barra sob a hora enche em 12 degraus enquanto o jogo caminha até a próxima hora
+  // ------------------------------------------------------------------ clock / pulse
+  // the bar under the hour fills in 12 steps as the game walks to the next hour
   const anel = $('anel');
   function tickRelogio() {
     requestAnimationFrame(tickRelogio);
@@ -128,7 +128,7 @@
     if (cls) p.classList.add(cls);
   }
 
-  // ------------------------------------------------------------------ KPIs (janela "Orçamento")
+  // ------------------------------------------------------------------ KPIs ("Budget" window)
   function renderKpis() {
     const u = S.ultima, c = S.custos || {};
     if (u) { $('k-lat').textContent = fmt.ms(u.latency_ms); $('k-lat-s').textContent = `${u.n} decisions, 1 call`; }
@@ -149,7 +149,7 @@
     }
   }
 
-  // ------------------------------------------------------------------ ocupação (janela "Onde estão agora")
+  // ------------------------------------------------------------------ occupancy ("Where they are now" window)
   const occEls = {};
   function montarOcupacao() {
     const box = $('ocupacao'); box.innerHTML = '';
@@ -159,7 +159,7 @@
         el('span', { class: 'n', text: '0' }), el('span', { class: 'up' }),
         el('span', { class: 'bar' }, [el('i')]),
       ];
-      // a casa não abre lista (são 16 casas); os outros lugares são botões que mostram quem está lá
+      // a house does not open a list (there are 16 houses); other places are buttons that show who is there
       const t = l === 'casa'
         ? el('div', { class: 't', 'data-lugar': l, 'data-n': '0', title: PL_NOME[l] }, filhos)
         : el('button', { class: 't', type: 'button', 'data-lugar': l, 'data-n': '0', title: PL_NOME[l] }, filhos);
@@ -186,7 +186,7 @@
     if (S.relogio) $('censo-sub').textContent = `at ${S.relogio.label}`;
   }
 
-  // ------------------------------------------------------------------ morador selecionado (janela "Ficha do morador")
+  // ------------------------------------------------------------------ selected resident ("Resident card" window)
   const NEEDS = [['Hunger', 0, true], ['Energy', 1], ['Social', 2], ['Fun', 3], ['Health', 4]];
   function corNeed(v, inv) { const g = inv ? 100 - v : v; return g >= 60 ? '#5FA85B' : g >= 35 ? '#E0A030' : '#D8352A'; }
   function selecionar(id, peloUsuario) {
@@ -231,7 +231,7 @@
     $('m-e').textContent = S.atividades[row.a]?.emoji || '❔';
     $('m-t').innerHTML = `${escapeHtml(ATV_AGORA[row.a] || row.a)}${row.h > 1 ? ` <span class="ha">· for ${row.h}h</span>` : ''}<span class="lug">${escapeHtml(CidadeMapa.isHouse(row.l) ? CidadeMapa.placeNome(row.l) : PL_NOME[row.l] || '')}${row.alt ? ` · almost did ${escapeHtml(ATV_CURTO[row.alt.atv] || row.alt.atv)} (${fmt.pct(row.alt.p)})` : ''}</span>`;
     $('m-p').textContent = row.p != null ? fmt.pct(row.p) : '';
-    // a faixa do "agora" pisca quando o Jev muda a atividade deste morador
+    // the "now" strip blinks when Jev changes this resident's activity
     const agora = $('m-now');
     if (atvMostrada && atvMostrada !== row.a) { agora.classList.remove('muda'); void agora.offsetWidth; agora.classList.add('muda'); }
     atvMostrada = row.a;
@@ -265,14 +265,14 @@
     }
   }
 
-  // ------------------------------------------------------------------ feed (o jornal "Diário da Cidade")
+  // ------------------------------------------------------------------ feed ("City Daily" newspaper)
   const feedEl = $('feed');
   function itemFeed(it) {
     if (it.k === 'ev') {
       const e = it.ev || {};
       const txt = e.tipo === 'livre' ? `God Mode: “${e.titulo}”` : `God Mode: ${e.titulo}`;
       const extra = (it.efeitos || []).join(' · ');
-      // evento livre: o emoji é a categoria que o Jev escolheu (conteúdo); os eventos prontos ganham o ícone em pixel
+      // free event: the emoji is the category Jev chose (content); preset events get the pixel icon
       const marca = e.tipo === 'livre' ? el('span', { class: 'e', text: e.emoji || '📣' }) : el('span', { class: 'e', html: icoEvento(e.tipo) });
       return el('li', { class: 'ev', 'data-k': 'ev' }, [
         el('span', { class: 'h', text: hh(it.t) }), marca,
@@ -291,9 +291,9 @@
     ]);
     return li;
   }
-  // O servidor manda os itens em ordem cronológica ([decisões…, "+N outras"] por hora). Na tela: hora mais nova primeiro,
-  // mas dentro de cada hora a ordem original (as decisões primeiro, o "+N outras" por último). A primeira linha de cada
-  // hora leva a hora impressa (classe g0), como um título de seção do jornal.
+  // The server sends items in chronological order ([decisions..., "+N others"] per hour). On screen: newest hour first,
+  // but within each hour keep the original order (decisions first, "+N others" last). The first line of each
+  // hour carries the printed hour (class g0), like a newspaper section title.
   function addFeed(items, inicial) {
     if (!items || !items.length) return;
     const vazio = feedEl.querySelector('.empty'); if (vazio) vazio.remove();
@@ -309,7 +309,7 @@
     while (feedEl.children.length > 90) feedEl.lastChild.remove();
     if (!inicial) { feedEl.scrollTop = 0; feedEl.scrollLeft = 0; }
   }
-  // no computador o jornal é uma faixa de colunas que rola para o lado: a roda do mouse rola a faixa
+  // on desktop the newspaper is a row of columns that scrolls sideways: the mouse wheel scrolls the row
   feedEl.addEventListener('wheel', (e) => {
     if (feedEl.scrollWidth <= feedEl.clientWidth + 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     e.preventDefault(); feedEl.scrollLeft += e.deltaY;
@@ -341,14 +341,15 @@
   async function dispararEvento(tipo, texto, btn) {
     if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 1200); }
     try {
-      const r = await api('/api/evento', tipo === 'livre' ? { tipo, texto } : { tipo }, { label: 'custom event' });
-      T.eventos.push({ tipo, texto, r: { aplicado: r.aplicado, posicao: r.posicao } });
-      const nome = r.evento.titulo;
-      if (tipo === 'livre' && r.classificacao) {
-        const lug = r.classificacao.lugar && r.classificacao.lugar !== 'cidade_toda' ? `at “${PL_NOME[r.classificacao.lugar] || r.classificacao.lugar}”` : 'across the whole city';
-        toast(`Jev read the event and placed it ${lug}. ${r.aplicado ? 'All 48 residents react next hour!' : `In queue: happens in ~${r.espera_s}s.`}`, 'ok');
+      const r = await api('/api/event', tipo === 'free' ? { type: tipo, text: texto } : { type: tipo }, { label: 'custom event' });
+      T.eventos.push({ tipo, texto, r: { applied: r.applied, position: r.position } });
+      const nome = r.event.title;
+      if (tipo === 'free' && r.classification) {
+        const INSIDE = { square: 'praca', park: 'parque', restaurant: 'restaurante', cafe: 'cafe', bar: 'bar', market: 'mercado', gym: 'academia', hospital: 'hospital', school: 'escola', office: 'escritorio', factory: 'fabrica', home: 'casa' };
+        const lug = r.classification.place && r.classification.place !== 'whole_city' ? `at “${PL_NOME[INSIDE[r.classification.place]] || r.classification.place}”` : 'across the whole city';
+        toast(`Jev read the event and placed it ${lug}. ${r.applied ? 'All 48 residents react next hour!' : `In queue: happens in ~${r.wait_s}s.`}`, 'ok');
       } else {
-        toast(r.aplicado ? `${nome}! All 48 residents decide next hour.` : `${nome} entered the queue (position ${r.posicao}): happens in ~${r.espera_s}s.`, 'ok');
+        toast(r.applied ? `${nome}! All 48 residents decide next hour.` : `${nome} entered the queue (position ${r.position}): happens in ~${r.wait_s}s.`, 'ok');
       }
       return r;
     } catch (e) { return null; }
@@ -361,7 +362,7 @@
     const texto = livre.value.trim();
     if ([...texto].length < 4) { toast('Write an event (e.g. “a circus arrived in the park”).'); livre.focus(); return; }
     const btn = $('livre-go'); btn.disabled = true;
-    const r = await dispararEvento('livre', texto);
+    const r = await dispararEvento('free', texto);
     btn.disabled = false;
     if (r) { livre.value = ''; $('livre-n').textContent = '0/100'; }
   });
@@ -453,7 +454,7 @@
   }
   function desconectar() { parado = true; if (stream) { stream.close(); stream = null; } setEstado('pausado', null); }
 
-  // pausa quando a aba some ou depois de 12 min sem interação (teto por sessão)
+  // pauses when the tab is hidden or after 12 min without interaction (per-session cap)
   let ultimaInteracao = Date.now();
   for (const evn of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove']) window.addEventListener(evn, () => { ultimaInteracao = Date.now(); }, { passive: true });
   document.addEventListener('visibilitychange', () => {
@@ -464,9 +465,9 @@
     if (stream && Date.now() - ultimaInteracao > 12 * 60 * 1000) { desconectar(); $('pausado').hidden = false; pulso(`${LED}<span>City paused</span>`); }
   }, 10000);
   $('continuar').addEventListener('click', () => { $('pausado').hidden = true; ultimaInteracao = Date.now(); conectar(); });
-  $('ver-chamada').addEventListener('click', () => window.open('/api/ultima-chamada', '_blank', 'noopener'));
+  $('ver-chamada').addEventListener('click', () => window.open('/api/last-call', '_blank', 'noopener'));
 
-  // o mapa desenha placas e rótulos no canvas: quando a fonte do app chega, redesenha a camada fixa com ela
+  // the map draws signs and labels on the canvas: when the app font loads, it redraws the static layer with it
   if (document.fonts && document.fonts.load) {
     document.fonts.load('700 12px "Atkinson Hyperlegible"').then(() => window.dispatchEvent(new Event('resize'))).catch(() => {});
   }

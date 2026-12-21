@@ -67,7 +67,7 @@ impl Default for QdrantCollectionConfig {
 }
 
 /// Delete body that requires the tenant and the IDs in the same operation.
-/// Sem o filtro de tenant, um ID conhecido de outro tenant poderia ser apagado.
+/// Without the tenant filter, a known ID from another tenant could be deleted.
 fn delete_body(tenant_id: &str, ids: Vec<String>) -> serde_json::Value {
     json!({
         "filter": {

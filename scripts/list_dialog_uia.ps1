@@ -10,7 +10,7 @@ $condAbrir = New-Object System.Windows.Automation.PropertyCondition(
 $abrirDialog = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
 
 if ($abrirDialog -ne $null) {
-    Write-Host "Elementos dentro do dialogo Abrir:"
+    Write-Host "Elements inside the Open dialog:"
     $all = $abrirDialog.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
     for ($i = 0; $i -lt $all.Count; $i++) {
         $el = $all[$i]

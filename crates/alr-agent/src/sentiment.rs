@@ -33,14 +33,14 @@ impl PrimaryEmotion {
 
     pub fn display_name(&self) -> &'static str {
         match self {
-            Self::Raiva => "Raiva / Fúria",
-            Self::Frustrado => "Frustrado / Insatisfeito",
-            Self::Feliz => "Feliz / Elogio",
-            Self::Agradecido => "Agradecido / Reconhecimento",
-            Self::Neutro => "Neutro / Operacional",
-            Self::Ansioso => "Ansioso / Preocupado",
-            Self::ComDuvida => "Com Dúvida / Curioso",
-            Self::Ameacador => "Ameaçador / Litígio",
+            Self::Raiva => "Anger / Rage",
+            Self::Frustrado => "Frustrated / Dissatisfied",
+            Self::Feliz => "Happy / Praise",
+            Self::Agradecido => "Grateful / Recognition",
+            Self::Neutro => "Neutral / Operational",
+            Self::Ansioso => "Anxious / Worried",
+            Self::ComDuvida => "Doubtful / Curious",
+            Self::Ameacador => "Threatening / Litigation",
         }
     }
 }
@@ -70,12 +70,12 @@ impl InteractionIntent {
 
     pub fn display_name(&self) -> &'static str {
         match self {
-            Self::ApenasPerguntando => "Apenas Perguntando / Informativo",
-            Self::PedindoAjuda => "Pedindo Ajuda / Suporte",
-            Self::Reclamando => "Reclamando / Insatisfação",
-            Self::Agradecendo => "Agradecendo / Elogio",
-            Self::NegociandoComercial => "Negociando Comercial / Contratação",
-            Self::ExigindoSolucaoImediata => "Exigindo Solução Imediata",
+            Self::ApenasPerguntando => "Just Asking / Informative",
+            Self::PedindoAjuda => "Asking for Help / Support",
+            Self::Reclamando => "Complaining / Dissatisfaction",
+            Self::Agradecendo => "Thanking / Praise",
+            Self::NegociandoComercial => "Commercial Negotiation / Hiring",
+            Self::ExigindoSolucaoImediata => "Demanding Immediate Solution",
         }
     }
 }
@@ -115,12 +115,12 @@ impl UrgencyLevel {
 /// Smart routing destination based on the emotional and urgency matrix
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum RoutingDestination {
-    AutoAtendimentoN1,     // Zero Tokens - FAQ, dúvidas básicas, rastreio
-    SuporteEspecialistaN2, // Casos técnicos complexos e bugs
-    RetencaoEChurnVIP,     // Risco de perda de cliente / cancelamento VIP
-    OuvidoriaEJuridico,    // Procon, advogado, litígio, reclamações graves
-    FinanceiroEEstorno,    // Cobrança indevida, Pix, reembolso, cartão
-    ComercialEVendas,      // Oportunidades de compra, contratação, upgrades
+    AutoAtendimentoN1,     // Zero tokens - FAQ, basic questions, order tracking
+    SuporteEspecialistaN2, // Complex technical cases and bugs
+    RetencaoEChurnVIP,     // Customer churn risk / VIP cancellation
+    OuvidoriaEJuridico,    // Procon, lawyer, litigation, severe complaints
+    FinanceiroEEstorno,    // Unauthorized charge, Pix, refund, card
+    ComercialEVendas,      // Purchase opportunities, hiring, upgrades
 }
 
 impl RoutingDestination {
@@ -137,12 +137,12 @@ impl RoutingDestination {
 
     pub fn display_name(&self) -> &'static str {
         match self {
-            Self::AutoAtendimentoN1 => "Fila N1 - Auto-atendimento (Zero Tokens)",
-            Self::SuporteEspecialistaN2 => "Fila N2 - Suporte Especialista Técnico",
-            Self::RetencaoEChurnVIP => "Fila VIP - Retenção & Churn Prevention",
-            Self::OuvidoriaEJuridico => "Fila Ouvidoria & Jurídico (Alto Risco)",
-            Self::FinanceiroEEstorno => "Fila Financeiro & Estorno",
-            Self::ComercialEVendas => "Fila Comercial & Vendas",
+            Self::AutoAtendimentoN1 => "Queue N1 - Self-service (Zero Tokens)",
+            Self::SuporteEspecialistaN2 => "Queue N2 - Technical Specialist Support",
+            Self::RetencaoEChurnVIP => "Queue VIP - Retention & Churn Prevention",
+            Self::OuvidoriaEJuridico => "Queue Ombudsman & Legal (High Risk)",
+            Self::FinanceiroEEstorno => "Queue Finance & Refund",
+            Self::ComercialEVendas => "Queue Commercial & Sales",
         }
     }
 }
@@ -234,7 +234,7 @@ impl CustomerSentimentEngine {
 
             let question = TypedQuestion::Choice {
                 options,
-                instructions: "Identificar com calibração System 1 a emoção primária".to_string(),
+                instructions: "Identify the primary emotion using System 1 calibration".to_string(),
                 criteria: None,
             };
 
@@ -717,7 +717,7 @@ impl CustomerSentimentEngine {
             (PrimaryEmotion::Agradecido, grat_score),
         ];
 
-        // Ordenar por score decrescente
+        // Sort by descending score
         emotion_candidates
             .sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
 

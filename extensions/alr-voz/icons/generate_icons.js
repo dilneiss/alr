@@ -4,7 +4,7 @@ const zlib = require('zlib');
 
 // Generate a raw PNG with a solid color or gradient using Node.js's built-in zlib
 function createPng(width, height, r, g, b, a = 255) {
-  // Assinatura PNG
+  // PNG signature
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
   // Chunk IHDR
@@ -17,7 +17,7 @@ function createPng(width, height, r, g, b, a = 255) {
   ihdr[11] = 0; // Filter: 0
   ihdr[12] = 0; // Interlace: 0
 
-  // Linhas de pixel brutas com filtro 0 (None)
+  // Raw pixel rows with filter 0 (None)
   const rowSize = 1 + width * 4;
   const rawData = Buffer.alloc(rowSize * height);
 
@@ -27,7 +27,7 @@ function createPng(width, height, r, g, b, a = 255) {
 
   for (let y = 0; y < height; y++) {
     const rowOffset = y * rowSize;
-    rawData[rowOffset] = 0; // Filtro None
+    rawData[rowOffset] = 0; // Filter None
 
     for (let x = 0; x < width; x++) {
       const pxOffset = rowOffset + 1 + x * 4;
@@ -53,7 +53,7 @@ function createPng(width, height, r, g, b, a = 255) {
           rawData[pxOffset + 3] = a;
         }
       } else {
-        // Fundo transparente
+        // Transparent background
         rawData[pxOffset] = 0;
         rawData[pxOffset + 1] = 0;
         rawData[pxOffset + 2] = 0;
@@ -64,7 +64,7 @@ function createPng(width, height, r, g, b, a = 255) {
 
   const compressed = zlib.deflateSync(rawData);
 
-  // Monta Chunks com CRC32
+  // Build chunks with CRC32
   const ihdrChunk = makeChunk('IHDR', ihdr);
   const idatChunk = makeChunk('IDAT', compressed);
   const iendChunk = makeChunk('IEND', Buffer.alloc(0));

@@ -177,7 +177,7 @@ async function atualizar() {
   S.ctrl = new AbortController();
   try {
     const corpo = { texto: palavras(texto) >= 2 ? texto : ultima, seq, exemplo: S.exemplo || undefined, ...(comRota ? { ultima, rota: true } : {}) };
-    const res = await fetch('/api/decidir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: S.ctrl.signal });
+    const res = await fetch('/api/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: S.ctrl.signal });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
       throw Object.assign(new Error(j.error || `Error ${res.status}`), { status: res.status, code: j.code });
@@ -538,7 +538,7 @@ async function escreverComIA() {
   botaoIA(`${ic('parar')} Stop`, `sending your speech + ${TOTAL} Jev decisions to the text model…`, 0.03);
   const campos0 = {};
   try {
-    const res = await fetch('/api/escrever', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: textoAtual(), decisoes: d }), signal: ctrl.signal });
+    const res = await fetch('/api/write', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: textoAtual(), decisoes: d }), signal: ctrl.signal });
     if (!res.ok) { const j = await res.json().catch(() => ({})); throw Object.assign(new Error(j.error || `Error ${res.status}`), { code: j.code, status: res.status }); }
     let modelo = '';
     await lerSSE(res, (ev, x) => {
@@ -795,7 +795,7 @@ function aoRotearComando(d, seg) {
 async function rotearSeg(seg) {
   seg.roteando = true;
   let d;
-  try { d = await window.JevKit.api('/api/rota', { ultima: seg.texto, exemplo: S.exemplo || undefined }, { label: '🎯 Roteador', silent: true }); }
+  try { d = await window.JevKit.api('/api/route', { ultima: seg.texto, exemplo: S.exemplo || undefined }, { label: '🎯 Roteador', silent: true }); }
   catch { d = { tipo: 'descrever_negocio', p_tipo: 0 }; }
   seg.roteando = false;
   if (!S.segs.includes(seg)) return; // the utterance changed in the meantime
@@ -871,13 +871,13 @@ function renderTravas() {
   }
 }
 
-// /api/comando body: the description and today’s palette colors (the server resolves "brand color" with them)
+// /api/command body: the description and today’s palette colors (the server resolves "brand color" with them)
 function coresMarca(ctx = ultimoCtx) {
   const c = (ctx && ctx.marca && ctx.marca.cores) || {}, out = {};
   for (const k of ['bg', 'surf', 'ink', 'muted', 'pri', 'sec', 'acc']) if (typeof c[k] === 'string' && HEX.test(c[k])) out[k] = c[k];
   return out;
 }
-const pedirComando = (corpo) => window.JevKit.api('/api/comando', { ...corpo, descricao: descricaoTexto(false), marca: { cores: coresMarca() } }, { label: '🎯 Comando', silent: true });
+const pedirComando = (corpo) => window.JevKit.api('/api/command', { ...corpo, descricao: descricaoTexto(false), marca: { cores: coresMarca() } }, { label: '🎯 Comando', silent: true });
 // Jev’s new choices for the piece ("keep" changes nothing); the answer also brings the adjustment questions, which stay out
 function aplicarEscolhas(resp, alvo) {
   const mud = [], qs = ALVOS[alvo] || [];
@@ -987,7 +987,7 @@ const V = { id: null, criando: null, lista: [], ultimaSig: '', timer: 0 };
 function novoProjeto() { V.id = null; V.criando = null; V.lista = []; V.ultimaSig = ''; clearTimeout(V.timer); renderVersoes(); if (new URLSearchParams(location.search).get('projeto')) history.replaceState(null, '', location.pathname); }
 async function garantirProjeto() {
   if (V.id) return V.id;
-  if (!V.criando) V.criando = window.JevKit.api('/api/projetos', { nome: ultimoCtx ? ultimoCtx.nome : '' }, { silent: true }).then((r) => { V.id = r.id; history.replaceState(null, '', `?projeto=${r.id}`); return r.id; }).finally(() => { V.criando = null; });
+  if (!V.criando) V.criando = window.JevKit.api('/api/projects', { nome: ultimoCtx ? ultimoCtx.nome : '' }, { silent: true }).then((r) => { V.id = r.id; history.replaceState(null, '', `?projeto=${r.id}`); return r.id; }).finally(() => { V.criando = null; });
   return V.criando;
 }
 function compactarR(R) {
@@ -1020,7 +1020,7 @@ async function versao({ motivo, alvo = '', rotulo = '' }) {
   const resumo = { nome: ctx.nome, seg: ctx.pack.label, cores: [c.pri, c.sec, c.acc, c.bg, c.ink], fonte: ctx.marca.f.nome, paleta: ctx.marca.paleta.rotulo, titulo: ctx.site.titulo };
   const rot = rotulo || `🎙️ “${ultimaFrase().slice(0, 90)}${ultimaFrase().length > 90 ? '…' : ''}”`;
   try {
-    const r = await window.JevKit.api(`/api/projetos/${id}/versoes`, { motivo, alvo, rotulo: rot, resumo, sel, receita, logo_svg: logoSVG(ctx, { classe: 'logo-v' }) }, { silent: true });
+    const r = await window.JevKit.api(`/api/projects/${id}/versions`, { motivo, alvo, rotulo: rot, resumo, sel, receita, logo_svg: logoSVG(ctx, { classe: 'logo-v' }) }, { silent: true });
     V.lista.push(r.versao);
     renderVersoes(true);
   } catch { /* saving a version is a bonus: if it fails, the studio carries on */ }
@@ -1070,12 +1070,12 @@ async function carregarLogos() {
     if (!meta || !meta.logo) continue;
     const chave = V.id + '/' + vid;
     let svg = logoCache.get(chave);
-    if (!svg) { try { const r = await fetch(`/api/projetos/${V.id}/versoes/${vid}/logo`); if (!r.ok) continue; svg = await r.text(); logoCache.set(chave, svg); } catch { continue; } }
+    if (!svg) { try { const r = await fetch(`/api/projects/${V.id}/versions/${vid}/logo`); if (!r.ok) continue; svg = await r.text(); logoCache.set(chave, svg); } catch { continue; } }
     const no = svgSeguro(svg);
     if (no) el2.replaceChildren(no);
   }
 }
-async function receitaDe(vid) { const r = await window.JevKit.api(`/api/projetos/${V.id}/versoes/${vid}`, undefined, { silent: true }); return r.receita; }
+async function receitaDe(vid) { const r = await window.JevKit.api(`/api/projects/${V.id}/versions/${vid}`, undefined, { silent: true }); return r.receita; }
 function ctxDaReceita(rc) {
   const ctx = montar({ R: rc.R, O: { ...(rc.O || {}), ...(rc.T || {}) }, texto: rc.texto || '', nomeManual: rc.nomeManual || '', ia: rc.ia || {}, agora: new Date(rc.agora || Date.now()) });
   ctx.ajustes = ajustesValidos(rc.ajustes); // the site downloaded from a version comes with that version’s adjustments
@@ -1136,7 +1136,7 @@ async function abrirVersoes() {
   $('versoes').classList.add('aberto'); $('versoes').setAttribute('aria-hidden', 'false'); $('vs-fundo').classList.add('aberto');
   renderVersoes();
   try {
-    const r = await window.JevKit.api('/api/projetos', undefined, { silent: true });
+    const r = await window.JevKit.api('/api/projects', undefined, { silent: true });
     const outros = (r.projetos || []).filter((x) => x.id !== V.id).slice(0, 12);
     $('vs-projetos').innerHTML = outros.length ? `<div class="vs-ptit">Previous projects</div>` + outros.map((x) => `<button type="button" class="vs-proj" data-proj="${x.id}" title="Open the latest version of this project">${(x.cores || []).slice(0, 3).map((h) => `<i style="background:${esc(h)}"></i>`).join('')}<b>${esc(x.nome || 'no name')}</b><span>${esc(x.seg || '')} · ${x.n} versions</span></button>`).join('') : '';
   } catch { $('vs-projetos').innerHTML = ''; }
@@ -1144,7 +1144,7 @@ async function abrirVersoes() {
 function fecharVersoes() { soltarFoco($('versoes'), 'b-versoes'); $('versoes').classList.remove('aberto'); $('versoes').setAttribute('aria-hidden', 'true'); $('vs-fundo').classList.remove('aberto'); }
 async function abrirProjeto(id, silencioso = false) {
   try {
-    const r = await window.JevKit.api(`/api/projetos/${id}`, undefined, { silent: true });
+    const r = await window.JevKit.api(`/api/projects/${id}`, undefined, { silent: true });
     const pj = r.projeto;
     if (!pj.versoes.length) throw new Error('projeto vazio');
     novaFala();
@@ -1158,7 +1158,7 @@ async function abrirProjeto(id, silencioso = false) {
   } catch (e) { toast(`Could not open the project: ${e.message}`, 'err'); }
 }
 
-// ------------------------------------------------------------------ ganchos para o teste e2e
+// ------------------------------------------------------------------ hooks for the e2e test
 function expor(ctx) {
   window.estudio = window.estudio || {};
   const E = (q) => escolha(S.R, oEf(), q);
@@ -1181,7 +1181,7 @@ window.estudio = {
   get versoes() { return { projeto: V.id, n: V.lista.length, lista: V.lista.map((v) => ({ id: v.id, n: v.n, motivo: v.motivo, alvo: v.alvo, rotulo: v.rotulo })) }; },
   get trechos() { return S.segs.map((x) => ({ texto: x.texto, tipo: x.tipo, alvo: x.alvo || null })); },
   get ajustes() { return JSON.parse(JSON.stringify(S.ajustes)); },
-  // sem tipo/alvo = comando digitado (o servidor roteia); com tipo/alvo = caminho da voz (como se o roteador tivesse decidido)
+  // no tipo/alvo = typed command (the server routes it); with tipo/alvo = voice path (as if the router had decided)
   comando: (t, tipo, alvo) => enfileirarComando(tipo && alvo ? { texto: t, tipo, alvo, p: 1, pAlvo: 1 } : { texto: t }),
   forcar: (q, id) => { S.T[q] = id; render('teste'); return ultimoCtx && ultimoCtx.marca.estilo; }, // test hook
   soltar: (q) => { delete S.T[q]; render('teste'); },

@@ -2,7 +2,7 @@
    from the panel (~184 px) to expanded and to phone. Series styles: .car-e-{editorial|impacto|minimal|colagem|luxo|tech};
    carousel colors: variables --f (background) --i (ink) --s (support) --a (accent) --af/--aft (fill) --g (gold). */
 
-/* ================================================================ moldura do Instagram */
+/* ================================================================ Instagram frame */
 .car{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;container-type:inline-size;color:#eceef3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .car-cab{display:flex;align-items:center;gap:clamp(5px,3.4cqw,10px);min-width:0;font-size:clamp(10px,5.6cqw,14px);line-height:1.1}
 .car-av{flex:none;display:grid;place-items:center;width:clamp(19px,10.6cqw,34px);aspect-ratio:1;border-radius:50%;padding:1.5px;background:conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
@@ -180,7 +180,7 @@
 .car-tag-c .car-preco{margin-top:2cqw}
 
 /* ================================================================ slide types */
-/* frase forte */
+/* strong sentence */
 .car-cx-frase{justify-content:flex-end}
 .car-cx-frase .car-kk{margin-bottom:3cqw}
 .car-fr-nota{margin:3.4cqw 0 0;font:700 3.3cqw/1.3 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--a)}
@@ -192,7 +192,7 @@
 .car-cx-frase[data-lay="2"]{justify-content:center;align-items:center;text-align:center}
 .car-cx-frase[data-lay="2"]>.car-fr-ic{width:14cqw;height:14cqw;margin-bottom:5cqw;color:var(--a)}
 
-/* motivo */
+/* motif */
 .car-cx-motivo{justify-content:flex-end}
 .car-cx-motivo .car-kk{margin-bottom:2.4cqw}
 .car-mo-ic,.car-ps-ic{flex:none;width:min(60cqh,20cqw);aspect-ratio:1;padding:min(13cqh,4.4cqw);border-radius:50%;background:var(--af);color:var(--aft)}
@@ -238,7 +238,7 @@
 .car-cx-passo .car-kk{margin-bottom:2cqw}
 .car-ps-t{margin-top:2.4cqw}
 
-/* produto */
+/* product */
 .car-cx-prod{justify-content:flex-end}
 .car-pr-fill{margin-bottom:2cqw;justify-content:flex-start;align-items:flex-end}
 .car-cx-prod[data-lay="1"] .car-pr-fill{justify-content:flex-end}
@@ -255,7 +255,7 @@
 .car-cx-prod[data-lay="2"] .car-selo{top:auto;bottom:0}
 .car-cx-prod[data-lay="0"] .car-selo{left:auto;right:0}
 
-/* cupom recortado */
+/* clipped coupon */
 .car-cx-cupom{justify-content:center;gap:4cqw}
 .car-cup{display:grid;grid-template-columns:44% 56%;min-height:38cqw;filter:drop-shadow(0 2cqw 3cqw rgba(0,0,0,.2))}
 .car-cup>div{position:relative;display:flex;flex-direction:column;justify-content:center;padding:4cqw;--furo:3.4cqw}
@@ -266,7 +266,7 @@
 .car-cup-d span{font:600 4cqw/1.3 var(--fb)}
 .car-cup-n{margin:0;font:500 3.4cqw/1.35 var(--fb);color:var(--s)}
 
-/* prazo */
+/* deadline */
 .car-cx-prazo{justify-content:flex-end}
 .car-cal{position:absolute;right:0;top:0;width:30cqw;border-radius:3cqw;overflow:hidden;background:#fff;color:#161616;text-align:center;box-shadow:0 2cqw 4cqw rgba(0,0,0,.22);rotate:5deg}
 .car-cal-t{background:var(--af);color:var(--aft);font:800 3cqw/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;padding:2cqw 0}
@@ -276,7 +276,7 @@
 .car-pz-h{display:flex;align-items:center;gap:2cqw;margin:3.4cqw 0 0;font:600 3.6cqw/1.3 var(--fb);color:var(--s)}
 .car-pz-ic{flex:none;width:5cqw;height:5cqw;color:var(--a)}
 
-/* pergunta e resposta */
+/* question and answer */
 .car-cx-qa{justify-content:flex-start}
 .car-cx-qa .car-kk{margin-bottom:4cqw}
 .car-qa-q,.car-qa-a{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr;gap:3cqw;align-items:start}
@@ -299,7 +299,7 @@
 .car-dp-p b{font:700 min(22cqh,6.4cqw)/1.1 var(--fb);color:var(--i)}
 .car-dp-p .car-dp-e{width:min(80cqh,28cqw);margin:0}
 
-/* equipe */
+/* team */
 .car-cx-eq .car-tt{margin:1.6cqw 0 3.6cqw}
 .car-eq{position:relative;z-index:1;list-style:none;margin:auto 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;text-align:center}
 .car-eq li{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;min-width:0}
@@ -309,7 +309,7 @@
 .car-eq b{font:700 3.8cqw/1.1 var(--fb)}
 .car-eq small{font:500 2.8cqw/1.25 var(--fb);color:var(--s)}
 
-/* bastidor */
+/* behind the scenes */
 .car-cx-bas{justify-content:flex-end}
 .car-bs-fill{justify-content:flex-end;align-items:center}
 .car-bs-f{flex:none;height:min(100cqh,66cqw);aspect-ratio:.86;background:#fbfaf7;rotate:4deg;box-shadow:0 2.4cqh 4cqh rgba(0,0,0,.26);display:flex;flex-direction:column}
@@ -318,7 +318,7 @@
 .car-bs-h{position:relative;z-index:1;font:var(--dw) 9cqw/.95 var(--fd);color:var(--a);text-transform:var(--cx);margin:1.2cqw 0 0}
 .car-bs-t{margin-top:2.4cqw;color:var(--i)}
 
-/* sobre */
+/* about */
 .car-cx-sobre{justify-content:flex-start}
 .car-so-l{position:relative;z-index:1;margin:3cqw 0 0;font:var(--dw) calc(var(--tz)*1cqw)/1.16 var(--fd);letter-spacing:var(--trt);color:var(--i);text-wrap:pretty}
 .car-so-r{margin-top:auto}
@@ -326,7 +326,7 @@
 .car-so-ano small{font:700 2.8cqw/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--s)}
 .car-so-ano b{font:var(--dw) 15cqw/.9 var(--fd);color:var(--a);letter-spacing:-.02em}
 
-/* o comum × o nosso jeito */
+/* the usual way × our way */
 .car-cx-cmp{justify-content:space-between;gap:2cqw}
 .car-cmp-c,.car-cmp-n{position:relative;z-index:1;padding-right:10cqw}
 .car-cmp-l{display:block;font:700 3cqw/1.2 var(--fb);letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.6cqw}
@@ -351,7 +351,7 @@
 .car-ad-s{width:100%;height:100%}
 .car-kk-ad{position:absolute;left:var(--m);top:7cqw}
 
-/* antes / depois isolados */
+/* before / after alone */
 .car-cx-est{justify-content:flex-end}
 .car-es-l{position:relative;z-index:1;font:var(--dw) 12cqw/.9 var(--fd);text-transform:uppercase;letter-spacing:-.01em;color:var(--a);margin-bottom:2cqw}
 .car-es-fill{justify-content:center;align-items:center}
@@ -375,7 +375,7 @@
 .car-lc p{display:grid;grid-template-columns:5.4cqw 1fr;gap:2.4cqw;align-items:start;margin:0;font:600 3.8cqw/1.3 var(--fb);color:var(--i)}
 .car-lc p .car-ic{width:5.4cqw;height:5.4cqw;color:var(--a)}
 
-/* salve */
+/* save */
 .car-cx-salve{justify-content:center;align-items:flex-start}
 .car-sv-ic{width:16cqw;height:16cqw;color:var(--a);margin-bottom:4cqw}
 .car-sv-t{margin:2.6cqw 0 0;font:500 3.8cqw/1.35 var(--fb);color:var(--s)}
@@ -385,7 +385,7 @@
 .car-sv-ui span.on svg{fill:currentColor}
 @keyframes car-pulsa{0%,100%{scale:1}40%{scale:1.28}}
 
-/* parte de dica */
+/* part of a tip */
 .car-cx-parte{justify-content:flex-end}
 .car-cx-parte .car-kk{margin-bottom:2cqw}
 .car-pt-t{position:relative;z-index:1;margin:2.6cqw 0 0;font:600 calc(var(--tz)*1cqw)/1.3 var(--fb);color:var(--i);text-wrap:pretty}
@@ -574,7 +574,7 @@
 .car-e-minimal .car-mapa{border-radius:0}
 .car-e-minimal .car-es-m{border-radius:0}
 
-/* ================================================================ COLAGEM · recortes e adesivos */
+/* ================================================================ COLLAGE · cutouts and stickers */
 .car-e-colagem .car-fita{position:absolute;left:var(--x);top:var(--y);bottom:var(--yb);width:18cqw;height:5.4cqw;rotate:var(--r);background:color-mix(in srgb,#fff6c9 72%,transparent);box-shadow:0 .4cqw .8cqw rgba(0,0,0,.08);z-index:5;opacity:.9;-webkit-mask:linear-gradient(90deg,transparent 0 3%,#000 3% 97%,transparent 97%);mask:linear-gradient(90deg,transparent 0 3%,#000 3% 97%,transparent 97%)}
 .car-e-colagem .car-blob{position:absolute;left:var(--x);top:var(--y);width:52cqw;height:52cqw;rotate:var(--r);fill:color-mix(in srgb,var(--af2) 42%,var(--b));filter:drop-shadow(0 1.2cqw 1.2cqw rgba(0,0,0,.12))}
 .car-e-colagem .car-kk{font:700 5.4cqw/1 var(--fs);letter-spacing:0;text-transform:none;color:var(--i);background:var(--b);padding:1.6cqw 3cqw 2cqw;border-radius:2cqw;rotate:-3deg;box-shadow:0 0 0 .8cqw #fff,0 1.4cqw 2.4cqw rgba(0,0,0,.16)}
@@ -667,7 +667,7 @@
 .car-e-colagem .car-es-l{font-family:var(--fs);text-transform:none;font-size:15cqw;rotate:-4deg;letter-spacing:0}
 .car-e-colagem .car-es-img{background:#fff;border-radius:50%;padding:6%;box-shadow:0 0 0 min(3cqh,1.4cqw) #fff,0 min(4cqh,2cqw) min(8cqh,3cqw) rgba(0,0,0,.2);rotate:-5deg}
 
-/* ================================================================ LUXO · discreto (tudo centrado, dourado fino, muito respiro) */
+/* ================================================================ LUXURY · understated (everything centered, thin gold, lots of breathing room) */
 .car-e-luxo .car-mold{position:absolute;inset:4.6cqw;border:max(1px,.22cqw) solid var(--g)}
 .car-e-luxo .car-mold::before{content:"";position:absolute;inset:1.4cqw;border:max(1px,.12cqw) solid color-mix(in srgb,var(--g) 55%,transparent)}
 .car-e-luxo .car-mold i{position:absolute;width:3cqw;height:3cqw;background:var(--b);border:max(1px,.22cqw) solid var(--g);rotate:45deg}
@@ -895,7 +895,7 @@
   .car-colo dt{font-size:2.8cqw}
 }
 
-/* ================================================================ vitrine ampliada (modal ~1280 px) */
+/* ================================================================ enlarged showcase (modal ~1280 px) */
 .car-amp{--amp-bg:#edece8;--amp-card:#ffffff;--amp-ink:#18181b;--amp-sub:#6c6b72;--amp-l:rgba(20,20,24,.1);container-type:inline-size;background:var(--amp-bg);color:var(--amp-ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:clamp(16px,3.4cqw,44px);display:flex;flex-direction:column;gap:clamp(28px,4.6cqw,60px);-webkit-font-smoothing:antialiased}
 .car-amp-esc{--amp-bg:#121215;--amp-card:#1b1b20;--amp-ink:#f2f1ee;--amp-sub:#9c9ba5;--amp-l:rgba(255,255,255,.1)}
 .car-amp-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end;padding-bottom:clamp(18px,2.4cqw,30px);border-bottom:1px solid var(--amp-l)}

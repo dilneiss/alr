@@ -23,7 +23,7 @@ fn test_forex_pip_calculation_and_pnl() {
     let pip_val = ForexPipCalculator::pip_value_usd("EUR-USD", 100_000.0, 1.0850);
     assert!((pip_val - 10.0).abs() < 1e-4);
 
-    // Lucro em 30 pips de compra com 1 lote (100.000) e 1.2 pips de spread:
+    // Profit on a 30-pip buy with 1 lot (100,000) and a 1.2-pip spread:
     // (30 - 1.2) * $10 = $288
     let pnl = ForexPipCalculator::calculate_pnl_usd(
         "EUR-USD",
@@ -59,7 +59,7 @@ fn test_technical_indicators_rsi_bounds() {
     let rsi_bull = TechnicalIndicators::calculate_rsi(&bullish_prices, 14).unwrap();
     assert!(
         rsi_bull >= 90.0,
-        "Sequência de alta deve ter RSI > 90, obteve {}",
+        "Uptrend sequence must have RSI > 90, got {}",
         rsi_bull
     );
 
@@ -68,11 +68,11 @@ fn test_technical_indicators_rsi_bounds() {
     let rsi_bear = TechnicalIndicators::calculate_rsi(&bearish_prices, 14).unwrap();
     assert!(
         rsi_bear <= 10.0,
-        "Sequência de baixa deve ter RSI < 10, obteve {}",
+        "Downtrend sequence must have RSI < 10, got {}",
         rsi_bear
     );
 
-    // Amostra insuficiente retorna None
+    // Insufficient sample returns None
     assert!(TechnicalIndicators::calculate_rsi(&[10.0, 12.0], 14).is_none());
 }
 
@@ -82,10 +82,10 @@ fn test_technical_indicators_macd() {
     let prices: Vec<f64> = (0..35).map(|i| 100.0 + (i as f64 * 1.5)).collect();
     let (macd, signal, hist) = TechnicalIndicators::calculate_macd(&prices).unwrap();
 
-    assert!(macd > 0.0, "Em tendência de alta, MACD deve ser positivo");
+    assert!(macd > 0.0, "In an uptrend, MACD must be positive");
     assert!(
         (macd - signal - hist).abs() < 1e-6,
-        "Histograma deve ser exatamente macd - signal"
+        "Histogram must be exactly macd - signal"
     );
 }
 
@@ -108,7 +108,7 @@ fn test_technical_indicators_atr() {
     assert!(atr > 0.0);
     assert!(
         (atr - 3.0).abs() < 1.0,
-        "ATR deve refletir a variação de ~3 pontos"
+        "ATR must reflect the ~3 point range"
     );
 }
 

@@ -25,7 +25,7 @@ export default {
 
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Raia',
+      id: 'tipo', tipo: 'choice', titulo: 'Lane',
       pergunta: 'What kind of review is this? Also use signals calculated by the platform (verified purchase, account age, reviews on the same day, repeated text).',
       opcoes: [
         { id: 'genuina', rotulo: 'Genuine', icone: '✅', cor: '#34d399', desc: 'a real customer describing their own experience with the product, good or bad, even if brief, ironic, or misspelled' },
@@ -35,7 +35,7 @@ export default {
       ],
     },
     {
-      id: 'detalhe', tipo: 'score', titulo: 'Detalhe',
+      id: 'detalhe', tipo: 'score', titulo: 'Detail',
       pergunta: 'How much detail about real product use does this review provide?',
       niveis: [
         { rotulo: 'None', desc: 'nothing about product use: only praise, an insult, a question, or another topic' },
@@ -45,7 +45,7 @@ export default {
       ],
     },
     {
-      id: 'menciona_concorrente', tipo: 'noul', titulo: 'Cita concorrente', rotulo: 'cita concorrente', icone: '🏷️', tom: 'info', limiar: 0.5,
+      id: 'menciona_concorrente', tipo: 'noul', titulo: 'Mentions a competitor', rotulo: 'mentions a competitor', icone: '🏷️', tom: 'info', limiar: 0.5,
       pergunta: 'Does the review mention another competing brand, store, or product (to compare, recommend, or criticize it)?',
     },
   ],
@@ -61,7 +61,7 @@ export default {
     rotuloFeitos: 'reviews',
   },
 
-  // a nota "de verdade": média das estrelas só das genuínas com confiança alta (conta feita pelo código)
+  // the "real" rating: average stars of only the genuine reviews with high confidence (computed in code)
   aoDecidir(item, resp, extra) {
     if (typeof item.nota !== 'number') return;
     extra.soma = (extra.soma || 0) + item.nota; extra.n = (extra.n || 0) + 1;

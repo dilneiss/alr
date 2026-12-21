@@ -1,6 +1,6 @@
 # Predictive Spreadsheet
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-planilha.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar planilha`. <!-- i18n-exempt: public CLI commands kept for compatibility. -->
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-planilha.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export planilha`. <!-- i18n-exempt: public CLI commands kept for compatibility. -->
 
 
 A spreadsheet where you create a column by **writing only the title**, and Jev fills every row in a batch, in
@@ -25,7 +25,7 @@ CSV** (paste or upload, up to 300 rows × 12 columns, with `;` `,` tab `|` separ
   that decided it). Uncertainty shows up as uncertainty: `valor???` stays as "? uncertain" with a 59% stamp, not as "yes". <!-- i18n-exempt: Portuguese sample input. -->
 
 ## How it works (flow)
-1. Enter on the **New AI column** header (the field with the pencil, to the right of the table) → `POST /api/coluna`
+1. Enter on the **New AI column** header (the field with the pencil, to the right of the table) → `POST /api/column`
    `{ planilha | importada, titulo, modelo? }`.
 2. If the title does not fall into a rule (`?` or `Prefix: a, b`), the server asks the meta question (1 call, ~1,900 tokens).
 3. The server returns **streaming NDJSON**: `tipo` → `plano` → `lote` (one per call, as it arrives) → `fim`. <!-- i18n-exempt: stable stream event keys. -->
@@ -143,7 +143,7 @@ node apps/planilha/test/bench_modelos.mjs          # 40 titles → model (~US$ 0
 ```
 - Variables: `PORT` (4101), `JEV_GATEWAY_URL` (`http://127.0.0.1:8787`), `DATA_DIR` (default `apps/planilha/data-runtime/`,
   only `stats.json`; it is in the app's `.gitignore`).
-- Reverse proxy: `/api/coluna` responds with **streaming NDJSON** (no Content-Length) with `Cache-Control: no-store,
+- Reverse proxy: `/api/column` responds with **streaming NDJSON** (no Content-Length) with `Cache-Control: no-store,
   no-transform` and `X-Accel-Buffering: no`: the `encode` of the `deploy/` Caddy respects `no-transform` (does not compress)
   and `reverse_proxy` flushes responses without Content-Length immediately; in nginx, `proxy_buffering off`. (There was no
   Caddy on this machine: check in the smoke test that the batches arrive gradually.) The request body

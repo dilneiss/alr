@@ -9,7 +9,7 @@ const reais = (v) => 'R$ ' + num(v);
 const EXTENSO = { um: 1, uma: 1, one: 1, dois: 2, duas: 2, two: 2, 'três': 3, tres: 3, three: 3, quatro: 4, four: 4, cinco: 5, five: 5, seis: 6, six: 6, sete: 7, seven: 7, oito: 8, eight: 8, nove: 9, nine: 9, dez: 10, ten: 10, onze: 11, eleven: 11, doze: 12, twelve: 12 };
 const EXT = Object.keys(EXTENSO).join('|');
 
-// todos os números do texto, no formato brasileiro ("1.250,50", "12,5", "230"), com a posição e o que vem depois
+// every number in the text, in Brazilian format ("1.250,50", "12,5", "230"), with its position and what follows it
 function numeros(t) {
   const out = [];
   for (const m of t.matchAll(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?/g)) {
@@ -30,7 +30,7 @@ const LINHA = (t) => `<div style="margin-top:6px;font-size:13.5px;color:var(--mj
 const DICA = (t) => `<div style="margin-top:12px;font-size:12.5px;color:var(--mj-dim)">${t}</div>`;
 const cartao = (icone, titulo, corpo, rodape = '') => `<div style="display:flex;gap:14px;align-items:flex-start">${ICONE(icone)}<div style="min-width:0;flex:1">${ROTULO(titulo)}${corpo}</div></div>${rodape ? DICA(rodape) : ''}`;
 
-// ---------- leitura do texto (regex) e desenho de cada ferramenta ----------
+// ---------- text parsing (regex) and drawing of each tool ----------
 function pessoasDe(t) {
   const m = t.match(new RegExp(`(\\d+|${EXT})\\s*(?:pessoas?|amig[oa]s?|cabeças?|partes?|people|persons?|friends?|folks?|parts?|ways?)`, 'iu'))
     || t.match(new RegExp(`(?:entre|em|por|pra|para|com|between|among|by|for|with)\\s+(?:n[óo]s\\s+|the\\s+|us\\s+)?(?:os\\s+|as\\s+)?(\\d+|${EXT})(?![\\p{L}\\d%]|[.,]\\d)`, 'iu'));
@@ -156,7 +156,7 @@ const FERRAMENTAS = {
     const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
     const relogio = h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     const x = t.toLowerCase();
-    const tipo = /foco|pomodoro|estud|concentr|trabalh|focus|study|work/.test(x) ? 'Focus' : /forno|bolo|assar|cozinh|ovo|miojo|arroz|cook|bake|oven|pasta|rice|egg/.test(x) ? 'Cooking' : /pausa|descanso|intervalo|cochilo|break|rest|nap/.test(x) ? 'Break' : /treino|prancha|corrida|exerc|workout|run|plank|exercise/.test(x) ? 'Workout' : 'Timer';
+    const tipo = /foco|pomodoro|estud|concentr|trabalh|focus|study|work/.test(x) ? 'Focus' : /forno|bolo|assar|cozinh|ovo|miojo|arroz|cook|bake|oven|pasta|rice|egg/.test(x) ? 'Cooking' : /pause|descanso|intervalo|cochilo|break|rest|nap/.test(x) ? 'Break' : /treino|prancha|corrida|exerc|workout|run|plank|exercise/.test(x) ? 'Workout' : 'Timer';
     const acesas = Math.min(60, Math.ceil(seg / 60));
     let marcas = '';
     for (let i = 0; i < 60; i++) {

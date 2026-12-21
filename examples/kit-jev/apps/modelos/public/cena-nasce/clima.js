@@ -1,14 +1,14 @@
-// O tempo da cena em partículas, num <canvas> por cima do mundo: chuva, tempestade (com raios e trovão), neve,
-// ventania (folhas), bolhas (fundo do mar) e estrelas cadentes. Sem movimento reduzido, só fica uma camada parada.
+// Scene weather in particles, on a <canvas> above the world: rain, storm (with lightning and thunder), snow,
+// wind (leaves), bubbles (seabed), and shooting stars. With reduced motion, only a still layer remains.
 
 export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = {}) {
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, tipo = 'nada', bolhas = false, cadentes = false, raf = 0, ultimo = 0, proxRaio = 0, raio = null;
-  let fino = false, rapido = false, meteoros = 0, t = 0;   // t: relógio em segundos (efeitos que só dependem do tempo)
+  let fino = false, rapido = false, meteoros = 0, t = 0;   // t: clock in seconds (effects that only depend on time)
   let gotas = [], flocos = [], folhas = [], bolhasP = [], riscos = [], pedras = [], brilhos = [], voltas = [];
   let alvo = { chuva: 0, neve: 0, vento: 0, granizo: 0, neblina: 0, geada: 0, calor: 0, aurora: 0, tornado: 0 };
-  // densidade desejada 0..1 (as partículas entram e saem aos poucos)
-  // o que o vento carrega: folhas e pétalas; areia (deserto, praia); pó de neve (montanha)
+  // desired density 0..1 (particles enter and leave gradually)
+  // what the wind carries: leaves and petals; sand (desert, beach); snow dust (mountain)
   const PALETAS = { folhas: { cores: ['#7cc74a', '#ffb347', '#ff7a59', '#ffd84a'], t: 1 }, areia: { cores: ['#f4cd8a', '#e8b46c', '#fbe2b5'], t: 0.42 }, neve: { cores: ['#ffffff', '#e6f1ff'], t: 0.38 } };
   let paleta = PALETAS.folhas;
   let atual = { chuva: 0, neve: 0, vento: 0, granizo: 0, neblina: 0, geada: 0, calor: 0, aurora: 0, tornado: 0 };
@@ -26,14 +26,14 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
   function novoFloco(topo) { return { x: R() * W, y: topo ? -10 - R() * H * 0.5 : R() * H, v: 40 + R() * 70, r: 1.6 + R() * 3.4, f: R() * 6.28, a: 0.7 + R() * 0.3 }; }
   function novaFolha(esq) { return { x: esq ? -40 - R() * W * 0.5 : R() * W, y: R() * H * 0.85, v: 380 + R() * 420, r: R() * 6.28, vr: (R() - 0.5) * 8, t: (5 + R() * 5) * paleta.t, c: paleta.cores[Math.floor(R() * paleta.cores.length)], f: R() * 6.28 }; }
   function novaBolha(fundo) { return { x: R() * W, y: fundo ? H + R() * 60 : R() * H, v: 30 + R() * 60, r: 2 + R() * 6, f: R() * 6.28 }; }
-  // granizo: pedrinhas de gelo rápidas (caem quase reto e brilham)
+  // hail: fast ice pebbles (fall almost straight and shine)
   function novaPedra(topo) { return { x: R() * (W + 100) - 50, y: topo ? -R() * H : R() * H, v: 1200 + R() * 700, r: 2.2 + R() * 2.6, a: 0.9, f: R() * 6.28 }; }
-  // geada: brilhos parados no ar, piscando devagar
+  // frost: still sparkles in the air, blinking slowly
   function novoBrilho() { return { x: R() * W, y: R() * H, r: 1 + R() * 2.2, f: R() * 6.28, vf: 0.6 + R() * 1.4 }; }
-  // tornado: partículas girando em volta de um eixo que desce
+  // tornado: particles spinning around an axis that descends
   function novaVolta(altura) { return { a: R() * 6.28, y: altura == null ? R() * H : altura, raio: 30 + R() * 90, v: 2 + R() * 2.5, vy: 40 + R() * 90, r: 1.5 + R() * 3, c: R() < 0.5 ? '#b9a48a' : '#8f7f6a' }; }
 
-  // densidades por clima (0..1). Os que não estão aqui não têm partícula própria.
+  // densities per weather (0..1). Those not listed here have no particles of their own.
   const DENS = {
     chuva: { chuva: 0.55 },
     garoa: { chuva: 0.48, fino: true },
@@ -52,14 +52,14 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
     chuva_estrelas: { meteoros: 1 },
   };
 
-  // contagem segura: NaN/Infinity nunca podem virar Array.length ("Invalid array length")
+  // safe count: NaN/Infinity can never become Array.length ("Invalid array length")
   let avisoContagem = false;
   function conta(x, base) {
     const v = Math.round(x * base);
     if (!Number.isFinite(v) || v < 0) {
       if (!avisoContagem) {
         avisoContagem = true;
-        console.warn('[clima] densidade inválida, usando 0', { x, base, W, H });
+        console.warn('[weather] invalid density, using 0', { x, base, W, H });
       }
       return 0;
     }
@@ -73,7 +73,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
     cadentes = espaco || (noite && t === 'limpo') || t === 'chuva_estrelas' || (noite && t === 'aurora');
     const dentroDagua = agua || espaco;
     const d = dentroDagua ? {} : (DENS[t] || {});
-    // areia: a tempestade de areia troca as folhas por grãos do deserto
+    // sand: the sandstorm swaps leaves for desert grains
     if (d.areia && paleta !== PALETAS.areia) { paleta = PALETAS.areia; folhas = []; }
     alvo = {
       chuva: d.chuva || 0,
@@ -86,7 +86,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       aurora: d.aurora || 0,
       tornado: t === 'tornado' && !dentroDagua ? 1 : 0,
     };
-    // limpa o que o clima novo não usa, para não ficar resíduo do anterior
+    // cleans what the new weather does not use, so there is no residue from the previous one
     if (!d.granizo) { pedras = []; atual.granizo = 0; }
     if (!d.geada) { brilhos = []; atual.geada = 0; }
     if (t !== 'tornado') { voltas = []; atual.tornado = 0; }
@@ -110,7 +110,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
       const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t + dur + 0.05);
-    } catch { /* sem som */ }
+    } catch { /* no sound */ }
   }
 
   function zigue(x0) {
@@ -122,30 +122,30 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
   function passo(agora) {
     const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
     if (!W) medir();
-    // densidade sobe e desce devagar (o tempo "chega")
+    // density rises and falls slowly (the weather "arrives")
     t += dt;
     for (const k of Object.keys(alvo)) atual[k] += (alvo[k] - atual[k]) * Math.min(1, dt * 0.9);
     ctx.clearRect(0, 0, W, H);
     const vento = atual.vento;
     const inclina = 0.12 + (tipo === 'tempestade' ? 0.22 : 0) + vento * 0.5;
-    const vel = rapido ? 1.55 : 1;   // vendaval/furacão/areia: tudo mais rápido
+    const vel = rapido ? 1.55 : 1;   // gale/hurricane/sand: everything faster
 
-    // chuva
+    // rain
     const nG = conta(atual.chuva * (W / 1280), 380);
     while (gotas.length < nG) gotas.push(novaGota(true));
     if (gotas.length > nG) gotas.length = nG;
     if (gotas.length) {
-      // garoa: pingo curto e mais escuro, senão some no céu claro
+      // drizzle: short, darker drop, otherwise it disappears against the bright sky
       ctx.strokeStyle = fino ? 'rgba(92,132,178,1)' : '#d8ecff'; ctx.lineCap = 'round';
       for (const g of gotas) {
         g.y += g.v * dt; g.x += g.v * inclina * dt;
         if (g.y > H || g.x > W + 60) { Object.assign(g, novaGota(true)); g.y = -g.l; }
-        const comp = fino ? g.l * 0.62 : g.l;   // garoa: pingo curto e fraco
+        const comp = fino ? g.l * 0.62 : g.l;   // drizzle: short, weak drop
         ctx.globalAlpha = g.a * (fino ? 0.85 : 1); ctx.lineWidth = fino ? 1.4 : 1.6;
         ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - comp * inclina, g.y - comp); ctx.stroke();
       }
     }
-    // neve
+    // snow
     const nF = conta(atual.neve * (W / 1280), 220);
     while (flocos.length < nF) flocos.push(novoFloco(true));
     if (flocos.length > nF) flocos.length = nF;
@@ -158,7 +158,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
       }
     }
-    // ventania: folhas e pétalas voando de lado
+    // wind: leaves and petals flying sideways
     const nV = conta(vento, paleta.t < 1 ? 120 : 46);
     while (folhas.length < nV) folhas.push(novaFolha(true));
     if (folhas.length > nV) folhas.length = nV;
@@ -168,7 +168,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.r); ctx.globalAlpha = 0.9; ctx.fillStyle = f.c;
       ctx.beginPath(); ctx.ellipse(0, 0, f.t * 1.6, f.t * 0.7, 0, 0, 6.283); ctx.fill(); ctx.restore();
     }
-    // bolhas (fundo do mar)
+    // bubbles (seabed)
     const nB = bolhas ? conta(W / 1280, 40) : 0;
     while (bolhasP.length < nB) bolhasP.push(novaBolha(false));
     if (bolhasP.length > nB) bolhasP.length = nB;
@@ -181,7 +181,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.28, 0, 6.283); ctx.fill();
       }
     }
-    // granizo: pedrinhas de gelo caindo rápido
+    // hail: ice pebbles falling fast
     const nP = conta(atual.granizo * (W / 1280), 150);
     while (pedras.length < nP) pedras.push(novaPedra(true));
     if (pedras.length > nP) pedras.length = nP;
@@ -195,7 +195,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1.2, 0, 6.283); ctx.stroke();
       }
     }
-    // neblina: faixas claras que deslizam devagar
+    // mist: light bands sliding slowly
     if (atual.neblina > 0.01) {
       for (let i = 0; i < 5; i++) {
         const y = H * (0.14 + i * 0.17);
@@ -209,7 +209,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.fillRect(balanco, y - 60, W, 120);
       }
     }
-    // geada: brilhos de gelo piscando
+    // frost: ice sparkles blinking
     const nBrilho = conta(atual.geada * (W / 1280) * 130, 1);
     while (brilhos.length < nBrilho) brilhos.push(novoBrilho());
     if (brilhos.length > nBrilho) brilhos.length = nBrilho;
@@ -223,7 +223,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.beginPath(); ctx.moveTo(b.x - b.r * 2, b.y); ctx.lineTo(b.x + b.r * 2, b.y); ctx.stroke();
       }
     }
-    // calor: ondas subindo e um brilho quente nas bordas
+    // heat: waves rising and a warm glow at the edges
     if (atual.calor > 0.01) {
       ctx.strokeStyle = 'rgba(255,196,96,.85)'; ctx.lineWidth = 3;
       for (let i = 0; i < 44; i++) {
@@ -240,7 +240,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       g.addColorStop(1, 'rgba(255,236,170,0)');
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
-    // aurora boreal: fitas coloridas ondulando no alto
+    // aurora borealis: colorful ribbons waving above
     if (atual.aurora > 0.01) {
       const fitas = ['rgba(110,255,196,', 'rgba(120,190,255,', 'rgba(214,140,255,'];
       for (let f = 0; f < 3; f++) {
@@ -257,7 +257,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.lineWidth = 16; ctx.stroke();
       }
     }
-    // tornado: funil de poeira girando, mais largo em cima
+    // tornado: spinning dust funnel, wider at the top
     const nVolta = conta(atual.tornado * 420, 1);
     while (voltas.length < nVolta) voltas.push(novaVolta());
     if (voltas.length > nVolta) voltas.length = nVolta;
@@ -273,7 +273,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
         ctx.globalAlpha = 0.6; ctx.fillStyle = v.c;
         ctx.beginPath(); ctx.arc(x, y, v.r, 0, 6.283); ctx.fill();
       }
-      // o funil: um degradê curvo, mais fino no chão
+      // the funnel: a curved gradient, thinner at the ground
       const topo = W * 0.05, base = W * 0.012;
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, `rgba(150,136,116,${0.22 * atual.tornado})`);
@@ -286,7 +286,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       ctx.bezierCurveTo(cx + base * 1.4, H * 0.75, cx + topo * 0.8, H * 0.4, cx + topo, 0);
       ctx.closePath(); ctx.fill();
     }
-    // estrelas cadentes (espaço e noite limpa)
+    // shooting stars (space and clear night)
     if (cadentes && riscos.length < 1 + meteoros * 6 && Math.random() < dt * (0.25 + meteoros * 2.6 + atual.aurora * 0.5)) riscos.push({ x: W * (0.2 + Math.random() * 0.7), y: H * (0.04 + Math.random() * 0.25), v: 700 + Math.random() * 300, vida: 0.9 });
     for (const s of riscos) {
       s.x -= s.v * dt * 0.8; s.y += s.v * dt * 0.35; s.vida -= dt;
@@ -296,7 +296,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
       ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + 150, s.y - 66); ctx.stroke();
     }
     riscos = riscos.filter((s) => s.vida > 0);
-    // raios
+    // lightning
     if (tipo === 'tempestade' && alvo.chuva > 0 && agora > proxRaio) {
       proxRaio = agora + 2600 + Math.random() * 3800;
       raio = { pts: zigue(W * (0.15 + Math.random() * 0.7)), ate: agora + 220 };
@@ -316,7 +316,7 @@ export function criarClima(canvas, { aoRelampago, somLigado, reduzMovimento } = 
     if (!vivo) ctx.clearRect(0, 0, W, H);
   }
 
-  // movimento reduzido: desenha um quadro parado e não anima
+  // reduced motion: draws one still frame and does not animate
   if (reduzMovimento) {
     return {
       definir(t, o = {}) {

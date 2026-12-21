@@ -225,7 +225,7 @@
       else if (act && act.dataset.dgAct === 'tab') setDiagramTab(act.dataset.tab);
       else if (act && act.dataset.dgAct === 'jev-json') abrirChamadas('json');
       else if (act && act.dataset.dgAct === 'jev-cheia') abrirChamadas('tabela');
-      else if (t === dlg && dgState.downOnBackdrop) closeDiagram(); // clique no fundo escurecido
+      else if (t === dlg && dgState.downOnBackdrop) closeDiagram(); // click on the dimmed backdrop
     }
     e.stopPropagation();
   }

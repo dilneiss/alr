@@ -1,8 +1,8 @@
-// Mundo real — lote 3: +200 objetos que uma criança pode citar (comida, armas, ferramentas,
-// música, brinquedos e coisas de casa). Cada linha:
-//   [id, nome, emoji, altura, olha, tipo, ...apelidos]
+// Real world — batch 3: +200 objects a child can mention (food, weapons, tools,
+// music, toys, and household things). Each row:
+//   [id, name, emoji, height, facing, type, ...aliases]
 export const MUNDO_REAL_3 = [
-  // ---------- comida e bebida (68) ----------
+  // ---------- food and drink (68) ----------
   ['brigadeiro', 'brigadeiro', '🍫', 50, 'frente', 'objeto', 'brigadeiro', 'brigadeiros', 'docinho de chocolate'],
   ['beijinho', 'beijinho', '🥥', 50, 'frente', 'objeto', 'beijinho', 'beijinhos', 'docinho de coco'],
   ['bolo_cenoura', 'bolo de cenoura', '🍰', 90, 'frente', 'objeto', 'bolo de cenoura', 'bolo caseiro', 'bolo com cobertura'],
@@ -73,7 +73,7 @@ export const MUNDO_REAL_3 = [
   ['sonho', 'sonho de padaria', '🍩', 55, 'frente', 'objeto', 'sonho', 'sonhos', 'sonho recheado'],
   ['rosquinha', 'rosquinha', '🍩', 45, 'frente', 'objeto', 'rosquinha', 'rosquinhas', 'rosquinha de coco'],
 
-  // ---------- armas e defesa (28) ----------
+  // ---------- weapons and defense (28) ----------
   ['lanca', 'lança', '🗡️', 150, 'frente', 'objeto', 'lança', 'lanca', 'lanças', 'lança comprida'],
   ['punhal', 'punhal', '🗡️', 60, 'frente', 'objeto', 'punhal', 'punhais', 'faca pequena'],
   ['adaga', 'adaga', '🗡️', 65, 'frente', 'objeto', 'adaga', 'adagas', 'faca de duas lâminas'],
@@ -104,7 +104,7 @@ export const MUNDO_REAL_3 = [
   ['arco_brinquedo', 'arco de brinquedo', '🏹', 90, 'frente', 'objeto', 'arco de brinquedo', 'arco de flecha de brinquedo', 'arco e flecha de brinquedo'],
   ['espada_papelao', 'espada de papelão', '📦', 90, 'frente', 'objeto', 'espada de papelão', 'espada de papelao', 'arma de papelão'],
 
-  // ---------- ferramentas e trabalho (32) ----------
+  // ---------- tools and work (32) ----------
   ['enxada', 'enxada', '🧑‍🌾', 130, 'frente', 'objeto', 'enxada', 'enxadas', 'enxadinha'],
   ['foice', 'foice', '🌾', 120, 'frente', 'objeto', 'foice', 'foices', 'foice de colher'],
   ['ancinho', 'ancinho', '🍂', 120, 'frente', 'objeto', 'ancinho', 'ancinhos', 'rastelo'],
@@ -138,7 +138,7 @@ export const MUNDO_REAL_3 = [
   ['fita_isolante', 'fita isolante', '🩹', 40, 'frente', 'objeto', 'fita isolante', 'fita adesiva', 'fita crepe'],
   ['extensao', 'extensão elétrica', '🔌', 80, 'frente', 'objeto', 'extensão', 'extensao', 'extensão de tomada', 'régua de tomadas'],
 
-  // ---------- música e arte (20) ----------
+  // ---------- music and art (20) ----------
   ['piano', 'piano', '🎹', 150, 'frente', 'objeto', 'piano', 'pianos', 'piano de cauda'],
   ['teclado_musical', 'teclado musical', '🎹', 110, 'frente', 'objeto', 'teclado musical', 'sintetizador', 'teclado eletrônico'],
   ['saxofone', 'saxofone', '🎷', 110, 'frente', 'objeto', 'saxofone', 'saxofones', 'sax'],
@@ -160,7 +160,7 @@ export const MUNDO_REAL_3 = [
   ['giz_de_cera', 'giz de cera', '🖍️', 40, 'frente', 'objeto', 'giz de cera', 'giz', 'gizes de cera'],
   ['carimbo', 'carimbo', '🔖', 40, 'frente', 'objeto', 'carimbo', 'carimbos', 'carimbo de borracha'],
 
-  // ---------- brinquedos e jogos (26) ----------
+  // ---------- toys and games (26) ----------
   ['lego', 'Lego', '🧱', 70, 'frente', 'objeto', 'lego', 'legos', 'blocos de montar', 'peça de lego'],
   ['boneca', 'boneca', '🪆', 90, 'frente', 'objeto', 'boneca', 'bonecas', 'bonequinha'],
   ['carrinho_brinquedo', 'carrinho de brinquedo', '🚗', 60, 'esq', 'objeto', 'carrinho de brinquedo', 'carrinho', 'carrinhos'],
@@ -188,7 +188,7 @@ export const MUNDO_REAL_3 = [
   ['balanco', 'balanço', '🎠', 130, 'frente', 'objeto', 'balanço', 'balanco', 'balanços', 'balanço do parque'],
   ['gangorra', 'gangorra', '🎢', 120, 'frente', 'objeto', 'gangorra', 'gangorras', 'gangorra do parque'],
 
-  // ---------- casa e utilidades (26) ----------
+  // ---------- home and utilities (26) ----------
   ['quadro', 'quadro', '🖼️', 90, 'frente', 'objeto', 'quadro', 'quadros', 'quadro de parede'],
   ['lampada', 'lâmpada', '💡', 60, 'frente', 'objeto', 'lâmpada', 'lampada', 'lâmpadas', 'luz'],
   ['tomada', 'tomada', '🔌', 40, 'frente', 'objeto', 'tomada', 'tomadas', 'tomada de parede'],

@@ -5,14 +5,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BusinessNiche {
     Ecommerce,         // 1. E-commerce & Retail Online
-    Fintech,           // 2. Fintech, Bancos Digitais & Meios de Pagamento
+    Fintech,           // 2. Fintech, Digital Banks, and Payment Methods
     Saas,              // 3. SaaS & B2B Platforms
     Healthcare,        // 4. Healthcare, Clinics, and Telemedicine
     Edtech,            // 5. Education, Online Courses, and EdTech
     RealEstate,        // 6. Real Estate, Condominiums, and Rentals
-    TelecomIsp,        // 7. Telecom & Provedores de Internet (ISP)
+    TelecomIsp,        // 7. Telecom and Internet Providers (ISP)
     TravelHospitality, // 8. Travel, Airlines, and Hospitality
-    FoodDelivery,      // 9. Delivery, Restaurantes & Dark Kitchens
+    FoodDelivery,      // 9. Delivery, Restaurants, and Dark Kitchens
     Insurance24h,      // 10. Insurance & 24/7 Assistance
     Logistics,         // 11. Logistics, Carriers, and Freight
     Automotive,        // 12. Automotive, Dealerships, and Repair Shops
@@ -21,8 +21,8 @@ pub enum BusinessNiche {
     BeautyWellness,    // 15. Beauty Services, Salons, and Barbershops
     FitnessGym,        // 16. Gyms, Studios, and Fitness
     PetVeterinary,     // 17. Pets, Veterinary Clinics, and Pet Shops
-    SolarEnergy,       // 18. Energia Solar, Engenharia & Utilities
-    EventTicketing,    // 19. Eventos, Shows & Ingressos
+    SolarEnergy,       // 18. Solar Energy, Engineering, and Utilities
+    EventTicketing,    // 19. Events, Shows, and Ticketing
     Construction,      // 20. Construction, Renovation, and Architecture
 }
 

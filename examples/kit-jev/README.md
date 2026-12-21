@@ -12,9 +12,9 @@ Your **AI agent** (Claude Code, Codex or Gemini CLI) is the one who installs it.
 4. **Optional:** your own domain. Without it, the apps stay on the VPS free address, with HTTPS.
 
 ## How to start
-- **Mac:** double-click `COMECE-AQUI.command`. If macOS blocks it, right-click → Open.
-- **Windows:** double-click `COMECE-AQUI.bat`.
-- **Linux, or from the terminal:** enter the folder and run `bash comece-aqui.sh`, or open your agent here (`claude`) and say
+- **Mac:** double-click `START-HERE.command`. If macOS blocks it, right-click → Open.
+- **Windows:** double-click `START-HERE.bat`.
+- **Linux, or from the terminal:** enter the folder and run `bash start-here.sh`, or open your agent here (`claude`) and say
   "hi". The setup starts immediately.
 
 In Claude Code, accept the "trust this folder?" prompt: that is what unlocks the kit commands. Then the agent will:
@@ -36,7 +36,7 @@ It takes 15 to 30 minutes, almost all of it waiting for the VPS. You can stop an
 | Folder | What |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | the installer agent instructions |
-| `kit/` | the installer (`node kit/jev-kit.mjs ajuda`) |
+| `kit/` | the installer (`node kit/jev-kit.mjs help`) |
 | `apps/` | the 100 apps: 17 large ones (`apps/<id>/`) and 83 models (`apps/modelos/public/<id>/app.config.mjs`) |
 | `plataforma/` | the shared base: the Jev gateway (the only place holding your key), single sign-on and shared screens |
 | `catalogo/` | the list of the 100 apps (`CATALOG.md`) |

@@ -1,23 +1,23 @@
-// O PORTÃO: o kit e os 100 apps só funcionam para quem tem uma VPS da Hostinger.
-// A prova é a própria API da Hostinger: o token da pessoa precisa listar pelo menos 1 VPS ativa na conta dela.
-// O resultado (sem o token) fica em .kit/portao.json, vale 7 dias e é refeito sozinho quando vence.
-// Na VPS, o publicar grava o carimbo em /etc/jev-kit/portao.json, e o gateway dos apps só decide com ele.
+// THE GATE: the kit and the 100 apps only work for people who have a Hostinger VPS.
+// The proof is the Hostinger API itself: the person's token must list at least 1 active VPS in their account.
+// The result (without the token) is stored in .kit/gate.json, is valid for 7 days, and is refreshed automatically when it expires.
+// On the VPS, publish writes the stamp to /etc/jev-kit/gate.json, and the apps' gateway only decides with it present.
 import path from 'node:path';
 import { KIT_DIR, lerJson, gravarJson, lerSegredo, agora, VERSAO, LINK_VPS, ErroKit, saida } from './util.mjs';
 import { listarVps } from './hostinger.mjs';
 
-export const ARQ_PORTAO = path.join(KIT_DIR, 'portao.json');
+export const ARQ_PORTAO = path.join(KIT_DIR, 'gate.json');
 const VALIDADE_DIAS = 7;
 const ESTADOS_MORTOS = new Set(['destroyed', 'destroying', 'suspended', 'suspending', 'error']);
 
 export function mensagemSemVps() {
   return [
-    'Este kit só funciona com uma VPS da Hostinger, e a sua conta não tem nenhuma VPS ativa.',
+    'This kit only works with a Hostinger VPS, and your account does not have an active VPS.',
     '',
-    `  1. Contrate uma VPS aqui: ${LINK_VPS}`,
-    '     Para começar, a KVM 2 (2 vCPU, 8 GB) roda todos os apps leves com folga. Escolha o sistema "Ubuntu 24.04".',
-    '  2. Espere a VPS ficar "Em atividade" no hPanel (uns 5 minutos).',
-    '  3. Volte aqui e peça para continuar o setup: o portão confere de novo.',
+    `  1. Order a VPS here: ${LINK_VPS}`,
+    '     To start, the KVM 2 (2 vCPU, 8 GB) runs all the light apps with room to spare. Choose the "Ubuntu 24.04" system.',
+    '  2. Wait for the VPS to become "Active" in hPanel (about 5 minutes).',
+    '  3. Come back here and ask to continue the setup: the gate checks again.',
   ].join('\n');
 }
 
@@ -25,46 +25,46 @@ export function lerPortao() { return lerJson(ARQ_PORTAO, null); }
 
 export function portaoValido(p = lerPortao()) {
   if (!p || p.ok !== true || !Array.isArray(p.vps) || !p.vps.length) return false;
-  const idade = (Date.now() - Date.parse(p.verificado_em)) / 86400e3;
+  const idade = (Date.now() - Date.parse(p.verified_at)) / 86400e3;
   return idade >= 0 && idade <= VALIDADE_DIAS;
 }
 
-// Confere na API agora. Devolve { ok, motivo, vps, ... } e grava o carimbo (sem segredos).
+// Checks the API now. Returns { ok, reason, vps, ... } and writes the stamp (no secrets).
 export async function verificarPortao() {
   const token = lerSegredo('hostinger');
-  if (!token) return { ok: false, motivo: 'sem_token' };
+  if (!token) return { ok: false, reason: 'no_token' };
   let vps;
   try { vps = await listarVps({ token }); }
   catch (e) {
-    if (e.codigo === 'token_invalido' || e.codigo === 'sem_permissao') return { ok: false, motivo: 'token_invalido', detalhe: e.message };
-    return { ok: false, motivo: 'erro_api', detalhe: e.message };
+    if (e.code === 'invalid_token' || e.code === 'forbidden') return { ok: false, reason: 'invalid_token', detail: e.message };
+    return { ok: false, reason: 'api_error', detail: e.message };
   }
-  const ativas = vps.filter((v) => !ESTADOS_MORTOS.has(v.estado));
+  const ativas = vps.filter((v) => !ESTADOS_MORTOS.has(v.state));
   const carimbo = {
     ok: ativas.length > 0,
-    motivo: ativas.length ? null : (vps.length ? 'vps_inativa' : 'sem_vps'),
-    verificado_em: agora(),
-    kit_versao: VERSAO,
+    reason: ativas.length ? null : (vps.length ? 'vps_inactive' : 'no_vps'),
+    verified_at: agora(),
+    kit_version: VERSAO,
     n_vps: ativas.length,
-    vps: ativas.map((v) => ({ id: v.id, plano: v.plano, estado: v.estado, ram_mb: v.ram_mb, cpus: v.cpus, disco_mb: v.disco_mb, ip: v.ip, hostname: v.hostname, ptr: v.ptr, so: v.so, firewall_id: v.firewall_id })),
+    vps: ativas.map((v) => ({ id: v.id, plan: v.plan, state: v.state, ram_mb: v.ram_mb, cpus: v.cpus, disk_mb: v.disk_mb, ip: v.ip, hostname: v.hostname, ptr: v.ptr, os: v.os, firewall_id: v.firewall_id })),
   };
   gravarJson(ARQ_PORTAO, carimbo);
   return carimbo;
 }
 
-// Para todo comando que usa os apps: sem portão aberto, para aqui com a explicação.
-export async function exigirPortao({ refazer = false } = {}) {
+// For every command that uses the apps: without an open gate, stop here with the explanation.
+export async function exigirPortao({ redo = false } = {}) {
   let p = lerPortao();
-  if (refazer || !portaoValido(p)) {
+  if (redo || !portaoValido(p)) {
     if (!lerSegredo('hostinger')) {
-      throw new ErroKit('portao_fechado', 'Portão fechado: falta o token da API da Hostinger. Rode "node kit/jev-kit.mjs token hostinger" e siga as instruções.', 3);
+      throw new ErroKit('gate_closed', 'Gate closed: the Hostinger API token is missing. Run "node kit/jev-kit.mjs token hostinger" and follow the instructions.', 3);
     }
     p = await verificarPortao();
   }
   if (!p.ok) {
-    if (p.motivo === 'token_invalido') throw new ErroKit('portao_fechado', `Portão fechado: ${p.detalhe || 'token da Hostinger inválido.'} Gere um token novo no hPanel (Conta → API).`, 3);
-    if (p.motivo === 'erro_api') throw new ErroKit('portao_fechado', `Portão fechado: não consegui confirmar a VPS agora (${p.detalhe}). Tente de novo em instantes.`, 3);
-    throw new ErroKit('portao_fechado', mensagemSemVps(), 3);
+    if (p.reason === 'invalid_token') throw new ErroKit('gate_closed', `Gate closed: ${p.detail || 'invalid Hostinger token.'} Generate a new token in hPanel (Account → API).`, 3);
+    if (p.reason === 'api_error') throw new ErroKit('gate_closed', `Gate closed: could not confirm the VPS right now (${p.detail}). Try again in a moment.`, 3);
+    throw new ErroKit('gate_closed', mensagemSemVps(), 3);
   }
   return p;
 }
@@ -74,7 +74,7 @@ export function vpsDoPortao(id, p = lerPortao()) {
 }
 
 export function imprimirPortao(p) {
-  if (!p) { saida.aviso('portão ainda não verificado'); return; }
-  if (p.ok) saida.ok(`portão aberto: ${p.n_vps} VPS da Hostinger na conta (conferido em ${new Date(p.verificado_em).toLocaleString('pt-BR')})`);
-  else saida.falha(`portão fechado (${p.motivo})`);
+  if (!p) { saida.aviso('gate not checked yet'); return; }
+  if (p.ok) saida.ok(`gate open: ${p.n_vps} Hostinger VPS in the account (checked at ${new Date(p.verified_at).toLocaleString('en-US')})`);
+  else saida.falha(`gate closed (${p.reason})`);
 }

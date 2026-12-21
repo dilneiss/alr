@@ -31,7 +31,7 @@ pub struct TableInfo {
     pub category: String,
 }
 
-/// Metadados de Coluna de Tabela
+/// Table column metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ColumnInfo {
     pub name: String,
@@ -87,7 +87,7 @@ impl DatabaseExplorerEngine {
         Ok(())
     }
 
-    // 1. BANCO OPERACIONAL: alr_memory.db
+    // 1. OPERATIONAL DATABASE: alr_memory.db
     fn init_memory_db(&self) -> Result<()> {
         let db_path = self.data_dir.join("alr_memory.db");
         let conn = Connection::open(&db_path)?;
@@ -232,7 +232,7 @@ impl DatabaseExplorerEngine {
         Ok(())
     }
 
-    // 2. BANCO DE SUPORTE & CRM: support.db
+    // 2. SUPPORT & CRM DATABASE: support.db
     fn init_support_db(&self) -> Result<()> {
         let db_path = self.data_dir.join("support.db");
         let conn = Connection::open(&db_path)?;
@@ -324,7 +324,7 @@ impl DatabaseExplorerEngine {
         Ok(())
     }
 
-    // 3. BANCO DE TRADING: trading.db
+    // 3. TRADING DATABASE: trading.db
     fn init_trading_db(&self) -> Result<()> {
         let db_path = self.data_dir.join("trading.db");
         let conn = Connection::open(&db_path)?;
@@ -727,7 +727,7 @@ impl DatabaseExplorerEngine {
             .query_row(&count_query, [], |r| r.get::<_, i64>(0))
             .unwrap_or(0) as usize;
 
-        // Query dos dados reais
+        // Query real data
         let mut data_query = format!("SELECT * FROM {}", table_name);
         if let Some(s) = search {
             if !s.trim().is_empty() {

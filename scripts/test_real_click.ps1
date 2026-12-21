@@ -34,7 +34,7 @@ $proc = Get-Process -Id 66444
 [WinRealClick]::SetForegroundWindow($proc.MainWindowHandle)
 Start-Sleep -Milliseconds 400
 
-# Clicks the Escolher arquivo field
+# Clicks the Escolher arquivo field # i18n-exempt: external ZapMax UI label
 Write-Host "Clicking with a real mouse at (742, 660)..."
 [WinRealClick]::RealClick(742, 660)
 

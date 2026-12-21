@@ -180,7 +180,7 @@ impl PlaygroundRealEngines {
             true, // is_restricted
         ));
         cctv.add_zone(PerimeterZone::new(
-            "Corredor Leste (Acesso Restrito)",
+            "East Corridor (Restricted Access)",
             320,
             60,
             140,
@@ -259,10 +259,10 @@ impl PlaygroundRealEngines {
             Self::generate_preset_image(preset.unwrap_or("tenis_nike"))
         };
 
-        // 1. Executa o VisualAttributeExtractor REAL
+        // 1. Run the REAL VisualAttributeExtractor
         let attrs = self.attribute_extractor.extract(&raw_img);
 
-        // 2. Executa o ScreenErrorDetector REAL
+        // 2. Run the REAL ScreenErrorDetector
         let error_verdict = self.error_detector.detect_image(&raw_img);
 
         let latency_us = t0.elapsed().as_micros();
@@ -480,18 +480,18 @@ impl PlaygroundRealEngines {
                 let mut img = RawImage::new(400, 300, vec![255; 400 * 300 * 4]);
                 // Navy blue shoe body (#002244)
                 img.draw_rect(60, 110, 280, 80, RgbaColor::new(0, 34, 68, 255));
-                // Solado branco/cinza claro
+                // White/light gray sole
                 img.draw_rect(50, 190, 300, 25, RgbaColor::new(230, 235, 240, 255));
-                // Swoosh / Detalhe neon (#BBFB00)
+                // Swoosh / Neon detail (#BBFB00)
                 img.draw_rect(140, 130, 100, 18, RgbaColor::new(187, 251, 0, 255));
                 img
             }
             "iphone_titanio" => {
-                // Smartphone vertical preto/cinza grafite (#1E293B) em fundo transparente
+                // Vertical black/graphite smartphone (#1E293B) on a transparent background
                 let mut img = RawImage::new(300, 400, vec![0; 300 * 400 * 4]);
-                // Corpo do smartphone
+                // Smartphone body
                 img.draw_rect(75, 40, 150, 320, RgbaColor::new(30, 41, 59, 255));
-                // Tela interna preta pura
+                // Solid black inner screen
                 img.draw_rect(82, 50, 136, 300, RgbaColor::new(5, 8, 12, 255));
                 // Rear cameras
                 img.draw_rect(88, 58, 42, 42, RgbaColor::new(15, 23, 42, 255));
@@ -625,7 +625,7 @@ impl PlaygroundRealEngines {
     // 3. E-COMMERCE: HIERARCHICAL CLASSIFICATION AND TAXONOMY ON CPU
     // =========================================================================
 
-    /// Classifica um produto em microssegundos usando o ProductCategorizerEngine
+    /// Classify a product in microseconds with ProductCategorizerEngine
     pub fn categorize_product(
         &self,
         title: &str,
@@ -660,7 +660,7 @@ impl PlaygroundRealEngines {
         }))
     }
 
-    /// Processa um lote de produtos em CPU demonstrando throughput em sub-milissegundos
+    /// Process a batch of products on CPU to show sub-millisecond throughput
     pub fn categorize_batch(&self, products: &[Value]) -> Result<Value> {
         let t0 = Instant::now();
         let items: Vec<ProductCatalogItem> = products
@@ -668,7 +668,7 @@ impl PlaygroundRealEngines {
             .enumerate()
             .map(|(idx, p)| {
                 let id = format!("item_{}", idx);
-                let title = p["title"].as_str().unwrap_or("Produto sem nome");
+                let title = p["title"].as_str().unwrap_or("Unnamed product");
                 let mut item = ProductCatalogItem::new(id, title);
                 if let Some(b) = p["brand"].as_str() {
                     item = item.with_brand(b);
@@ -1012,7 +1012,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 6. RECIPES ESPECIALIZADAS (SUPERANDO O JEV)
+    // 6. SPECIALIZED RECIPES (SURPASSING JEV)
     // =========================================================================
 
     pub fn extract_amount(&self, text: &str) -> Result<ExtractedAmount> {
@@ -1036,7 +1036,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 7. A2A PROTOCOL, PIPELINES E DIFF VIEWER (INSPIRADO NO AGENTSCOPE)
+    // 7. A2A PROTOCOL, PIPELINES AND DIFF VIEWER (INSPIRED BY AGENTSCOPE)
     // =========================================================================
 
     pub fn run_a2a_pipeline(&self, message: &str) -> Result<Value> {
@@ -1059,7 +1059,7 @@ impl PlaygroundRealEngines {
         let t0 = Instant::now();
         let lines: Vec<&str> = csv_text.lines().filter(|l| !l.trim().is_empty()).collect();
         if lines.is_empty() {
-            bail!("CSV vazio");
+            bail!("CSV is empty");
         }
 
         let header = lines[0];

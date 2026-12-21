@@ -1,6 +1,6 @@
 // Mini Cluely — interface. Stage (screen + conversation + X-ray) and the glass copilot, which can float above everything
-// (Document Picture-in-Picture). Every utterance goes to Jev (/api/escuta); if it decides help is worth it, the text AI writes
-// in the same stream. Every screen goes to OCR + Jev (/api/tela). Actions and free questions go to /api/escrever.
+// (Document Picture-in-Picture). Every utterance goes to Jev (/api/listen); if it decides help is worth it, the text AI writes
+// in the same stream. Every screen goes to OCR + Jev (/api/screen). Actions and free questions go to /api/write.
 import { postSSE } from './sse.js';
 import { SR, TRILHA_OK, criarOuvinte, criarOuvinteScribe, simular } from './voz.js';
 import { CAPTURA_OK, capturar, quadro, miniatura, diferenca, desenharCaixas, animarCaixas } from './tela.js';
@@ -54,7 +54,7 @@ function setContexto(id, { silencioso = true } = {}) {
   preparar();
 }
 // gets this context’s system prompt ready in the text model cache before the 1st answer (cold: ~5 s longer)
-function preparar() { fetch('/api/preparar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: S.sid, contexto: ctxEnvio() }) }).catch(() => {}); }
+function preparar() { fetch('/api/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: S.sid, contexto: ctxEnvio() }) }).catch(() => {}); }
 const ctxEnvio = () => ({ id: S.ctx.id, texto: S.ctx.texto, papel_voce: S.ctx.papel_voce, papel_outro: S.ctx.papel_outro, modo: S.ctx.modo, termos: S.ctx.termos });
 const listaTermos = (t) => String(t || '').split(/[\n,;]+/).map((x) => x.trim()).filter((x) => x.length >= 2 && x.length <= 40).slice(0, 40);
 function abrirEditor() {
@@ -204,7 +204,7 @@ function escrever(tipo, o = {}) {
     acao: o.acao, tela: o.tela, pergunta: o.pergunta, lacunas: lacunas(), notas: S.notas.slice(-8).map((n) => n.t), outro: nomeOutro(),
   };
   S.emVoo++; atualizarEstado();
-  const req = postSSE('/api/escrever', body, {
+  const req = postSSE('/api/write', body, {
     rotulo: tipo,
     jev: (m) => {
       S.cont.decisoes += m.n || 0; rodape();
@@ -355,7 +355,7 @@ async function transcreverRobusto(it, fonte) {
   it.brev.replaceChildren(tag);
   try {
     const audio = await blobParaDataUrl(corte.blob);
-    const r = await JevKit.api('/api/transcrever', { sid: S.sid, audio, contexto: ctxEnvio(), historico: histEnvio(it.ordem).slice(-2) }, { silent: true });
+    const r = await JevKit.api('/api/transcribe', { sid: S.sid, audio, contexto: ctxEnvio(), historico: histEnvio(it.ordem).slice(-2) }, { silent: true });
     if (g !== S.geracao) return;
     const novo = String(r.texto || '').trim();
     it.sttMs = r.ms; it.sttTexto = novo;
@@ -402,7 +402,7 @@ function analisar(it, { parcial: parcialFlag = false, revisao = false, texto = n
     auto: S.auto, roteiro: it.roteiro,
   };
   S.emVoo++; atualizarEstado();
-  const req = postSSE('/api/escuta', body, {
+  const req = postSSE('/api/listen', body, {
     rotulo: revisao ? 'revised utterance' : parcialFlag ? 'partial utterance' : 'utterance',
     jev: (m) => { if (g !== S.geracao) return; if (revisao) aplicarRevisao(it, m); else if (parcialFlag) aplicarParcial(it, m); else aplicarFinal(it, m); },
     'llm-inicio': (m) => {
@@ -701,7 +701,7 @@ async function lerTela({ exemplo = null, imagem = null, explicito = false } = {}
   E.telaStatus.textContent = 'reading the screen on the server…';
   E.telaRodape.textContent = '';
   try {
-    const res = await JevKit.api('/api/tela', { sid: S.sid, exemplo, imagem, contexto: ctxEnvio(), historico: histEnvio().slice(-6) }, { label: 'screen' });
+    const res = await JevKit.api('/api/screen', { sid: S.sid, exemplo, imagem, contexto: ctxEnvio(), historico: histEnvio().slice(-6) }, { label: 'screen' });
     S.tela = res;
     E.telaScan.hidden = true;
     const d = res.d;

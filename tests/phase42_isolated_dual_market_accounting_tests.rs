@@ -103,16 +103,16 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
     // The Forex core must NOT suffer any change in its cash, PnL or drawdown!
     assert_eq!(
         engine.forex_cash, initial_forex_cash,
-        "forex_cash foi indevidamente contaminado por trade em Cripto"
+        "forex_cash was incorrectly contaminated by a Crypto trade"
     );
     assert_eq!(
         engine.forex_portfolio_value(),
         initial_forex_val,
-        "forex_portfolio_value foi indevidamente contaminado por trade em Cripto"
+        "forex_portfolio_value was incorrectly contaminated by a Crypto trade"
     );
     assert_eq!(
         engine.forex_realized_pnl, initial_forex_realized,
-        "forex_realized_pnl foi indevidamente contaminado por trade em Cripto"
+        "forex_realized_pnl was incorrectly contaminated by a Crypto trade"
     );
     assert_eq!(engine.forex_max_drawdown_pct, 0.0);
     assert_eq!(engine.forex_max_drawdown_usd, 0.0);

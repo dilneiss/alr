@@ -1,12 +1,12 @@
-// Jev Auth — login único (SSO) para todos os subdomínios jev*.<seu domínio>, usado pelo Caddy via forward_auth.
+// Jev Auth — single sign-on (SSO) for all jev*.<your domain> subdomains, used by Caddy via forward_auth.
 //
-//  • GET  /verify              (forward_auth) 200 se o cookie da sessão é válido; senão 302 para o login (páginas) ou 401 (APIs)
-//  • GET  /login  POST /login  (só no hub) formulário de login; depois do login devolve a pessoa para onde ela ia
-//  • GET  /logout              (hub) encerra a sessão em TODOS os apps (revogação no servidor)
-//  • GET  /_auth/callback      (qualquer app) recebe um bilhete de 60 s do hub e grava o cookie daquele subdomínio
-//  • GET  /_auth/logout        (qualquer app) sai e volta para o login
+//  • GET  /verify              (forward_auth) 200 if the session cookie is valid; otherwise 302 to login (pages) or 401 (APIs)
+//  • GET  /login  POST /login  (hub only) login form; after login, sends the person back to where they were going
+//  • GET  /logout              (hub) ends the session on ALL apps (server-side revocation)
+//  • GET  /_auth/callback      (any app) receives a 60 s ticket from the hub and sets that subdomain's cookie
+//  • GET  /_auth/logout        (any app) signs out and returns to login
 //
-// Cookies são "host-only" (sem Domain=), então não vão para outros sites do seu domínio.
+// Cookies are host-only (no Domain=), so they do not go to other sites on your domain.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,23 +22,23 @@ const HOST_RE = new RegExp(process.env.ALLOWED_HOST_RE || '^(jev|jev-[a-z0-9-]+)
 const COOKIE = process.env.COOKIE_NAME || 'jev_s';
 const SESSION_DAYS = +(process.env.SESSION_DAYS || 30);
 const DATA_DIR = process.env.DATA_DIR || '/data';
-const CSS_FILE = process.env.CSS_FILE || fileURLToPath(new URL('./jev.css', import.meta.url)); // decodifica espaços e acentos do caminho
+const CSS_FILE = process.env.CSS_FILE || fileURLToPath(new URL('./jev.css', import.meta.url)); // decodes spaces and accents in the path
 
 if (!USER || !PASS_HASH.startsWith('scrypt:') || SECRET.length < 32) {
-  console.error('[auth] configure AUTH_USER, AUTH_PASS_HASH (scrypt:salt:hash) e AUTH_SECRET (>= 32 chars)');
+  console.error('[auth] configure AUTH_USER, AUTH_PASS_HASH (scrypt:salt:hash), and AUTH_SECRET (>= 32 chars)');
   process.exit(1);
 }
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const SESS_FILE = path.join(DATA_DIR, 'sessions.json');
 
-// ---------- sessões (revogáveis) ----------
+// ---------- sessions (revocable) ----------
 let sessions = {};
 try { sessions = JSON.parse(fs.readFileSync(SESS_FILE, 'utf8')); } catch {}
 const saveSessions = () => fs.writeFile(SESS_FILE, JSON.stringify(sessions), () => {});
 function pruneSessions() { const now = Date.now(); let ch = false; for (const [k, s] of Object.entries(sessions)) if (s.exp < now) { delete sessions[k]; ch = true; } if (ch) saveSessions(); }
 setInterval(pruneSessions, 3600_000).unref();
 
-// ---------- tokens assinados ----------
+// ---------- signed tokens ----------
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
 const sign = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('base64url');
 function makeToken(obj) { const p = b64u(JSON.stringify(obj)); return `${p}.${sign(p)}`; }
@@ -60,7 +60,7 @@ function validSession(tok) {
 const usedNonces = new Map();
 setInterval(() => { const now = Date.now(); for (const [n, exp] of usedNonces) if (exp < now) usedNonces.delete(n); }, 60_000).unref();
 
-// ---------- senha ----------
+// ---------- password ----------
 function checkPassword(pw) {
   const [, saltHex, hashHex] = PASS_HASH.split(':');
   const want = Buffer.from(hashHex, 'hex');
@@ -68,7 +68,7 @@ function checkPassword(pw) {
   return crypto.timingSafeEqual(want, got);
 }
 
-// ---------- limite de tentativas ----------
+// ---------- attempt limit ----------
 const attempts = new Map();   // ip -> [timestamps]
 function tooMany(ip) {
   const now = Date.now();
@@ -79,7 +79,7 @@ function tooMany(ip) {
 function noteFail(ip) { const arr = attempts.get(ip) || []; arr.push(Date.now()); attempts.set(ip, arr); }
 setInterval(() => { const now = Date.now(); for (const [ip, arr] of attempts) if (!arr.some((t) => now - t < 10 * 60_000)) attempts.delete(ip); }, 300_000).unref();
 
-// ---------- utilidades HTTP ----------
+// ---------- HTTP helpers ----------
 function parseCookies(h) { const out = {}; for (const part of String(h || '').split(';')) { const i = part.indexOf('='); if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim(); } return out; }
 const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const hostOf = (req) => String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
@@ -90,7 +90,7 @@ function send(res, status, body, headers = {}) {
 }
 const redirect = (res, loc, headers = {}) => send(res, 302, '', { Location: loc, ...headers });
 
-// "next" só pode apontar para os nossos hosts (evita redirecionamento aberto)
+// "next" may only point to our hosts (prevents open redirect)
 function safeNext(raw) {
   try {
     const u = new URL(String(raw || ''));
@@ -118,8 +118,8 @@ function readForm(req) {
 
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function loginPage({ next = '', erro = '', email = '' }) {
-  const msg = erro === '1' ? 'Incorrect username or password.' : erro === 'limite' ? 'Too many attempts. Wait a few minutes and try again.' : erro === 'saiu' ? 'You signed out. See you next time!' : '';
+function loginPage({ next = '', error = '', email = '' }) {
+  const msg = error === '1' ? 'Incorrect username or password.' : error === 'rate_limited' ? 'Too many attempts. Wait a few minutes and try again.' : error === 'signed_out' ? 'You signed out. See you next time!' : '';
   return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow"><title>Sign in · Jev Apps</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
@@ -141,7 +141,7 @@ function loginPage({ next = '', erro = '', email = '' }) {
   <div class="brand"><span class="jev-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>JEV</span><span><b>Jev Apps</b><span class="s">your installation</span></span></div>
   <h1><span class="grad-text">Sign in</span></h1>
   <p class="sub">Your Jev apps are private. Sign in once and every link stays unlocked in this browser.</p>
-  ${msg ? `<div class="msg${erro === 'saiu' ? ' ok' : ''}" role="alert">${esc(msg)}</div>` : ''}
+  ${msg ? `<div class="msg${error === 'signed_out' ? ' ok' : ''}" role="alert">${esc(msg)}</div>` : ''}
   <form method="post" action="/login" autocomplete="on">
     <input type="hidden" name="next" value="${esc(next)}">
     <div><label class="jev-label" for="email">Username or email</label><input class="jev-input" id="email" name="email" type="text" autocapitalize="none" required autocomplete="username" value="${esc(email)}" autofocus></div>
@@ -179,19 +179,19 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET') {
         const s = validSession(ck);
         if (s) return goNext(res, s.sid, url.searchParams.get('next'));
-        return send(res, 200, loginPage({ next: url.searchParams.get('next') || '', erro: url.searchParams.get('erro') || '' }), { 'Content-Type': 'text/html; charset=utf-8' });
+        return send(res, 200, loginPage({ next: url.searchParams.get('next') || '', error: url.searchParams.get('error') || '' }), { 'Content-Type': 'text/html; charset=utf-8' });
       }
       if (req.method === 'POST') {
         const ip = clientIp(req);
         const f = await readForm(req);
         const nextQ = f.next ? `&next=${encodeURIComponent(f.next)}` : '';
-        if (tooMany(ip)) return send(res, 303, '', { Location: `/login?erro=limite${nextQ}` });
+        if (tooMany(ip)) return send(res, 303, '', { Location: `/login?error=rate_limited${nextQ}` });
         const ok = String(f.email || '').trim().toLowerCase() === USER && checkPassword(f.password);
         if (!ok) {
           noteFail(ip);
           await new Promise((r) => setTimeout(r, 450));
           console.log(`[auth] login denied ip=${crypto.createHash('sha1').update(ip).digest('hex').slice(0, 10)}`);
-          return send(res, 303, '', { Location: `/login?erro=1${nextQ}` });
+          return send(res, 303, '', { Location: `/login?error=1${nextQ}` });
         }
         const sid = crypto.randomBytes(18).toString('base64url');
         sessions[sid] = { u: USER, created: Date.now(), exp: Date.now() + SESSION_DAYS * 86400_000 };
@@ -204,7 +204,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/logout' && host === HUB) {
       const s = validSession(ck);
       if (s) { delete sessions[s.sid]; saveSessions(); }
-      return redirect(res, '/login?erro=saiu', { 'Set-Cookie': cookieSet('', 0) });
+      return redirect(res, '/login?error=signed_out', { 'Set-Cookie': cookieSet('', 0) });
     }
 
     // ---- any app: receives the hub ticket and stores this subdomain's cookie ----
@@ -221,10 +221,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/_auth/logout') {
       return redirect(res, `https://${HUB}/logout`, { 'Set-Cookie': cookieSet('', 0) });
     }
-    return send(res, 404, 'Não encontrado', { 'Content-Type': 'text/plain; charset=utf-8' });
+    return send(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
   } catch (e) {
     console.error('[auth]', e);
-    return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
+    return send(res, 500, 'Error', { 'Content-Type': 'text/plain; charset=utf-8' });
   }
 });
-server.listen(PORT, () => console.log(`[auth] ouvindo em :${PORT} hub=${HUB} usuário=${USER} sessões=${Object.keys(sessions).length}`));
+server.listen(PORT, () => console.log(`[auth] listening on :${PORT} hub=${HUB} user=${USER} sessions=${Object.keys(sessions).length}`));

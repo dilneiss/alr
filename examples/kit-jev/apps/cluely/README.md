@@ -1,6 +1,6 @@
 # Mini Cluely
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-cluely.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar cluely`. Here, the text is written by a cloud model (Gemini 2.5 Flash-Lite through OpenRouter, via the gateway) instead of the local model mentioned below; the server-side Whisper transcription is turned off.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-cluely.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export cluely`. Here, the text is written by a cloud model (Gemini 2.5 Flash-Lite through OpenRouter, via the gateway) instead of the local model mentioned below; the server-side Whisper transcription is turned off.
 
 
 A copilot in the Cluely style: **it sees your screen, hears the conversation and whispers the answer on the spot**, in a window that
@@ -277,10 +277,10 @@ zero console/HTTP errors.
 Link shortcuts: `?sim=ia`, `?sim=vendas`, `?sim=reuniao`, `?sim=atendimento`, `?tela=email` (or `whatsapp`, `codigo`, `slide`).
 
 ## Files
-- `server.mjs` — `/api/config`, `/api/stats`, `/api/local`, `POST /api/escuta` (SSE: adjustment → Jev's decision → draft
-  or check → local AI text in the same stream; 150/min per IP), `POST /api/transcrever` (speech audio → Whisper
-  → text; 90/min), `POST /api/preparar` (warms the context in the local model; 30/min), `POST /api/tela` (OCR + Jev;
-  30/min), `POST /api/escrever` (SSE; actions, free question, ⌘↵; 40/min). Per-tab caps: 1,500 analyzed speeches, 120
+- `server.mjs` — `/api/config`, `/api/stats`, `/api/local`, `POST /api/listen` (SSE: adjustment → Jev's decision → draft
+  or check → local AI text in the same stream; 150/min per IP), `POST /api/transcribe` (speech audio → Whisper
+  → text; 90/min), `POST /api/prepare` (warms the context in the local model; 30/min), `POST /api/screen` (OCR + Jev;
+  30/min), `POST /api/write` (SSE; actions, free question, ⌘↵; 40/min). Per-tab caps: 1,500 analyzed speeches, 120
   texts, 80 screens, 600 transcriptions.
 - `politica.mjs` — Jev's questions, the thresholds, the labels, the context facts and the local model prompts.
 - `public/lib/ajuste.mjs` — the context adjustment layer (glossary, candidates for Jev, user terms), used

@@ -92,7 +92,7 @@ fn test_ichimoku_bullish_kumo_breakout_generates_high_conviction_buy() {
             .confluence_factors
             .iter()
             .any(|f| f.contains("ICHIMOKU_BULLISH_BREAKOUT")),
-        "Fatores devem conter o rompimento da Nuvem Ichimoku"
+        "Factors must include the Ichimoku Cloud breakout"
     );
     assert!(
         decision.probability_buy >= 0.85,
@@ -123,7 +123,7 @@ fn test_ichimoku_bearish_cloud_barrier_blocks_buys_during_downtrend() {
     indicators.ichimoku_span_a = 148.0;
     indicators.ichimoku_span_b = 152.0;
     indicators.ichimoku_is_above_cloud = false;
-    indicators.ichimoku_is_below_cloud = true; // Abaixo da Nuvem!
+    indicators.ichimoku_is_below_cloud = true; // Below the Cloud!
     indicators.ichimoku_tk_cross_bullish = false;
 
     let decision = trader.evaluate_intelligent_decision(&indicators, 140.0);
@@ -138,7 +138,7 @@ fn test_ichimoku_bearish_cloud_barrier_blocks_buys_during_downtrend() {
             .confluence_factors
             .iter()
             .any(|f| f.contains("ICHIMOKU_BEARISH_CLOUD_BARRIER")),
-        "Fatores devem registrar a barreira de baixa da Nuvem de Ichimoku"
+        "Factors must record the Ichimoku Cloud bearish barrier"
     );
 }
 
@@ -166,7 +166,7 @@ fn test_ichimoku_kumo_breakdown_early_exit_protects_capital() {
     indicators.ichimoku_span_a = 3480.0;
     indicators.ichimoku_span_b = 3520.0;
     indicators.ichimoku_is_above_cloud = false;
-    indicators.ichimoku_is_below_cloud = true; // Rompeu a base da Nuvem para baixo!
+    indicators.ichimoku_is_below_cloud = true; // Broke below the bottom of the Cloud!
 
     let decision = trader.evaluate_intelligent_decision(&indicators, 3460.0);
 
@@ -201,7 +201,7 @@ fn test_ichimoku_data_presence_in_desk_snapshot() {
         .assets
         .iter()
         .find(|a| a.asset == "BTC-USDT")
-        .expect("BTC-USDT deve estar no snapshot");
+        .expect("BTC-USDT must be in the snapshot");
 
     assert!(
         btc.ichimoku_cloud_top > 0.0,

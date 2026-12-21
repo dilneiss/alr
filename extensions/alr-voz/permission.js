@@ -12,7 +12,7 @@ async function askPermission() {
     // Stop media tracks to release the microphone for speech recognition
     stream.getTracks().forEach((track) => track.stop());
 
-    statusEl.textContent = "✓ Microfone Autorizado com Sucesso! Fechando aba...";
+    statusEl.textContent = "✓ Microphone authorized successfully! Closing tab...";
     statusEl.className = "status-msg success";
 
     if (chrome.storage && chrome.storage.local) {
@@ -27,14 +27,14 @@ async function askPermission() {
     }, 900);
   } catch (err) {
     console.error("Error requesting microphone access:", err);
-    statusEl.textContent = "⚠️ Acesso ao microfone foi negado ou bloqueado no navegador.";
+    statusEl.textContent = "⚠️ Microphone access was denied or blocked in the browser.";
     statusEl.className = "status-msg";
   }
 }
 
 btn.addEventListener("click", askPermission);
 
-// Tenta acionar automaticamente ao abrir a aba
+// Try to trigger automatically when the tab opens
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => {
     askPermission();

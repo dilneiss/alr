@@ -1,7 +1,7 @@
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 
-$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
+$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
 
 $proc = Get-Process -Id 66444
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
@@ -15,14 +15,14 @@ $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [Sy
 
 $btnFile = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") {
+    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
         $btnFile = $el
         break
     }
 }
 
 if ($btnFile -ne $null) {
-    Write-Host "Trying ValuePattern on the Arquivo button..."
+    Write-Host "Trying ValuePattern on the Arquivo button..." # i18n-exempt: external ZapMax UI label
     try {
         $vp = $btnFile.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $vp.SetValue($filePath)

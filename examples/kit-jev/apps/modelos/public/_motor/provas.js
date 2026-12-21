@@ -29,7 +29,7 @@ export function criar({ spec, area, decidir }) {
     el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [btRodar]),
   ]);
 
-  // ---------- resultados ----------
+  // ---------- results ----------
   const kAc = el('b', { class: 'mj-num', text: '—' }), kAuto = el('b', { class: 'mj-num', text: '—' }), kAcAuto = el('b', { class: 'mj-num', text: '—' });
   const grandes = el('div', { class: 'mj-grandes' }, [
     el('div', { class: 'mj-contador' }, [kAc, el('span', { text: 'overall accuracy' })]),
@@ -45,7 +45,7 @@ export function criar({ spec, area, decidir }) {
   const direita = el('section', { class: 'bloco mj-painel-box' }, [
     el('h3', { class: 'mj-sec-t', text: 'What the test showed' }), grandes,
     el('div', { class: 'mj-limiar' }, [el('span', { text: 'Automate when confidence is ≥' }), slider, vSlider]),
-    el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '0 0 10px' }, text: 'Above the threshold the system acts on its own; below it, the decision goes to a person. The curve shows whether Jev confidence thatr dizer alguma coisa no SEU caso.' }),
+    el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '0 0 10px' }, text: 'Above the threshold the system acts on its own; below it, the decision goes to a person. The curve shows whether Jev confidence means anything in your case.' }),
     curva, custoEl,
     el('div', { style: { maxHeight: '300px', overflow: 'auto', marginTop: '10px' } }, [tabela]),
   ]);
@@ -69,7 +69,7 @@ export function criar({ spec, area, decidir }) {
     kAcAuto.textContent = auto.length ? fmt.pct(okAuto / auto.length) : '—';
     kAcAuto.style.color = auto.length && okAuto / auto.length >= 0.95 ? 'var(--mj-bom)' : auto.length && okAuto / auto.length >= 0.85 ? 'var(--mj-medio)' : 'var(--mj-ruim)';
     desenharCurva(lim);
-    tabela.innerHTML = '<tr><th>exemplo</th><th>certo</th><th>Jev</th><th>conf.</th><th></th></tr>' + res.map((r) => `<tr style="opacity:${r.conf >= lim ? 1 : 0.55}"><td>${esc(r.texto.slice(0, 70))}</td><td>${esc(r.rotulo)}</td><td>${esc(r.previsto)}</td><td class="mj-num">${fmt.pct(r.conf)}</td><td class="${r.ok ? 'ok' : 'x'}">${r.ok ? '✓' : '✗'}</td></tr>`).join('');
+    tabela.innerHTML = '<tr><th>example</th><th>correct</th><th>Jev</th><th>conf.</th><th></th></tr>' + res.map((r) => `<tr style="opacity:${r.conf >= lim ? 1 : 0.55}"><td>${esc(r.texto.slice(0, 70))}</td><td>${esc(r.rotulo)}</td><td>${esc(r.previsto)}</td><td class="mj-num">${fmt.pct(r.conf)}</td><td class="${r.ok ? 'ok' : 'x'}">${r.ok ? '✓' : '✗'}</td></tr>`).join('');
   }
 
   function desenharCurva(lim) {
@@ -86,7 +86,7 @@ export function criar({ spec, area, decidir }) {
     s += `<line x1="${X(0.5)}" y1="${Y(0.5)}" x2="${X(1)}" y2="${Y(1)}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>`;
     s += `<rect x="${X(lim)}" y="10" width="${X(1) - X(lim)}" height="${H - 36}" fill="var(--mj-bom)" fill-opacity=".07"/><line x1="${X(lim)}" x2="${X(lim)}" y1="10" y2="${H - 26}" stroke="var(--mj-bom)" stroke-dasharray="3 3"/>`;
     if (pts.length > 1) s += `<polyline fill="none" stroke="var(--mj-acento)" stroke-width="2.5" points="${pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')}"/>`;
-    for (const p of pts) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${4 + Math.min(8, p.n / 3)}" fill="var(--mj-acento)" fill-opacity=".8"><title>${p.n} exemplos: ${Math.round(p.y * 100)}% certos</title></circle>`;
+    for (const p of pts) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${4 + Math.min(8, p.n / 3)}" fill="var(--mj-acento)" fill-opacity=".8"><title>${p.n} examples: ${Math.round(p.y * 100)}% correct</title></circle>`;
     s += '</svg>';
     curva.innerHTML = s + '<p class="dim" style="font-size:11.5px;margin:4px 0 0;text-align:center">horizontal: Jev confidence · vertical: real accuracy · dashed: perfect calibration</p>';
   }

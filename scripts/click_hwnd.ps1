@@ -57,18 +57,18 @@ if ($btnDoc -ne $null) {
 
 Start-Sleep -Milliseconds 600
 
-# 2. Finds the Arquivo field and tries to trigger it
+# 2. Finds the Arquivo field and tries to trigger it # i18n-exempt: external ZapMax UI label
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 $btnArq = $null
 foreach ($el in $allInDoc2) {
-    if ($el.Current.Name -like "Arquivo (opcional)*") {
+    if ($el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
         $btnArq = $el
         break
     }
 }
 
 if ($btnArq -ne $null) {
-    Write-Host "OK: Arquivo button found: $($btnArq.Current.Name)"
+    Write-Host "OK: Arquivo button found: $($btnArq.Current.Name)" # i18n-exempt: external ZapMax UI label
     $r = $btnArq.Current.BoundingRectangle
-    Write-Host "Arquivo button coordinates: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)"
+    Write-Host "Arquivo button coordinates: X=$($r.X), Y=$($r.Y), W=$($r.Width), H=$($r.Height)" # i18n-exempt: external ZapMax UI label
 }

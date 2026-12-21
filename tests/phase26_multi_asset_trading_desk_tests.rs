@@ -139,7 +139,7 @@ fn test_transparent_risk_rationale_generation() {
     assert!(
         rationale
             .stop_loss_explanation
-            .contains("Stop-Loss fixado em $58800.00"),
+            .contains("Stop-Loss set at $58800.00"),
         "Explanation must detail stop loss"
     );
     assert!(
@@ -149,7 +149,7 @@ fn test_transparent_risk_rationale_generation() {
     assert!(
         rationale
             .take_profit_explanation
-            .contains("Take-Profit fixado em $62400.00"),
+            .contains("Take-Profit set at $62400.00"),
         "Explanation must detail take profit"
     );
     assert!(
@@ -370,7 +370,7 @@ fn test_llm_market_regime_advisor_classification() {
     indicators_map.clear();
     for asset in DEFAULT_MULTI_ASSET_BASKET {
         let mut ind = TechnicalIndicators::default_at_price(100.0);
-        ind.volatility_atr = 6.0; // 6% de volatilidade
+        ind.volatility_atr = 6.0; // 6% volatility
         indicators_map.insert(asset.to_string(), (100.0, ind));
     }
 
@@ -443,7 +443,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
     let candles: Vec<Candle> = resp_candles.json().await.unwrap();
     assert!(!candles.is_empty());
 
-    // 5. POST /api/v1/desk/adjust-stops -> Ajusta stops
+    // 5. POST /api/v1/desk/adjust-stops -> Adjusts stops
     let resp_adjust = client
         .post(format!("{}/api/v1/desk/adjust-stops", base_url))
         .json(&AdjustStopsRequest {

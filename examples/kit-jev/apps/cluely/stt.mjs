@@ -2,7 +2,7 @@
 // the user’s terms and the latest utterances. It arrives ~2–3 s after the utterance; the 1st layer (browser recognition
 // + Jev adjustment) keeps serving the instantaneous decisions.
 // Measured on KVM8 (26 AI/programming sentences × 2 voices): technical terms right — browser 12%, Whisper without a prompt 44%,
-// Whisper com o prompt de contexto 81%.
+// Whisper with the context prompt: 81%.
 //   production:      STT_URL=http://stt:8080/inference
 //   development:     tunnel  ssh -L 8090:127.0.0.1:8090 root@VPS  → STT_URL=http://127.0.0.1:8090/inference (default)
 import { GLOSSARIO } from './public/lib/ajuste.mjs';
@@ -70,7 +70,7 @@ export async function transcrever({ wav, ctx, historico = [], duracao_s = 0 }) {
     fd.append('response_format', 'json');
     fd.append('temperature', '0');
     fd.append('prompt', promptDeContexto(ctx, historico));
-    // sem nova tentativa com temperatura maior (evita os casos de 10 s+). Reduzir o audio_ctx ao tamanho da fala foi
+    // no retry with higher temperature (avoids the 10 s+ cases). Reducing audio_ctx to the speech length was
     // measured and REJECTED: 1.3 s median, but the right terms dropped from 81% to 59% and p90 went to 11 s (repetitions).
     fd.append('temperature_inc', '0');
     // a revision that arrives much later no longer helps (the conversation moved on): cap proportional to the utterance (9 s up to 5 s of audio)

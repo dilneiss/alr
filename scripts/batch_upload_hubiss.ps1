@@ -253,5 +253,5 @@ foreach ($item in $queueJson) {
 }
 
 Write-Host "`n========================================================================"
-Write-Host "LOTE CONCLUIDO! ALL HUBISS DOCUMENTS WERE UPLOADED SUCCESSFULLY."
+Write-Host "BATCH COMPLETE! ALL HUBISS DOCUMENTS WERE UPLOADED SUCCESSFULLY."
 Write-Host "========================================================================"

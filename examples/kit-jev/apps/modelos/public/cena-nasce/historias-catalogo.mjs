@@ -1,9 +1,9 @@
-// Expande as 100+ histórias em itens de catálogo: personagens, animais, acessórios e roupas.
-// Cada personagem vira um corpo desenhado (arquétipo) com identidade própria (cor da roupa),
-// cada animal vira a figurinha recortada, e os objetos da história entram como adereços.
+// Expands the 100+ stories into catalog items: characters, animals, accessories, and clothes.
+// Each character becomes a drawn body (archetype) with its own identity (clothing color),
+// each animal becomes the cut-out sticker, and the story objects enter as props.
 import { HISTORIAS, ARQUETIPOS, ehAnimal, emojiDe } from './historias-100.mjs';
 
-// arquétipo → corpo desenhado de bonecos.js
+// archetype → drawn body from bonecos.js
 export const ARQ_CORPO = {
   crianca_f: 'menina',
   crianca_m: 'menino',
@@ -36,7 +36,7 @@ export const ARQ_CORPO = {
   barco: 'barco',
 };
 
-// emojis sem arquivo no repo trocados por equivalentes existentes
+// emojis without a file in the repo replaced by existing equivalents
 export const EMOJI_ALT = {
   '🐽': '🐷',
   '🐱': '🐈',
@@ -48,14 +48,14 @@ export const EMOJI_ALT = {
 export const codigoEmoji = (e) =>
   [...(EMOJI_ALT[e] || e)].map((c) => c.codePointAt(0).toString(16)).filter((x) => x !== 'fe0f').join('-');
 
-// id de corpo por personagem, para o COMPOSTO de bonecos.js
+// body id per character, for the COMPOSITE in bonecos.js
 export const CORPO_POR_ID = {};
 
 const vistos = new Set();
 const itens = [];
 
 const limpa = (s) => String(s || '').trim();
-// o motor só aceita chaves [a-z0-9_]: um id acentuado (ex.: "irmã_feia_1") invalida a jogada inteira
+// the engine only accepts [a-z0-9_] keys: an accented id (e.g. "irmã_feia_1") invalidates the whole move
 const slug = (s) => limpa(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
 for (const [idHist, titulo, origem, cenario, elenco, objetos] of HISTORIAS) {
@@ -75,7 +75,7 @@ for (const [idHist, titulo, origem, cenario, elenco, objetos] of HISTORIAS) {
       nome,
       tipo: 'personagem',
       img: animal ? `emoji/${codigoEmoji(emojiDe(arq))}.svg` : `${ARQ_CORPO[arq] === 'menina' ? 'menina' : ARQ_CORPO[arq]}.png`,
-      // animal sem arquétipo declarado entra com altura de bicho; humanoide, de gente
+      // an animal without a declared archetype uses animal height; a humanoid uses person height
       altura: a ? a.altura : animal ? 110 : 172,
       olha: a ? a.olha : animal ? 'esq' : 'frente',
       historia: titulo,
@@ -102,7 +102,7 @@ for (const [idHist, titulo, origem, cenario, elenco, objetos] of HISTORIAS) {
 
 export const CATALOGO_HISTORIAS = itens;
 
-// as próprias histórias, para o Jev saber de que conto a pessoa está falando
+// the stories themselves, so Jev knows which tale the person is talking about
 export const HISTORIAS_JEV = HISTORIAS.map(([id, titulo, origem, cenario, elenco]) => ({
   id,
   titulo,

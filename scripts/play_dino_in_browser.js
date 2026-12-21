@@ -11,7 +11,7 @@ const path = require('path');
         ? "https://chromedino.com/"
         : `file://${path.resolve(__dirname, 'dino_game.html').replace(/\\/g, '/')}`;
 
-    console.log(`[ALR] Modo: ${isOnline ? 'Online (chromedino.com)' : 'Offline Local (scripts/dino_game.html)'}`);
+    console.log(`[ALR] Mode: ${isOnline ? 'Online (chromedino.com)' : 'Local Offline (scripts/dino_game.html)'}`);
     console.log(`[ALR] Starting Google Chrome in visible mode...`);
 
     const browser = await puppeteer.launch({
@@ -29,7 +29,7 @@ const path = require('path');
     console.log(`[ALR] Navigating to: ${targetUrl}...`);
     await page.goto(targetUrl, { waitUntil: 'load' });
 
-    console.log("[ALR] Aguardando carregamento do canvas...");
+    console.log("[ALR] Waiting for the canvas to load...");
     await page.waitForSelector('canvas', { timeout: 15000 });
 
     // Focus canvas to receive keyboard events

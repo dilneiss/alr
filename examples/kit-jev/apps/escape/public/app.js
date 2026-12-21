@@ -13,396 +13,396 @@
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-  let sid = null, estado = null, svg = null, salaAtual = null, clockOffset = 0;
+  let sid = null, state = null, svg = null, currentRoom = null, clockOffset = 0;
   let pending = false, typingCmd = false, skipTyping = false, busy = 0;
-  const fila = [];
+  const queue = [];
 
   const setBusy = (d) => { busy = Math.max(0, busy + d); body.dataset.busy = busy > 0 ? '1' : '0'; };
-  const TOM_NOME = { educado: 'polite', neutro: 'neutral', rude: 'rude', engracado: 'funny' };
+  const TONE_NAMES = { polite: 'polite', neutral: 'neutral', rude: 'rude', funny: 'funny' };
   // Pen-and-ink drawings for pocket items (symbols in index.html); unknown items use the game's emoji.
-  const DESENHO = { chavinha: 'i-chavinha', cartao: 'i-cartao', chip: 'i-chip' };
-  const ROMANO = ['', 'I', 'II', 'III'];
-  const svgUso = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.append(u); return s; };
+  const DRAWINGS = { key: 'i-key', card: 'i-card', chip: 'i-chip' };
+  const ROMAN = ['', 'I', 'II', 'III'];
+  const svgUse = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.append(u); return s; };
   const lamp = document.querySelector('.esc-lamp');
-  function reage() { // the lantern flashes when Jev decides
+  function react() { // the lantern flashes when Jev decides
     if (!lamp || reduceMotion) return;
     lamp.classList.remove('flare'); void lamp.offsetWidth; lamp.classList.add('flare');
   }
-  const ABS_NOME = { violencia: 'violence', magia: 'magic', comer_beber: 'eating/drinking', fora_do_jogo: 'off-topic', trapaca: 'cheating', festa: 'partying', desistir: 'giving up', sem_sentido: 'nonsense', nada_disso: '—' };
-  const SUGESTAO = {
-    mesa: 'look at the desk', gaveta: 'open the drawer', caneca: 'look at the mug', quadro: 'read the whiteboard', retrato: 'look at the cat portrait',
-    relogio: 'what time does the clock show?', cofre: 'examine the safe', porta_lab: 'open the metal door', bip: 'talk to Bip',
-    estante: 'look at the bookcase', caixinha: 'open the small box', terminal: 'use the terminal', frascos: 'look at the vials',
-    porta_saida: 'open the exit door', teclado: 'enter a code on the keypad', planta: 'look at the plant', capacho: 'lift the doormat',
+  const ABSURD_NAMES = { violence: 'violence', magic: 'magic', eat_drink: 'eating/drinking', off_topic: 'off-topic', cheating: 'cheating', party: 'partying', give_up: 'giving up', nonsense: 'nonsense', not_applicable: '—' };
+  const SUGGESTION = {
+    desk: 'look at the desk', drawer: 'open the drawer', mug: 'look at the mug', whiteboard: 'read the whiteboard', portrait: 'look at the cat portrait',
+    clock: 'what time does the clock show?', safe: 'examine the safe', lab_door: 'open the metal door', bip: 'talk to Bip',
+    bookcase: 'look at the bookcase', box: 'open the small box', terminal: 'use the terminal', vials: 'look at the vials',
+    exit_door: 'open the exit door', keypad: 'enter a code on the keypad', plant: 'look at the plant', doormat: 'lift the doormat',
   };
   const mmss = (ms) => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
   // ------------------------------------------------------------------ typewriter text effect
-  function segmentos(texto) {
+  function segments(text) {
     const out = []; const re = /(\*\*[^*]+\*\*|\*[^*]+\*)/g; let last = 0, m;
-    while ((m = re.exec(texto))) {
-      if (m.index > last) out.push({ t: texto.slice(last, m.index), k: 'span' });
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push({ t: text.slice(last, m.index), k: 'span' });
       const s = m[0];
       out.push(s.startsWith('**') ? { t: s.slice(2, -2), k: 'b' } : { t: s.slice(1, -1), k: 'i' });
       last = m.index + s.length;
     }
-    if (last < texto.length) out.push({ t: texto.slice(last), k: 'span' });
+    if (last < text.length) out.push({ t: text.slice(last), k: 'span' });
     return out;
   }
-  const rolar = () => { logEl.scrollTop = logEl.scrollHeight; };
-  function escrever(container, texto, animar) {
-    const nodes = segmentos(texto).map((s) => { const n = document.createElement(s.k); container.append(n); return { n, t: s.t }; });
+  const scrollLog = () => { logEl.scrollTop = logEl.scrollHeight; };
+  function writeText(container, text, animate) {
+    const nodes = segments(text).map((s) => { const n = document.createElement(s.k); container.append(n); return { n, t: s.t }; });
     const total = nodes.reduce((a, x) => a + x.t.length, 0);
-    if (!animar || reduceMotion || skipTyping) { nodes.forEach((x) => { x.n.textContent = x.t; }); rolar(); return Promise.resolve(); }
+    if (!animate || reduceMotion || skipTyping) { nodes.forEach((x) => { x.n.textContent = x.t; }); scrollLog(); return Promise.resolve(); }
     const dur = Math.min(1500, Math.max(250, total * 12));
     setBusy(+1);
     return new Promise((resolve) => {
       const t0 = performance.now();
       const frame = (now) => {
         const k = skipTyping ? total : Math.floor(total * Math.min(1, (now - t0) / dur));
-        let resto = k;
-        for (const x of nodes) { const n = Math.min(x.t.length, Math.max(0, resto)); if (x.n.textContent.length !== n) x.n.textContent = x.t.slice(0, n); resto -= x.t.length; }
-        rolar();
+        let remaining = k;
+        for (const x of nodes) { const n = Math.min(x.t.length, Math.max(0, remaining)); if (x.n.textContent.length !== n) x.n.textContent = x.t.slice(0, n); remaining -= x.t.length; }
+        scrollLog();
         if (k >= total) { setBusy(-1); resolve(); } else requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     });
   }
-  const CLS = { narrador: 't-narr', bip: 't-bip', sucesso: 't-ok', dica: 't-dica', sabor: 't-sabor', duvida: 't-duvida', sistema: 't-sis' };
-  async function linhas(turnEl, saida, animar) {
-    for (const s of saida || []) {
-      const d = el('div', { class: 't-line ' + (CLS[s.tipo] || 't-narr') });
+  const CLS = { narrator: 't-narr', bip: 't-bip', success: 't-ok', hint: 't-hint', flavor: 't-flavor', question: 't-question', system: 't-sis' };
+  async function writeLines(turnEl, lines, animate) {
+    for (const s of lines || []) {
+      const d = el('div', { class: 't-line ' + (CLS[s.type] || 't-narr') });
       turnEl.append(d);
-      await escrever(d, s.texto, animar);
+      await writeText(d, s.text, animate);
     }
   }
 
   // ------------------------------------------------------------------ x-ray (log entry + side panel)
-  function linhaRaiox(rx) {
+  function xrayLine(rx) {
     const d = el('div', { class: 't-rx' });
-    if (rx.escolhido) { d.append('you chose → ', el('span', { class: 'ac', text: rx.escolhido })); return d; }
+    if (rx.chosen) { d.append('you chose → ', el('span', { class: 'ac', text: rx.chosen })); return d; }
     const top = rx.top || [];
-    d.append(rx.duvida ? 'Jev was unsure → ' : 'Jev understood → ', el('span', { class: 'ac', text: rx.duvida ? (top[0] && top[0].id) || '?' : rx.acao }),
-      el('span', { class: 'pc' + (rx.duvida ? ' low' : ''), text: fmt.pct(rx.duvida ? (top[0] && top[0].p) : rx.p) }),
-      el('span', { text: `· tone ${TOM_NOME[rx.tom && rx.tom.escolha || rx.tom] || 'neutral'} · ${fmt.ms(rx.latency_ms)}` }));
+    d.append(rx.uncertain ? 'Jev was unsure → ' : 'Jev understood → ', el('span', { class: 'ac', text: rx.uncertain ? (top[0] && top[0].id) || '?' : rx.action }),
+      el('span', { class: 'pc' + (rx.uncertain ? ' low' : ''), text: fmt.pct(rx.uncertain ? (top[0] && top[0].p) : rx.p) }),
+      el('span', { text: `· tone ${TONE_NAMES[rx.tone && rx.tone.choice || rx.tone] || 'neutral'} · ${fmt.ms(rx.latency_ms)}` }));
     const mini = el('span', { class: 'mini' });
     top.slice(0, 3).forEach((t) => mini.append(el('span', {}, [t.p >= 0.01 ? el('i', { style: { width: Math.max(3, Math.round(t.p * 44)) + 'px' } }) : null, `${t.id} ${fmt.pct(t.p)}`])));
     d.append(mini);
     return d;
   }
 
-  let acoesAntes = [];
+  let previousActions = [];
   // idle instrument (before the first command and at the start of each new game)
-  function raioxRepouso() {
+  function resetXray() {
     const rxEl = $('rx');
     rxEl.classList.remove('decoded'); rxEl.style.setProperty('--conf', '0');
-    const c = $('rxCmd'); c.textContent = 'no command yet'; c.className = 'vazio';
-    const a = $('rxAcao'); a.textContent = 'waiting for a command'; a.className = 'vazio';
+    const c = $('rxCmd'); c.textContent = 'no command yet'; c.className = 'empty';
+    const a = $('rxAction'); a.textContent = 'waiting for a command'; a.className = 'empty';
     const pc = $('rxPct'); pc.textContent = '—'; pc.className = 'rx-pct media';
   }
 
-  // after a reload, restore the last saved decision summary from the turn
-  function raioxDeTurno(t) {
-    const rx = t && t.raiox; if (!rx) return;
-    const p = rx.duvida ? (rx.top && rx.top[0] && rx.top[0].p) : rx.p;
-    const c = $('rxCmd'); c.textContent = t.comando; c.className = '';
-    const a = $('rxAcao'); a.textContent = rx.duvida ? 'unsure' : rx.acao; a.className = rx.duvida ? 'duv' : rx.acao === 'acao_impossivel' ? 'imp' : '';
-    const pc = $('rxPct'); pc.textContent = fmt.pct(p) + (rx.duvida ? ' · uncertain' : ''); pc.className = 'rx-pct ' + (rx.duvida ? 'duv' : p >= 0.85 ? 'alta' : 'media');
+  // after a reload, remainingre the last saved decision summary from the turn
+  function turnXray(t) {
+    const rx = t && t.xray; if (!rx) return;
+    const p = rx.uncertain ? (rx.top && rx.top[0] && rx.top[0].p) : rx.p;
+    const c = $('rxCmd'); c.textContent = t.command; c.className = '';
+    const a = $('rxAction'); a.textContent = rx.uncertain ? 'unsure' : rx.action; a.className = rx.uncertain ? 'uncertain' : rx.action === 'impossible_action' ? 'impossible' : '';
+    const pc = $('rxPct'); pc.textContent = fmt.pct(p) + (rx.uncertain ? ' · uncertain' : ''); pc.className = 'rx-pct ' + (rx.uncertain ? 'uncertain' : p >= 0.85 ? 'high' : 'medium');
     $('rx').style.setProperty('--conf', String(Math.max(0, Math.min(1, p || 0))));
   }
 
-  function painelRaiox(comando, rx) {
+  function renderXrayPanel(command, rx) {
     $('rxEmpty').hidden = true; $('rxBody').hidden = false;
-    $('rxCmd').textContent = comando; $('rxCmd').className = '';
-    const code = $('rxAcao');
-    const acao = rx.duvida ? 'unsure' : rx.acao;
-    code.textContent = acao;
-    code.className = rx.duvida ? 'duv' : rx.acao === 'acao_impossivel' ? 'imp' : '';
+    $('rxCmd').textContent = command; $('rxCmd').className = '';
+    const code = $('rxAction');
+    const action = rx.uncertain ? 'unsure' : rx.action;
+    code.textContent = action;
+    code.className = rx.uncertain ? 'uncertain' : rx.action === 'impossible_action' ? 'impossible' : '';
     const pct = $('rxPct');
-    const p = rx.duvida ? (rx.top[0] && rx.top[0].p) : rx.p;
-    pct.textContent = fmt.pct(p) + (rx.duvida ? ' · uncertain' : '');
-    pct.className = 'rx-pct ' + (rx.duvida ? 'duv' : p >= 0.85 ? 'alta' : 'media');
+    const p = rx.uncertain ? (rx.top[0] && rx.top[0].p) : rx.p;
+    pct.textContent = fmt.pct(p) + (rx.uncertain ? ' · uncertain' : '');
+    pct.className = 'rx-pct ' + (rx.uncertain ? 'uncertain' : p >= 0.85 ? 'high' : 'medium');
     // the dial needle shows confidence; the tape prints the chosen action
     const rxEl = $('rx');
     rxEl.style.setProperty('--conf', String(Math.max(0, Math.min(1, p || 0))));
     rxEl.classList.remove('decoded'); void rxEl.offsetWidth; rxEl.classList.add('decoded');
-    reage();
+    react();
     const probs = {}; (rx.top || []).forEach((t) => { probs[t.id] = t.p; });
-    bars($('rxBars'), probs, { limit: 4, tones: { acao_impossivel: 'danger' } });
-    const tom = $('rxTom'); tom.innerHTML = '';
-    ['educado', 'neutro', 'rude', 'engracado'].forEach((k) => { // i18n-exempt: backend tone enum values
-      const v = (rx.tom.probs || {})[k] || 0;
-      tom.append(el('div', { class: 'tom' + (rx.tom.escolha === k ? ' on' : '') }, [el('span', { class: 'flag', 'aria-hidden': 'true' }), el('span', { text: TOM_NOME[k] }), el('b', { text: fmt.pct(v) })]));
+    bars($('rxBars'), probs, { limit: 4, tones: { impossible_action: 'danger' } });
+    const tone = $('rxTone'); tone.innerHTML = '';
+    ['polite', 'neutral', 'rude', 'funny'].forEach((k) => {
+      const v = (rx.tone.probs || {})[k] || 0;
+      tone.append(el('div', { class: 'tone' + (rx.tone.choice === k ? ' on' : '') }, [el('span', { class: 'flag', 'aria-hidden': 'true' }), el('span', { text: TONE_NAMES[k] }), el('b', { text: fmt.pct(v) })]));
     });
     const ex = $('rxExtra'); ex.innerHTML = '';
-    if (rx.absurdo && rx.absurdo.escolha !== 'nada_disso' && (rx.acao === 'acao_impossivel' || rx.absurdo.p >= 0.6)) ex.append(el('span', { class: 'jev-badge low', text: `category: ${ABS_NOME[rx.absurdo.escolha] || rx.absurdo.escolha} ${fmt.pct(rx.absurdo.p)}` }));
-    if (rx.objeto && rx.objeto.escolha !== 'nenhum') ex.append(el('span', { class: 'jev-badge info', text: `target: ${rx.objeto.escolha} ${fmt.pct(rx.objeto.p)}` }));
-    $('rxN').textContent = `Jev chose from ${rx.n_acoes} actions currently available`;
+    if (rx.absurd && rx.absurd.choice !== 'not_applicable' && (rx.action === 'impossible_action' || rx.absurd.p >= 0.6)) ex.append(el('span', { class: 'jev-badge low', text: `category: ${ABSURD_NAMES[rx.absurd.choice] || rx.absurd.choice} ${fmt.pct(rx.absurd.p)}` }));
+    if (rx.object && rx.object.choice !== 'no_object') ex.append(el('span', { class: 'jev-badge info', text: `target: ${rx.object.choice} ${fmt.pct(rx.object.p)}` }));
+    $('rxN').textContent = `Jev chose from ${rx.action_count} actions currently available`;
     const chips = $('rxChips'); chips.innerHTML = '';
-    const novas = acoesAntes.length ? rx.acoes.filter((id) => !acoesAntes.includes(id)) : [];
-    const marcar = novas.length <= 3 ? novas : [];
-    rx.acoes.forEach((id) => chips.append(el('span', { class: (id === rx.acao && !rx.duvida ? 'on' : '') + (marcar.includes(id) ? ' new' : ''), text: id, title: marcar.includes(id) ? 'unlocked by your last move' : '' })));
-    acoesAntes = rx.acoes;
+    const newActions = previousActions.length ? rx.actions.filter((id) => !previousActions.includes(id)) : [];
+    const mark = newActions.length <= 3 ? newActions : [];
+    rx.actions.forEach((id) => chips.append(el('span', { class: (id === rx.action && !rx.uncertain ? 'on' : '') + (mark.includes(id) ? ' new' : ''), text: id, title: mark.includes(id) ? 'unlocked by your last move' : '' })));
+    previousActions = rx.actions;
     $('rxMeta').innerHTML = `<span><b>${fmt.ms(rx.latency_ms)}</b>${rx.cached ? ' (cached)' : ''}</span><span>4 questions · <b>1</b> call</span><span title="cost of this call"><b>${fmt.usd(rx.cost)}</b></span>`;
   }
 
   // ------------------------------------------------------------------ game state → screen
-  async function aplicarEstado(novo, efeitos) {
-    const antes = estado;
-    estado = novo;
-    if (novo.stats && novo.stats.agora) clockOffset = novo.stats.agora - Date.now();
-    body.dataset.sala = novo.sala;
-    body.dataset.inv = novo.inventario.map((i) => i.id).join(',');
-    body.dataset.fim = novo.fim ? '1' : '0';
-    body.dataset.duvida = novo.duvida ? '1' : '0';
-    body.dataset.bip = (novo.bip && novo.bip.rosto) || '';
-    body.dataset.cmds = String(novo.stats.comandos);
-    // cena
-    if (!svg || novo.sala !== salaAtual) {
+  async function applyState(nextState, effects) {
+    const previous = state;
+    state = nextState;
+    if (nextState.stats && nextState.stats.now) clockOffset = nextState.stats.now - Date.now();
+    body.dataset.room = nextState.room;
+    body.dataset.inventory = nextState.inventory.map((i) => i.id).join(',');
+    body.dataset.ended = nextState.endedAt ? '1' : '0';
+    body.dataset.question = nextState.pendingChoice ? '1' : '0';
+    body.dataset.bip = (nextState.bip && nextState.bip.face) || '';
+    body.dataset.commands = String(nextState.stats.commands);
+    // sceneAnimation
+    if (!svg || nextState.room !== currentRoom) {
       if (svg && !reduceMotion) { sceneEl.classList.add('fade'); await sleep(200); }
-      svg = EscapeScene.render(sceneEl, novo.sala); salaAtual = novo.sala;
+      svg = EscapeScene.render(sceneEl, nextState.room); currentRoom = nextState.room;
       sceneEl.classList.remove('fade');
     }
-    EscapeScene.update(svg, novo);
-    if (efeitos && efeitos.alvo) EscapeScene.highlight(svg, efeitos.alvo, efeitos.efeito);
-    const nomes = { escritorio: "Dr. Maestro's Office", laboratorio: 'Laboratory', saida: 'Exit Hallway' };
-    $('sceneLabel').innerHTML = `Plate ${ROMANO[novo.salaN] || novo.salaN} · <b>${JevKit.escapeHtml(novo.salaNome || nomes[novo.sala])}</b> · room ${novo.salaN} of 3`; // i18n-exempt: existing API field names
+    EscapeScene.update(svg, nextState);
+    if (effects && effects.target) EscapeScene.highlight(svg, effects.target, effects.effect);
+    const names = { office: "Dr. Maestro's Office", laboratory: 'Laboratory', exit: 'Exit Hallway' };
+    $('sceneLabel').innerHTML = `Plate ${ROMAN[nextState.roomNumber] || nextState.roomNumber} · <b>${JevKit.escapeHtml(nextState.roomName || names[nextState.room])}</b> · room ${nextState.roomNumber} of 3`;
     // inventory (pockets)
-    const inv = $('inv'); inv.innerHTML = '';
-    const tinha = antes ? antes.inventario.map((i) => i.id) : novo.inventario.map((i) => i.id);
+    const inventory = $('inventory'); inventory.innerHTML = '';
+    const had = previous ? previous.inventory.map((i) => i.id) : nextState.inventory.map((i) => i.id);
     for (let i = 0; i < 3; i++) {
-      const it = novo.inventario[i];
-      if (it) inv.append(el('button', { type: 'button', class: 'slot full' + (!tinha.includes(it.id) ? ' new' : ''), title: 'Examine ' + it.nome, 'data-item': it.id, onclick: () => sugerir('examine ' + it.nome.toLowerCase()) }, [DESENHO[it.id] ? svgUso(DESENHO[it.id], 'desenho') : el('span', { class: 'em', text: it.emoji }), it.nome]));
-      else inv.append(el('span', { class: 'slot', text: '·' }));
+      const it = nextState.inventory[i];
+      if (it) inventory.append(el('button', { type: 'button', class: 'slot full' + (!had.includes(it.id) ? ' new' : ''), title: 'Examine ' + it.name, 'data-item': it.id, onclick: () => suggestCommand('examine ' + it.name.toLowerCase()) }, [DRAWINGS[it.id] ? svgUse(DRAWINGS[it.id], 'drawing') : el('span', { class: 'em', text: it.emoji }), it.name]));
+      else inventory.append(el('span', { class: 'slot', text: '·' }));
     }
     // map (layout)
     document.querySelectorAll('#map .node').forEach((n) => {
-      const s = n.dataset.sala;
-      n.className = 'node' + (s === novo.sala ? ' here' : novo.visitadas.includes(s) ? ' seen' : '');
+      const s = n.dataset.room;
+      n.className = 'node' + (s === nextState.room ? ' here' : nextState.visited.includes(s) ? ' seen' : '');
     });
-    const portas = { lab: novo.flags.portaLabAberta, saida: novo.flags.portaSaidaAberta };
-    document.querySelectorAll('#map .link').forEach((l) => { const ab = portas[l.dataset.porta]; l.className = 'link' + (ab ? ' open' : ''); l.title = ab ? 'door open' : 'door locked'; });
+    const doors = { lab: nextState.flags.labDoorOpen, exit: nextState.flags.exitDoorOpen };
+    document.querySelectorAll('#map .link').forEach((l) => { const ab = doors[l.dataset.door]; l.className = 'link' + (ab ? ' open' : ''); l.title = ab ? 'door open' : 'door locked'; });
     // HUD and examples
-    $('hudCmds').textContent = fmt.int(novo.stats.comandos);
-    $('hudCmdsL').textContent = novo.stats.comandos === 1 ? 'command' : 'commands';
-    $('hudDicas').textContent = fmt.int(novo.stats.dicas);
-    $('hudDicasL').textContent = novo.stats.dicas === 1 ? 'hint' : 'hints';
+    $('hudCommands').textContent = fmt.int(nextState.stats.commands);
+    $('hudCommandsLabel').textContent = nextState.stats.commands === 1 ? 'command' : 'commands';
+    $('hudHints').textContent = fmt.int(nextState.stats.hints);
+    $('hudHintsLabel').textContent = nextState.stats.hints === 1 ? 'hint' : 'hints';
     tick();
     const chips = $('chips'); chips.innerHTML = '';
-    (novo.exemplos || []).forEach((t) => chips.append(el('button', { class: 'jev-chip', type: 'button', onclick: () => digitarExemplo(t) }, [t])));
-    if (!novo.exemplos || !novo.exemplos.length) chips.append(el('span', { class: 'dim', text: 'Game complete. How about another round?' }));
+    (nextState.examples || []).forEach((t) => chips.append(el('button', { class: 'jev-chip', type: 'button', onclick: () => typeExample(t) }, [t])));
+    if (!nextState.examples || !nextState.examples.length) chips.append(el('span', { class: 'dim', text: 'Game complete. How about another round?' }));
   }
 
   function tick() {
-    if (!estado) return;
-    const s = estado.stats;
-    const fim = s.fim || (Date.now() + clockOffset);
-    $('hudTempo').textContent = mmss(Math.max(0, fim - s.inicio));
+    if (!state) return;
+    const s = state.stats;
+    const endedAt = s.endedAt || (Date.now() + clockOffset);
+    $('hudTime').textContent = mmss(Math.max(0, endedAt - s.startedAt));
   }
   setInterval(tick, 500);
 
   // ------------------------------------------------------------------ turns
-  function novoTurno() { const t = el('div', { class: 'turn' }); logEl.append(t); rolar(); return t; }
-  function botoesDuvida(turnEl, opcoes, ativas) {
+  function newTurn() { const t = el('div', { class: 'turn' }); logEl.append(t); scrollLog(); return t; }
+  function questionButtons(turnEl, options, active) {
     const box = el('div', { class: 't-opts' });
-    const all = [...opcoes.map((o) => ({ id: o.id, txt: o.rotulo || o.id })), { id: 'nenhuma', txt: 'none of these', ghost: true }];
-    all.forEach((o) => box.append(el('button', { type: 'button', class: o.ghost ? 'ghost' : '', 'data-acao': o.id, disabled: !ativas, onclick: (e) => escolher(o.id, turnEl, box, e.currentTarget) }, [o.txt])));
+    const all = [...options.map((o) => ({ id: o.id, txt: o.label || o.id })), { id: 'none', txt: 'none of these', ghost: true }];
+    all.forEach((o) => box.append(el('button', { type: 'button', class: o.ghost ? 'ghost' : '', 'data-action': o.id, disabled: !active, onclick: (e) => chooseOption(o.id, turnEl, box, e.currentTarget) }, [o.txt])));
     turnEl.append(box);
   }
-  function renderTurnoSalvo(t, ultimo) {
-    const tEl = novoTurno();
-    if (t.comando) tEl.append(el('div', { class: 't-cmd', text: t.comando }));
-    if (t.escolha) tEl.append(el('div', { class: 't-cmd chosen', text: t.escolha === 'nenhuma' ? 'none of these' : `you chose: ${t.rotuloEscolha || t.escolha}` }));
-    if (t.raiox) tEl.append(linhaRaiox(t.raiox));
-    for (const s of t.saida || []) { const d = el('div', { class: 't-line ' + (CLS[s.tipo] || 't-narr') }); tEl.append(d); escrever(d, s.texto, false); }
-    if (t.opcoes && t.opcoes.length) botoesDuvida(tEl, t.opcoes, ultimo && estado && estado.duvida);
+  function renderSavedTurn(t, last) {
+    const tEl = newTurn();
+    if (t.command) tEl.append(el('div', { class: 't-cmd', text: t.command }));
+    if (t.choice) tEl.append(el('div', { class: 't-cmd chosen', text: t.choice === 'none' ? 'none of these' : `you chose: ${t.choiceLabel || t.choice}` }));
+    if (t.xray) tEl.append(xrayLine(t.xray));
+    for (const s of t.lines || []) { const d = el('div', { class: 't-line ' + (CLS[s.type] || 't-narr') }); tEl.append(d); writeText(d, s.text, false); }
+    if (t.options && t.options.length) questionButtons(tEl, t.options, last && state && state.pendingChoice);
   }
 
-  async function enviar(texto) {
-    texto = String(texto || '').trim();
-    if (!texto) { input.focus(); return; }
+  async function sendCommand(text) {
+    text = String(text || '').trim();
+    if (!text) { input.focus(); return; }
     if (!sid) { toast('Click "Start Escape" first.'); return; }
-    if (estado && estado.fim) { toast('You already escaped! Click "Play Again".'); return; }
-    if (pending) { if (fila.length < 2) fila.push(texto); else toast('Easy! One command at a time.'); return; }
+    if (state && state.endedAt) { toast('You already escaped! Click "Play Again".'); return; }
+    if (pending) { if (queue.length < 2) queue.push(text); else toast('Easy! One command at a time.'); return; }
     pending = true; body.dataset.pending = '1'; setBusy(+1); skipTyping = false;
-    const tEl = novoTurno();
-    tEl.append(el('div', { class: 't-cmd', text: texto }));
-    const rxc = $('rxCmd'); rxc.textContent = texto; rxc.className = ''; // show the input while the instrument decodes it
-    const pensando = el('div', { class: 't-rx' }, [el('span', { class: 'thinking jev-pulse', text: 'Jev is deciding…' })]);
-    tEl.append(pensando); rolar();
+    const tEl = newTurn();
+    tEl.append(el('div', { class: 't-cmd', text: text }));
+    const rxc = $('rxCmd'); rxc.textContent = text; rxc.className = ''; // show the input while the instrument decodes it
+    const thinking = el('div', { class: 't-rx' }, [el('span', { class: 'thinking jev-pulse', text: 'Jev is deciding…' })]);
+    tEl.append(thinking); scrollLog();
     try {
-      const r = await api('/api/comando', { sid, texto }, { label: 'comando' });
-      const rx = r.turno.raiox;
-      pensando.replaceWith(linhaRaiox(rx));
-      painelRaiox(texto, rx);
-      body.dataset.acao = rx.duvida ? 'duvida' : rx.acao;
-      const cena = aplicarEstado(r.estado, { alvo: r.alvo, efeito: r.efeito });
-      if (r.efeito === 'escape') celebrar();
-      await linhas(tEl, r.turno.saida, true);
-      await cena;
-      if (r.estado.duvida) botoesDuvida(tEl, r.estado.duvida, true);
-      rolar();
-      if (r.estado.fim) agendarFinal(r.estado.fim);
+      const r = await api('/api/command', { sid, text }, { label: 'command' });
+      const rx = r.turn.xray;
+      thinking.replaceWith(xrayLine(rx));
+      renderXrayPanel(text, rx);
+      body.dataset.action = rx.uncertain ? 'question' : rx.action;
+      const sceneAnimation = applyState(r.state, { target: r.target, effect: r.effect });
+      if (r.effect === 'escape') celebrate();
+      await writeLines(tEl, r.turn.lines, true);
+      await sceneAnimation;
+      if (r.state.pendingChoice) questionButtons(tEl, r.state.pendingChoice, true);
+      scrollLog();
+      if (r.state.endedAt) scheduleFinal(r.state.endedAt);
     } catch (e) {
-      pensando.remove();
+      thinking.remove();
       const d = el('div', { class: 't-line t-sis' }); tEl.append(d);
-      escrever(d, e.message || 'Could not reach the server.', false);
-      if (e.code === 'sessao_expirada') { LS.del('escape.sid'); sid = null; mostrarIntro(); }
-      if (e.code === 'fim' && estado && estado.fim) mostrarFinal(estado.fim); // i18n-exempt: existing API error code
+      writeText(d, e.message || 'Could not reach the server.', false);
+      if (e.code === 'session_expired') { LS.del('escape.sid'); sid = null; showIntro(); }
+      if (e.code === 'finished' && state && state.endedAt) showFinal(state.endedAt);
     } finally {
       pending = false; body.dataset.pending = '0'; setBusy(-1);
-      if (fila.length) enviar(fila.shift());
-      else if (!toque && document.activeElement !== input && !(estado && estado.fim)) input.focus();
+      if (queue.length) sendCommand(queue.shift());
+      else if (!coarsePointer && document.activeElement !== input && !(state && state.endedAt)) input.focus();
     }
   }
 
-  async function escolher(acao, tEl, box, btn) {
+  async function chooseOption(action, tEl, box, btn) {
     if (pending) return;
     box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     btn.classList.add('picked');
     pending = true; setBusy(+1); skipTyping = false;
     try {
-      const r = await api('/api/escolher', { sid, acao }, { label: 'escolha' });
-      const t = r.turno;
-      tEl.append(el('div', { class: 't-cmd chosen', text: acao === 'nenhuma' ? 'none of these' : `you chose: ${t.rotuloEscolha || acao}` }));
-      body.dataset.acao = acao;
-      const cena = aplicarEstado(r.estado, { alvo: r.alvo, efeito: r.efeito });
-      if (r.efeito === 'escape') celebrar();
-      await linhas(tEl, t.saida, true);
-      await cena;
-      if (r.estado.fim) agendarFinal(r.estado.fim);
+      const r = await api('/api/choose', { sid, action }, { label: 'choice' });
+      const t = r.turn;
+      tEl.append(el('div', { class: 't-cmd chosen', text: action === 'none' ? 'none of these' : `you chose: ${t.choiceLabel || action}` }));
+      body.dataset.action = action;
+      const sceneAnimation = applyState(r.state, { target: r.target, effect: r.effect });
+      if (r.effect === 'escape') celebrate();
+      await writeLines(tEl, t.lines, true);
+      await sceneAnimation;
+      if (r.state.endedAt) scheduleFinal(r.state.endedAt);
     } catch (e) {
       box.querySelectorAll('button').forEach((b) => { b.disabled = false; });
     } finally { pending = false; setBusy(-1); input.focus(); }
   }
 
-  async function digitarExemplo(texto) {
-    if (!sid) { await novaPartida(); if (!sid) return; }
-    if (pending || typingCmd || (estado && estado.fim)) return;
+  async function typeExample(text) {
+    if (!sid) { await newGame(); if (!sid) return; }
+    if (pending || typingCmd || (state && state.endedAt)) return;
     typingCmd = true; setBusy(+1);
     input.value = '';
-    const passo = reduceMotion ? texto.length : 1;
-    for (let i = passo; i <= texto.length; i += passo) { input.value = texto.slice(0, i); await sleep(14); }
-    input.value = texto;
+    const step = reduceMotion ? text.length : 1;
+    for (let i = step; i <= text.length; i += step) { input.value = text.slice(0, i); await sleep(14); }
+    input.value = text;
     typingCmd = false; setBusy(-1);
     input.value = '';
-    enviar(texto);
+    sendCommand(text);
   }
-  function sugerir(texto) { if (!sid || (estado && estado.fim)) return; input.value = texto; input.focus(); input.setSelectionRange(texto.length, texto.length); }
+  function suggestCommand(text) { if (!sid || (state && state.endedAt)) return; input.value = text; input.focus(); input.setSelectionRange(text.length, text.length); }
 
-  form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value; input.value = ''; enviar(t); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value; input.value = ''; sendCommand(t); });
   logEl.addEventListener('click', () => { skipTyping = true; });
   input.addEventListener('keydown', () => { if (busy && !pending) skipTyping = true; });
-  sceneEl.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-obj]'); if (g && SUGESTAO[g.dataset.obj]) sugerir(SUGESTAO[g.dataset.obj]); });
+  sceneEl.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('[data-obj]'); if (g && SUGGESTION[g.dataset.obj]) suggestCommand(SUGGESTION[g.dataset.obj]); });
 
   // ------------------------------------------------------------------ start / resume / finish
-  function mostrarIntro() { $('intro').hidden = false; $('final').hidden = true; carregarInfo(); }
-  function rankingItens(lista, voce, vazio) {
-    if (!lista || !lista.length) return `<li class="empty"><span></span><span class="n dim">${vazio || 'No one has escaped today. Be the first!'}</span></li>`;
-    return lista.map((e) => `<li class="${e.id === voce ? 'me' : ''}"><span class="p">${e.pos}.</span><span class="n">${JevKit.escapeHtml(e.apelido)}</span><span class="t">${mmss(e.tempo_ms)}</span><span class="c">${e.comandos} commands</span></li>`).join(''); // i18n-exempt: existing API field names
+  function showIntro() { $('intro').hidden = false; $('final').hidden = true; loadInfo(); }
+  function rankingItems(list, you, empty) {
+    if (!list || !list.length) return `<li class="empty"><span></span><span class="n dim">${empty || 'No one has escaped today. Be the first!'}</span></li>`;
+    return list.map((e) => `<li class="${e.id === you ? 'me' : ''}"><span class="p">${e.pos}.</span><span class="n">${JevKit.escapeHtml(e.nickname)}</span><span class="t">${mmss(e.time_ms)}</span><span class="c">${e.commands} commands</span></li>`).join('');
   }
-  async function carregarInfo() {
+  async function loadInfo() {
     try {
       const r = await api('/api/info', undefined, { silent: true });
-      $('introRank').innerHTML = `<div class="rank-t"><b>Today's leaderboard</b> · ${fmt.int(r.stats.partidas)} games, ${fmt.int(r.stats.fugas)} escapes</div><ol class="rank">${rankingItens(r.ranking.slice(0, 5))}</ol>`;
-      if (!sid && r.exemplos) { const chips = $('chips'); chips.innerHTML = ''; r.exemplos.forEach((t) => chips.append(el('button', { class: 'jev-chip', type: 'button', onclick: () => digitarExemplo(t) }, [t]))); }
+      $('introRank').innerHTML = `<div class="rank-t"><b>Today's leaderboard</b> · ${fmt.int(r.stats.games)} games, ${fmt.int(r.stats.escapes)} escapes</div><ol class="rank">${rankingItems(r.ranking.slice(0, 5))}</ol>`;
+      if (!sid && r.examples) { const chips = $('chips'); chips.innerHTML = ''; r.examples.forEach((t) => chips.append(el('button', { class: 'jev-chip', type: 'button', onclick: () => typeExample(t) }, [t]))); }
     } catch {}
   }
 
-  async function novaPartida() {
+  async function newGame() {
     setBusy(+1);
     try {
-      const r = await api('/api/novo', {}, { label: 'new game' }); // i18n-exempt: existing API route
+      const r = await api('/api/new', {}, { label: 'new game' });
       sid = r.sid; LS.set('escape.sid', sid);
-      logEl.innerHTML = ''; acoesAntes = []; fila.length = 0;
-      $('rxEmpty').hidden = false; $('rxBody').hidden = true; raioxRepouso();
+      logEl.innerHTML = ''; previousActions = []; queue.length = 0;
+      $('rxEmpty').hidden = false; $('rxBody').hidden = true; resetXray();
       $('intro').hidden = true; $('final').hidden = true;
-      const livro = $('game'); livro.classList.remove('abrindo'); void livro.offsetWidth; livro.classList.add('abrindo');
-      await aplicarEstado(r.estado);
-      const tEl = novoTurno();
+      const book = $('game'); book.classList.remove('opening'); void book.offsetWidth; book.classList.add('opening');
+      await applyState(r.state);
+      const tEl = newTurn();
       skipTyping = false;
-      await linhas(tEl, r.turnos[0].saida, true);
+      await writeLines(tEl, r.turns[0].lines, true);
       input.focus();
-    } catch (e) { /* toast já exibido */ } finally { setBusy(-1); }
+    } catch (e) { /* toast already shown */ } finally { setBusy(-1); }
   }
 
-  async function retomar(s) {
+  async function resumeGame(s) {
     try {
-      const r = await api('/api/estado', { sid: s }, { silent: true });
+      const r = await api('/api/state', { sid: s }, { silent: true });
       sid = s;
-      await aplicarEstado(r.estado);
+      await applyState(r.state);
       logEl.innerHTML = '';
-      r.turnos.forEach((t, i) => renderTurnoSalvo(t, i === r.turnos.length - 1));
-      raioxDeTurno([...r.turnos].reverse().find((t) => t.raiox && t.comando));
+      r.turns.forEach((t, i) => renderSavedTurn(t, i === r.turns.length - 1));
+      turnXray([...r.turns].reverse().find((t) => t.xray && t.command));
       $('intro').hidden = true;
-      if (r.estado.fim) mostrarFinal(r.estado.fim);
-      rolar();
+      if (r.state.endedAt) showFinal(r.state.endedAt);
+      scrollLog();
       return true;
     } catch { LS.del('escape.sid'); return false; }
   }
 
-  function agendarFinal(fim) {
-    const deQual = sid;
-    setTimeout(() => { if (sid === deQual) mostrarFinal(fim); }, 1800);
+  function scheduleFinal(endedAt) {
+    const currentSid = sid;
+    setTimeout(() => { if (sid === currentSid) showFinal(endedAt); }, 1800);
   }
-  function mostrarFinal(fim) {
+  function showFinal(endedAt) {
     $('final').hidden = false;
-    $('finTitulo').textContent = fim.titulo;
+    $('finTitle').textContent = endedAt.title;
     const kp = $('finKpis'); kp.innerHTML = '';
     const kpi = (k, v, s) => el('div', { class: 'jev-kpi' }, [el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null]);
     kp.append(
-      kpi('Time', mmss(fim.tempo_ms)),
-      kpi('Commands', fmt.int(fim.comandos), `${fmt.int(fim.dicas)} hint(s)`), // i18n-exempt: existing API field names
-      kpi('Understood', fmt.pct(fim.precisao), 'on the first try'),
-      kpi('Average latency', fmt.ms(fim.lat_media), 'per decision'),
-      kpi('Jev decisions', fmt.int(fim.decisoes), '1 call per command'),
-      kpi('Game cost', fmt.usd(fim.custo), 'in Jev calls'),
+      kpi('Time', mmss(endedAt.time_ms)),
+      kpi('Commands', fmt.int(endedAt.commands), `${fmt.int(endedAt.hints)} hint(s)`),
+      kpi('Understood', fmt.pct(endedAt.accuracy), 'on the first try'),
+      kpi('Average latency', fmt.ms(endedAt.avg_latency_ms), 'per decision'),
+      kpi('Jev decisions', fmt.int(endedAt.decisions), '1 call per command'),
+      kpi('Game cost', fmt.usd(endedAt.cost), 'in Jev calls'),
     );
-    $('finTons').innerHTML = 'Your tone, according to Jev: ' + ['educado', 'neutro', 'rude', 'engracado'].map((k) => `${TOM_NOME[k]} <b>${fmt.int(fim.tons[k] || 0)}</b>`).join(' · '); // i18n-exempt: backend tone enum values
-    $('finForm').hidden = !!fim.ranqueado;
-    carregarRanking();
+    $('finTones').innerHTML = 'Your tone, according to Jev: ' + ['polite', 'neutral', 'rude', 'funny'].map((k) => `${TONE_NAMES[k]} <b>${fmt.int(endedAt.tones[k] || 0)}</b>`).join(' · ');
+    $('finForm').hidden = !!endedAt.ranked;
+    loadRanking();
   }
-  async function carregarRanking(voce) {
-    try { const r = await api('/api/ranking', undefined, { silent: true }); $('finRank').innerHTML = rankingItens(r.ranking, voce, "Today's leaderboard is empty. Add your nickname and take first place!"); } catch {}
+  async function loadRanking(you) {
+    try { const r = await api('/api/ranking', undefined, { silent: true }); $('finRank').innerHTML = rankingItems(r.ranking, you, "Today's leaderboard is empty. Add your nickname and take first place!"); } catch {}
   }
   $('finForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = $('finSalvar'); btn.disabled = true;
+    const btn = $('finSave'); btn.disabled = true;
     try {
-      const r = await api('/api/ranking', { sid, apelido: $('finApelido').value }, { label: 'nickname' });
+      const r = await api('/api/ranking', { sid, nickname: $('finNickname').value }, { label: 'nickname' });
       $('finForm').hidden = true;
-      if (estado && estado.fim) estado.fim.ranqueado = true;
-      $('finRank').innerHTML = rankingItens(r.ranking, r.voce);
-      toast(r.moderado ? 'Nickname changed to "Anonymous Escapee" (Jev found it inappropriate).' : r.posicao ? `You are today's number ${r.posicao}!` : "Escape recorded! It did not make today's top 50 fastest.", 'ok');
+      if (state && state.endedAt) state.endedAt.ranked = true;
+      $('finRank').innerHTML = rankingItems(r.ranking, r.you);
+      toast(r.moderated ? 'Nickname changed to "Anonymous Escapee" (Jev found it inappropriate).' : r.position ? `You are today's number ${r.position}!` : "Escape recorded! It did not make today's top 50 fastest.", 'ok');
     } catch {} finally { btn.disabled = false; }
   });
-  $('finDeNovo').addEventListener('click', () => novaPartida());
+  $('finPlayAgain').addEventListener('click', () => newGame());
   $('finInspect').addEventListener('click', () => JevKit.inspector.open());
-  $('btnStart').addEventListener('click', () => novaPartida());
+  $('btnStart').addEventListener('click', () => newGame());
 
-  let resetArmado = null;
+  let resetArmed = null;
   $('btnReset').addEventListener('click', () => {
     const b = $('btnReset');
-    const emJogo = estado && !estado.fim && estado.stats.comandos > 0;
-    if (emJogo && !resetArmado) {
-      const rotulo = b.innerHTML;
+    const inGame = state && !state.endedAt && state.stats.commands > 0;
+    if (inGame && !resetArmed) {
+      const label = b.innerHTML;
       b.textContent = 'Are you sure? Click again';
-      resetArmado = setTimeout(() => { resetArmado = null; b.innerHTML = rotulo; }, 3000);
-      b.dataset.rotulo = rotulo;
+      resetArmed = setTimeout(() => { resetArmed = null; b.innerHTML = label; }, 3000);
+      b.dataset.label = label;
       return;
     }
-    clearTimeout(resetArmado); resetArmado = null; if (b.dataset.rotulo) b.innerHTML = b.dataset.rotulo;
-    novaPartida();
+    clearTimeout(resetArmed); resetArmed = null; if (b.dataset.label) b.innerHTML = b.dataset.label;
+    newGame();
   });
 
-  function celebrar() {
+  function celebrate() {
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     if (reduceMotion) return;
-    const cores = ['#C8A15A', '#EBDDBF', '#E6C47E', '#7B1E22', '#F4EAD3', '#8A6A2F'];
+    const colors = ['#C8A15A', '#EBDDBF', '#E6C47E', '#7B1E22', '#F4EAD3', '#8A6A2F'];
     for (let i = 0; i < 90; i++) {
-      const c = el('div', { class: 'confetti', style: { left: Math.random() * 100 + 'vw', background: cores[i % cores.length], animationDelay: Math.random() * 0.8 + 's', animationDuration: 2.4 + Math.random() * 1.6 + 's', transform: `rotate(${Math.random() * 360}deg)` } });
+      const c = el('div', { class: 'confetti', style: { left: Math.random() * 100 + 'vw', background: colors[i % colors.length], animationDelay: Math.random() * 0.8 + 's', animationDuration: 2.4 + Math.random() * 1.6 + 's', transform: `rotate(${Math.random() * 360}deg)` } });
       document.body.append(c);
       setTimeout(() => c.remove(), 5000);
     }
@@ -411,18 +411,18 @@
   // toggle the x-ray view (saved in this browser)
   const rxT = $('rxToggle');
   if (LS.get('escape.rx') === '0') rxT.checked = false;
-  const aplicaRx = () => { body.classList.toggle('no-rx', !rxT.checked); LS.set('escape.rx', rxT.checked ? '1' : '0'); };
-  rxT.addEventListener('change', aplicaRx); aplicaRx();
+  const applyXray = () => { body.classList.toggle('no-rx', !rxT.checked); LS.set('escape.rx', rxT.checked ? '1' : '0'); };
+  rxT.addEventListener('change', applyXray); applyXray();
 
   // startup: show the office in the background and resume a saved game, if available
-  setTimeout(() => body.classList.remove('entrada'), 2200); // end of the staged entrance
+  setTimeout(() => body.classList.remove('entrance'), 2200); // end of the staged entrance
   (async () => {
     setBusy(+1);
-    svg = EscapeScene.render(sceneEl, 'escritorio'); salaAtual = 'escritorio';
-    EscapeScene.update(svg, { flags: {}, bip: { rosto: 'confuso' }, sala: 'escritorio' });
-    const salvo = LS.get('escape.sid');
-    const ok = salvo ? await retomar(salvo) : false;
-    if (!ok) mostrarIntro();
+    svg = EscapeScene.render(sceneEl, 'office'); currentRoom = 'office';
+    EscapeScene.update(svg, { flags: {}, bip: { face: 'confused' }, room: 'office' });
+    const savedSid = LS.get('escape.sid');
+    const ok = savedSid ? await resumeGame(savedSid) : false;
+    if (!ok) showIntro();
     setBusy(-1);
   })();
 })();

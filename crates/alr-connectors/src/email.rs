@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// Anexo de e-mail recebido
+/// Received e-mail attachment
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EmailAttachment {
     pub filename: String,
@@ -515,7 +515,7 @@ impl EmailTriageProcessor {
         entities.order_ids.sort();
         entities.order_ids.dedup();
 
-        // 4. Nota Fiscal (NF-e, NF, Nota Fiscal #123456)
+        // 4. Invoice (NF-e, NF, Nota Fiscal #123456)
         if let Ok(re_nf) = Regex::new(r"(?i)\b(?:nf-?e?|nota\s+fiscal)\s*[:#]?\s*(\d{3,10})\b") {
             for cap in re_nf.captures_iter(text) {
                 if let Some(m) = cap.get(1) {
@@ -626,7 +626,7 @@ impl EmailTriageProcessor {
             }
         }
 
-        // 3. Sentimento positivo / elogio
+        // 3. Positive sentiment / praise
         let positive_terms = [
             "obrigado",
             "obrigada",
@@ -654,7 +654,7 @@ impl EmailTriageProcessor {
         EmailSentiment::Neutro
     }
 
-    /// Realiza a triagem pura do e-mail de entrada emitindo o veredito tipado
+    /// Performs pure triage of the incoming e-mail and emits the typed verdict
     pub fn triage(&self, email: &InboundEmail) -> EmailTriageVerdict {
         // 1. Sanitisation and prompt-injection checks
         let sanitized_body = TrustBoundaryEnforcer::sanitize_content(&email.body_text);
@@ -991,7 +991,7 @@ impl EmailTriageProcessor {
 
         // When human approval is required (legal threat, high-value cancellation, security attack)
         if verdict.requires_human_approval {
-            // 1. Registro na TaskQueue (se configurada)
+            // 1. Registration in the TaskQueue (if configured)
             if let Some(queue) = &self.task_queue {
                 let priority = match verdict.urgency {
                     EmailUrgency::Critica => TaskPriority::Urgent,

@@ -86,7 +86,7 @@ impl TradingEnvironment {
         self.candles.get(self.current_idx)
     }
 
-    /// Executa um passo direto com `TradingAction`
+    /// Execute one direct step with `TradingAction`
     pub fn step_trading(&mut self, action: TradingAction) -> Result<f32> {
         if self.terminal || self.current_idx >= self.candles.len() {
             self.terminal = true;

@@ -13,7 +13,7 @@
 .mc-hero-cta { display: flex; flex-direction: column; gap: 8px; min-width: 280px; }
 @media (max-width: 1100px) { .mc-hero { grid-template-columns: 1fr; } .mc-hero-cta { flex-direction: row; flex-wrap: wrap; min-width: 0; } }
 
-/* ---------- grade principal ---------- */
+/* ---------- main grid ---------- */
 .mc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 18px; align-items: start; }
 .mc-stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .mc-lado { position: sticky; top: calc(var(--topbar-h) + 12px); height: calc(100vh - var(--topbar-h) - 24px); min-height: 560px; }
@@ -24,7 +24,7 @@
   .mc-lado { position: static; height: 680px; min-height: 0; order: -1; }
 }
 
-/* ---------- barra de fontes ---------- */
+/* ---------- sources bar ---------- */
 .mc-fontes { padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
 .mc-linha-fontes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mc-rot { font: 800 11px var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); min-width: 60px; }
@@ -135,7 +135,7 @@
 .mc-cop.oculto .mc-cop-corpo { display: none; }
 .mc-cop.oculto { height: auto; }
 .mc-timeline { display: flex; align-items: center; gap: 4px; padding: 8px 14px 4px; min-height: 26px; overflow: hidden; flex-wrap: nowrap; justify-content: flex-end; }
-.mc-timeline:empty::before { content: "cada fala vira uma bolinha: o Jev julga todas"; font-size: 11px; color: var(--text-dim); margin-right: auto; }
+.mc-timeline:empty::before { content: "each utterance becomes a dot: Jev judges them all"; font-size: 11px; color: var(--text-dim); margin-right: auto; }
 .mc-pt { width: 9px; height: 9px; border-radius: 50%; flex: none; opacity: .9; animation: mcpop .3s ease; }
 .mc-pt.ajudou { width: 13px; height: 13px; box-shadow: 0 0 0 2px rgba(10,10,15,.9), 0 0 0 3.5px currentColor, 0 0 12px currentColor; }
 .mc-pt.segurou { opacity: .35; }
@@ -152,7 +152,7 @@
 @keyframes mcbump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .mc-cob { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 12px 8px; min-height: 0; }
 .mc-cob:empty { display: none; }
-.mc-cob::before { content: 'cobertura'; font: 800 10px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); align-self: center; margin-right: 2px; }
+.mc-cob::before { content: 'coverage'; font: 800 10px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); align-self: center; margin-right: 2px; }
 .mc-cob span { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); color: var(--text-dim); white-space: nowrap; transition: all .3s; }
 .mc-cob span.ok { color: #6ee7b7; border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.1); }
 
@@ -241,7 +241,7 @@ mark.mc-troca.jev { background: rgba(34,211,238,.16); border-bottom-color: #22d3
 @media (max-width: 560px) { .mc-dlg-grid { grid-template-columns: 1fr; } }
 .mc-dlg-acoes { gap: 8px; }
 
-/* ---------- janela flutuante (Document Picture-in-Picture) ---------- */
+/* ---------- floating window (Document Picture-in-Picture) ---------- */
 body.mc-pip { margin: 0; min-height: 100vh; height: 100vh; overflow: hidden; background: #0a0a0f; }
 body.mc-pip::before, body.mc-pip::after { display: none; }
 body.mc-pip .mc-cop { height: 100vh; border-radius: 0; border: 0; box-shadow: none; }

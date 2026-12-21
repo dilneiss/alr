@@ -47,7 +47,7 @@ function runCdpAutomation(targetId) {
     };
 
     ws.onopen = () => {
-      console.log('✓ Conectado ao CDP.');
+      console.log('✓ Connected to CDP.');
       send('Target.attachToTarget', { targetId, flatten: true });
     };
 
@@ -90,7 +90,7 @@ console.log('✓ CDP session attached:', sessionId);
                   .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio')); // i18n-exempt: external Zap Max UI or document fixture
                 
                 if (docBtn) {
-                  // Dispara eventos completos de clique
+                  // Dispatch full click events
                   ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(type => {
                     docBtn.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window }));
                   });
@@ -184,7 +184,7 @@ selector: '#material-arquivo, input[type="file"]' // i18n-exempt: external DOM s
         if (msg.id === 6 && msg.result) {
           const nodeId = msg.result.nodeId;
           console.log('✓ File node found (nodeId:', nodeId + ')');
-          console.log('• Enviando arquivo físico:', FILE_PATH); // i18n-exempt: external Zap Max UI or document fixture
+          console.log('• Sending physical file:', FILE_PATH);
           send('DOM.setFileInputFiles', {
             nodeId,
             files: [FILE_PATH]
@@ -239,11 +239,11 @@ async function main() {
   console.log('  ALR DIRECT EXECUTION: UPLOAD THE FIRST DOCUMENT TO COMET            ');
   console.log('========================================================================');
   console.log(`Documento: ${FILE_PATH}`);
-  console.log(`Título Limpo: ${CLEAN_TITLE}\n`); // i18n-exempt: external Zap Max UI or document fixture
+  console.log(`Clean Title: ${CLEAN_TITLE}\n`); // i18n-exempt: external Zap Max UI or document fixture
 
-  console.log('1. Localizando aba Zap Max no navegador Comet...');
+  console.log('1. Locating the Zap Max tab in the Comet browser...');
   const targetId = await getTargetId();
-  console.log(`✓ Aba identificada (ID: ${targetId})`);
+  console.log(`✓ Tab identified (ID: ${targetId})`);
 
   console.log('\n2. Running CDP automation (click Document, fill in the title, and attach the file)...');
   const result = await runCdpAutomation(targetId);

@@ -49,7 +49,7 @@ export function montarLoja(app, dir) {
   app.get('/alvo/loja.css', ({ res }) => arquivo(res, 'loja.css', 'text/css; charset=utf-8'));
 
   // ---------- API ----------
-  app.get('/alvo/api/busca', ({ res, query }) => {
+  app.get('/alvo/api/search', ({ res, query }) => {
     const q = typeof query.q === 'string' ? query.q.slice(0, 300) : '';
     // PLANTED BUG (busca_500): "termo" only exists when there is text; an empty search crashes in toLowerCase() → HTTP 500.
     const termo = q.trim() ? q.trim() : undefined;
@@ -72,12 +72,12 @@ export function montarLoja(app, dir) {
     for (const [k, v] of pedidos) if (!v.length || v[v.length - 1].at < corte) pedidos.delete(k);
   }, 300_000).unref();
 
-  app.get('/alvo/api/pedidos', ({ res, query }) => {
+  app.get('/alvo/api/orders', ({ res, query }) => {
     const sid = String(query.sid || '').slice(0, 40);
     return json(res, 200, { ok: true, pedidos: (pedidos.get(sid) || []).slice(-5).reverse().map(({ at, email, ...p }) => p) });
   }, { rate: 240 });
 
-  app.post('/alvo/api/pedidos', ({ res, body }) => {
+  app.post('/alvo/api/orders', ({ res, body }) => {
     const sid = String(body.sid || '').slice(0, 40) || 'anonimo';
     const nome = String(body.nome || '').trim();
     const email = String(body.email || '').trim();

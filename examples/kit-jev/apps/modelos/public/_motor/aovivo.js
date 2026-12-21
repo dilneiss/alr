@@ -30,7 +30,7 @@ export function criar({ spec, area, decidir, contexto }) {
     el('div', { class: 'mj-editor-pe' }, [el('span', { class: 'dim', text: A.dica || 'Jev re-evaluates at every typing pause.' }), botoesEx]),
   ]);
 
-  // ---------- painel ----------
+  // ---------- panel ----------
   const painel = el('section', { class: 'mj-painel' });
   const render = el('div', { class: 'mj-render' });
   if (typeof spec.render === 'function') painel.append(render);
@@ -39,7 +39,7 @@ export function criar({ spec, area, decidir, contexto }) {
   let boxCheck = null;
   for (const d of decs) {
     if (d.papel === 'destaque' || d.papel === 'barras' || d.papel === 'medidor') {
-      const corpo = el('div', { class: 'corpo' }, [el('p', { class: 'dim', style: { margin: 0, fontSize: '13px' }, text: 'aguardando o texto…' })]);
+      const corpo = el('div', { class: 'corpo' }, [el('p', { class: 'dim', style: { margin: 0, fontSize: '13px' }, text: 'waiting for text…' })]);
       const w = el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [d.titulo || d.id, el('span', { class: 'tp', text: d.tipo })]), corpo]);
       widgets[d.id] = corpo; painel.append(w);
     } else if (d.papel === 'alerta') {
@@ -65,7 +65,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const avaliar = debounce(() => avaliarAgora(), A.debounce ?? 420);
   campo.addEventListener('input', () => {
     if (campo.value.trim().length >= minimo) { marcar('pensando', 'digitando…'); avaliar(); }
-    else if (!campo.value.trim() && typeof spec.aoLimpar === 'function') spec.aoLimpar();   // a caixa esvaziou: a frase acabou
+    else if (!campo.value.trim() && typeof spec.aoLimpar === 'function') spec.aoLimpar();   // the box is empty: the sentence ended
   });
 
   function marcar(cls, txt) { estadoJev.className = 'mj-estado-jev ' + cls; estadoJev.lastChild.textContent = txt; }
@@ -81,7 +81,7 @@ export function criar({ spec, area, decidir, contexto }) {
     const ajustes = typeof spec.estadoAtual === 'function' ? spec.estadoAtual(texto) : undefined;
     try { r = await decidir({ texto, ajustes }, 'texto atual'); }
     catch { marcar('', 'failed — try again'); return null; }
-    if (meu !== seq) return r; // chegou uma resposta mais nova
+    if (meu !== seq) return r; // a newer answer arrived
     ultimoTexto = texto; ultima = r;
     marcar('ok', `decided in ${fmt.ms(r.latencia_ms)}`);
     pintar(r, texto);

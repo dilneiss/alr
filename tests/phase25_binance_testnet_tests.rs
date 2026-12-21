@@ -5,9 +5,9 @@
 //! 1. HMAC-SHA256 cryptographic signature per the official Binance Spot API specification.
 //! 2. Tamper detection of the HMAC-SHA256 signature.
 //! 3. Parsing and chronological ordering of Binance klines/candles into the ALR `Candle`.
-//! 4. Tratamento resiliente de JSON malformado ou vazio em klines da Binance.
+//! 4. Resilient handling of malformed or empty JSON in Binance klines.
 //! 5. `BinanceTestnetConnector` in mock mode and offline resilience (ping, time, price, bookTicker).
-//! 6. Leitura e parsing de saldos da conta Spot Testnet (`get_account_balances`).
+//! 6. Reading and parsing Spot Testnet account balances (`get_account_balances`).
 //! 7. Submission, dispatch and validation of Market and Limit orders (`place_order`, `check_order_status`, `cancel_order`).
 //! 8. Technical indicator confluence (RSI, EMA, MACD, ATR) and the `CryptoTraderEngine`.
 
@@ -26,7 +26,7 @@ type HmacSha256 = Hmac<Sha256>;
 /// Official Binance documentation:
 /// - Secret: NhqPtMDavW1vEvioSpK6mEfdgxdGMTV8ChKlUSSay7KFYZXhBgQluUzGhEsXd3
 /// - Query : symbol=LTCBTC&side=BUY&type=LIMIT&timeInForce=GTC&quantity=1&price=0.1&recvWindow=5000&timestamp=1499827319559
-/// - Esperado: 298b607bf77b1ab3271da4b3d768e9513a724cdd035b5b8d0dec2c60b7f48fad
+/// - Expected: 298b607bf77b1ab3271da4b3d768e9513a724cdd035b5b8d0dec2c60b7f48fad
 #[test]
 fn test_binance_hmac_sha256_official_test_vector() {
     let secret = "NhqPtMDavW1vEvioSpK6mEfdgxdGMTV8ChKlUSSay7KFYZXhBgQluUzGhEsXd3";
@@ -34,7 +34,7 @@ fn test_binance_hmac_sha256_official_test_vector() {
     let expected_sig = "298b607bf77b1ab3271da4b3d768e9513a724cdd035b5b8d0dec2c60b7f48fad";
 
     let signature = BinanceTestnetConnector::sign(query_string, secret)
-        .expect("Falha ao gerar assinatura HMAC-SHA256");
+        .expect("Failed to generate HMAC-SHA256 signature");
 
     assert_eq!(
         signature, expected_sig,
@@ -126,7 +126,7 @@ fn test_binance_kline_json_parsing_and_chronological_ordering() {
     ]);
 
     let candles = parse_binance_kline_response(&raw_json)
-        .expect("Deveria parsear os klines da Binance com sucesso");
+        .expect("Should parse the Binance klines successfully");
 
     assert_eq!(candles.len(), 3);
 
@@ -146,7 +146,7 @@ fn test_binance_kline_json_parsing_and_chronological_ordering() {
     assert_eq!(candles[2].close, 28350.0);
 }
 
-/// 4. Tratamento resiliente de JSON malformado ou vazio
+/// 4. Resilient handling of malformed or empty JSON
 #[test]
 fn test_binance_kline_empty_or_malformed_handling() {
     let empty_json = serde_json::json!([]);
@@ -157,7 +157,7 @@ fn test_binance_kline_empty_or_malformed_handling() {
     assert!(parse_binance_kline_response(&malformed_json).is_err());
 
     let partial_elements = serde_json::json!([
-        [1680000000000i64, "28000.00", "28150.00"] // Menos de 6 elementos
+        [1680000000000i64, "28000.00", "28150.00"] // Fewer than 6 elements
     ]);
     let candles = parse_binance_kline_response(&partial_elements).unwrap();
     assert!(
@@ -226,11 +226,11 @@ async fn test_binance_get_account_balances() {
 async fn test_binance_place_order_and_lifecycle() {
     let connector = BinanceTestnetConnector::mock();
 
-    // 1. Ordem a Mercado de Compra
+    // 1. Market Buy Order
     let market_resp = connector
         .place_order("BTCUSDT", "BUY", "MARKET", 0.005, None)
         .await
-        .expect("Ordem a mercado deve ser gerada com sucesso");
+        .expect("Market order must be generated successfully");
 
     assert_eq!(market_resp.symbol, "BTCUSDT");
     assert_eq!(market_resp.side, "BUY");
@@ -246,7 +246,7 @@ async fn test_binance_place_order_and_lifecycle() {
     let limit_resp = connector
         .place_order("BTCUSDT", "BUY", "LIMIT", 0.01, Some(62500.0))
         .await
-        .expect("Ordem Limit deve ser gerada com sucesso");
+        .expect("Limit order must be generated successfully");
 
     assert_eq!(limit_resp.symbol, "BTCUSDT");
     assert_eq!(limit_resp.order_type, "LIMIT");
@@ -257,14 +257,14 @@ async fn test_binance_place_order_and_lifecycle() {
     let status = connector
         .check_order_status("BTCUSDT", limit_resp.order_id)
         .await
-        .expect("Status da ordem deve ser verificado");
+        .expect("Order status must be verified");
     assert_eq!(status, "FILLED");
 
     // 4. Order cancellation
     let canceled = connector
         .cancel_order("BTCUSDT", limit_resp.order_id)
         .await
-        .expect("Cancelamento deve ser executado");
+        .expect("Cancellation must be executed");
     assert!(canceled);
 }
 
@@ -277,13 +277,13 @@ async fn test_binance_kline_download_and_technical_confluence() {
     let candles = connector
         .get_klines("BTCUSDT", "15m", 40)
         .await
-        .expect("Deveria retornar candles");
+        .expect("Should return candles");
 
     assert_eq!(candles.len(), 40);
 
     // Technical indicator calculation
     let indicators =
-        TechnicalIndicators::calculate(&candles).expect("Indicadores devem ser calculados");
+        TechnicalIndicators::calculate(&candles).expect("Indicators must be calculated");
 
     assert!(indicators.rsi_14 > 0.0 && indicators.rsi_14 <= 100.0);
     assert!(indicators.sma_20 > 0.0);
@@ -347,7 +347,7 @@ async fn test_binance_poll_market_snapshot() {
     let snapshot: MarketSnapshot = connector
         .poll_market_snapshot("BTCUSDT", "15m", 30)
         .await
-        .expect("Falha ao consultar snapshot de mercado consolidado");
+        .expect("Failed to fetch the consolidated market snapshot");
 
     assert_eq!(snapshot.symbol, "BTCUSDT");
     assert!(snapshot.price > 0.0);

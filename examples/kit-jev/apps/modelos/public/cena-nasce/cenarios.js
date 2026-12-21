@@ -1,5 +1,5 @@
-// Fachada dos cenários. O desenho mora em cenarios-base.js, as variantes em
-// cenarios-variantes.js e as peças em cenarios-pecas.js. Aqui só se monta a cena.
+// Scenario facade. The drawing lives in cenarios-base.js, the variants in
+// cenarios-variantes.js, and the pieces in cenarios-pecas.js. Here we only assemble the scene.
 import { resolver, VARIANTES, PROPS, META } from './cenarios-variantes.js';
 import { svg } from './cenarios-pecas.js';
 
@@ -7,7 +7,7 @@ export { VARIANTES, PROPS, META };
 export const IDS = Object.keys(VARIANTES);
 export const ESPECIAIS = { espaco: 'espaco', fundo_do_mar: 'agua' };
 
-// apelidos de ids que existiam antes desta mudança
+// aliases for ids that existed before this change
 export const APELIDOS = {
   quarto: 'casa_quarto',
   montanha_nevada: 'montanha',
@@ -17,15 +17,15 @@ export function cenario(id, u, { casa = null, estadoCasa = {} } = {}) {
   const alvo = APELIDOS[id] || id;
   const c = resolver(alvo, u);
   if (!c) {
-    // Não deveria acontecer: o guard estrutural garante que todo id tem desenho.
-    console.warn('[cenarios] sem desenho para', id, '— usando campo');
+    // Should not happen: the structural guard ensures every id has a drawing.
+    console.warn('[cenarios] no drawing for', id, '— using field');
     return resolver('campo', u);
   }
   const desenhoCasa = casaDollhouse(casa, estadoCasa);
   return { ...c, camadas: { ...c.camadas, meio: c.camadas.meio + desenhoCasa } };
 }
 
-// a casa em corte, desenhada por cima da base (inalterada)
+// the house in cross-section, drawn over the base (unchanged)
 export function casaDollhouse(item, { interior = false, portaAberta = false } = {}) {
   if (!item?.casa) return '';
   const altura = Math.max(170, Math.min(Number(item.altura) || 280, 420));

@@ -53,7 +53,7 @@ async function main() {
 
   // Capture a screenshot as visual evidence.
   await page.screenshot({ path: 'static/trading_desk_segregated_verify.png', fullPage: false });
-  console.log('Screenshot salvo em static/trading_desk_segregated_verify.png');
+  console.log('Screenshot saved to static/trading_desk_segregated_verify.png');
 
   await browser.close();
 

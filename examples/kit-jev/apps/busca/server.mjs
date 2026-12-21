@@ -1,7 +1,7 @@
-// Busca que Entende — a cada pausa na digitação o Jev avalia o CATÁLOGO INTEIRO (120 produtos) contra a intenção da frase.
-// 5 chamadas paralelas de 24 perguntas `score` (uma por produto) + 1 chamada de "entendimento" (5 perguntas `choice`).
-// O Jev não faz contas: o valor exato do orçamento é lido do texto por código (parseOrcamento); o Jev escolhe a faixa
-// quando a pessoa fala do orçamento sem um valor que o código leia ("sem gastar muito") e decide a relevância de cada produto.
+// Search that Understands — on every typing pause Jev evaluates the ENTIRE CATALOG (120 products) against the intent of the sentence.
+// 5 parallel calls with 24 `score` questions (one per product) + 1 "understanding" call (5 `choice` questions).
+// Jev does not do arithmetic: the exact budget value is read from the text by code (parseOrcamento); Jev picks the range
+// when the person talks about budget without a value the code can read ("without spending much") and decides each product's relevance.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,9 +30,9 @@ const CATEGORIAS = {
 
 const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-// ---------- lotes: intercala departamentos para cada lote ter de tudo um pouco ----------
-// Medido: 20/30/40/60 produtos por chamada dão o mesmo ranking (erro médio 0,1–0,2 na nota 0–3 contra 1 produto por chamada)
-// e a mesma latência (~0,5–0,7 s em paralelo). 24 por chamada = 5 chamadas, e cada uma cabe inteira no inspetor da página.
+// ---------- batches: interleave departments so each batch has a bit of everything ----------
+// Measured: 20/30/40/60 products per call give the same ranking (mean error 0.1–0.2 on the 0–3 score vs 1 product per call)
+// and the same latency (~0.5–0.7 s in parallel). 24 per call = 5 calls, and each one fits entirely in the page inspector.
 const LOTE = 24;
 const deps = [...new Set(CATALOGO.map((p) => p.categoria))];
 const porDep = Object.fromEntries(deps.map((d) => [d, CATALOGO.filter((p) => p.categoria === d)]));
@@ -95,7 +95,7 @@ const ROTULOS = {
 };
 const FAIXA_MAX = { ate_50: 50, ate_100: 100, ate_150: 150, ate_200: 200, ate_300: 300, ate_500: 500, ate_1000: 1000 };
 
-// ---------- cache da aplicação (guarda também a latência/custo medidos na 1ª vez, para a tela mostrar a verdade) ----------
+// ---------- application cache (also stores latency/cost measured the first time, so the screen shows the truth) ----------
 const CACHE_TTL = 30 * 60 * 1000;
 const cache = new Map();
 const chave = (q) => semAcento(q).replace(/[^\p{L}\p{N}$]+/gu, ' ').trim();
@@ -115,8 +115,8 @@ const EXEMPLOS = [
 
 const app = createApp({ name: 'busca', publicDir: new URL('./public/', import.meta.url) });
 
-app.get('/api/catalogo', () => ({ ok: true, produtos: CATALOGO, categorias: CATEGORIAS }));
-app.get('/api/exemplos', () => ({ ok: true, exemplos: EXEMPLOS }));
+app.get('/api/catalog', () => ({ ok: true, produtos: CATALOGO, categorias: CATEGORIAS }));
+app.get('/api/examples', () => ({ ok: true, exemplos: EXEMPLOS }));
 app.get('/api/stats', () => ({ ok: true, ...stats }));
 
 function rotuloEntendimento(a, orc) {
@@ -132,7 +132,7 @@ function rotuloEntendimento(a, orc) {
   if (pq && para_quem.p >= 0.5 && !redundante) out.push({ tipo: 'para_quem', emoji: pq[0], label: pq[1], p: para_quem.p });
   const oc = lab('ocasiao', ocasiao.id);
   if (oc && ocasiao.p >= 0.5) out.push({ tipo: 'ocasiao', emoji: oc[0], label: oc[1], p: ocasiao.p });
-  // orçamento: valor exato do texto (código) tem prioridade; senão a faixa escolhida pelo Jev
+  // budget: exact value from the text (code) takes priority; otherwise the range chosen by Jev
   let max = null, fonte = null, label = null;
   if (orc) { max = orc.max; fonte = 'texto'; label = orc.exato ? `Up to ${brl(orc.max).replace(',00', '')}` : `About ${brl(orc.aprox).replace(',00', '')}`; }
   else if (FAIXA_MAX[faixa.id] && faixa.p >= 0.6) { max = FAIXA_MAX[faixa.id]; fonte = 'jev'; label = ORCAMENTOS[faixa.id]; }
@@ -239,23 +239,23 @@ function buscaAplicarScores(scores, q, cat, max) {
   }
 }
 
-app.post('/api/buscar', async ({ body, jev }) => {
+app.post('/api/search', async ({ body, jev }) => {
   const q = String(body.q ?? '').replace(/\s+/g, ' ').trim();
   if (q.length < 2) throw new HttpError(400, 'Type what you are looking for (at least 2 characters).', 'vazio');
   if (q.length > 300) throw new HttpError(400, 'Search is too long: use at most 300 characters.', 'longo');
   const k = chave(q) || q;
-  const hit = body.fresh ? null : cacheGet(k); // ?fresh=1 na página: mede de novo (custa o mesmo que uma busca nova)
+  const hit = body.fresh ? null : cacheGet(k); // ?fresh=1 on the page: measures again (costs the same as a new search)
   if (hit) {
     return { ...hit.resp, cached: true, cache_idade_s: Math.round((Date.now() - hit.at) / 1000),
       _jev: hit.resp._jev.map((d) => ({ ...d, cached: true, cost: 0 })) };
   }
   const orc = parseOrcamento(q);
   const t0 = performance.now();
-  const gwCache = !body.fresh; // cache do gateway (30 min) como 2ª camada; ?fresh=1 mede sempre ao vivo
-  const lotesP = LOTES.map((_, i) => jev({ state: { pedido_do_cliente: q, loja: 'Loja online brasileira; preços em reais.', produtos: LOTE_PRODUTOS[i] }, questions: LOTE_QUESTIONS[i], cache: gwCache })
+  const gwCache = !body.fresh; // gateway cache (30 min) as a second layer; ?fresh=1 always measures live
+  const lotesP = LOTES.map((_, i) => jev({ state: { pedido_do_cliente: q, loja: 'Brazilian online store; prices in reais.', produtos: LOTE_PRODUTOS[i] }, questions: LOTE_QUESTIONS[i], cache: gwCache })
     .then((r) => ({ r, i, ms: Math.round(performance.now() - t0) })));
   const entP = jev({ state: { pedido_do_cliente: q, contexto: 'Search typed in a Brazilian online store (prices in reais).' }, questions: ENT_QUESTIONS, cache: gwCache });
-  // tolera falha parcial: se um lote cair (instabilidade do upstream), mostra o resto e avisa; se tudo cair, erro
+  // tolerates partial failure: if a batch drops (upstream instability), shows the rest and warns; if all drop, error
   const res = await Promise.allSettled([entP, ...lotesP]);
   const wall = Math.round(performance.now() - t0);
   const falhas = res.filter((x) => x.status === 'rejected');
@@ -279,7 +279,7 @@ app.post('/api/buscar', async ({ body, jev }) => {
   const jevMs = Math.max(ent ? ent.latency_ms || 0 : 0, ...lotes.map((l) => l.r.latency_ms || 0));
   const tudoDoGateway = [ent, ...lotes.map((l) => l.r)].filter(Boolean).every((r) => r.cached);
   const resp = {
-    ok: true, q, cached: tudoDoGateway, metricas_originais: !tudoDoGateway, // acerto no cache do gateway não traz a medição original
+    ok: true, q, cached: tudoDoGateway, metricas_originais: !tudoDoGateway, // a gateway cache hit does not carry the original measurement
     entendimento: { pilulas: e.pilulas, orcamento_max: max, orcamento_fonte: e.orcamento_fonte, bruto: e.bruto },
     scores, ordem,
     lotes: lotes.map((l) => ({ i: l.i + 1, n: Object.keys(l.r.answers).length, latency_ms: l.r.latency_ms, chegou_ms: l.ms, cached: l.r.cached })),
@@ -288,7 +288,7 @@ app.post('/api/buscar', async ({ body, jev }) => {
     parcial: falhas.length ? { falhas: falhas.length, produtos_sem_nota: CATALOGO.length - Object.keys(scores).length, entendimento: !!ent } : null,
     _jev: [...(ent ? [{ ...ent.debug, label: 'entendimento' }] : []), ...lotes.map((l) => ({ ...l.r.debug, label: `lote ${l.i + 1}/${LOTES.length}` }))],
   };
-  if (falhas.length) { console.warn('[busca] resultado parcial:', falhas.map((f) => f.reason?.code || f.reason?.message).join(', ')); return resp; }
+  if (falhas.length) { console.warn('[search] partial result:', falhas.map((f) => f.reason?.code || f.reason?.message).join(', ')); return resp; }
   cacheSet(k, { at: Date.now(), resp });
   if (!tudoDoGateway) { stats.buscas++; stats.produtos_avaliados += resp.n_produtos; statsDirty = true; }
   return resp;

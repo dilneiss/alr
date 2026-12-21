@@ -1,6 +1,6 @@
-// Copiloto de Vendas ao Vivo — a cada fala do cliente (inclusive no meio da frase, nas pausas), o Jev lê as últimas
-// falas e decide numa chamada de ~300 ms: objeção, sinal de compra, sentimento, estágio, próximo passo (battlecard),
-// risco de perder e chance de fechar. O card certo aparece para o vendedor antes de a objeção "passar".
+// Live Sales Copilot — on every customer line (even mid-sentence, during pauses), Jev reads the last
+// lines and decides in a ~300 ms call: objection, buying signal, sentiment, stage, next step (battlecard),
+// risk of losing the sale and chance to close. The right card appears for the seller before the objection "passes".
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,63 +11,180 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const ROTEIROS = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'roteiros.json'), 'utf8'));
-const ROTEIROS_PUBLICOS = ROTEIROS.map(({ falas, ...r }) => ({ ...r, falas: falas.map(({ quem, fala }) => ({ quem, fala })) }));
-const IDS_ROTEIRO = new Set(ROTEIROS.map((r) => r.id));
+const OBJECTION_OUT = {
+  nenhuma: 'none',
+  preco: 'price',
+  tempo_prioridade: 'time_priority',
+  confianca_no_resultado: 'trust_in_result',
+  precisa_consultar_socio: 'needs_partner',
+  ja_usa_concorrente: 'already_uses_competitor',
+  nao_entendeu_valor: 'does_not_see_value',
+  momento_ruim: 'bad_timing',
+};
+const STAGE_OUT = {
+  abertura: 'opening',
+  descoberta: 'discovery',
+  apresentacao: 'presentation',
+  negociacao: 'negotiation',
+  fechamento: 'closing',
+};
+const CARD_OUT = {
+  roi_30_dias: 'roi_30_days',
+  parcelamento: 'annual_plan',
+  case_parecido: 'similar_case',
+  quem_mais_decide: 'who_else_decides',
+  piloto_14_dias: 'pilot_14_days',
+  tabela_concorrente: 'competitor_table',
+  garantia: 'guarantee',
+  pergunta_aberta: 'open_question',
+  conectar_dor: 'connect_pain',
+  resumir_valor: 'summarize_value',
+  urgencia_real: 'real_urgency',
+  validar_e_ouvir: 'validate_and_listen',
+  fechamento_direto: 'direct_close',
+  proximo_passo_agenda: 'book_next_step',
+};
+const SPEAKER_OUT = { vendedor: 'salesperson', cliente: 'customer' }; // i18n-exempt: internal copiloto speaker ids
 
-// ---------- estatística global ----------
+const mapKeys = (values, mapping) => Object.fromEntries(
+  Object.entries(values || {}).map(([key, value]) => [mapping[key] || key, value]),
+);
+
+const ROTEIROS = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'roteiros.json'), 'utf8'));
+const SCRIPT_IDS = new Set(ROTEIROS.map((script) => script.id));
+
+function publicScripts() {
+  return ROTEIROS.map((script) => ({
+    id: script.id,
+    emoji: script.emoji,
+    short: script.curto,
+    hook: script.gancho,
+    color: script.cor,
+    title: script.titulo,
+    summary: script.resumo,
+    customer: {
+      name: script.cliente.nome, // i18n-exempt: Portuguese fixture key
+      role: script.cliente.cargo, // i18n-exempt: Portuguese fixture key
+      company: script.cliente.empresa, // i18n-exempt: Portuguese fixture key
+    },
+    salesperson: script.vendedor,
+    turns: script.falas.map((turn) => ({ speaker: SPEAKER_OUT[turn.quem] || turn.quem, line: turn.fala })),
+  }));
+}
+
+// ---------- global statistics ----------
 const STATS = path.join(DATA_DIR, 'stats.json');
-let stats = { falas: 0, objecoes: {}, sinais: 0 };
-try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } catch {}
+let stats = { lines: 0, objections: {}, buying_signals: 0 };
+try {
+  const parsed = JSON.parse(fs.readFileSync(STATS, 'utf8'));
+  stats = { ...stats, ...parsed };
+  stats.objections = mapKeys(stats.objections, OBJECTION_OUT);
+} catch {}
 let dirty = false;
 setInterval(() => { if (dirty) { dirty = false; fs.writeFile(STATS, JSON.stringify(stats), () => {}); } }, 3000).unref();
 
-// ---------- economia: falas dos roteiros simulados são ao vivo até uma cota por IP/hora; depois o gateway ----------
-// reaproveita a resposta idêntica em cache. Microfone e fala digitada são sempre ao vivo.
+// ---------- economy: scripted lines run live up to a quota per IP/hour; after that the gateway ----------
+// reuses the identical cached answer. Microphone and typed lines are always live.
 const SIM_LIVE_PER_IP_HOUR = +(process.env.SIM_LIVE_PER_IP_HOUR || 150);
 const liveByIp = new Map();
-function simAoVivo(ip) {
+function scriptLive(ip) {
   const now = Date.now();
-  let b = liveByIp.get(ip);
-  if (!b || now - b.at > 3600e3) { b = { n: 0, at: now }; liveByIp.set(ip, b); }
-  if (b.n >= SIM_LIVE_PER_IP_HOUR) return false;
-  b.n++;
+  let bucket = liveByIp.get(ip);
+  if (!bucket || now - bucket.at > 3600e3) { bucket = { n: 0, at: now }; liveByIp.set(ip, bucket); }
+  if (bucket.n >= SIM_LIVE_PER_IP_HOUR) return false;
+  bucket.n++;
   return true;
 }
-setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, b] of liveByIp) if (b.at < cut) liveByIp.delete(k); }, 600e3).unref();
+setInterval(() => { const cutoff = Date.now() - 3600e3; for (const [key, bucket] of liveByIp) if (bucket.at < cutoff) liveByIp.delete(key); }, 600e3).unref();
 
 const CONFIG = {
-  produto: PRODUTO,
-  objecoes: Object.fromEntries(Object.entries(OBJECOES).map(([k, o]) => [k, { label: o.label, icone: o.icone, cor: o.cor }])),
-  estagios: ORDEM_ESTAGIOS.map((k) => ({ id: k, label: ESTAGIOS[k].label })),
-  sentimento: SENTIMENTO.map((s) => s.label),
-  cards: Object.fromEntries(Object.entries(CARDS).map(([k, c]) => [k, { icone: c.icone, titulo: c.titulo, frase: c.frase, dica: c.dica }])),
-  roteiros: ROTEIROS_PUBLICOS,
-  limites: LIMITES, n_perguntas: N_PERGUNTAS,
+  product: PRODUTO,
+  objections: Object.fromEntries(Object.entries(OBJECOES).map(([key, objection]) => [OBJECTION_OUT[key] || key, { label: objection.label, icon: objection.icone, color: objection.cor }])),
+  stages: ORDEM_ESTAGIOS.map((key) => ({ id: STAGE_OUT[key] || key, label: ESTAGIOS[key].label })),
+  sentiment: SENTIMENTO.map((sentiment) => sentiment.label),
+  cards: Object.fromEntries(Object.entries(CARDS).map(([key, card]) => [CARD_OUT[key] || key, { icon: card.icone, title: card.titulo, phrase: card.frase, tip: card.dica }])),
+  scripts: publicScripts(),
+  limits: { line: LIMITES.fala, history: LIMITES.historico, min_line: LIMITES.falaMin },
+  question_count: N_PERGUNTAS,
 };
+
+function formatAnalysis(x) {
+  return {
+    objection: {
+      choice: OBJECTION_OUT[x.objecao.escolha] || x.objecao.escolha,
+      label: x.objecao.label,
+      icon: x.objecao.icone,
+      probability: x.objecao.p,
+      detected: x.objecao.detectada,
+      probabilities: mapKeys(x.objecao.probabilidades, OBJECTION_OUT),
+    },
+    buying_signal: x.sinal_compra,
+    sentiment: {
+      score: x.sentimento.score,
+      level: x.sentimento.nivel,
+      label: x.sentimento.label,
+      probabilities: x.sentimento.probabilidades,
+    },
+    stage: {
+      choice: STAGE_OUT[x.estagio.escolha] || x.estagio.escolha,
+      label: x.estagio.label,
+      index: x.estagio.idx,
+      probability: x.estagio.p,
+      probabilities: mapKeys(x.estagio.probabilidades, STAGE_OUT),
+    },
+    next_step: {
+      choice: CARD_OUT[x.proximo_passo.escolha] || x.proximo_passo.escolha,
+      icon: x.proximo_passo.icone,
+      title: x.proximo_passo.titulo,
+      phrase: x.proximo_passo.frase,
+      tip: x.proximo_passo.dica,
+      confidence: x.proximo_passo.confianca,
+      ranking: (x.proximo_passo.ranking || []).map((item) => ({
+        id: CARD_OUT[item.id] || item.id,
+        title: item.titulo,
+        icon: item.icone,
+        probability: item.p,
+      })),
+    },
+    risk_of_losing: x.risco_perder,
+    chance_to_close: x.chance_fechar,
+  };
+}
 
 const app = createApp({ name: 'vendas', publicDir: new URL('./public/', import.meta.url) });
 
 app.get('/api/config', () => ({ ok: true, ...CONFIG }));
-app.get('/api/stats', () => ({ ok: true, ...stats }));
+app.get('/api/stats', () => ({ ok: true, lines: stats.lines, objections: stats.objections, buying_signals: stats.buying_signals }));
 
-app.post('/api/analisar', async ({ body, jev, ip }) => {
-  const fala = String((body && body.fala) || '').replace(/\s+/g, ' ').trim();
-  if (fala.length < LIMITES.falaMin) throw new HttpError(400, 'Escreva uma fala do cliente (pelo menos algumas letras).');
-  if (fala.length > LIMITES.fala) throw new HttpError(400, `Line is too long (maximum ${LIMITES.fala} characters).`);
-  const historico = normalizarHistorico(body.historico);
-  const parcial = !!body.parcial;
-  const simulacao = IDS_ROTEIRO.has(String(body.roteiro || ''));
-  const cache = simulacao ? !simAoVivo(ip) : false;
-  const r = await jev({ state: buildState(historico, fala, parcial), questions: QUESTIONS, cache });
-  const x = decidirLocal(historico, fala, parcial);
-  if (!parcial) {
-    stats.falas++;
-    if (x.objecao.detectada) stats.objecoes[x.objecao.escolha] = (stats.objecoes[x.objecao.escolha] || 0) + 1;
-    if (x.sinal_compra >= 0.6) stats.sinais++;
+app.post('/api/analyze', async ({ body, jev, ip }) => {
+  const line = String((body && body.line) || '').replace(/\s+/g, ' ').trim();
+  if (line.length < LIMITES.falaMin) throw new HttpError(400, 'Write a customer line (at least a few letters).');
+  if (line.length > LIMITES.fala) throw new HttpError(400, `Line is too long (maximum ${LIMITES.fala} characters).`);
+  const sourceHistory = Array.isArray(body.history) ? body.history : [];
+  const history = normalizarHistorico(sourceHistory.map((turn) => ({
+    quem: turn && turn.speaker === 'salesperson' ? 'vendedor' : 'cliente', // i18n-exempt: internal copiloto history schema
+    fala: turn && turn.line,
+  })));
+  const partial = !!body.partial;
+  const simulation = SCRIPT_IDS.has(String(body.script || ''));
+  const cache = simulation ? !scriptLive(ip) : false;
+  const r = await jev({ state: buildState(history, line, partial), questions: QUESTIONS, cache });
+  const x = decidirLocal(history, line, partial);
+  if (!partial) {
+    stats.lines++;
+    if (x.objecao.detectada) {
+      const choice = OBJECTION_OUT[x.objecao.escolha] || x.objecao.escolha;
+      stats.objections[choice] = (stats.objections[choice] || 0) + 1;
+    }
+    if (x.sinal_compra >= 0.6) stats.buying_signals++;
     dirty = true;
   }
-  return { ok: true, ...x, parcial, latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, tokens: r.usage?.input_tokens || null, n_perguntas: N_PERGUNTAS, _jev: r.debug };
+  return {
+    ok: true, ...formatAnalysis(x), partial,
+    latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, tokens: r.usage?.input_tokens || null,
+    question_count: N_PERGUNTAS,
+    _jev: r.debug,
+  };
 }, { rate: 120 });
 
 app.start(+(process.env.PORT || 4110));

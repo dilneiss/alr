@@ -78,7 +78,7 @@ export default {
 
   roteiros: [
     {
-      titulo: 'Cartão no mercado',
+      titulo: 'Card at the supermarket',
       falas: [
         { quem: 'bot', fixa: true, texto: 'Banco Aurora, boa tarde! Pode falar, do seu jeito, o que você precisa.' },
         { quem: 'cliente', texto: 'Oi, tô no caixa do mercado e meu cartão não passa de jeito nenhum. Diz que tá bloqueado.', esperado: { setor: 'desbloqueio_cartao', irritado: false } },
@@ -87,7 +87,7 @@ export default {
       ],
     },
     {
-      titulo: 'Bolsa roubada',
+      titulo: 'Stolen bag',
       falas: [
         { quem: 'bot', fixa: true, texto: 'Banco Aurora, boa noite! Pode falar, do seu jeito, o que você precisa.' },
         { quem: 'cliente', texto: 'Alô? Alô, tá me ouvindo?', esperado: { setor: 'nenhum', irritado: false } },
@@ -96,7 +96,7 @@ export default {
       ],
     },
     {
-      titulo: 'Cliente irritado',
+      titulo: 'Angry customer',
       falas: [
         { quem: 'bot', fixa: true, texto: 'Banco Aurora, boa tarde! Pode falar, do seu jeito, o que você precisa.' },
         { quem: 'cliente', texto: 'Boa tarde. Eu queria cancelar o meu cartão de crédito, por favor.', esperado: { setor: 'cancelar', irritado: false } },

@@ -1,7 +1,7 @@
-// Catálogo especializado de 100 Ações e Movimentos para o "Fale e a Cena Nasce".
-// Cada linha: [id, nome, icone, desc, classeCss, familia, tipoArma]
+// Specialized catalog of 100 Actions and Movements for "Speak and the Scene Is Born".
+// Each row: [id, name, icon, desc, cssClass, family, weaponType]
 export const ACOES_100 = [
-  // ---------- 1. Locomoção e Acrobacias (20) ----------
+  // ---------- 1. Locomotion and Acrobatics (20) ----------
   ['ac_caminhar', 'caminhar', '🚶', 'caminhar: passos ritmados para frente, passeando', 'ac-caminhar', 'locomocao', null],
   ['ac_correr', 'correr', '🏃', 'correr: passadas rápidas, apressado, em velocidade', 'ac-correr', 'locomocao', null],
   ['ac_disparar_arrancada', 'arrancada veloz', '💨', 'arrancada: disparada repentina com poeira no chão', 'ac-disparar-arrancada', 'locomocao', null],
@@ -23,7 +23,7 @@ export const ACOES_100 = [
   ['ac_levitar_ar', 'levitar no ar', '✨', 'flutuar imóvel a alguns palmos do chão', 'ac-levitar-ar', 'locomocao', null],
   ['ac_teletransportar', 'teletransportar', '🌀', 'desaparecer com efeito de brilho e reaparecer adiante', 'ac-teletransportar', 'locomocao', null],
 
-  // ---------- 2. Combate, Ataque e Defesa (20) ----------
+  // ---------- 2. Combat, Attack, and Defense (20) ----------
   ['ac_golpe_espada_frontal', 'golpe de espada frontal', '⚔️', 'desferir corte vertical potente com espada', 'ac-golpe-espada-frontal', 'combate', 'espada'],
   ['ac_golpe_espada_lateral', 'corte de espada lateral', '⚔️', 'corte horizontal giratório com a lâmina', 'ac-golpe-espada-lateral', 'combate', 'espada'],
   ['ac_estocada_lanca', 'estocada de lança', '🗡️', 'estocada perfurante veloz para frente', 'ac-estocada-lanca', 'combate', 'lanca'],
@@ -45,7 +45,7 @@ export const ACOES_100 = [
   ['ac_empurrao_escudo', 'investida de escudo', '🛡️', 'avançar atropelando com o escudo à frente', 'ac-empurrao-escudo', 'combate', 'escudo'],
   ['ac_postura_batalha', 'postura de batalha', '⚔️', 'pernas abertas e arma em riste desafiando o inimigo', 'ac-postura-batalha', 'combate', 'espada'],
 
-  // ---------- 3. Ofícios, Trabalho e Ferramentas (20) ----------
+  // ---------- 3. Crafts, Work, and Tools (20) ----------
   ['ac_minerar_picareta', 'minerar com picareta', '⛏️', 'golpear pedra ritmadamente com picareta', 'ac-minerar-picareta', 'trabalho', 'picareta'],
   ['ac_cortar_arvore', 'cortar lenha com machado', '🪓', 'desferir machadadas ritmadas em tronco', 'ac-cortar-arvore', 'trabalho', 'machado'],
   ['ac_martelar_prego', 'martelar na madeira', '🔨', 'batidas precisas de martelo sobre superfície', 'ac-martelar-prego', 'trabalho', 'martelo'],
@@ -67,7 +67,7 @@ export const ACOES_100 = [
   ['ac_olhar_luneta', 'observar com luneta', '🔭', 'luneta no olho apontando para o horizonte', 'ac-olhar-luneta', 'trabalho', null],
   ['ac_carregar_caixa', 'carregar fardo pesado', '📦', 'braços flexionados segurando caixa pesada', 'ac-carregar-caixa', 'trabalho', null],
 
-  // ---------- 4. Sociais e Comunicação Corporal (20) ----------
+  // ---------- 4. Social and Body Language (20) ----------
   ['ac_abracar_amigo', 'abraçar afetuoso', '🫂', 'envolver braços em volta do amigo apertando com carinho', 'ac-abracar-amigo', 'social', null],
   ['ac_acenar_mao', 'acenar com a mão', '👋', 'erguer mão aberta abanando para alguém longe', 'ac-acenar-mao', 'social', null],
   ['ac_apontar_frente', 'apontar com o dedo', '👉', 'braço esticado apontando algo importante adiante', 'ac-apontar-frente', 'social', null],
@@ -89,7 +89,7 @@ export const ACOES_100 = [
   ['ac_comemorar_pulando', 'pular de alegria festiva', '🎉', 'pulos contínuos com braços ao alto em festa', 'ac-comemorar-pulando', 'social', null],
   ['ac_desafio_arma', 'apontar espada em desafio', '⚔️', 'apontar ponta da lâmina direto para o oponente', 'ac-desafio-arma', 'social', 'espada'],
 
-  // ---------- 5. Cotidiano, Posturas e Repouso (20) ----------
+  // ---------- 5. Daily Life, Postures, and Rest (20) ----------
   ['ac_sentar_cadeira', 'sentar na cadeira', '🪑', 'postura sentada ereta com pernas dobradas', 'ac-sentar-cadeira', 'cotidiano', null],
   ['ac_sentar_chao_lotus', 'sentar de pernas cruzadas', '🧘', 'sentado no chão estilo lótus com postura zen', 'ac-sentar-chao-lotus', 'cotidiano', null],
   ['ac_deitar_cama', 'deitar na cama macia', '🛏️', 'corpo esticado horizontalmente repousando', 'ac-deitar-cama', 'cotidiano', null],

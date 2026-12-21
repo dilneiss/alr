@@ -132,7 +132,7 @@ async fn test_qdrant_semantic_auto_learning_cycle() {
     let answer1 = engine
         .auto_learn_legal_question(question, &teacher)
         .await
-        .expect("Auto-learning falhou");
+        .expect("Auto-learning failed");
 
     assert!(answer1.contains("180"));
     assert_eq!(teacher.call_count(), 1);
@@ -141,7 +141,7 @@ async fn test_qdrant_semantic_auto_learning_cycle() {
     let answer2 = engine
         .auto_learn_legal_question(question, &teacher)
         .await
-        .expect("Consulta em cache/Qdrant falhou");
+        .expect("Cache/Qdrant lookup failed");
 
     assert_eq!(answer1, answer2);
     // The LLM teacher was NOT called again ($0.00 cost, ~18 µs latency)

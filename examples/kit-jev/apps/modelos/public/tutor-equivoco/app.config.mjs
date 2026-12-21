@@ -1,6 +1,6 @@
-// Tutor que Diagnostica o Equívoco — lê a resposta de cada aluno e diz QUAL ideia errada explica a resposta, com o próximo exercício certo.
-// Para adaptar: troque a pergunta e a resposta certa (contexto), os equívocos conhecidos (opções) e o exercício de cada um (EXERCICIOS).
-// Em matemática, a conta fica com o código: o código confere se a resposta está certa e o Jev só diz qual equívoco a explica.
+// Tutor that Diagnoses the Misconception — reads each student's answer and says WHICH wrong idea explains it, with the next right exercise.
+// To adapt: replace the question and the correct answer (contexto), the known misconceptions (options), and each one's exercise (EXERCICIOS).
+// In mathematics, the code does the math: it checks whether the answer is correct and Jev only says which misconception explains it.
 
 const EXERCICIOS = {
   distancia_do_sol: { curto: '📘 Christmas in Lisbon vs. Porto Alegre', longo: 'If distance explained the seasons, both hemispheres would have summer at the same time. Compare the Christmas temperatures in Lisbon and Porto Alegre.' },

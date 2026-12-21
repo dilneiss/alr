@@ -21,11 +21,11 @@ console.log("Navigating to http://localhost:3800...");
     const outPathWebp = path.join(__dirname, '..', 'static', 'trading_desk.webp');
 
     await page.screenshot({ path: outPathPng, type: 'png' });
-    console.log(`✓ Screenshot PNG salvo em: ${outPathPng}`);
+    console.log(`✓ PNG screenshot saved to: ${outPathPng}`);
 
     try {
         await page.screenshot({ path: outPathWebp, type: 'webp', quality: 90 });
-        console.log(`✓ Screenshot WebP salvo em: ${outPathWebp}`);
+        console.log(`✓ WebP screenshot saved to: ${outPathWebp}`);
     } catch (_) {}
 
     await browser.close();

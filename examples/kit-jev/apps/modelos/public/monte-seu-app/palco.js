@@ -2,7 +2,7 @@
 // On every speech pause ONE call goes out (play "ouvir"): sector, channel and pain + a "does this app solve it?" per app. The wall
 // reorders by each app's chance (FLIP): matching apps rise and grow, the others fade.
 
-const TAM = { xl: [3, 3], l: [2, 2], s: [1, 1] };   // colunas × linhas de cada tamanho de cartão
+const TAM = { xl: [3, 3], l: [2, 2], s: [1, 1] };   // columns × rows of each card size
 const GAP = 5;
 const RECOMECAR = /(comecar de novo|recomeca(r)?|apaga(r)? tudo|start over|restart|reset)\W*$/;
 
@@ -33,7 +33,7 @@ const FRASE = {
   outro: () => 'The apps that best match what you told',
 };
 
-// o ícone do setor fica mais certeiro com a palavra que a pessoa disse ("odontológica" → 🦷)
+// the sector icon gets more accurate with the word the person said ("dental" → 🦷)
 const ICONE_FALA = [
   ['saude', /odonto|dentist|dente/, '🦷'], ['saude', /psicolog|terapeuta/, '🧠'], ['saude', /fisioterap/, '🦴'],
   ['comida', /hamburg/, '🍔'], ['comida', /padaria/, '🥖'], ['comida', /sushi|japones/, '🍣'], ['comida', /cafeteria/, '☕'], ['comida', /doceria|confeitaria/, '🧁'],
@@ -56,17 +56,17 @@ export async function montar(api) {
   const CAN = Object.fromEntries(spec.canais.map((o) => [o.id, o]));
   const DOR = Object.fromEntries(spec.dores.map((o) => [o.id, o]));
 
-  // ---------- estado ----------
-  let ativo = false;          // já chegou alguma resposta nesta rodada
-  let emVoo = 0;              // chamadas em andamento (a demonstração espera)
+  // ---------- state ----------
+  let ativo = false;          // some response already arrived in this round
+  let emVoo = 0;              // calls in flight (the demo waits)
   let textoAtual = '';
-  let rodada = 0;             // muda a cada "recomeçar": respostas de rodadas velhas são ignoradas
+  let rodada = 0;             // changes on each "restart": responses from old rounds are ignored
   let perfil = { setor: null, canal: null, dor: null };
   let podioIds = [];
-  let soltou = false;         // a próxima resposta começa um perfil novo (depois da demonstração)
+  let soltou = false;         // the next response starts a new profile (after the demo)
 
-  // ---------- links e miniaturas (montados a partir do endereço da página; nada de domínio no arquivo) ----------
-  // no Kit Jev, só leva aos apps instalados nesta VPS (catálogo dos modelos + cartões do hub)
+  // ---------- links and thumbnails (built from the page address; no domain in the file) ----------
+  // in Kit Jev, only links to apps installed on this VPS (model catalog + hub cards)
   let INSTALADOS = null;
   if (window.MJ_KIT) Promise.all([fetch(api.url('../catalogo.json')).then((r) => r.json()).catch(() => null), fetch('/demos.json').then((r) => r.json()).catch(() => null)])
     .then(([c, d]) => { if (c && Array.isArray(d)) INSTALADOS = new Set([...(c.apps || []).map((x) => x.id), ...d.map((x) => x.id)]); });
@@ -83,7 +83,7 @@ export async function montar(api) {
     return HOSPEDADO ? api.url(`../_shots/${a.id}.jpg`) : null;
   }
 
-  // ---------- tela ----------
+  // ---------- screen ----------
   const raiz = el('div', { class: 'ms' });
   const chips = {};
   const slots = el('div', { class: 'ms-chips', role: 'list', 'aria-label': 'Your profile, built by Jev' });
@@ -123,14 +123,14 @@ export async function montar(api) {
     onTexto: () => { linhaVoz.scrollTop = linhaVoz.scrollHeight; },
   });
   const linhaVoz = barra.no.querySelector('.mj-voz-linha');
-  // cada exemplo é um negócio inteiro: começa uma rodada nova antes de "falar" (captura: roda antes do clique do exemplo)
+  // each example is a whole business: starts a new round before "speaking" (capture: runs before the example click)
   barra.no.addEventListener('click', (e) => { if (e.target.closest('.mj-voz-ex')) novaRodada(false); }, true);
 
   const esq = el('div', { class: 'ms-esq' }, [perfilNo, paredeWrap, legenda, el('div', { class: 'ms-voz' }, [barra.no])]);
   raiz.append(esq, dir);
   area.append(raiz);
 
-  // ---------- os cartões da parede ----------
+  // ---------- the wall cards ----------
   const tiles = new Map();
   for (const a of spec.catalogo) {
     const img = imagemDe(a);
@@ -150,7 +150,7 @@ export async function montar(api) {
   const nApps = tiles.size;
   conta.textContent = `${nApps} apps judged on every pause, in one single call`;
 
-  // ---------- geometria da parede: o maior cartão que faz todos caberem na área ----------
+  // ---------- wall geometry: the largest card that makes everything fit in the area ----------
   function geometria() {
     const W = paredeWrap.clientWidth, H = paredeWrap.clientHeight;
     if (!W) return;
@@ -177,14 +177,14 @@ export async function montar(api) {
       }
       if (!melhor) break;
       aplicar(melhor.c, melhor.h);
-      // o "dense" quase nunca deixa buraco; se mesmo assim passar da área, tenta com uma linha de folga
+      // "dense" almost never leaves a hole; if it still exceeds the area, try with one spare row
       if (parede.offsetHeight <= H + 2) break;
     }
   }
   new ResizeObserver(() => geometria()).observe(paredeWrap);
 
-  // ---------- desenhar: ordem, tamanhos e o FLIP ----------
-  // o pódio só abre quando já dá para arriscar: a pessoa disse o problema (ou um app passou de 60%) e falou o bastante
+  // ---------- draw: order, sizes, and FLIP ----------
+  // the podium only opens when it is safe to guess: the person stated the problem (or an app passed 60%) and spoke enough
   function podioLiberado() {
     if (palavras(textoAtual) < L.minimoPalavras) return false;
     if (perfil.dor) return true;
@@ -199,13 +199,13 @@ export async function montar(api) {
     if (mexe) for (const t of tiles.values()) antes.set(t.no, t.no.getBoundingClientRect());
     for (const t of tiles.values()) t.no.getAnimations().forEach((x) => x.cancel());
 
-    // ordem: quem combina vai na frente, pela chance exata (a mesma ordem do pódio); o resto em degraus de 5%, para a
-    // parede não tremer à toa, e no empate quem já estava na frente fica
+    // order: matches go first, by exact chance (the same podium order); the rest in 5% steps, so the
+    // wall does not shake for nothing, and on a tie whoever was already ahead stays
     const lista = [...tiles.values()];
     if (ativo) lista.sort((x, y) => (chaveOrdem(y) - chaveOrdem(x)) || (x.rank - y.rank));
     else lista.sort((x, y) => x.a.n - y.a.n);
     const podioComNumero = podioLiberado();
-    // enquanto nada combina (a pessoa ainda não contou o problema), a parede esmaece de leve, sem apagar
+    // while nothing matches (the person has not told the problem yet), the wall dims slightly without fading out
     const algumCombina = lista.some((t) => t.p != null && t.p >= L.combina);
     const piso = algumCombina ? 0.26 : 0.55, cinzaMax = algumCombina ? 1 : 0.6;
     lista.forEach((t, i) => {
@@ -217,7 +217,7 @@ export async function montar(api) {
       no.dataset.tam = tam;
       no.style.gridColumn = `span ${TAM[tam][0]}`;
       no.style.gridRow = `span ${TAM[tam][1]}`;
-      // quem não combina esmaece e perde a cor; quem combina fica em cor e com contorno
+      // non-matches dim and lose color; matches stay in color with an outline
       const op = !ativo ? 1 : p == null ? 0.5 : Math.min(1, Math.max(piso, 0.26 + (p - 0.08) * 2.6));
       const cinza = !ativo || p == null ? 0 : Math.min(cinzaMax, Math.max(0, 1 - (p - 0.1) * 3.4));
       no.style.setProperty('--op', op.toFixed(3));
@@ -240,7 +240,7 @@ export async function montar(api) {
     });
   }
 
-  // ---------- o perfil em chips ----------
+  // ---------- the profile in chips ----------
   function contexto() {
     const s = perfil.setor && SET[perfil.setor];
     return { o: ARTIGO[(s && s.cliente) || 'client'] || 'the client', no: NO_CANAL[perfil.canal] || '', canal: perfil.canal };
@@ -273,10 +273,10 @@ export async function montar(api) {
         c.style.setProperty('--conf', p.toFixed(3));
         c.classList.remove('riscado');
       } else if (k === 'setor' && perfil.setor && id === 'nao_disse' && p >= 0.7) {
-        c.classList.add('riscado');   // "não é clínica…" antes de dizer o que é: o chip fica riscado, esperando a correção
+        c.classList.add('riscado');   // "not a clinic…" before saying what it is: the chip stays crossed out, waiting for the correction
       }
     }
-    // a dor depende do setor ("paciente que some" × "cliente que some"): reescreve quando o setor muda
+    // the pain depends on the sector ("patient who disappears" × "customer who disappears"): rewrite when the sector changes
     if (virou && perfil.dor) { const tx = chips.dor.querySelector('.ms-chip-in:not(.sai) .tx'); if (tx) tx.textContent = rotuloChip('dor', perfil.dor)[1]; }
     if (virou) mostrarVirada();
   }
@@ -301,7 +301,7 @@ export async function montar(api) {
     clearTimeout(tVirada); tVirada = setTimeout(() => selo.remove(), 3400);
   }
 
-  // ---------- o pódio ----------
+  // ---------- the podium ----------
   function textoDaFrase() {
     if (perfil.dor && FRASE[perfil.dor]) return FRASE[perfil.dor](contexto());
     if (perfil.setor === 'pessoal') return 'Got it. And what do you want to solve?';
@@ -317,7 +317,7 @@ export async function montar(api) {
 
     const ids = top.map((t) => t.a.id);
     if (ids[0] && ids[0] !== podioIds[0]) som.ding();
-    // FLIP dentro do pódio: quem já estava desliza para o lugar novo; quem chega entra deslizando
+    // FLIP inside the podium: whoever was there slides to the new place; whoever arrives slides in
     const antes = new Map([...podio.querySelectorAll('.ms-card[data-id]')].map((n) => [n.dataset.id, n.getBoundingClientRect()]));
     const nos = new Map([...podio.querySelectorAll('.ms-card[data-id]')].map((n) => [n.dataset.id, n]));
     podio.querySelectorAll('.vaga').forEach((v) => v.remove());
@@ -339,12 +339,12 @@ export async function montar(api) {
     }
     podioIds = ids;
     ajustarLinhas();
-    // sem ninguém no pódio ainda: os 5 mais perto, em cinza, para a coluna reagir a cada pausa
+    // nobody on the podium yet: the 5 closest, in gray, so the column reacts on every pause
     const quase = top.length ? [] : lista.slice(0, 5).filter((t) => t.p >= 0.05);
     perto.replaceChildren(...quase.map((t) => el('li', {}, [el('span', { class: 'emo', 'aria-hidden': 'true', text: t.a.emoji || '⚡' }), el('span', { class: 'nm', text: t.a.titulo }), el('b', { class: 'mj-num', text: pct(t.p) })])));
     if (quase.length) perto.prepend(el('li', { class: 'ms-perto-t', text: 'For now, the closest ones:' }));
   }
-  // o "por que este" usa as linhas que cabem no cartão (o cartão muda de altura com a janela)
+  // the "why this one" uses the lines that fit in the card (the card changes height with the window)
   function ajustarLinhas() {
     const celular = matchMedia('(max-width: 760px)').matches;
     for (const p of podio.querySelectorAll('.ms-card-por')) {
@@ -367,7 +367,7 @@ export async function montar(api) {
   }
 
   function cartaoPodio(a) {
-    // a miniatura só aparece em telas altas (CSS); sem miniatura, o emoji no papel hachurado
+    // the thumbnail only appears on tall screens (CSS); without a thumbnail, the emoji on hatched paper
     const src = imagemDe(a);
     const fig = el('span', { class: 'ms-card-img' + (src ? '' : ' sem-img'), 'aria-hidden': 'true' });
     if (src) {
@@ -387,7 +387,7 @@ export async function montar(api) {
     ]);
   }
 
-  // detalhe de qualquer cartão da parede
+  // details of any wall card
   function detalhe(id) {
     const t = tiles.get(id); if (!t) return;
     const a = t.a;
@@ -401,7 +401,7 @@ export async function montar(api) {
     ui.modal(`${a.emoji || ''} ${a.titulo}`.trim(), box);
   }
 
-  // ---------- convite (antes de a pessoa falar) ----------
+  // ---------- invitation (before the person speaks) ----------
   const IDEIAS = [
     ['🦷', 'I have a clinic and patients book and do not show up.', 'I have a dental clinic. Patients book on WhatsApp and then do not show up.'],
     ['🧾', 'I am an accountant and drowning in email.', 'I am an accountant and get hundreds of client emails a day, with invoices and bank statements.'],
@@ -415,14 +415,14 @@ export async function montar(api) {
     ]))),
   );
 
-  // ---------- conversa com o Jev ----------
+  // ---------- talk to Jev ----------
   async function aoFalar(texto) {
     if (RECOMECAR.test(semAcento(texto).slice(-40))) { novaRodada(true); return; }
     if (palavras(texto) < 2) return;
     textoAtual = texto;
     const minha = rodada;
     emVoo++;
-    paredeWrap.classList.add('lendo');   // a varredura na parede: o Jev está lendo os apps
+    paredeWrap.classList.add('lendo');   // the wall sweep: Jev is reading the apps
     let r;
     try { r = await perguntar('ouvir', { texto }, `"${texto.slice(-40)}"`); } catch { r = null; } finally {
       emVoo--;
@@ -445,7 +445,7 @@ export async function montar(api) {
     desenharPodio();
   }
 
-  // a demonstração acabou: a tela fica como está, mas a próxima fala começa um negócio novo
+  // the demo ended: the screen stays as is, but the next speech starts a new business
   function soltarTexto() { rodada++; soltou = true; barra.limpar(); textoAtual = ''; }
 
   function novaRodada(comSom) {
@@ -464,7 +464,7 @@ export async function montar(api) {
 
   desenharParede({ animar: false });
 
-  // ---------- demonstração: dois negócios falados, com uma correção no meio ----------
+  // ---------- demo: two spoken businesses, with a correction in between ----------
   const ROTEIRO = [
     { fala: 'I have a dental clinic here downtown.', depois: 700 },
     { fala: 'Patients book on WhatsApp, and then they simply do not show up.', depois: 2600 },
@@ -488,7 +488,7 @@ export async function montar(api) {
         await esperarJev(sinal);
         await sleep(passo.depois, sinal);
       }
-    } finally { soltarTexto(); }   // acabou (ou apertaram Parar): a próxima fala da pessoa começa um negócio novo
+    } finally { soltarTexto(); }   // ended (or Stop was pressed): the person's next speech starts a new business
   }
 
   return { tocar };

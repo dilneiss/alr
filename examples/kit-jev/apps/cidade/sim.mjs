@@ -48,7 +48,7 @@ export const ATIVIDADES = {
 };
 export const ORDEM_ATIVIDADES = Object.keys(ATIVIDADES);
 const AO_AR_LIVRE = new Set(['praca', 'parque']);
-const COMER = new Set(['comer_no_restaurante', 'cozinhar_em_casa']); // refeição de verdade (café e bar só enganam a fome)
+const COMER = new Set(['comer_no_restaurante', 'cozinhar_em_casa']); // a real meal (coffee and bar only fool hunger)
 const DESPENSA_MAX = 12;
 const PRECO = { restaurante: 45, restaurante_desconto: 22, cafe: 12, mercado: 60, academia: 10, bar: 50 };
 
@@ -63,7 +63,7 @@ export const EVENTOS = {
   livre: { emoji: '📣', titulo: 'Custom event', dur: 4, lugar: null },
 };
 
-// ---------------------------------------------------------------- utilidades
+// ---------------------------------------------------------------- utilities
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const irnd = (a, b) => Math.round(rnd(a, b));
@@ -105,7 +105,7 @@ export function aberto(lugarId, w, t = w.t) {
 
 function precoRestaurante(w) { return eventoAtivo(w, 'desconto') ? PRECO.restaurante_desconto : PRECO.restaurante; }
 
-// Situação do turno de trabalho/aula do morador na hora t.
+// Work/school shift status of the resident at hour t.
 export function turno(p, w, t = w.t) {
   if (!p.trabalho) return { tem: false, agora: false, txt: null };
   const { hora, dow } = relogio(t);
@@ -127,7 +127,7 @@ export function turno(p, w, t = w.t) {
   return { tem: true, agora: false, txt: `no ${nomeT} today (${nomeT} ${faixa}, ${diaTxt})` };
 }
 
-// ---------------------------------------------------------------- clima
+// ---------------------------------------------------------------- weather
 function novoDiaClima(w) {
   const frio = Math.random() < 0.22;
   w.clima.base = frio ? rnd(12, 15) : rnd(19, 27);
@@ -156,7 +156,7 @@ export function climaInfo(w) {
   return { cond: c, temp, frio, noite, emoji: frio && c !== 'tempestade' && c !== 'chuva' ? '🥶' : base[0], label: frio && c !== 'tempestade' ? `${base[1]} and cold` : base[1], jev: `${txtJev}, ${temp}°C${frio ? ' (cold)' : ''}` };
 }
 
-// ---------------------------------------------------------------- mundo
+// ---------------------------------------------------------------- world
 export function criarMundo(perfis, seed = 20260923) {
   const R = mulberry32(seed);
   const r = (a, b) => a + R() * (b - a);
@@ -165,7 +165,7 @@ export function criarMundo(perfis, seed = 20260923) {
     feed: [], stats: { horas: 0, custo: 0, decisoes: 0, tokens: 0, porData: {}, ultimas: [] },
     moradores: {}, casas: {},
   };
-  for (const p of perfis) w.casas[p.casa] ||= { despensa: Math.round(r(4, 9)) }; // a despensa é da casa (a família divide)
+  for (const p of perfis) w.casas[p.casa] ||= { despensa: Math.round(r(4, 9)) }; // the pantry belongs to the house (the family shares it)
   for (const p of perfis) {
     const adulto = p.idade >= 18;
     const dinheiro = p.trabalho ? (adulto ? Math.round(r(160, 620)) : Math.round(r(25, 90))) : p.prof.startsWith('retired') ? Math.round(r(180, 480)) : Math.round(r(30, 70));
@@ -179,7 +179,7 @@ export function criarMundo(perfis, seed = 20260923) {
   return w;
 }
 
-// Carrega um mundo salvo, completando moradores novos/ausentes.
+// Loads a saved world, filling in new/missing residents.
 export function normalizarMundo(w, perfis) {
   const base = criarMundo(perfis);
   if (!w || typeof w !== 'object' || w.versao !== 1) return base;
@@ -197,10 +197,10 @@ export function normalizarMundo(w, perfis) {
   return w;
 }
 
-// ---------------------------------------------------------------- opções viáveis por morador
+// ---------------------------------------------------------------- viable options per resident
 const LAZER = new Set(['socializar_na_praca', 'passear_no_parque', 'ir_ao_bar', 'treinar_na_academia']);
-// "Fraco de fome": sem comer há 14 h+ e com fome >= 95, o morador não tem forças para lazer (regra do mundo,
-// como lugar fechado). O Jev segue escolhendo entre comer, dormir, descansar etc. Rede de segurança rara.
+// "Too hungry": without eating for 14 h+ and hunger >= 95, the resident has no energy for leisure (a world
+// rule, like a closed venue). Jev still chooses among eating, sleeping, resting, etc. A rare safety net.
 export function fracoDeFome(m) { return (m.semComer || 0) >= 14 && m.fome >= 95; }
 export function opcoes(p, m, w) {
   const out = ['dormir', 'descansar_em_casa'];
@@ -283,7 +283,7 @@ function dicaPeriodo(h) {
     : h < 18 ? 'afternoon' : h < 21 ? 'evening, dinner and going-out time' : 'night';
 }
 
-// Monta a chamada da hora `t` (a hora que está começando). Devolve { state, questions, opcoes }.
+// Builds the call for hour `t` (the hour that is starting). Returns { state, questions, opcoes }.
 export function montarChamada(w, perfis) {
   const rel = relogio(w.t);
   const clima = climaInfo(w);
@@ -317,7 +317,7 @@ export function montarChamada(w, perfis) {
   return { state, questions, opcoes: ops };
 }
 
-// ---------------------------------------------------------------- aplicar a hora
+// ---------------------------------------------------------------- apply the hour
 function felicidadeDe(m) {
   const dinheiro = clamp(m.dinheiro / 5);
   const f = ((100 - m.fome) + m.energia + m.social + m.diversao + m.saude + dinheiro) / 6 - (m.gripe ? 10 : 0);
@@ -343,7 +343,7 @@ function aplicarEfeitos(p, m, atv, w) {
     if (w.clima.temp <= 14) d.diversao -= 4;
   }
   if (atv === 'socializar_na_praca' && eventoAtivo(w, 'show')) { d.diversao += /party lover/.test(tr) ? 28 : 20; d.social += 8; }
-  // Quem trabalha 4 h+ sem comer faz uma refeição no serviço (marmita/refeitório) — senão ninguém almoça no turno.
+  // Anyone working 4 h+ without eating has a meal at work (lunchbox/cafeteria) — otherwise nobody eats during the shift.
   let comeuNoTrabalho = false;
   if (atv === 'trabalhar' && (m.semComer || 0) >= 4 && m.fome >= 40) { d.fome -= 45; comeuNoTrabalho = true; }
   if (m.gripe) { d.saude -= 3; d.energia -= 3; }
@@ -367,7 +367,7 @@ function aplicarEfeitos(p, m, atv, w) {
   m.acordado = atv === 'dormir' ? 0 : (m.acordado || 0) + 1;
 }
 
-// Viradas diárias (meia-noite): contas, aposentadoria, mesada.
+// Daily rollover (midnight): bills, retirement, allowance.
 function viradaDoDia(w, perfis) {
   for (const p of perfis) {
     const m = w.moradores[p.id];
@@ -379,7 +379,7 @@ function viradaDoDia(w, perfis) {
   }
 }
 
-// Avança o relógio para a próxima hora (antes de chamar o Jev).
+// Advances the clock to the next hour (before calling Jev).
 export function avancarRelogio(w, perfis) {
   w.t += 1;
   w.eventos = w.eventos.filter((e) => e.ate > w.t);
@@ -387,9 +387,9 @@ export function avancarRelogio(w, perfis) {
   passoClima(w);
 }
 
-// Escolha final. Em geral é a opção mais provável do Jev. Quando o Jev está DIVIDIDO entre opções quase empatadas
-// (cada uma com >= 60% da probabilidade da primeira), a cidade sorteia entre elas com peso p^3. Sem isso, um empate
-// (ex.: cozinhar 38% × praça 36%) dava sempre o mesmo resultado hora após hora e o morador "travava".
+// Final choice. Usually the most likely Jev option. When Jev is SPLIT between near-tied options
+// (each with >= 60% of the first option's probability), the city draws among them with weight p^3. Without that, a tie
+// (e.g. cook 38% x square 36%) always gave the same result hour after hour and the resident "got stuck".
 export const AFIAR = 3, EMPATE = 0.6;
 export function sortear(probs, k = AFIAR, rnd = Math.random) {
   const ent = Object.entries(probs || {}).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
@@ -402,7 +402,7 @@ export function sortear(probs, k = AFIAR, rnd = Math.random) {
   return pesos[pesos.length - 1][0];
 }
 
-// Aplica as respostas do Jev. Devolve o resumo da hora para o feed/SSE.
+// Applies the Jev answers. Returns the hour summary for the feed/SSE.
 export function aplicarDecisoes(w, perfis, answers, ops) {
   const rel = relogio(w.t);
   const mudancas = [];
@@ -431,7 +431,7 @@ export function aplicarDecisoes(w, perfis, answers, ops) {
     m.hist.push(atv); if (m.hist.length > 24) m.hist.shift();
     if (antes !== atv) mudancas.push({ id: p.id, atv, de: antes, p: pTop, alt: m.alt });
   }
-  // Seleciona o que vai para o feed: prioriza reações a eventos, atividades raras e decisões apertadas.
+  // Selects what goes to the feed: prioritizes event reactions, rare activities and close decisions.
   const lugaresEvento = new Set(w.eventos.map((e) => e.lugar).filter(Boolean));
   const raras = new Set(['ir_ao_medico', 'ir_ao_bar', 'socializar_na_praca', 'passear_no_parque', 'treinar_na_academia', 'comer_no_restaurante', 'fazer_compras']);
   const peso = (c) => {
@@ -464,20 +464,20 @@ export function felicidadeMedia(w, perfis) {
 }
 export function felicidade(m) { return felicidadeDe(m); }
 
-// Cria um evento a partir do modo Deus. `extra` traz o texto/classificação do evento livre.
+// Creates an event from God mode. `extra` carries the free event text/classification.
 export function criarEvento(w, tipo, extra = {}, perfis = []) {
   const def = EVENTOS[tipo];
-  const ate = w.t + 1 + def.dur; // vale a partir da próxima hora
+  const ate = w.t + 1 + def.dur; // valid starting next hour
   const id = 'e' + (++w.seqEvento);
   const ateTxt = rotuloHoraAbs(ate, w.t + 1);
   let ev;
   if (tipo === 'livre') {
-    const lugarTxt = extra.lugar && extra.lugar !== 'cidade_toda' ? ` (near: ${LUGARES[extra.lugar]?.nome.toLowerCase() || extra.lugar})` : '';
-    ev = { id, tipo, emoji: extra.emoji || '📣', titulo: extra.texto, lugar: extra.lugar && LUGARES[extra.lugar] ? extra.lugar : null, ate, criado: w.t, estado: `📣 Happening in the city now (until ${ateTxt}): "${extra.texto}"${lugarTxt}` };
+    const lugarTxt = extra.place && extra.place !== 'cidade_toda' ? ` (near: ${LUGARES[extra.place]?.nome.toLowerCase() || extra.place})` : '';
+    ev = { id, tipo, emoji: extra.emoji || '📣', titulo: extra.text, lugar: extra.place && LUGARES[extra.place] ? extra.place : null, ate, criado: w.t, estado: `📣 Happening in the city now (until ${ateTxt}): "${extra.text}"${lugarTxt}` };
   } else {
     ev = { id, tipo, emoji: def.emoji, titulo: def.titulo, lugar: def.lugar, ate, criado: w.t, estado: def.estado(ateTxt) };
   }
-  // Um evento do mesmo tipo substitui o anterior (renova a duração); eventos livres acumulam até 3.
+  // An event of the same type replaces the previous one (renews duration); free events stack up to 3.
   if (tipo !== 'livre') w.eventos = w.eventos.filter((e) => e.tipo !== tipo);
   else { const livres = w.eventos.filter((e) => e.tipo === 'livre'); if (livres.length >= 3) w.eventos = w.eventos.filter((e) => e.id !== livres[0].id); }
   w.eventos.push(ev);

@@ -90,13 +90,13 @@ export function criarMicrofone({ onTexto, onEstado, onNivel, medidor = true }) {
     if (M.medidor) { M.medidor.parar(); M.medidor = null; }
     try { rec && rec.stop(); } catch { /* already stopped */ }
     onNivel && onNivel(0);
-    onEstado('parado', silencioso ? null : 'Microfone desligado.');
+    onEstado('parado', silencioso ? null : 'Microphone off.');
   }
 
   return { ligar, desligar, get ligado() { return M.ligado; } };
 }
 
-// Fala simulada: parciais palavra por palavra e um final a cada fim de frase, como o reconhecedor de verdade.
+// Simulated speech: word-by-word partials and a final result at each sentence end, like the real recognizer.
 export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) {
   const frases = String(texto).match(/(?:\d\.\d|[^.!?…])+[.!?…]*/g) || [String(texto)];   // "1.200" does not close a sentence
   let f = 0, w = 0, final = '', timer = null, parado = false;
@@ -130,7 +130,7 @@ export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) 
 //   onTexto(final, parcial)     → on every change
 //   onPausa(texto, {final, parcial}) → on a short speech (or typing) pause: it is time to ask Jev
 //                                 (empty partial = the sentence already closed)
-//   onFrase(frase)              → cada frase que o reconhecedor fechou (ou Enter no campo)
+//   onFrase(frase)              → each sentence the recognizer closed (or Enter in the field)
 //   onExemplo(texto, ex)        → before "falar" a clicked example (e.g. clear() to start a fresh round);
 //                                 return false to keep it quiet
 //   onNivel(v)                  → voice volume, 0 to 1 (microphone or simulated speech), several times per second
@@ -234,7 +234,7 @@ export function barraVoz({ exemplos = [], dica = 'Press the microphone and speak
 
   function pararSim() { if (sim) { sim.parar(); sim = null; } no.classList.remove('simulando'); }
 
-  // fala simulada pelo mesmo caminho do microfone; devolve uma promessa que termina no fim da fala
+  // simulated speech through the same microphone path; returns a promise that finishes at the end of speech
   function simular(texto, { velocidade = 1, sinal } = {}) {
     pararSim();
     if (mic.ligado) mic.desligar(true);
@@ -271,7 +271,7 @@ export function barraVoz({ exemplos = [], dica = 'Press the microphone and speak
     desligar: () => mic.desligar(),
     parar: () => { pararSim(); if (mic.ligado) mic.desligar(true); },
     dica: (t) => { estado.textContent = t; },
-    exemplos: (nova = []) => { lista.replaceChildren(...nova.map(botaoEx)); exWrap.style.display = nova.length ? '' : 'none'; },   // troca os exemplos
+    exemplos: (nova = []) => { lista.replaceChildren(...nova.map(botaoEx)); exWrap.style.display = nova.length ? '' : 'none'; },   // replace the examples
     get texto() { return (final + ' ' + parcial).replace(/\s+/g, ' ').trim(); },
     get final() { return final; },
     get ouvindo() { return mic.ligado; },

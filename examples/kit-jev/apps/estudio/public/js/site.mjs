@@ -33,7 +33,7 @@ const MASCARA = (() => {
   };
 })();
 
-// ------------------------------------------------------------------ CSS base (fixo)
+// ------------------------------------------------------------------ CSS base (fixed)
 export const CSS_BASE = `
 *{box-sizing:border-box}[data-bloco]{display:contents}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.65 var(--fb);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background-color .6s ease,color .6s ease;overflow-x:hidden}
@@ -66,7 +66,7 @@ body.btn-gradiente .btn:not(.fantasma){background:linear-gradient(120deg,var(--p
 .selo{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 13px/1.2 var(--fb);border:1px solid var(--line)}
 .selo svg{color:var(--priTxt);flex:none}.selo b{color:var(--priTxt);font-weight:800}
 .lead{font-size:clamp(17px,1.45vw,19.5px);line-height:1.6;color:var(--muted);max-width:33em;margin-top:22px}
-/* faixa de oferta */
+/* offer strip */
 .topo-oferta{position:relative;z-index:21;background:var(--ink);color:var(--bg);font:600 13px/1.35 var(--fb)}
 .to-in{display:flex;align-items:center;justify-content:center;gap:10px 14px;min-height:40px;padding:8px 0;text-align:center;flex-wrap:wrap}
 .to-in>svg{color:var(--acc)}.to-in b{font-weight:700}
@@ -118,7 +118,7 @@ body.cantos-retos .tag,body.cantos-retos .selo{border-radius:2px}
 .icone-bola{width:52px;height:52px;border-radius:calc(var(--r)*.7 + 6px);display:grid;place-items:center;background:var(--soft);color:var(--priTxt);flex:none}
 body.cantos-redondos .icone-bola{border-radius:50%}
 .preco{font:var(--dw) 22px/1 var(--fd);letter-spacing:var(--dtr);color:var(--priTxt);white-space:nowrap;font-variant-numeric:lining-nums}
-/* molduras das cenas (as "fotos" ilustradas) */
+/* scene frames (the illustrated "photos") */
 .moldura{position:relative;overflow:hidden;border-radius:var(--r);background:var(--soft);isolation:isolate}
 .moldura>svg.sa{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .moldura:hover>svg.sa{transform:scale(1.045)}
@@ -147,7 +147,7 @@ body.cantos-retos .moldura.m-borda{outline:1px solid var(--line);outline-offset:
 .prova{display:flex;align-items:center;gap:14px;margin-top:30px;font:600 14px/1.35 var(--fb);color:var(--muted)}
 .prova b{color:var(--ink);font-weight:800}
 .prova .est{color:#f5b301;letter-spacing:2px;display:block;font-size:13px}
-/* movimento */
+/* motion */
 @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes sombra{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.84);opacity:.65}}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -159,7 +159,7 @@ body.cantos-retos .moldura.m-borda{outline:1px solid var(--line);outline-offset:
 .sa-pulso{animation:pulso 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 .sa-rota{animation:rota 1.8s linear infinite}
 .sa-moto{animation:flutua 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-/* ============ TOPOS ============ */
+/* ============ TOPS ============ */
 .hero{position:relative;overflow:hidden}
 .hero h1{position:relative;font-size:var(--h1)}.hero h1.t-m{font-size:calc(var(--h1) * .88)}.hero h1.t-l{font-size:calc(var(--h1) * .76)}
 .palco{position:relative}
@@ -172,7 +172,7 @@ body.cantos-retos .moldura.m-borda{outline:1px solid var(--line);outline-offset:
 .hs-palco .etq-w{top:18%;right:-10px}
 .hs-palco .chip{left:0;bottom:16%}
 .hs-giro{width:clamp(96px,10vw,128px);height:clamp(96px,10vw,128px);right:6%;bottom:-8px}
-/* central de impacto */
+/* impact center */
 .hero-central{background:var(--pri);color:var(--onPri);text-align:center;padding:clamp(72px,9vw,120px) 0 0}
 .hero-central .kicker,.hero-central .lead{color:var(--onPri)}.hero-central .lead{opacity:.86;margin-left:auto;margin-right:auto}
 .hero-central{--h1:clamp(46px,8.2vw,108px)}.hero-central h1{max-width:980px;margin:22px auto 0;line-height:.98}
@@ -239,7 +239,7 @@ body.cantos-retos .hk-foto{border-radius:0}
 .flt-ic{width:42px;height:42px;border-radius:calc(var(--r)*.6 + 6px);display:grid;place-items:center;flex:none;background:var(--pri);color:var(--onPri)}
 .flt-mini{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none}
 .flt.f1{top:4%;left:0}.flt.f2{top:42%;right:0;animation-delay:-2s}.flt.f2 .flt-ic{background:var(--acc);color:var(--onAcc)}.flt.f3{bottom:2%;left:14%;animation-delay:-4s}
-/* minimalista */
+/* minimalist */
 .hero-minimal{padding:clamp(80px,10vw,140px) 0 clamp(72px,9vw,120px);text-align:center}
 .hm-linhas{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
 .hm-linhas i{width:1px;background:var(--line)}
@@ -294,7 +294,7 @@ body.cantos-retos .hf-palco::before{border-radius:0}
 .hf-card input:focus{border-color:var(--priTxt);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
 .hf-card small{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;font-size:12.5px}
 .hf-card small svg{color:var(--priTxt)}
-/* mosaico vitrine */
+/* showcase mosaic */
 .hero-mosaico{padding:clamp(24px,3vw,40px) 0 clamp(56px,7vw,88px)}
 .hmo{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:minmax(250px,auto) minmax(220px,auto);gap:14px}
 .hmo .t{border-radius:calc(var(--r) + 4px);padding:26px;position:relative;overflow:hidden}
@@ -373,7 +373,7 @@ body.cantos-retos .prato-mini{border-radius:0}
 .plano.dest:hover{transform:translateY(-16px)}
 .plano.dest .plano-n{color:inherit;opacity:.8}.plano.dest ul{border-color:color-mix(in srgb,var(--onPri) 25%,transparent)}.plano.dest li svg{color:inherit}
 body .plano.dest .btn{background:var(--onPri);color:var(--pri);border-color:var(--onPri);box-shadow:none}
-/* como funciona */
+/* how it works */
 .passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,48px);position:relative}
 .passos::before{content:"";position:absolute;left:44px;right:calc((100% - 2 * clamp(24px,3vw,48px)) / 3 - 44px);top:44px;border-top:2px dashed color-mix(in srgb,var(--priTxt) 45%,transparent)}
 .passo{position:relative}
@@ -384,7 +384,7 @@ body.cantos-retos .passo-n{border-radius:0}
 .passo:hover .passo-n{background:var(--pri);color:var(--onPri);border-color:var(--pri);transform:rotate(-8deg) scale(1.04)}
 .passo:not(:last-child)::after{content:"";position:absolute;top:39px;right:4%;width:10px;height:10px;border-top:2px solid var(--priTxt);border-right:2px solid var(--priTxt);transform:rotate(45deg);opacity:.7}
 .passo h3{margin-top:26px;font-size:22px}.passo p{color:var(--muted);margin-top:10px;font-size:15.5px;max-width:30ch}
-/* agenda */
+/* schedule */
 .agenda{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(32px,5vw,72px);align-items:center}
 .ag-lista{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:12px}
 .ag-lista li{display:flex;gap:12px;align-items:center;font-weight:600}.ag-lista li svg{color:var(--priTxt);flex:none}
@@ -416,7 +416,7 @@ body.cantos-retos .passo-n{border-radius:0}
 .entrega-chip{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;gap:12px;align-items:center;background:var(--bg);color:var(--ink);border-radius:calc(var(--r) + 2px);padding:12px 16px;font:700 14px/1.3 var(--fb);box-shadow:0 18px 36px -20px var(--sh)}
 .entrega-chip svg{color:var(--priTxt);flex:none}
 .faixa-info{margin-top:20px;display:flex;gap:12px;align-items:center;font-weight:600;color:var(--muted);font-size:15px}.faixa-info svg{color:var(--priTxt);flex:none}
-/* antes e depois */
+/* before and after */
 .ad{position:relative;aspect-ratio:2.1/1;border-radius:calc(var(--r) + 4px);overflow:hidden;isolation:isolate;cursor:ew-resize;box-shadow:0 40px 80px -56px var(--sh)}
 body.cantos-retos .ad{border-radius:0}
 .ad-lado{position:absolute;inset:0}.ad-lado svg.sa{width:100%;height:100%}
@@ -435,7 +435,7 @@ body.cantos-retos .ad{border-radius:0}
 .ad-leg p:last-child span{color:var(--priTxt)}
 .ad-dica{display:flex;align-items:center;gap:8px;margin-top:14px;font:600 12.5px/1.2 var(--fb);color:var(--muted)}
 .so-toque{display:none}@media (hover:none){.so-mouse{display:none}.so-toque{display:inline}}
-/* equipe */
+/* team */
 .time{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,32px)}
 .membro{margin:0}
 .membro-foto{aspect-ratio:5/6;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -457,7 +457,7 @@ body.cantos-retos .ad{border-radius:0}
 .polaroide figcaption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--fs);font-style:var(--fsi);font-size:19px;line-height:1;color:#3a3530}
 .fita{position:absolute;z-index:3;top:18px;left:34%;width:96px;height:28px;background:color-mix(in srgb,var(--acc) 60%,transparent);transform:rotate(-5deg);box-shadow:0 2px 4px rgba(0,0,0,.08)}
 .sobre-giro{width:118px;height:118px;right:0;top:0}
-/* galeria */
+/* gallery */
 .gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,15vw,196px);gap:14px}
 .gal figure{margin:0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--soft);isolation:isolate}
 .gal figure svg.sa{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
@@ -473,7 +473,7 @@ body.cantos-retos .gal-rot,body.cantos-retos .gal-rot i{border-radius:2px}
 .g4::after{content:"";position:absolute;z-index:1;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
 .g4 figcaption{flex-direction:column;align-items:flex-start;gap:10px}
 .gal-bast{color:#fff;font:italic 500 14px/1.5 var(--fb)}
-/* depoimentos */
+/* testimonials */
 .depos{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto;gap:18px}
 .depo{margin:0;display:flex;flex-direction:column;gap:16px;position:relative;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
 .depo:hover{transform:translateY(-4px);box-shadow:0 30px 60px -40px var(--sh)}
@@ -491,7 +491,7 @@ body.cantos-retos .gal-rot,body.cantos-retos .gal-rot i{border-radius:2px}
 .depo-nota{display:flex;align-items:center;gap:16px;justify-self:end;margin-bottom:8px}
 .depo-nota b{font:var(--dw) clamp(44px,5vw,64px)/1 var(--fd);letter-spacing:var(--dtr);color:var(--priTxt)}
 .depo-nota span{display:block;color:#f5b301;letter-spacing:2px}.depo-nota small{display:block;font:600 13px/1.3 var(--fb);color:var(--muted)}
-/* clientes */
+/* customers */
 .logos{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .logos span{display:grid;place-items:center;min-height:128px;padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);opacity:.8;transition:color .35s,opacity .35s,background-color .35s}
 .logos span:hover{color:var(--ink);opacity:1;background:var(--soft)}
@@ -532,7 +532,7 @@ body.cantos-retos .cupom{border-radius:0}
 .form-lead:focus-within{border-color:var(--priTxt);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 16%,transparent)}
 .form-lead input{min-width:0;border:0;background:transparent;font:400 15.5px/1 var(--fb);padding:14px 12px;color:var(--ink);outline:none}
 .lead-nota{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.lead-nota svg{color:var(--priTxt)}
-/* chamada final */
+/* final call */
 .cta-final{position:relative;overflow:hidden;background:var(--pri);color:var(--onPri);text-align:center;padding:calc(var(--sp)*1.1) 0}
 .cta-final .padrao{position:absolute;inset:0;opacity:.09;color:var(--onPri);pointer-events:none}.cta-final .padrao svg{width:100%;height:100%}
 .cta-final .wrap{position:relative;z-index:2}
@@ -561,7 +561,7 @@ body .rodape .btn{background:var(--onDeep);color:var(--deep);border-color:var(--
 .copy a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;opacity:.85}.copy a:hover{opacity:1}
 .copy a svg{transform:rotate(-90deg);transition:transform .3s}.copy a:hover svg{transform:rotate(-90deg) translateX(3px)}
 .rod-gigante{font:var(--dw) min(20vw,calc(150vw / var(--len)))/.78 var(--fd);letter-spacing:var(--dtr);text-transform:var(--dcase);white-space:nowrap;text-align:center;color:var(--deep);-webkit-text-stroke:2px color-mix(in srgb,var(--onDeep) 26%,transparent);paint-order:stroke fill;margin:6px 0 -.12em;user-select:none;pointer-events:none;overflow:hidden}
-/* texturas */
+/* textures */
 body.tx-grao::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
 body.dark.tx-grao::after{mix-blend-mode:screen;opacity:.06}
 body.tx-pontos .sec:not(.alt):not(.sec-numeros):not(.sec-lead){background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px);background-size:22px 22px}
@@ -578,7 +578,7 @@ body.img-flat{--dh:26px;--dm:${MASCARA.curva}}
 .mudou{animation:mudou .55s cubic-bezier(.2,.8,.2,1)}
 .ia-escrevendo::after{content:"";display:inline-block;width:.07em;height:.9em;background:currentColor;margin-left:.06em;vertical-align:-.08em;animation:pisca .9s steps(1) infinite}
 @keyframes pisca{50%{opacity:0}}
-/* responsivo */
+/* responsive */
 @media (max-width:1060px){
   .nav-links{display:none}.nav-mob{display:block}.nav-cta{margin-left:auto}
   .he-grid{grid-template-columns:1fr 1.2fr}.he-sum{display:none}
@@ -676,7 +676,7 @@ const curto = (t, max) => { t = String(t || ''); if (t.length <= max) return t; 
 const n2 = (i) => String(i).padStart(2, '0');
 
 // the secondary button never repeats the main one ("See the menu" × "See menu")
-const PALAVRAS_VAZIAS = new Set(['ver', 'seu', 'sua', 'seus', 'suas', 'dos', 'das', 'com', 'para', 'pelo', 'pela', 'nos', 'nas', 'mais']);
+const PALAVRAS_VAZIAS = new Set(['the', 'our', 'your', 'you', 'see', 'and', 'for', 'with', 'more', 'how', 'works', 'view', 'all']);
 const palavras = (t) => new Set(semAcento(String(t).toLowerCase()).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !PALAVRAS_VAZIAS.has(w)));
 function secundario(ctx) {
   const S = ctx.site.secoes, pri = palavras(ctx.site.cta.texto);
@@ -684,11 +684,11 @@ function secundario(ctx) {
   // the label chosen in contexto.mjs leads to the section it promises ("Our story" → about, never to the menu)
   if (ctx.site.itensSec) op.push([`s-${ctx.site.secundarioAlvo || ctx.site.itensSec}`, ctx.site.secundario]);
   if (S.includes('sobre')) op.push(['s-sobre', 'Our story']);
-  if (S.includes('como_funciona')) op.push(['s-como_funciona', 'Como funciona']);
-  if (S.includes('galeria')) op.push(['s-galeria', 'Ver a galeria']);
-  if (S.includes('depoimentos')) op.push(['s-depoimentos', 'Ver depoimentos']);
-  if (S.includes('localizacao')) op.push(['s-localizacao', 'Onde estamos']);
-  op.push([`s-${S[0] || 'hero'}`, 'Saiba mais']);
+  if (S.includes('como_funciona')) op.push(['s-como_funciona', 'How it works']);
+  if (S.includes('galeria')) op.push(['s-galeria', 'View the gallery']);
+  if (S.includes('depoimentos')) op.push(['s-depoimentos', 'View testimonials']);
+  if (S.includes('localizacao')) op.push(['s-localizacao', 'Where we are']);
+  op.push([`s-${S[0] || 'hero'}`, 'Learn more']);
   return op.find(([, t]) => ![...palavras(t)].some((w) => pri.has(w))) || op[op.length - 1];
 }
 const btnSec = (ctx) => { const [href, t] = secundario(ctx); return `<a class="btn fantasma" href="#${href}">${esc(t)}</a>`; };
@@ -723,7 +723,7 @@ function numeracao(ctx) { const m = {}; let k = 0; for (const s of ctx.site.seco
 
 // spinning badge text: name · city · since (fits the circle)
 function textoGiro(ctx) {
-  const partes = [ctx.nome, ctx.cidade ? ctx.cidade.nome : null, ctx.mat >= 2 ? `desde ${ctx.ano}` : null, ctx.pack.label];
+  const partes = [ctx.nome, ctx.cidade ? ctx.cidade.nome : null, ctx.mat >= 2 ? `since ${ctx.ano}` : null, ctx.pack.label];
   let t = '';
   for (const p of partes) { if (!p || t.toLowerCase().includes(p.toLowerCase())) continue; const nv = t ? `${t} · ${p}` : p; if (nv.length > 38) continue; t = nv; }
   return `${t || ctx.pack.label} · `;
@@ -739,7 +739,7 @@ const avatares = (ctx) => `<div class="avs">${ctx.pack.depo.map(([, a]) => `<i>$
 const cauda = (pal) => (pal.length > 4 && pal[pal.length - 2].replace(/[^\p{L}]/gu, '').length <= 2 ? 3 : 2);
 const RABISCO = '<svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10c26-6 58 0 78 18 8 7 13 15 16 24"/><path d="M88 44l10 9 4-13"/></svg>';
 
-// ------------------------------------------------------------------ TOPOS
+// ------------------------------------------------------------------ TOPS
 function hero(ctx) {
   const s = ctx.site, c = ctx.marca.cores;
   switch (s.hero) {
@@ -792,10 +792,10 @@ function hero(ctx) {
     }
     case 'mosaico': {
       const [i0, i1] = ctx.itens;
-      return `<section class="hero hero-mosaico" id="s-hero"><div class="wrap hmo"><div class="t t-txt">${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<div class="acoes">${btnPri(ctx)}</div></div><div class="t t-arte moldura">${cena('vitrine', ctx, { id: 'mo' })}${chipNota(ctx)}</div><div class="t t-item"><div class="t-mini">${miniatura(ctx, 0, 'mo')}</div><span class="tag">Mais pedido</span><h3>${esc(i0.nome)}</h3><div class="p">${esc(i0.preco)}</div></div><div class="t t-item alt"><div class="t-mini">${miniatura(ctx, 1, 'mo')}</div><span class="tag">Premium</span><h3>${esc(i1.nome)}</h3><div class="p">${esc(i1.preco)}</div></div></div></section>`;
+      return `<section class="hero hero-mosaico" id="s-hero"><div class="wrap hmo"><div class="t t-txt">${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<div class="acoes">${btnPri(ctx)}</div></div><div class="t t-arte moldura">${cena('vitrine', ctx, { id: 'mo' })}${chipNota(ctx)}</div><div class="t t-item"><div class="t-mini">${miniatura(ctx, 0, 'mo')}</div><span class="tag">Best seller</span><h3>${esc(i0.nome)}</h3><div class="p">${esc(i0.preco)}</div></div><div class="t t-item alt"><div class="t-mini">${miniatura(ctx, 1, 'mo')}</div><span class="tag">Premium</span><h3>${esc(i1.nome)}</h3><div class="p">${esc(i1.preco)}</div></div></div></section>`;
     }
     default:
-      return `<section class="hero hero-split" id="s-hero"><div class="wrap hs"><div>${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<div class="acoes">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx)}</div><div class="palco hs-palco"><div class="moldura m-arco hs-foto">${cena('produto', ctx, { id: 'hs' })}</div>${etiqueta(ctx.itens[0], 'Mais pedido')}${chipNota(ctx)}${giro(ctx, 'gHs', 'hs-giro')}</div></div></section>`;
+      return `<section class="hero hero-split" id="s-hero"><div class="wrap hs"><div>${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<div class="acoes">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx)}</div><div class="palco hs-palco"><div class="moldura m-arco hs-foto">${cena('produto', ctx, { id: 'hs' })}</div>${etiqueta(ctx.itens[0], 'Best seller')}${chipNota(ctx)}${giro(ctx, 'gHs', 'hs-giro')}</div></div></section>`;
   }
 }
 
@@ -810,23 +810,23 @@ const SECOES = {
   cardapio: (ctx, num) => {
     const [d, ...resto] = ctx.itens;
     const txt = (it) => `<div class="prato-txt"><div class="prato-top"><h3>${esc(it.nome)}</h3><span class="dots"></span><b class="preco">${esc(it.preco)}</b></div><p>${esc(it.desc)}</p>${it.i === 3 ? `<span class="tag acc">${PAPEL_TAG[3]}</span>` : ''}</div>`;
-    const nota = ctx.oferta ? `<div class="menu-nota">${svgIcone(ICONE.presente.svg, { size: 22, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>· use o cupom BEMVINDO</span>' : ''}</div>` : '';
+    const nota = ctx.oferta ? `<div class="menu-nota">${svgIcone(ICONE.presente.svg, { size: 22, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>· use coupon WELCOME</span>' : ''}</div>` : '';
     return `<div class="wrap">${cab(num, 'Choose yours', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.', { lado: true })}<div class="menu"><article class="prato prato-dest"><div class="moldura m-borda prato-foto">${cena('produto', ctx, { id: 'cd', i: 1 })}<span class="tag">${PAPEL_TAG[0]}</span></div>${txt(d)}</article><div class="menu-lista">${resto.map((it) => `<article class="prato"><div class="prato-mini">${miniatura(ctx, it.i, 'cm')}</div>${txt(it)}</article>`).join('')}</div></div>${nota}</div>`;
   },
-  servicos: (ctx, num) => `<div class="wrap servs-wrap"><div class="servs-lado">${cab(num, 'O que fazemos', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.')}<div class="moldura m-borda servs-foto">${cena('interior', ctx, { id: 'sv' })}</div></div><div class="servs">${ctx.itens.map((it, i) => `<a class="serv" href="#contato"><span class="serv-n">${n2(i + 1)}</span><div><h3>${esc(it.nome)}</h3><p>${esc(it.desc)}</p></div><div class="serv-dir"><b class="preco">${esc(it.preco)}</b><span class="serv-seta">${SETA()}</span></div></a>`).join('')}</div></div>`,
+  servicos: (ctx, num) => `<div class="wrap servs-wrap"><div class="servs-lado">${cab(num, 'What we do', ctx.pack.itensTitulo, cap(ctx.pack.ang.qualidade) + '.')}<div class="moldura m-borda servs-foto">${cena('interior', ctx, { id: 'sv' })}</div></div><div class="servs">${ctx.itens.map((it, i) => `<a class="serv" href="#contato"><span class="serv-n">${n2(i + 1)}</span><div><h3>${esc(it.nome)}</h3><p>${esc(it.desc)}</p></div><div class="serv-dir"><b class="preco">${esc(it.preco)}</b><span class="serv-seta">${SETA()}</span></div></a>`).join('')}</div></div>`,
   planos: (ctx, num) => {
     const ordem = [ctx.itens[2], ctx.itens[0], ctx.itens[1]];
     const angs = ['qualidade', 'conveniencia', 'confianca', 'exclusividade', 'resultado'];
     const preco = (p) => { const x = precoPartes(p); return x ? `<div class="plano-preco"><small>${x.moeda}</small><b>${esc(x.valor)}</b>${x.suf ? `<span class="suf">${esc(x.suf)}</span>` : ''}</div>` : `<div class="plano-preco"><b style="font-size:34px">${esc(p)}</b></div>`; };
     return `<div class="wrap">${cab(num, 'Plans', 'Choose your plan', '', { center: true })}<div class="planos">${ordem.map((it, k) => `<article class="card plano${k === 1 ? ' dest' : ''}"><div class="plano-top"><span class="plano-n">Plan ${n2(k + 1)}</span>${k === 1 ? '<span class="tag sec2">Most chosen</span>' : ''}</div><h3>${esc(it.nome)}</h3>${preco(it.preco)}<p class="desc">${esc(it.desc)}</p><ul>${angs.slice(0, 2 + k).map((a) => `<li>${ico('check', 16, 2.6)}<span>${esc(cap(ctx.pack.ang[a]))}</span></li>`).join('')}</ul><a class="btn ${k === 1 ? '' : 'fantasma'}" href="#contato">I want this ${SETA()}</a></article>`).join('')}</div></div>`;
   },
-  como_funciona: (ctx, num) => `<div class="wrap">${cab(num, 'Como funciona', 'Simples assim: 3 passos')}<ol class="passos">${ctx.pack.passos.map(([t, d], i) => `<li class="passo"><div class="passo-n">${n2(i + 1)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol></div>`,
+  como_funciona: (ctx, num) => `<div class="wrap">${cab(num, 'How it works', 'Simple: 3 steps')}<ol class="passos">${ctx.pack.passos.map(([t, d], i) => `<li class="passo"><div class="passo-n">${n2(i + 1)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol></div>`,
   agendamento: (ctx, num) => {
     const dias = [];
     const nomes = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     for (let k = 1; dias.length < 5; k++) { const d = new Date(ctx.agora.getTime() + k * 86400e3); if (d.getDay() !== 0) dias.push(d); }
     const horas = ['09:00', '10:30', '13:00', '14:30', '16:00', '17:30'];
-    const mes = dias[1].toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const mes = dias[1].toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     return `<div class="wrap agenda"><div>${cab(num, 'Online schedule', 'Pick the best time')}<ul class="ag-lista"><li>${ico('relogio', 20)}${esc(ctx.pack.horario)}</li><li>${ico('whats', 20)}Instant confirmation on WhatsApp</li></ul><a class="btn" href="#contato">${ico('calendario', 18)}<span>${esc(ctx.site.cta.texto)}</span></a></div><div class="cal-palco"><div class="card cal"><div class="cal-top"><div><small>Book</small><b>${esc(ctx.itens[0].nome)}</b></div><span class="cal-mes">${esc(mes)}</span></div><div class="dias">${dias.map((d, i) => `<div class="dia${i === 1 ? ' on' : ''}">${nomes[d.getDay()]}<b>${d.getDate()}</b></div>`).join('')}</div><div class="horas">${horas.map((h, i) => `<div class="hora${i === 3 ? ' on' : ''}${i === 1 || i === 4 ? ' x' : ''}">${h}</div>`).join('')}</div><a class="btn" href="#contato">Confirm time ${SETA()}</a></div><div class="cal-toast">${ico('check', 18, 2.6)}${nomes[dias[1].getDay()]}, ${dias[1].getDate()} · 2:30 pm booked</div></div></div>`;
   },
   delivery: (ctx, num) => `<div class="wrap entrega"><div>${cab(num, 'Delivery', 'Order from anywhere', cap(ctx.pack.ang.rapidez) + '.')}<div class="canais"><div class="card canal"><div class="icone-bola">${ico('whats', 26, 1.8)}</div><div><h3>On WhatsApp</h3><p>Say “hi” and order in two minutes.</p></div></div><div class="card canal"><div class="icone-bola">${ico('moto', 26, 1.8)}</div><div><h3>Delivery apps</h3><p>We are on the main apps.</p></div></div><div class="card canal"><div class="icone-bola">${ico('pin', 26, 1.8)}</div><div><h3>Pick up at the counter</h3><p>Order ahead and skip the line.</p></div></div></div><div class="faixa-info">${ico('relogio', 20)}<span>${esc(ctx.pack.horario)}${ctx.cidade ? ` · we deliver in ${esc(ctx.cidade.nome)} and nearby` : ''}</span></div></div><div class="moldura m-borda entrega-mapa">${cena('mapa', ctx, { id: 'dl', rota: true })}<div class="entrega-chip">${ico('moto', 22, 1.8)}<span>${esc(cap(ctx.pack.ang.rapidez))}</span></div></div></div>`,
@@ -838,7 +838,7 @@ const SECOES = {
   galeria: (ctx, num) => {
     const it = ctx.itens;
     const q = (cls, svg, i, rot, extra = '') => `<figure class="${cls}">${svg}<figcaption><span class="gal-rot"><i>${n2(i)}</i><span>${esc(rot)}</span>${extra}</span></figcaption></figure>`;
-    return `<div class="wrap">${cab(num, 'Galeria', 'Por dentro do nosso dia a dia', '', { lado: true })}<div class="gal">`
+    return `<div class="wrap">${cab(num, 'Gallery', 'Inside our daily work', '', { lado: true })}<div class="gal">`
       + q('g1', cena('produto', ctx, { id: 'ga1', i: 2 }), 1, it[0].nome, `<small>${esc(it[0].preco)}</small>`)
       + q('g2', cena('fachada', ctx, { id: 'ga2' }), 2, ctx.nome)
       + q('g3', cena('detalhe', ctx, { id: 'ga3' }), 3, it[1].nome)
@@ -847,7 +847,7 @@ const SECOES = {
       + q('g6', cena('vitrine', ctx, { id: 'ga6' }), 6, it[3].nome, `<small>${esc(it[3].preco)}</small>`)
       + '</div></div>';
   },
-  equipe: (ctx, num) => `<div class="wrap">${cab(num, 'Equipe', 'Quem faz acontecer', '', { center: true })}<div class="time">${ctx.pack.equipe.map(([n, papel], i) => `<figure class="membro"><div class="moldura m-arco membro-foto">${cena('retrato', ctx, { id: 'eq' + i, i, nome: n })}</div><figcaption><h3>${esc(n)}</h3><p>${esc(papel)}</p></figcaption></figure>`).join('')}</div></div>`,
+  equipe: (ctx, num) => `<div class="wrap">${cab(num, 'Team', 'The people who make it happen', '', { center: true })}<div class="time">${ctx.pack.equipe.map(([n, papel], i) => `<figure class="membro"><div class="moldura m-arco membro-foto">${cena('retrato', ctx, { id: 'eq' + i, i, nome: n })}</div><figcaption><h3>${esc(n)}</h3><p>${esc(papel)}</p></figcaption></figure>`).join('')}</div></div>`,
   depoimentos: (ctx, num) => {
     const nt = notaPack(ctx);
     const extra = nt ? `<div class="depo-nota"><b>${esc(nt.v)}</b><div><span>${ESTRELAS}</span><small>${esc(nt.r)}</small></div></div>` : '';
@@ -878,7 +878,7 @@ function rodape(ctx) {
 // page body in blocks {id, html} — the preview only swaps the blocks that changed
 export function blocos(ctx) {
   const L = [];
-  if (ctx.oferta) L.push({ id: 'oferta', html: `<div class="topo-oferta"><div class="wrap to-in">${svgIcone(ICONE.presente.svg, { size: 18, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>use o cupom <span class="to-cupom">BEMVINDO</span></span>' : ''}</div></div>` });
+  if (ctx.oferta) L.push({ id: 'oferta', html: `<div class="topo-oferta"><div class="wrap to-in">${svgIcone(ICONE.presente.svg, { size: 18, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>use coupon <span class="to-cupom">WELCOME</span></span>' : ''}</div></div>` });
   const menu = ctx.site.secoes.filter((s) => ['cardapio', 'servicos', 'planos', 'delivery', 'agendamento', 'sobre', 'depoimentos', 'faq', 'localizacao'].includes(s)).slice(0, 4);
   const links = menu.map((s) => `<a href="#s-${s}">${esc(rotuloSec(ctx, s))}</a>`).join('');
   const num = numeracao(ctx);
@@ -899,13 +899,13 @@ export function blocos(ctx) {
   return L;
 }
 
-// documento completo (preview e download)
+// complete document (preview and download)
 export function documento(ctx, { fontes = '/fonts/', titulo } = {}) {
   const L = blocos(ctx);
   const t = titulo || `${ctx.nome} — ${cap(ctx.pack.cat)}${ctx.cidade ? ' em ' + ctx.cidade.nome : ''}`;
   const embs = [...(ctx.marca.f.emb || []), ...(ctx.marca.fontesExtras || [])];
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

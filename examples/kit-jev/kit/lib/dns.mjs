@@ -1,5 +1,5 @@
-// Confere para onde um nome aponta. Pergunta a dois resolvedores públicos (DNS sobre HTTPS) além do sistema:
-// o resolvedor do computador guarda "não existe" em cache por até 1 hora depois que o registro é criado.
+// Checks where a name points. Asks two public resolvers (DNS over HTTPS) in addition to the system:
+// the computer's resolver caches "does not exist" for up to 1 hour after the record is created.
 import dns from 'node:dns/promises';
 
 async function viaDoh(nome) {
@@ -15,19 +15,19 @@ async function viaDoh(nome) {
       clearTimeout(t);
       const j = await r.json();
       for (const a of j.Answer || []) if (a.type === 1) ips.add(a.data);
-    } catch { /* um resolvedor fora do ar não decide nada */ }
+    } catch { /* one resolver being down does not decide anything */ }
   }));
   return [...ips];
 }
 
 export async function resolver(nome) {
-  const publicos = await viaDoh(nome);
+  const publicAnswers = await viaDoh(nome);
   let local = [];
-  try { local = await dns.resolve4(nome); } catch { /* sem resposta local */ }
-  return { publicos, local };
+  try { local = await dns.resolve4(nome); } catch { /* no local answer */ }
+  return { public: publicAnswers, local };
 }
 
 export async function apontaPara(nome, ip) {
   const r = await resolver(nome);
-  return { ok: r.publicos.includes(ip), ...r };
+  return { ok: r.public.includes(ip), ...r };
 }

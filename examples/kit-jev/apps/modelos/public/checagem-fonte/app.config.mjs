@@ -1,5 +1,5 @@
-// Checagem com Fonte ao Vivo — na palestra, cada afirmação é comparada com a base de fatos verificados; erro claro vira cartão com a fonte.
-// Para adaptar: troque FONTES pelos fatos do seu produto ou da sua aula (frase + fonte). O texto do cartão sai daqui, nunca do Jev.
+// Live Source Check — in a talk, each claim is compared with the verified fact base; a clear error becomes a card with the source.
+// To adapt: replace FONTES with facts from your product or class (statement + source). The card text comes from here, never from Jev.
 const FONTES = [
   { id: 'bateria', tema: 'bateria', tema_en: 'battery life', frase: 'A bateria do X2 dura até 30 horas com o cancelamento de ruído desligado e 24 horas com ele ligado.', frase_en: 'The X2 battery lasts up to 30 hours with noise cancellation off and 24 hours with it on.', fonte: 'ficha técnica do X2, versão 3, p. 2', fonte_en: 'X2 spec sheet, version 3, p. 2' },
   { id: 'agua', tema: 'resistência à água', tema_en: 'water resistance', frase: 'O X2 tem certificação IPX4: aguenta suor e respingos, mas não pode ser mergulhado nem usado para nadar.', frase_en: 'The X2 is IPX4-rated: it can handle sweat and splashes, but must not be submerged or used for swimming.', fonte: 'ficha técnica do X2, versão 3, p. 3', fonte_en: 'X2 spec sheet, version 3, p. 3' },

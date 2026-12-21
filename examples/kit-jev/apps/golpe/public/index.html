@@ -8,31 +8,31 @@
 <meta name="theme-color" content="#E9D7A5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-12 32 32)' fill='none' stroke='%23C1121F' stroke-width='5'%3E%3Crect x='6' y='15' width='52' height='34' rx='5'/%3E%3Cpath d='M16 28h32M16 37h22'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="/_jev/jev.css">
-<link rel="stylesheet" href="golpe.css">
+<link rel="stylesheet" href="scam.css">
 </head>
 <body>
 <header class="jev-topbar"></header>
 
-<main class="mesa">
-  <div class="pasta">
-    <p class="pasta-aba" aria-hidden="true"><span>Message forensics</span></p>
+<main class="desk">
+  <div class="folder">
+    <p class="folder-tab" aria-hidden="true"><span>Message forensics</span></p>
 
     <!-- left side: the evidence -->
-    <section class="lado lado-prova" aria-labelledby="titulo">
-      <header class="capa">
-        <div class="capa-etiqueta">
-          <h1 id="titulo">Scam Detector</h1>
+    <section class="side side-evidence" aria-labelledby="title">
+      <header class="cover">
+        <div class="cover-label">
+          <h1 id="title">Scam Detector</h1>
         </div>
-        <p class="capa-texto">Got a strange message? Paste it here. Jev answers <b>12 questions at once</b> — is it a scam? which type? which warning signs? what to do? — in under half a second, even while you type.</p>
+        <p class="cover-text">Got a strange message? Paste it here. Jev answers <b>12 questions at once</b> — is it a scam? which type? which warning signs? what to do? — in under half a second, even while you type.</p>
       </header>
 
-      <div class="saco">
-        <div class="saco-lacre" aria-hidden="true"><span>Evidence · security seal · evidence · security seal · evidence · security seal · evidence · security seal</span></div>
+      <div class="evidence-bag">
+        <div class="bag-seal" aria-hidden="true"><span>Evidence · security seal · evidence · security seal · evidence · security seal · evidence · security seal</span></div>
         <div class="typing" id="typing" hidden><span class="cursor" aria-hidden="true"></span>analysing…</div>
-        <div class="saco-etiqueta">
-          <p class="etq-num"><span>Evidence</span><b>no. <span id="provaNum">001</span></b></p>
-          <dl class="etq-campos">
-            <div><dt>Collected</dt><dd id="dataColeta">—</dd></div>
+        <div class="bag-label">
+          <p class="label-num"><span>Evidence</span><b>no. <span id="evidenceNum">001</span></b></p>
+          <dl class="label-fields">
+            <div><dt>Collected</dt><dd id="collectedDate">—</dd></div>
             <div><dt>Source</dt><dd>WhatsApp · SMS · email</dd></div>
           </dl>
         </div>
@@ -42,45 +42,45 @@
       </div>
 
       <div class="toolbar">
-        <button class="btn-analisar" id="go" type="button">
+        <button class="btn-analyze" id="go" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.6 3.5h4.8a1 1 0 0 1 1 1V7c0 1.3-1.6 1.9-1.6 3.4V12h-3.6v-1.6C10.2 8.9 8.6 8.3 8.6 7V4.5a1 1 0 0 1 1-1z"/><path d="M5 12h14a1 1 0 0 1 1 1v3.2H4V13a1 1 0 0 1 1-1z"/><path d="M5.5 19.8h13"/></svg>
           Analyse message
         </button>
-        <div class="toolbar-opcoes">
+        <div class="toolbar-options">
           <label class="switch" title="Re-runs the analysis at every pause in typing"><input type="checkbox" id="live" checked> analyse as I type</label>
-          <button class="btn-limpar" id="clear" type="button">Clear</button>
+          <button class="btn-clear" id="clear" type="button">Clear</button>
         </div>
       </div>
 
-      <section class="arquivo" aria-labelledby="arqTitulo">
-        <div class="arquivo-cab">
-          <h2 id="arqTitulo">Archived cases <small>try a real example</small></h2>
+      <section class="archive" aria-labelledby="archiveTitle">
+        <div class="archive-head">
+          <h2 id="archiveTitle">Archived cases <small>try a real example</small></h2>
           <p class="counter" id="counter"></p>
         </div>
-        <div class="fichas" id="chips"></div>
+        <div class="case-cards" id="chips"></div>
       </section>
     </section>
 
     <!-- right side: the report -->
-    <section class="lado lado-laudo" aria-label="Jev report">
-      <article class="laudo res-card" id="res">
+    <section class="side side-report" aria-label="Jev report">
+      <article class="report res-card" id="res">
         <svg class="clipe" viewBox="0 0 44 118" aria-hidden="true"><defs><linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#7d838a"/><stop offset=".45" stop-color="#e3e6e9"/><stop offset="1" stop-color="#8f959c"/></linearGradient></defs><path d="M16 38V90a6.5 6.5 0 0 0 13 0V17a10.5 10.5 0 0 0-21 0v79a13.5 13.5 0 0 0 27 0V34" fill="none" stroke="url(#metal)" stroke-width="3.4" stroke-linecap="round"/></svg>
 
-        <header class="laudo-cab">
+        <header class="report-head">
           <div>
-            <p class="laudo-tipo">Expert report <span>no. <b id="laudoNum">—</b></span></p>
-            <p class="laudo-meta"><span id="laudoEstado">awaiting evidence</span> · examiner: <b id="perito">Jev</b><span class="laudo-examinando" aria-hidden="true"> · examining…</span></p>
+            <p class="report-type">Expert report <span>no. <b id="reportNum">—</b></span></p>
+            <p class="report-meta"><span id="reportState">awaiting evidence</span> · examiner: <b id="examiner">Jev</b><span class="report-examining" aria-hidden="true"> · examining…</span></p>
           </div>
-          <div class="laudo-lado">
-            <p class="laudo-data" id="laudoData"></p>
-            <p class="laudo-modelo" id="modelo"></p>
+          <div class="report-side">
+            <p class="report-date" id="reportDate"></p>
+            <p class="report-model" id="model"></p>
           </div>
         </header>
 
         <div class="empty" id="empty">
-          <div class="vazio-carimbo" aria-hidden="true">Awaiting<br>evidence</div>
+          <div class="empty-stamp" aria-hidden="true">Awaiting<br>evidence</div>
           <p>Paste a message or click an example.<br>The verdict shows up here in milliseconds.</p>
-          <ol class="vazio-quesitos" aria-hidden="true">
+          <ol class="empty-questions" aria-hidden="true">
             <li><span>I.</span> Conclusion <i></i></li>
             <li><span>II.</span> What to do <i></i></li>
             <li><span>III.</span> Scam type <i></i></li>
@@ -90,44 +90,44 @@
         </div>
 
         <div id="out" hidden>
-          <section class="q q-conclusao">
+          <section class="q q-conclusion">
             <h3><span class="q-n">I.</span> Conclusion</h3>
             <div class="verdict">
-              <div class="v-texto">
-                <div class="v-linha"><span class="v-title" id="vtitle">—</span><span class="v-badge" id="vbadge">verdict</span></div>
+              <div class="v-text">
+                <div class="v-line"><span class="v-title" id="vtitle">—</span><span class="v-badge" id="vbadge">verdict</span></div>
                 <div class="v-sub" id="vsub">—</div>
-                <div class="regua" id="gauge"></div>
+                <div class="gauge-ruler" id="gauge"></div>
               </div>
-              <div class="carimbo-area">
-                <div class="carimbo" id="carimbo" aria-hidden="true"><span class="carimbo-palavra" id="carimboTxt">—</span><span class="carimbo-linha" id="carimboLinha">—</span></div>
+              <div class="stamp-area">
+                <div class="stamp" id="stamp" aria-hidden="true"><span class="stamp-word" id="stampText">—</span><span class="stamp-line" id="stampLine">—</span></div>
               </div>
             </div>
           </section>
 
-          <section class="q q-prov">
+          <section class="q q-guidance">
             <h3><span class="q-n">II.</span> What to do</h3>
             <div class="action"><div class="ic" id="aic"></div><div><b id="atitle">—</b><p id="adetail">—</p></div></div>
           </section>
 
           <div class="q-grade">
-            <section class="q q-tipo">
+            <section class="q q-type">
               <h3><span class="q-n">III.</span> Scam type <small>probabilities</small></h3>
-              <div id="tipos"></div>
+              <div id="types"></div>
             </section>
-            <section class="q q-grav">
+            <section class="q q-severity">
               <h3><span class="q-n">IV.</span> Severity</h3>
-              <div id="grav"></div>
+              <div id="severity"></div>
             </section>
-            <section class="q q-achados">
+            <section class="q q-findings">
               <h3><span class="q-n">V.</span> Findings <small>warning signs</small></h3>
-              <p class="legenda" aria-hidden="true"><span><i class="lg on"></i>found</span><span><i class="lg maybe"></i>inconclusive</span></p>
+              <p class="legend" aria-hidden="true"><span><i class="lg on"></i>found</span><span><i class="lg maybe"></i>inconclusive</span></p>
               <ol class="flags" id="flags"></ol>
             </section>
           </div>
 
           <footer class="speed" id="speed"></footer>
         </div>
-        <p class="sr-only" id="anuncio" aria-live="polite"></p>
+        <p class="sr-only" id="announcement" aria-live="polite"></p>
       </article>
     </section>
   </div>

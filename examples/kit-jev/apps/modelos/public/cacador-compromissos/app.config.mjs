@@ -20,7 +20,7 @@ export default {
 
   decisoes: [
     {
-      id: 'compromisso', tipo: 'choice', titulo: 'Compromisso',
+      id: 'compromisso', tipo: 'choice', titulo: 'Commitment',
       pergunta: 'Does this message contain a commitment? The writer is the person making the promise: "You → …" means Thiago promises (for himself or his team) → eu_prometi; "… → you" means someone else promises Thiago → me_prometeram. A vague or conditional promise ("I will see", "if I can", "I will try", "maybe"), from either side → talvez. A request, question, notice, thank-you, or ad with no commitment → nenhum.',
       opcoes: [
         { id: 'eu_prometi', rotulo: 'I promised', icone: '📌', cor: '#f59e0b', desc: 'message written by Thiago ("You → …") in which he or someone on his team will do, send, pay, or show up' },

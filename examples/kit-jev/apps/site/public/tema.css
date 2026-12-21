@@ -1,4 +1,4 @@
-/* tema.css — paleta “cafe-caramelo” (seção 4.2) e par “artesanal” (seção 4.3) */
+/* tema.css — "cafe-caramelo" palette (section 4.2) and "artesanal" pair (section 4.3) */
 @font-face { font-family: "Fraunces"; src: url("fonts/titulos.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("fonts/texto.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 :root {

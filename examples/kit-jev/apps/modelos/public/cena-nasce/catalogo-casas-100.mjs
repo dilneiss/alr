@@ -1,8 +1,8 @@
-// Catálogo especializado de 100 Casas e Construções para o "Fale e a Cena Nasce".
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
-// Tipos: 'objeto' com fundo: true (posicionado na linha de horizonte/chão da cena).
+// Specialized catalog of 100 Houses and Buildings for "Speak and the Scene Is Born".
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
+// Types: 'objeto' with fundo: true (positioned on the scene horizon/ground line).
 export const CASAS_100 = [
-  // ---------- Castelos, Fortes e Fantasia (20) ----------
+  // ---------- Castles, Forts, and Fantasy (20) ----------
   ['casa_castelo_real', 'Castelo Real com Torres', '🏰', 330, 'frente', 'objeto', 'castelo real', 'castelo real com torres', 'castelo do rei e da rainha', 'palácio real'],
   ['casa_fortaleza_pedra', 'Fortaleza Murada de Pedra', '🏰', 310, 'frente', 'objeto', 'fortaleza murada de pedra', 'forte de pedra', 'muralha defensiva'],
   ['casa_torre_mago', 'Torre Espiral do Mago', '🗼', 320, 'frente', 'objeto', 'torre espiral do mago', 'torre de magia', 'observatório arcano'],
@@ -24,7 +24,7 @@ export const CASAS_100 = [
   ['casa_observatorio_arcano', 'Observatório com Telescópio Gigante', '🔭', 300, 'frente', 'objeto', 'observatório com telescópio', 'cúpula das estrelas'],
   ['casa_santuario_floresta', 'Santuário Sagrado da Floresta', '✨', 240, 'frente', 'objeto', 'santuário sagrado', 'altar élfico da mata'],
 
-  // ---------- Primitivas, Ancestrais e Históricas (20) ----------
+  // ---------- Primitive, Ancestral, and Historical (20) ----------
   ['casa_piramide_farao', 'Grande Pirâmide de Gizé', '🏜️', 320, 'frente', 'objeto', 'grande pirâmide', 'pirâmide do faraó', 'monumento de pedra no deserto'],
   ['casa_templo_grego', 'Templo Grego com Colunas Brancas', '🏛️', 260, 'frente', 'objeto', 'templo grego', 'pártenon', 'santuário de mármore'],
   ['casa_oca_indigena', 'Oca Grande de Palha', '🛖', 220, 'frente', 'objeto', 'oca grande de palha', 'maloca indígena', 'casa da aldeia nativa'],
@@ -46,7 +46,7 @@ export const CASAS_100 = [
   ['casa_farol_ancestral', 'Farol de Pedra da Costa', '🗼', 310, 'frente', 'objeto', 'farol de pedra da costa', 'farol da escarpa'],
   ['casa_moinho_agua', 'Moinho com Grande Roda de Água', '🌊', 260, 'frente', 'objeto', 'moinho com grande roda', 'moinho d’água histórico'],
 
-  // ---------- Urbanas, Cidades e Serviços Modernos (20) ----------
+  // ---------- Urban, Cities, and Modern Services (20) ----------
   ['casa_arranha_ceu', 'Arranha-Céu com Heliponto', '🏙️', 340, 'frente', 'objeto', 'arranha-céu com heliponto', 'torre de vidro moderna', 'edifício gigante'],
   ['casa_sobrado_urbano', 'Sobrado Moderno com Sacada', '🏠', 250, 'frente', 'objeto', 'sobrado moderno com sacada', 'casa de dois andares'],
   ['casa_mansao_moderna', 'Mansão de Luxo com Piscina', '🏡', 280, 'frente', 'objeto', 'mansão de luxo com piscina', 'casa luxuosa'],
@@ -68,7 +68,7 @@ export const CASAS_100 = [
   ['casa_banco_central', 'Banco com Cofre Blindado de Aço', '🏦', 280, 'frente', 'objeto', 'banco com cofre blindado', 'agência bancária'],
   ['casa_estudio_gravacao', 'Estúdio Musical com Isolamento Acústico', '🎙️', 230, 'frente', 'objeto', 'estúdio musical', 'estúdio de gravação de som'],
 
-  // ---------- Campo, Retiros e Natureza (20) ----------
+  // ---------- Countryside, Retreats, and Nature (20) ----------
   ['casa_celeiro_fazenda', 'Celeiro Vermelho com Silo', '🚜', 260, 'frente', 'objeto', 'celeiro vermelho com silo', 'celeiro americano de feno'],
   ['casa_sede_sitio', 'Casa de Campo com Varanda e Cerca', '🏡', 240, 'frente', 'objeto', 'casa de campo com varanda', 'sede do sítio'],
   ['casa_chale_alpino', 'Chalé Alpino com Telhado Inclinado', '🏔️', 250, 'frente', 'objeto', 'chalé alpino', 'cabana nas neves suíça'],
@@ -90,7 +90,7 @@ export const CASAS_100 = [
   ['casa_observatorio_cupula', 'Observatório Astronômico com Cúpula', '🔭', 290, 'frente', 'objeto', 'observatório astronômico', 'cúpula telescópica branca'],
   ['casa_posto_guarda_parque', 'Posto Florestal de Proteção', '🌳', 240, 'frente', 'objeto', 'posto florestal de proteção', 'posto do guarda-parque'],
 
-  // ---------- Sci-Fi, Espaciais e Minecraft (20) ----------
+  // ---------- Sci-Fi, Space, and Minecraft (20) ----------
   ['casa_base_lunar_domo', 'Base Lunar Pressurizada', '🌕', 270, 'frente', 'objeto', 'base lunar pressurizada', 'cúpula na superfície da lua'],
   ['casa_estacao_orbital', 'Estação Espacial Orbital em Anel', '🛰️', 310, 'frente', 'objeto', 'estação espacial orbital', 'base espacial giratória'],
   ['casa_cupula_subaquatica', 'Cúpula Subaquática de Vidro', '🫧', 260, 'frente', 'objeto', 'cúpula subaquática de vidro', 'cidade submarina de titânio'],

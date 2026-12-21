@@ -118,7 +118,7 @@ fn test_take_profit_execution() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Compra a $60,000 (Take-Profit a 4% = $62,400)
+    // Buy at $60,000 (Take-Profit at 4% = $62,400)
     let _ = engine
         .execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "TEST_ENTRY")
         .expect("Buy should succeed");
@@ -195,7 +195,7 @@ fn test_trailing_stop_protection() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Entrada a $60,000 (Stop inicial a $58,800)
+    // Entry at $60,000 (initial stop at $58,800)
     let _ = engine
         .execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "TRAILING_BUY")
         .expect("Buy should succeed");

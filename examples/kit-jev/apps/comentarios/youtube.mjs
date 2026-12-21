@@ -1,5 +1,5 @@
-// YouTube Data API v3 — só o que o app usa: extrair o ID do link, dados do vídeo, comentários e uploads do canal.
-// A chave NUNCA vai para o navegador nem para mensagens de erro.
+// YouTube Data API v3 — only what the app uses: extract the link ID, video data, comments, and channel uploads.
+// The key NEVER goes to the browser or into error messages.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -11,7 +11,7 @@ export function carregarChave(dir) {
   try { return fs.readFileSync(path.join(dir, '..', '..', '.secrets', 'youtube_key'), 'utf8').trim(); } catch { return ''; }
 }
 
-// Aceita: ID puro, youtube.com/watch?v=, youtu.be/, /shorts/, /live/, /embed/, /v/, m./music./www., com ou sem https, com &t= etc.
+// Accepts: bare ID, youtube.com/watch?v=, youtu.be/, /shorts/, /live/, /embed/, /v/, m./music./www., with or without https, with &t= etc.
 export function extrairId(entrada) {
   const s = String(entrada ?? '').trim();
   if (!s || s.length > 400) return null;
@@ -38,7 +38,7 @@ const MOTIVOS = {
   videoNotFound: ['nao_encontrado', 'Video not found. It may be private, removed, or the link is incomplete.'],
   quotaExceeded: ['cota', 'The YouTube API daily quota is exhausted. Try again tomorrow — or click one of the ready-made examples.'],
   dailyLimitExceeded: ['cota', 'The YouTube API daily quota is exhausted. Try again tomorrow — or click one of the ready-made examples.'],
-  rateLimitExceeded: ['cota', 'O YouTube pediu uma pausa. Tente de novo em alguns segundos.'],
+  rateLimitExceeded: ['cota', 'YouTube asked for a pause. Try again in a few seconds.'],
   forbidden: ['proibido', 'YouTube does not allow reading comments for this video.'],
   processingFailure: ['yt_falhou', 'YouTube could not deliver the comments right now. Try again in a moment.'],
 };
@@ -73,7 +73,7 @@ export function criarCliente(chave) {
     return normalizarVideo(v);
   }
 
-  // até `paginas` páginas de 100 conversas (commentThreads), ordem de relevância, com as respostas que a API devolve junto
+  // up to `paginas` pages of 100 threads (commentThreads), by relevance, with the replies the API returns alongside
   async function comentarios(id, canalId, paginas = 3) {
     const out = []; let token = '';
     for (let p = 0; p < paginas; p++) {
@@ -98,7 +98,7 @@ export function criarCliente(chave) {
     return out;
   }
 
-  // vídeos recentes de um canal (playlist de uploads) com estatísticas
+  // recent videos from a channel (uploads playlist) with statistics
   async function uploads(playlistId, maxVideos = 200) {
     const ids = []; let token = '';
     while (ids.length < maxVideos) {

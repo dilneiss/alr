@@ -1,4 +1,4 @@
-// Efeitos de som sintetizados na hora (Web Audio, sem arquivos): para os apps ao vivo e os jogos.
+// Sound effects synthesized on the fly (Web Audio, no files): for live apps and games.
 // Sound starts on; the choice is kept in the browser.
 let ac = null;
 let ligado = (() => { try { return localStorage.getItem('mj-som') !== '0'; } catch { return true; } })();
@@ -45,7 +45,7 @@ function ruido({ inicio = 0, dur = 1, vol = 0.2, de = 400, ate = 2400, q = 0.7, 
 
 export const som = {
   get ligado() { return ligado; },
-  set ligado(v) { ligado = !!v; try { localStorage.setItem('mj-som', ligado ? '1' : '0'); } catch { /* sem armazenamento */ } },
+  set ligado(v) { ligado = !!v; try { localStorage.setItem('mj-som', ligado ? '1' : '0'); } catch { /* no storage */ } },
   destravar() { ctx(); },
   pop() { tom(660, { dur: 0.09, tipo: 'triangle', vol: 0.12, ate: 990 }); },
   tique() { tom(1200, { dur: 0.04, tipo: 'square', vol: 0.04 }); },

@@ -14,19 +14,19 @@ $selectedTab = $null
 for ($i = 0; $i -lt $tabs.Count; $i++) {
     $t = $tabs[$i]
     if ($t.Current.Name -like "*Zap Max*") {
-        Write-Host ("Encontrada aba Zap Max no indice " + $i + ": " + $t.Current.Name)
+        Write-Host ("Found Zap Max tab at index " + $i + ": " + $t.Current.Name)
         $selectedTab = $t
     }
 }
 
 if ($selectedTab -ne $null) {
-    Write-Host ("Selecionando aba: " + $selectedTab.Current.Name)
+    Write-Host ("Selecting tab: " + $selectedTab.Current.Name)
     try {
         $sel = [System.Windows.Automation.SelectionItemPattern]$selectedTab.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()
-        Write-Host "OK: Aba selecionada com sucesso via SelectionItemPattern!"
+        Write-Host "OK: Tab selected successfully via SelectionItemPattern!"
     } catch {
-        Write-Host "Tentando InvokePattern..."
+        Write-Host "Trying InvokePattern..."
         $inv = [System.Windows.Automation.InvokePattern]$selectedTab.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $inv.Invoke()
     }
@@ -40,5 +40,5 @@ $condDoc = New-Object System.Windows.Automation.PropertyCondition(
 )
 $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)
 foreach ($d in $docs) {
-    Write-Host ("Documento ativo: " + $d.Current.Name)
+    Write-Host ("Active document: " + $d.Current.Name)
 }

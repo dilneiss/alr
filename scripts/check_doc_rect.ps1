@@ -11,7 +11,7 @@ $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDo
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
 foreach ($el in $allInDoc) {
-    if ($el.Current.Name -like "*Documento*" -or $el.Current.Name -like "*Perguntas*") {
+    if ($el.Current.Name -like "*Documento*" -or $el.Current.Name -like "*Perguntas*") { # i18n-exempt: external ZapMax UI label
         $r = $el.Current.BoundingRectangle
         Write-Host "Element: '$($el.Current.Name)' | Rect: $($r.X), $($r.Y), $($r.Width), $($r.Height)"
     }

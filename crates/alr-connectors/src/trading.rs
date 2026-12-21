@@ -499,19 +499,19 @@ impl RiskRationale {
         };
 
         let sl_expl = format!(
-            "Stop-Loss fixado em ${:.2} (-{:.2}% / -{:.2} pts): anchored to 1.5x ATR (${:.2}) and protected by the EMA-21 support average (${:.2}) to filter noise.",
+            "Stop-Loss set at ${:.2} (-{:.2}% / -{:.2} pts): anchored to 1.5x ATR (${:.2}) and protected by the EMA-21 support average (${:.2}) to filter noise.",
             stop_loss, risk_pct, risk_pts, indicators.volatility_atr, indicators.ema_21
         );
 
         let tp_expl = format!(
-            "Take-Profit fixado em ${:.2} (+{:.2}% / +{:.2} pts): R:R ratio of 1:{:.2} calibrated with the resistance of the Upper Bollinger Band (${:.2}).",
+            "Take-Profit set at ${:.2} (+{:.2}% / +{:.2} pts): R:R ratio of 1:{:.2} calibrated with the resistance of the Upper Bollinger Band (${:.2}).",
             take_profit, reward_pct, reward_pts, rr_ratio, indicators.bollinger_upper
         );
 
         let st_trend = if indicators.supertrend_direction >= 0 {
-            format!("ALTA (Bullish SuperTrend a ${:.2})", indicators.supertrend)
+            format!("UPTREND (Bullish SuperTrend at ${:.2})", indicators.supertrend)
         } else {
-            format!("BAIXA (Bearish SuperTrend a ${:.2})", indicators.supertrend)
+            format!("DOWNTREND (Bearish SuperTrend at ${:.2})", indicators.supertrend)
         };
 
         let bb_context = if indicators.bollinger_bandwidth < 0.035 {
@@ -1509,7 +1509,7 @@ impl TechnicalIndicators {
         Some((vwap, vwap + 1.5 * std_dev, vwap - 1.5 * std_dev))
     }
 
-    /// 2. Keltner Channels e TTM Squeeze (Bollinger Bands dentro de Keltner Channels)
+    /// 2. Keltner Channels and TTM Squeeze (Bollinger Bands inside Keltner Channels)
     pub fn calculate_keltner_and_squeeze(
         _candles: &[Candle],
         closes: &[f64],
@@ -1713,7 +1713,7 @@ impl TechnicalIndicators {
         ((current_adx + past_adx) / 2.0).clamp(0.0, 100.0)
     }
 
-    /// 10. Order Book Imbalance (OBI) aproximado de microestrutura
+    /// 10. Approximate Order Book Imbalance (OBI) microstructure
     pub fn calculate_order_book_imbalance(candles: &[Candle]) -> f64 {
         if candles.is_empty() {
             return 0.0;
@@ -1730,7 +1730,7 @@ impl TechnicalIndicators {
         let net_seller_pressure = upper_wick + if c.close < c.open { body } else { 0.0 };
         ((net_buyer_pressure - net_seller_pressure) / denom).clamp(-1.0, 1.0)
     }
-    /// 11. Point of Control (POC) e Value Area (VA 70%) por Volume Profile
+    /// 11. Point of Control (POC) and Value Area (VA 70%) by Volume Profile
     pub fn calculate_point_of_control(candles: &[Candle], buckets_count: usize) -> (f64, f64, f64) {
         if candles.is_empty() {
             return (0.0, 0.0, 0.0);
@@ -1827,7 +1827,7 @@ impl TechnicalIndicators {
         (factor * sum_sq_ln).sqrt().clamp(0.0001, 1.0)
     }
 
-    /// 13. Alinhamento Multi-Timeframe (MTF 1m/5m/15m)
+    /// 13. Multi-Timeframe Alignment (MTF 1m/5m/15m)
     pub fn calculate_mtf_alignment(candles: &[Candle]) -> bool {
         if candles.len() < 15 {
             return true;
@@ -1858,7 +1858,7 @@ pub type RiskControlPolicy = RiskPolicy;
 impl Default for RiskPolicy {
     fn default() -> Self {
         Self {
-            max_risk_per_trade_pct: 2.0,  // 2% de risco de capital por trade
+            max_risk_per_trade_pct: 2.0,  // 2% capital risk per trade
             max_drawdown_pct: 5.0,        // 5% maximum allowed drawdown
             trailing_stop_pct: Some(1.5), // 1.5% automatic trailing stop
             stop_loss_required: true,
@@ -2571,7 +2571,7 @@ impl CryptoTraderEngine {
             };
         }
 
-        // 2. Kill switch bloqueia novas compras
+        // 2. Kill switch blocks new buys
         if self.risk_policy.kill_switch_active {
             return JevTradingDecision {
                 signal: TradingSignal::Hold,
@@ -2719,7 +2719,7 @@ impl CryptoTraderEngine {
             }
         }
 
-        // Pilar 7: Donchian Support / Resistance (Filtro Anti-Topo)
+        // Pillar 7: Donchian Support / Resistance (Anti-Top Filter)
         if indicators.donchian_high_20 > 0.0 && indicators.donchian_low_20 > 0.0 {
             if current_price >= indicators.donchian_high_20 * 0.996 && vol_ratio < 1.6 {
                 factors.push("RESISTANCE_WALL_AVOIDANCE (Hugging Donchian Resistance)".to_string());
@@ -2727,24 +2727,24 @@ impl CryptoTraderEngine {
             } else if current_price <= indicators.donchian_low_20 * 1.015
                 && (indicators.is_hammer || indicators.rsi_14 < 40.0)
             {
-                factors.push("SUPPORT_DONCHIAN_BOUNCE (Repique no Suporte)".to_string());
+                factors.push("SUPPORT_DONCHIAN_BOUNCE (Bounce at Support)".to_string());
                 buy_logits += 2.2 * w_support;
             }
         }
 
         // Pilar 8: Price Action Candlestick Confirmation
         if indicators.is_bullish_engulfing {
-            factors.push("PRICE_ACTION_BULLISH_ENGULFING (Engolfo de Alta)".to_string());
+            factors.push("PRICE_ACTION_BULLISH_ENGULFING (Bullish Engulfing)".to_string());
             buy_logits += 1.8 * w_engulf;
         } else if indicators.is_hammer && indicators.rsi_14 < 50.0 {
-            factors.push("PRICE_ACTION_HAMMER (Martelo de Fundo)".to_string());
+                            factors.push("PRICE_ACTION_HAMMER (Hammer Bottom)".to_string());
             buy_logits += 1.6 * w_support;
         }
         if indicators.is_shooting_star && indicators.rsi_14 > 65.0 {
-            factors.push("PRICE_ACTION_SHOOTING_STAR_TOP (Estrela Cadente em Topo)".to_string());
+                            factors.push("PRICE_ACTION_SHOOTING_STAR_TOP (Shooting Star at the Top)".to_string());
             sell_logits += 2.5;
         } else if indicators.is_bearish_engulfing && indicators.rsi_14 > 60.0 {
-            factors.push("PRICE_ACTION_BEARISH_ENGULFING (Engolfo de Baixa)".to_string());
+            factors.push("PRICE_ACTION_BEARISH_ENGULFING (Bearish Engulfing)".to_string());
             sell_logits += 2.5;
         }
 
@@ -2764,11 +2764,11 @@ impl CryptoTraderEngine {
 
         // Pillar 10: Higher Timeframe Trend Filter (MTF 12x36)
         if !indicators.htf_trend_bullish {
-            factors.push("HTF_TREND_BEARISH_CONFLICT (Higher Timeframe em baixa)".to_string());
+            factors.push("HTF_TREND_BEARISH_CONFLICT (Higher Timeframe bearish)".to_string());
             hold_logits += 1.8;
         }
 
-        // Pilar 11: Nuvem de Ichimoku Kinko Hyo (Kumo Breakout & TK Cross)
+        // Pillar 11: Ichimoku Kinko Hyo Cloud (Kumo Breakout & TK Cross)
         if indicators.ichimoku_is_above_cloud && indicators.ichimoku_tk_cross_bullish {
             let w_ichi = self.learner.get_factor_weight("ICHIMOKU_CLOUD_BULLISH");
             factors.push(format!(
@@ -2829,7 +2829,7 @@ impl CryptoTraderEngine {
             && indicators.stoch_k < 80.0
         {
             factors.push(format!(
-                "STOCH_PSAR_ALIGNMENT (Stoch %K {:.1} > %D {:.1} & PSAR Alta)",
+                "STOCH_PSAR_ALIGNMENT (Stoch %K {:.1} > %D {:.1} & PSAR Bullish)",
                 indicators.stoch_k, indicators.stoch_d
             ));
             buy_logits += 1.7 * w_stoch_psar;
@@ -2850,10 +2850,10 @@ impl CryptoTraderEngine {
             hold_logits += 2.0;
         }
 
-        // Pilar 17: Oportunidade Contrariana de Sentimento (Fear & Greed)
+        // Pillar 17: Contrarian Sentiment Opportunity (Fear & Greed)
         if indicators.news_fear_greed_index < 25.0 && indicators.rsi_14 < 38.0 {
             factors.push(format!(
-                "EXTREME_FEAR_CONTRARIAN (Fear & Greed {:.0} Medo Extremo com RSI Sobrevendido)",
+                "EXTREME_FEAR_CONTRARIAN (Fear & Greed {:.0} Extreme Fear with Oversold RSI)",
                 indicators.news_fear_greed_index
             ));
             buy_logits += 1.8 * w_fear;
@@ -2869,7 +2869,7 @@ impl CryptoTraderEngine {
             buy_logits = -10.0;
         }
 
-        // Pilar 19: Volume Profile & Ponto de Controle (POC)
+        // Pillar 19: Volume Profile & Point of Control (POC)
         if indicators.poc_price > 0.0
             && current_price >= indicators.poc_price
             && current_price <= indicators.value_area_high
@@ -3053,7 +3053,7 @@ impl CryptoTraderEngine {
             }
         }
 
-        // Atualiza peak e drawdown
+        // Update peak and drawdown
         let cur_val = self.portfolio_value(current_price);
         if cur_val > self.peak_portfolio_value {
             self.peak_portfolio_value = cur_val;
@@ -3068,7 +3068,7 @@ impl CryptoTraderEngine {
             self.risk_policy.trigger_kill_switch();
         }
 
-        // 2. Checa disparos de Stop-Loss ou Take-Profit
+        // 2. Checks Stop-Loss or Take-Profit triggers
         if let Some(stop_exec) = self.check_stops(current_price) {
             return Ok(Some(stop_exec));
         }
@@ -4533,7 +4533,7 @@ pub fn is_forex_symbol(asset: &str) -> bool {
             && !clean.contains("DOGE"))
 }
 
-/// Tipo de Lote no mercado Forex
+    /// Lot type in the Forex market
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ForexLotType {
@@ -4957,7 +4957,7 @@ pub struct SystemResourceMetrics {
     pub process_memory_rss_mb: f64,
     /// Peak RAM used by the process (MB)
     pub process_memory_peak_mb: f64,
-    /// Percentual estimado de CPU do processo
+    /// Estimated CPU percentage of the process
     pub process_cpu_usage_pct: f64,
     /// Mean local System 1 decision latency in microseconds (< 25 us)
     pub system1_decision_latency_micros: u64,
@@ -4965,9 +4965,9 @@ pub struct SystemResourceMetrics {
     pub llm_routine_cost_usd: f64,
     /// Total tokens consumed in routine work (inviolable: 0)
     pub llm_routine_tokens: u64,
-    /// Tamanho do banco de dados relacional SQLite alr_state.db (em KB)
+    /// Size of the SQLite relational database alr_state.db (in KB)
     pub sqlite_db_size_kb: u64,
-    /// Status do modo WAL no SQLite
+    /// SQLite WAL mode status
     pub sqlite_wal_active: bool,
     /// Total records persisted in SQLite (orders, positions, promotions)
     pub sqlite_total_records: usize,
@@ -4981,9 +4981,9 @@ pub struct SystemResourceMetrics {
     pub active_strategy_profiles: usize,
     /// Total assets traded simultaneously
     pub active_traded_assets: usize,
-    /// Uptime estimado do motor em segundos
+    /// Estimated engine uptime in seconds
     pub uptime_seconds: u64,
-    /// Timestamp da coleta
+    /// Collection timestamp
     pub timestamp: i64,
 }
 
@@ -5284,7 +5284,7 @@ impl StrategyProfile {
     pub fn default_profiles() -> Vec<Self> {
         let mut profiles = Vec::with_capacity(200);
         // ==========================================
-        // PARTE 1: 200 PERFIS DE CRIPTOMOEDAS (CRYPTO)
+        // PART 1: 200 CRYPTOCURRENCY PROFILES (CRYPTO)
         // ==========================================
         // 1.1 The 18 Original Crypto Strategies
         profiles.push(Self::profile_trend_supertrend_heavy());
@@ -5306,7 +5306,7 @@ impl StrategyProfile {
         profiles.push(Self::profile_genetic_challenger_epsilon());
         profiles.push(Self::profile_genetic_challenger_zeta());
 
-        // 1.2 2 Perfis Especiais de Arbitragem e HFT
+        // 1.2 2 Special Arbitrage and HFT profiles
         let mut w_stat_arb = HashMap::new();
         w_stat_arb.insert("RSI_BULLISH_DIVERGENCE".to_string(), 3.2);
         w_stat_arb.insert("ORDER_BOOK_IMBALANCE".to_string(), 2.8);
@@ -5376,7 +5376,7 @@ impl StrategyProfile {
         let crypto_variations: [(&str, &str, usize, f64, f64, f64); 4] = [
             ("conservative", "Conservador", 3, 0.74, 1.8, 3.5),
             ("aggressive", "Agressivo", 2, 0.67, 1.2, 2.2),
-            ("tight_stop", "Stop Curto", 2, 0.71, 1.0, 1.8),
+            ("tight_stop", "Tight Stop", 2, 0.71, 1.0, 1.8),
             ("runner", "Trend Runner", 3, 0.72, 2.2, 4.5),
         ];
         for (f_id, f_name, w1, w2) in crypto_families {
@@ -5441,7 +5441,7 @@ impl StrategyProfile {
         }
 
         // ==========================================
-        // PARTE 2: 200 PERFIS DE FOREX & FX MAJORS
+        // PART 2: 200 FOREX & FX MAJORS PROFILES
         // ==========================================
         // 2.1 10 Fundamental Forex Strategies
         profiles.push(Self::profile_fx_london_open_scalper());
@@ -5507,7 +5507,7 @@ impl StrategyProfile {
         let forex_variations: [(&str, &str, usize, f64, f64, f64); 4] = [
             ("conservative", "Conservador", 3, 0.74, 1.8, 3.5),
             ("aggressive", "Agressivo", 2, 0.67, 1.2, 2.2),
-            ("tight_stop", "Stop Curto", 2, 0.71, 1.0, 1.8),
+            ("tight_stop", "Tight Stop", 2, 0.71, 1.0, 1.8),
             ("runner", "Trend Runner", 3, 0.72, 2.2, 4.5),
         ];
         for (f_id, f_name, w1, w2) in forex_families {
@@ -5610,7 +5610,7 @@ impl StrategyProfile {
         w.insert("PRICE_ACTION_BULLISH_ENGULFING".to_string(), 1.8);
         Self {
             id: "mean_reversion_rsi_donchian".to_string(),
-            name: "Mean Reversion & RSI Divergence (Fundo e Repique)".to_string(),
+            name: "Mean Reversion & RSI Divergence (Bottom and Bounce)".to_string(),
             description: "Specialist in identifying seller exhaustion, RSI divergences and bounces at Donchian Channel support".to_string(),
             factor_weights: w,
             min_confluence: 2,
@@ -5772,7 +5772,7 @@ impl StrategyProfile {
         w.insert("POC_VOLUME_SUPPORT".to_string(), 2.2);
         Self {
             id: "mean_reversion_support_bounce".to_string(),
-            name: "Support Bounce Specialist (Repique em Suporte)".to_string(),
+            name: "Support Bounce Specialist".to_string(),
             description:
                 "Entries at support tests and immediate reversal hammers with minimal risk"
                     .to_string(),
@@ -5880,7 +5880,7 @@ impl StrategyProfile {
         w.insert("MTF_ALIGNMENT_BULLISH".to_string(), 1.9);
         Self {
             id: "institutional_volume_profile".to_string(),
-            name: "Volume Profile & POC (Ponto de Controle)".to_string(),
+            name: "Volume Profile & POC (Point of Control)".to_string(),
             description: "Trades support and targets based on the largest traded-volume concentrations by price".to_string(),
             factor_weights: w,
             min_confluence: 2,
@@ -7126,7 +7126,7 @@ impl MultiAssetTraderEngine {
                             .rationale
                             .as_ref()
                             .map(|r| r.supertrend_trend.clone())
-                            .unwrap_or_else(|| "Entrada Quantitativa Automatizada".to_string()),
+                            .unwrap_or_else(|| "Automated Quantitative Entry".to_string()),
                         indicator_snapshot: pos.indicator_snapshot.clone(),
                     };
                     self.executions_log.push(entry_exec);
@@ -7430,7 +7430,7 @@ impl MultiAssetTraderEngine {
             }
         }
 
-        // Atualiza peaks e drawdowns segregados e globais
+        // Update segregated and global peaks and drawdowns
         self.update_peaks_and_drawdowns();
 
         // If the position is still open, persists the price/trailing stop update
@@ -8436,7 +8436,7 @@ impl MultiAssetTraderEngine {
                 stability_status: if setup_history.is_empty() {
                     "CONSOLIDATED & STABLE".to_string()
                 } else {
-                    "PROMOVIDO RECENTEMENTE".to_string()
+                    "RECENTLY PROMOTED".to_string()
                 },
             });
 
@@ -8932,7 +8932,7 @@ pub fn generate_paper_market_snapshot(
 // OFFICIAL BYBIT TESTNET V5 CONNECTOR (REST API & MARKET DATA)
 // ============================================================================
 
-/// Ticker de mercado da Bybit V5
+    /// Bybit V5 market ticker
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BybitTicker {
     pub symbol: String,
@@ -10119,7 +10119,7 @@ impl BinanceTestnetConnector {
         Ok(fallback)
     }
 
-    /// Envio de ordem Market/Limit com assinatura HMAC-SHA256 (POST /api/v3/order)
+    /// Send a Market/Limit order with HMAC-SHA256 signature (POST /api/v3/order)
     pub async fn place_order(
         &self,
         symbol: &str,
@@ -10278,7 +10278,7 @@ impl BinanceTestnetConnector {
         Ok("FILLED".to_string())
     }
 
-    /// Cancelamento de ordem (DELETE /api/v3/order)
+    /// Cancel an order (DELETE /api/v3/order)
     pub async fn cancel_order(&self, symbol: &str, order_id: u64) -> Result<bool> {
         let (api_key, api_secret) = match (&self.api_key, &self.api_secret) {
             (Some(k), Some(s)) if !k.starts_with("mock_") && !s.starts_with("mock_") => (k, s),

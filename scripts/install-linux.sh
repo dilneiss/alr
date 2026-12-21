@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}================================================================${NC}"
 echo -e "${BLUE}  Autonomous Learning Runtime (ALR) - Linux & ARM Installer     ${NC}"
-echo -e "${BLUE}  Alternativa Gratuita, Local e Open Source ao JEV / System 1   ${NC}"
+echo -e "${BLUE}  Free, Local and Open Source Alternative to JEV / System 1     ${NC}"
 echo -e "${BLUE}================================================================${NC}"
 
 # 1. Detect Architecture and OS
@@ -27,19 +27,19 @@ if [ "$OS" != "Linux" ]; then
     exit 1
 fi
 
-echo -e "${GREEN}[✔] Sistema Operacional:${NC} $OS"
-echo -e "${GREEN}[✔] Arquitetura de CPU:${NC} $ARCH"
+echo -e "${GREEN}[✔] Operating System:${NC} $OS"
+echo -e "${GREEN}[✔] CPU Architecture:${NC} $ARCH"
 
 case "$ARCH" in
     aarch64|arm64)
-        echo -e "${GREEN}[✔] Plataforma detectada: Linux ARM 64-bit (ARM64 / AArch64)${NC}"
+        echo -e "${GREEN}[✔] Detected platform: Linux ARM 64-bit (ARM64 / AArch64)${NC}"
         echo -e "    NEON optimizations and SIMD operations enabled automatically."
         ;;
     armv7*|armhf)
-        echo -e "${YELLOW}[!] Plataforma detectada: Linux ARM 32-bit (armv7l)${NC}"
+        echo -e "${YELLOW}[!] Detected platform: Linux ARM 32-bit (armv7l)${NC}"
         ;;
     x86_64|amd64)
-        echo -e "${GREEN}[✔] Plataforma detectada: Linux x86_64 (AMD64)${NC}"
+        echo -e "${GREEN}[✔] Detected platform: Linux x86_64 (AMD64)${NC}"
         echo -e "    AVX2 / AVX-512 optimizations enabled automatically."
         ;;
     *)
@@ -52,7 +52,7 @@ echo -e "\n${BLUE}--> Checking system dependencies...${NC}"
 
 if command -v apt-get &> /dev/null; then
     PKG_MGR="apt"
-    echo -e "${GREEN}[✔] Gerenciador de pacotes:${NC} apt (Debian / Ubuntu / Raspberry Pi OS)"
+    echo -e "${GREEN}[✔] Package manager:${NC} apt (Debian / Ubuntu / Raspberry Pi OS)"
     PACKAGES="build-essential curl git ca-certificates"
     MISSING=""
     for pkg in gcc make curl git; do
@@ -66,21 +66,21 @@ if command -v apt-get &> /dev/null; then
     fi
 elif command -v dnf &> /dev/null; then
     PKG_MGR="dnf"
-    echo -e "${GREEN}[✔] Gerenciador de pacotes:${NC} dnf (Fedora / RHEL / Amazon Linux)"
+    echo -e "${GREEN}[✔] Package manager:${NC} dnf (Fedora / RHEL / Amazon Linux)"
     if ! command -v gcc &> /dev/null || ! command -v git &> /dev/null; then
-        echo -e "${YELLOW}[i] Instalando grupo Development Tools...${NC}"
+        echo -e "${YELLOW}[i] Installing Development Tools group...${NC}"
         sudo dnf groupinstall -y "Development Tools" && sudo dnf install -y curl git
     fi
 elif command -v pacman &> /dev/null; then
     PKG_MGR="pacman"
-    echo -e "${GREEN}[✔] Gerenciador de pacotes:${NC} pacman (Arch Linux / Manjaro ARM)"
+    echo -e "${GREEN}[✔] Package manager:${NC} pacman (Arch Linux / Manjaro ARM)"
     if ! command -v gcc &> /dev/null; then
         sudo pacman -Syu --noconfirm base-devel curl git
     fi
 fi
 
 # 3. Check / Install Rust Compiler
-echo -e "\n${BLUE}--> Verificando compilador Rust (rustc / cargo)...${NC}"
+echo -e "\n${BLUE}--> Checking Rust compiler (rustc / cargo)...${NC}"
 if ! command -v cargo &> /dev/null; then
     echo -e "${YELLOW}[!] Rust not found. Installing through rustup.rs for $ARCH...${NC}"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -90,7 +90,7 @@ else
 fi
 
 # 4. Compile ALR in Release Mode
-echo -e "\n${BLUE}--> Compilando o ALR em modo release nativo ($ARCH)...${NC}"
+echo -e "\n${BLUE}--> Compiling ALR in native release mode ($ARCH)...${NC}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
@@ -148,7 +148,7 @@ else
 fi
 
 echo -e "\n${GREEN}================================================================${NC}"
-echo -e "${GREEN}  ALR instalado e pronto na arquitetura $ARCH!                  ${NC}"
-echo -e "${GREEN}  Acesse o Playground & API /v1/systemone em:                   ${NC}"
+echo -e "${GREEN}  ALR installed and ready on architecture $ARCH!                ${NC}"
+echo -e "${GREEN}  Access the Playground & API /v1/systemone at:                 ${NC}"
 echo -e "${GREEN}  👉 http://localhost:3000                                      ${NC}"
 echo -e "${GREEN}================================================================${NC}"

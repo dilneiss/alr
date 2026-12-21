@@ -13,7 +13,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const respondeComo = C.respondeComo || 'bot';
   let historico = [], rot = 0, estadoApp = {}, nAnalises = 0, regrasTa = null;
 
-  // ---------- palco ----------
+  // ---------- stage ----------
   const msgs = el('div', { class: 'mj-msgs', 'aria-live': 'polite' });
   const tempoEl = el('span', { class: 'tempo', text: '' });
   const botoesRot = el('div', { class: 'roteiros' }, roteiros.map((r, i) => el('button', { class: 'mj-btn mj-btn--sm' + (i === 0 ? ' mj-btn--primario' : ''), type: 'button', onclick: () => trocarRoteiro(i) }, [r.titulo || `Roteiro ${i + 1}`])));
@@ -37,7 +37,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const placarBox = el('div', { class: 'grade' });
   const widgets = {};
   for (const d of placarDecs) {
-    const corpo = el('div', { class: 'dim', style: { fontSize: '12.5px' }, text: 'aguardando…' });
+    const corpo = el('div', { class: 'dim', style: { fontSize: '12.5px' }, text: 'waiting…' });
     widgets[d.id] = { corpo, hist: [] };
     placarBox.append(el('div', { class: 'mj-widget mj-painel-box', style: { padding: '11px' } }, [el('h4', {}, [d.titulo || d.id, el('span', { class: 'tp', text: d.tipo })]), corpo]));
   }
@@ -49,7 +49,7 @@ export function criar({ spec, area, decidir, contexto }) {
   ]);
   area.append(el('div', { class: 'mj-conversa' }, [palco, analise]));
 
-  // ---------- mensagens ----------
+  // ---------- messages ----------
   let relogio = null, t0 = 0;
   function iniciaRelogio() { if (skin !== 'ligacao') return; clearInterval(relogio); t0 = Date.now(); relogio = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tempoEl.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500); }
 
@@ -76,7 +76,7 @@ export function criar({ spec, area, decidir, contexto }) {
     try { await sleep(ms, sinal); } finally { d.remove(); }
   }
 
-  // ---------- analisar uma fala ----------
+  // ---------- analyze an utterance ----------
   async function analisarFala(quem, texto, no) {
     no.classList.add('analisando');
     let r;
@@ -160,7 +160,7 @@ export function criar({ spec, area, decidir, contexto }) {
     }
   }
 
-  // ---------- falar ----------
+  // ---------- speak ----------
   async function fala(quem, texto, sinal) {
     const no = balao(quem, texto);
     const registro = { quem: (part[quem] && part[quem].nome) || quem, texto };
@@ -196,7 +196,7 @@ export function criar({ spec, area, decidir, contexto }) {
   function limpar() {
     msgs.innerHTML = ''; cards.innerHTML = ''; historico = []; estadoApp = {}; nAnalises = 0;
     analise.querySelector('.mj-sec-t .n').textContent = '';
-    for (const d of placarDecs) { widgets[d.id].hist = []; widgets[d.id].corpo.className = 'dim'; widgets[d.id].corpo.textContent = 'aguardando…'; }
+    for (const d of placarDecs) { widgets[d.id].hist = []; widgets[d.id].corpo.className = 'dim'; widgets[d.id].corpo.textContent = 'waiting…'; }
     if (telaCliente) telaCliente.innerHTML = `<div><div class="rot">${esc(C.rotuloTela || 'Client screen')}</div><div class="dim" style="font-size:13px;margin-top:6px">The suggestion appears here only when Jev thinks it is time.</div></div>`;
     extraTopo?.querySelector('.produto')?.remove();
     if (C.abertura) balao('__sistema', C.abertura, { classe: 'sistema' });

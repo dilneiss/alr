@@ -1,6 +1,6 @@
 # Search That Understands
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-busca.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar busca`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-busca.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export busca`.
 
 
 Store search that understands what you mean. At every typing pause, Jev gives a relevance score to

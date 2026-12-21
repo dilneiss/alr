@@ -22,7 +22,7 @@ const { montar } = await import(
 const SELECTED = [
   "copiloto-live-commerce",
   "facilitador-reuniao",
-  "memoria-escolhe",
+  "memoria-escolhe", // i18n-exempt: stable demo app ID
   "responde-com-fonte",
   "roteador-modelos",
 ];

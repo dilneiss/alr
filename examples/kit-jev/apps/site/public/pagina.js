@@ -1,6 +1,6 @@
-// pagina.js — a página: topo aberto, as portas fechadas (uma por seção do site.json) e tudo o que abre dentro delas.
-// Conteúdo 100% de dados/site.json. Emite eventos ('secao', 'item', 'bloco', 'faq', 'busca', 'cta') que o rastreador
-// (sinais.js) transforma nos sinais enviados ao Jev.
+// pagina.js — the page: open hero, closed doors (one per site.json section), and everything that opens inside them.
+// Content comes 100% from data/site.json. It emits events ('secao', 'item', 'bloco', 'faq', 'busca', 'cta') that the tracker
+// (sinais.js) turns into signals sent to Jev.
 import {
   S, $, html, el, ICON, ICONE_SEC, sleep, RM, EASE, norm, emit, SEC, OFERTA, FAQ, PRECO, FORM, preencher,
   nomeSecao, itensDe, item, reordenar, rolarPara, topoUtil, pct,
@@ -9,9 +9,9 @@ import {
 const D = () => S.D;
 const resumo = (t, n) => { t = String(t || ''); if (t.length <= n) return t; const c = t.slice(0, t.lastIndexOf(' ', n)); return c.replace(/[,;:—-]+$/, '') + '…'; };
 const unid = (u, n) => (n === 1 ? u[0] : u[1]);
-// cor de cada trilha: as lombadas da paleta (em app.css, --lomb-1 … --lomb-6), na ordem das trilhas
+// color of each track: the palette spines (in app.css, --lomb-1 … --lomb-6), in track order
 const corTrilha = (i) => `var(--lomb-${(i % 6) + 1})`;
-export const BUSCA_MIN = 17;                        // listas com 17 itens ou mais ganham busca, filtros e 12 por página
+export const BUSCA_MIN = 17;                        // lists with 17 or more items get search, filters, and 12 per page
 const temBusca = (s) => s.tipo === 'lista' && s.itens.length >= BUSCA_MIN;
 export function grupos(s) {
   const m = new Map();
@@ -20,10 +20,10 @@ export function grupos(s) {
 }
 const temAbas = (s) => temBusca(s) && s.itens.every((i) => i.grupo) && grupos(s).length >= 3;
 
-// ------------------------------------------------------------------ as portas (estado fechado)
+// ------------------------------------------------------------------ the doors (closed state)
 const chips = (nomes, n, total) => html`${nomes.slice(0, n).map((x) => html`<span class="pv-chip">${x}</span>`)}${total > n ? html`<span class="pv-mais">+${total - n}</span>` : ''}`;
 
-const PORTA = {   // por tipo: o número (ou null, ou 'preco') e a prévia da porta fechada
+const PORTA = {   // by type: the number (or null, or 'preco') and the closed-door preview
   dores: (s) => ({ num: null, previa: chips(s.dores.map((x) => x[0]), 2, s.dores.length) }),
   trilhas: (s) => {
     const max = Math.max(...s.itens.map((t) => +t.n));
@@ -37,7 +37,7 @@ const PORTA = {   // por tipo: o número (ou null, ou 'preco') e a prévia da po
   lista: (s) => {
     const n = s.itens.length;
     if (s.formato === 'icones') return { num: [n, unid(s.unidade, n)], previa: html`${s.itens.map((x) => html`<span class="pv-chip"><i>${x.rotulo}</i> ${x.nome}</span>`)}` };
-    if (temAbas(s)) { const g = grupos(s); return { num: [n, unid(s.unidade, n)], previa: html`${chips(g.map((x) => x.nome), 2, 0)}<span class="pv-mais">+${g.length - 2} grupos</span>` }; }
+    if (temAbas(s)) { const g = grupos(s); return { num: [n, unid(s.unidade, n)], previa: html`${chips(g.map((x) => x.nome), 2, 0)}<span class="pv-mais">+${g.length - 2} groups</span>` }; }
     return { num: [n, unid(s.unidade, n)], previa: chips(s.itens.map((x) => x.nome), 3, n) };
   },
   agenda: (s) => ({
@@ -50,7 +50,7 @@ const PORTA = {   // por tipo: o número (ou null, ou 'preco') e a prévia da po
     const n = s.itens.length, nomes = s.itens.slice(0, 3).map((x) => x.nome);
     return {
       num: [n, s.exemplo ? (n === 1 ? 'example' : 'examples') : (n === 1 ? 'testimonial' : 'testimonials')],
-      previa: html`<span class="avatares" aria-hidden="true">${s.itens.map((x) => html`<span class="av">${x.nome[0]}</span>`)}</span><span class="pv-nomes">${n > 3 ? `${nomes.join(', ')} e mais ${n - 3}` : nomes.join(', ')}</span>`,
+      previa: html`<span class="avatares" aria-hidden="true">${s.itens.map((x) => html`<span class="av">${x.nome[0]}</span>`)}</span><span class="pv-nomes">${n > 3 ? `${nomes.join(', ')} and ${n - 3} more` : nomes.join(', ')}</span>`,
     };
   },
   equipe: (s) => ({ num: s.numeros && s.numeros.length ? s.numeros[0] : null, previa: html`${s.pessoas.map((p) => html`<span class="pv-chip">${p.nome}${p.selo ? html` <i>${p.selo}</i>` : ''}</span>`)}` }),
@@ -58,7 +58,7 @@ const PORTA = {   // por tipo: o número (ou null, ou 'preco') e a prévia da po
   oferta: (s) => (s.preco
     ? { num: 'preco', previa: html`<span class="pv-preco" data-preco>${s.preco.a_partir ? 'From ' : s.preco.de ? html`Was <s>${s.preco.de}</s> now ` : ''}<b>${s.preco.por}${s.preco.periodo}</b></span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }
     : { num: null, previa: html`<span class="pv-chip pv-chip--forte">Talk to us</span>${s.selos.map((x) => html`<span class="pv-chip">${x}</span>`)}` }),
-  faq: (s) => ({ num: [s.itens.length, 'perguntas'], previa: chips(s.porta.map((id) => (s.itens.find((f) => f.id === id) || s.itens[0]).pergunta), 3, s.itens.length) }),
+  faq: (s) => ({ num: [s.itens.length, 'questions'], previa: chips(s.porta.map((id) => (s.itens.find((f) => f.id === id) || s.itens[0]).pergunta), 3, s.itens.length) }),
 };
 
 function portaHTML(s) {
@@ -78,13 +78,13 @@ function portaHTML(s) {
         <span class="porta-previa">${P.previa}</span>
       </span>
       ${num}
-      <span class="porta-acao"><span class="porta-acao-txt">Oprir</span>${ICON('chev', 'chev')}</span>
+      <span class="porta-acao"><span class="porta-acao-txt">Open</span>${ICON('chev', 'chev')}</span>
     </button>
     <div class="porta-corpo" id="c-${id}" role="region" aria-labelledby="b-${id}" hidden></div>
   </section>`;
 }
 
-// ------------------------------------------------------------------ topo, pilares, final
+// ------------------------------------------------------------------ hero, pillars, closing
 function renderTopo() {
   const d = D(), h = d.hero;
   $('#topo').innerHTML = String(html`<div class="hero-in">
@@ -133,7 +133,7 @@ function renderTopo() {
     ${d.marca.links && d.marca.links.length ? html`<p class="final-links">${d.marca.links.map((l) => html`<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.rotulo} ↗</a>`)}</p>` : ''}`);
 }
 
-// ------------------------------------------------------------------ conteúdo de cada seção, por tipo (montado na primeira abertura)
+// ------------------------------------------------------------------ section content, by type (built on first open)
 const CONTEUDO = {
   dores(s) {
     return html`<div class="sec-lead"><h3 class="sec-h">${s.titulo}</h3><p class="sec-p">${s.texto}</p></div>
@@ -227,7 +227,7 @@ function trilhaHTML(s, t, i) {
           <span class="bloco-tit">${b.titulo}</span><span class="bloco-n">${b.resumo ? b.n : b.itens.length} ${unid(s.unidade, b.resumo ? b.n : b.itens.length)}</span>${ICON('chev', 'chev')}
         </button>
         <div class="bloco-det" id="bd-${t.id}-${k}" role="region" aria-labelledby="bb-${t.id}-${k}" hidden>
-          ${b.resumo ? html`<p class="bloco-resumo">Resumo dos temas</p><ul class="subitens subitens--temas">${b.itens.map((a) => html`<li>${a}</li>`)}</ul>`
+          ${b.resumo ? html`<p class="bloco-resumo">Topic summary</p><ul class="subitens subitens--temas">${b.itens.map((a) => html`<li>${a}</li>`)}</ul>`
     : html`<ol class="subitens">${b.itens.map((a) => html`<li>${a}</li>`)}</ol>`}
         </div>
       </li>`)}</ol>
@@ -235,7 +235,7 @@ function trilhaHTML(s, t, i) {
   </article>`;
 }
 
-// ------------------------------------------------------------------ listas (seções do tipo lista e depoimentos; as trilhas usam a mesma classe)
+// ------------------------------------------------------------------ lists (list and testimonial sections; tracks use the same class)
 const LISTA = {};
 function listaHTML(s) {
   const busca = temBusca(s), abas = temAbas(s), total = s.itens.length;
@@ -282,7 +282,7 @@ function cardHTML(secao, x) {
       <button class="item-bt" type="button" id="ib-${secao}-${id}" aria-expanded="false" aria-controls="d-${secao}-${id}">
         ${ICON('aspas', 'depo-aspas')}
         <span class="depo-txt" id="d-${secao}-${id}">“${x.texto}”</span>
-        <span class="depo-quem"><span class="av">${x.nome[0]}</span><span><b>${x.nome}</b>${x.papel ? html`<i>${x.papel}</i>` : ''}</span>${s.exemplo ? html`<em class="tag-exemplo">exemplo</em>` : ''}</span>
+        <span class="depo-quem"><span class="av">${x.nome[0]}</span><span><b>${x.nome}</b>${x.papel ? html`<i>${x.papel}</i>` : ''}</span>${s.exemplo ? html`<em class="tag-exemplo">example</em>` : ''}</span>
       </button>
     </article>`;
   }
@@ -363,7 +363,7 @@ class Lista {
     const { ordem, total } = this.calcular();
     const vis = ordem.slice(0, this.mostrar);
     const els = vis.map((x) => this.card(x));
-    // selos "Para você"
+    // "For you" badges
     const pmap = new Map(this.pins.map((p) => [p.id, p.p]));
     const depo = SEC(this.secao).tipo === 'depoimentos';
     for (const [id, c] of this.cards) {
@@ -378,7 +378,7 @@ class Lista {
     if (this.mais) {
       const rest = ordem.length - vis.length;
       this.mais.hidden = rest <= 0;
-      this.mais.innerHTML = String(html`Mostrar mais ${Math.min(rest, this.porPag)} <i>(${rest} ${rest === 1 ? 'restante' : 'restantes'})</i>`);
+      this.mais.innerHTML = String(html`Show more ${Math.min(rest, this.porPag)} <i>(${rest} remaining)</i>`);
     }
     this.linhaJev(ordem);
     this.raiz.toggleAttribute('data-aba-on', !!this.aba);
@@ -387,7 +387,7 @@ class Lista {
     const bAb = this.raiz.querySelector('[data-filtro="abertos"]');
     if (bAb) bAb.disabled = !this.abertos().size;
   }
-  // a camada do Jev chama isto com destaque.ranking; devolve true se a ordem mudou na tela
+  // the Jev layer calls this with destaque.ranking; returns true if the on-screen order changed
   setPins(pins, motivo) {
     const antes = this.pins.map((p) => p.id).join();
     this.pins = pins.map((p) => ({ id: String(p.id), p: p.p })).filter((p) => this.itens.some((x) => String(x.id) === p.id));
@@ -398,7 +398,7 @@ class Lista {
     this.render(pode);
     return mudou;
   }
-  // a linha do Jev acima da lista diz o que ele fez, contando só o que aparece com o filtro atual
+  // the Jev line above the list says what it did, counting only what appears with the current filter
   linhaJev(ordem) {
     if (!this.jev) return;
     const ids = new Set(ordem.map((x) => String(x.id)));
@@ -411,7 +411,7 @@ class Lista {
       ? html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>${vis === 1 ? 'I put what matches best at the top' : `I put the ${vis} best matches at the top`} for you${motivo}.</span>`
       : html`<span class="jev-marca">${ICON('brilho')} Jev</span><span>I set aside ${n === 1 ? '1 item' : `${n} items`} for you in this list${motivo}.</span>${this.raiz.querySelector('[data-filtro="pv"]') ? html`<button type="button" class="bt-link" data-filtro="pv">Keep ${n === 1 ? 'only it' : `only the ${n}`}</button>` : ''}`);
   }
-  // nunca mexe na lista se a pessoa está com o mouse/foco nela e o topo da lista não está na tela
+  // never moves the list while the person is hovering or focused on it and the list top is off screen
   podeMover() {
     const r = this.grade.getBoundingClientRect();
     const topoVisivel = r.top > topoUtil() - 40 && r.top < window.innerHeight - 80;
@@ -435,7 +435,7 @@ class Lista {
 }
 export const lista = (secao) => LISTA[secao];
 
-// ------------------------------------------------------------------ abrir e fechar seções (coreografia com transform/opacity)
+// ------------------------------------------------------------------ open and close sections (choreography with transform/opacity)
 function montarConteudo(id) {
   const corpo = $('#c-' + id);
   if (corpo.dataset.pronto) return corpo;
@@ -486,8 +486,8 @@ export function fecharSecao(id, o = {}) {
   corpo.hidden = true;
   sec.classList.remove('aberta');
   bt.setAttribute('aria-expanded', 'false');
-  bt.querySelector('.porta-acao-txt').textContent = 'Abrir';
-  // quem fecha pelo botão do fim da seção continua vendo a porta que fechou (sem pular para longe)
+  bt.querySelector('.porta-acao-txt').textContent = 'Open';
+  // closing from the button at the end of the section keeps the closed door in view (without jumping away)
   if (topoAntes < topoUtil()) window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - topoUtil() - 12, behavior: 'instant' });
   if (!RM()) for (const d of portasDepois(sec).filter(pertoDaTela)) d.animate([{ opacity: 0.4, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
   contarAbertas();
@@ -496,7 +496,7 @@ export function fecharSecao(id, o = {}) {
 export const alternarSecao = (id, o) => (S.sec[id].aberta ? fecharSecao(id, o) : abrirSecao(id, o));
 function contarAbertas() { const n = S.SECOES.filter((id) => S.sec[id].aberta).length; const b = $('#nAbertas'); if (b) b.textContent = n; }
 
-// ------------------------------------------------------------------ itens que abrem (cartão, trilha, depoimento)
+// ------------------------------------------------------------------ items that open (card, track, testimonial)
 export function alternarItem(secao, id, o = {}) {
   const art = $(`#i-${secao}-${CSS.escape(String(id))}`);
   if (!art) return;
@@ -547,7 +547,7 @@ export function alternarFaq(fid, o = {}) {
   emit('faq', { id: fid, aberto: abrir, pergunta: FAQ().itens.find((f) => f.id === fid).pergunta });
 }
 
-// ------------------------------------------------------------------ navegação pedida pela pessoa (chip, mapa, trilha, pilares)
+// ------------------------------------------------------------------ user-requested navigation (chip, map, track, pillars)
 export async function irPara(id, o = {}) {
   const sec = $('#s-' + id);
   if (!sec) return;
@@ -568,7 +568,7 @@ export async function irPara(id, o = {}) {
   }
 }
 
-// ------------------------------------------------------------------ oferta: itens inclusos que combinam com a pessoa sobem e brilham
+// ------------------------------------------------------------------ offer: included items that match the person move up and shine
 export function ordenarInclui(indices, motivo) {
   const ul = $(`#c-${S.TIPO.oferta} .inclui-lista`);
   if (!ul) return false;
@@ -584,7 +584,7 @@ export function ordenarInclui(indices, motivo) {
   return reordenar(ul, ordem, pode);
 }
 
-// ------------------------------------------------------------------ pagamento ou contato de DEMONSTRAÇÃO (sem cobrança, sem link para checkout real)
+// ------------------------------------------------------------------ DEMO payment or contact (no charge, no link to a real checkout)
 function montarCheckout() {
   const d = D(), v = OFERTA(), p = PRECO(), conv = d.conversao, pag = FORM() === 'pagamento';
   const dlg = $('#checkout');
@@ -639,7 +639,7 @@ function montarCheckout() {
   dlg.addEventListener('close', () => { if (S.cta.checkout_aberto) { S.cta.checkout_aberto = false; emit('cta', { tipo: 'fechou' }); } });
 }
 
-// o que a pessoa abriu e está incluso na oferta: seções com produto: true + itens abertos das listas e trilhas delas
+// what the person opened and is included in the offer: sections with produto: true + open items from their lists and tracks
 export function abriuResumo() {
   const prod = S.SECOES.filter((id) => SEC(id).produto);
   const secs = prod.filter((id) => S.sec[id].vezes > 0);
@@ -667,7 +667,7 @@ export function abrirCheckout(origem) {
 }
 export function fecharCheckout() { const dlg = $('#checkout'); if (dlg.open) dlg.close(); }
 
-// ------------------------------------------------------------------ montagem geral e cliques
+// ------------------------------------------------------------------ page setup and clicks
 export function montarPagina() {
   renderTopo();
   montarCheckout();
@@ -691,14 +691,14 @@ export function montarPagina() {
   });
 }
 
-// ------------------------------------------------------------------ nova visita: tudo volta a fechar, na ordem original
+// ------------------------------------------------------------------ new visit: everything closes again, in the original order
 export function restaurarPagina() {
   for (const id of S.SECOES) {
     const sec = $('#s-' + id);
     sec.classList.remove('aberta', 'rec', 'subiu', 'guiada');
     const bt = $('#b-' + id);
     bt.setAttribute('aria-expanded', 'false');
-    bt.querySelector('.porta-acao-txt').textContent = 'Abrir';
+    bt.querySelector('.porta-acao-txt').textContent = 'Open';
     const corpo = $('#c-' + id);
     corpo.hidden = true; corpo.innerHTML = ''; delete corpo.dataset.pronto;
     delete LISTA[id];

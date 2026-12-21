@@ -1,6 +1,6 @@
 # Escape Room — Dr. Maestro's Laboratory
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-escape.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar escape`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-escape.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export escape`.
 
 
 A text adventure that understands **anything you type** — slang, typos, emoji, English — and
@@ -13,9 +13,9 @@ The whole story (texts, Bip's lines, jokes) was written by hand in the game; the
 
 ## Why this is a smart use of Jev
 - **NLU without hallucination**: a text game's parser is exactly a *typed choice* problem. "pull that drawer there",
-  "open the drawer please" and "let's see that drawer lol" all become `abrir_gaveta`. The player **never** gets something the
+  "open the drawer please" and "let's see that drawer lol" all become `open_drawer`. The player **never** gets something the
   game does not allow — Jev can only return one of the labels in the list.
-- **Dynamic list**: the action list changes with the state (items appear, doors open, `pedir_desculpas_bip` exists only while
+- **Dynamic list**: the action list changes with the state (items appear, doors open, `apologize_to_bip` exists only while
   Bip is sulking). Jev's X-Ray shows the list on a punched card and underlines newly released actions in red.
 - **4 questions in one call, same latency as 1**: action (`choice`), tone (`choice`), absurd type (`choice`) and target
   object (`choice`). Tone has real consequences (rudeness makes Bip sulk and he hides the password); absurd + object choose
@@ -23,21 +23,21 @@ The whole story (texts, Bip's lines, jokes) was written by hand in the game; the
 - **It knows when it doesn't know**: if the action's confidence falls below 55%, the game asks "Did you mean: A or B?" with the two
   most likely options (clickable, no new call). E.g. "wiggle it" → open the drawer (35%) × look at the desk (12%).
 - **Honest context**: the `state` carries the scene, the inventory, the last 3 moves (to understand "take it") and the clues the
-  player *has already discovered* — which is why typing just "popcorn" after Bip reveals the password becomes `usar_terminal` (100%).
+  player *has already discovered* — which is why typing just "popcorn" after Bip reveals the password becomes `use_terminal` (100%).
 - **Negligible cost**: ~1,770 tokens per command ≈ **US$ 0.000074**; a whole run (~20 commands) ≈ **US$ 0.0015**.
 
-## Questions sent (one call per command — see `game.mjs → montarChamada`)
+## Questions sent (one call per command — see `game.mjs → buildCall`)
 | id | type | criteria |
 |---|---|---|
-| `acao` | choice | the valid actions **now** (9 to 15), each with a description of the intent. E.g. at the start: `examinar_mesa`, `abrir_gaveta`, `examinar_caneca`, `ler_quadro`, `examinar_retrato`, `examinar_relogio`, `usar_cofre`, `usar_porta_lab`, `olhar_ao_redor`, `ver_inventario`, `pedir_dica`, `acao_impossivel`. They appear with the state: `pegar_chavinha`, `pegar_cartao`, `ir_laboratorio`, `falar_com_bip`, `pedir_desculpas_bip`, `dar_chip_bip`, `abrir_caixinha`, `pegar_chip`, `usar_terminal`, `ler_terminal`, `ir_saida`, `usar_teclado_saida`, `examinar_item`… |
-| `tom` | choice | `educado`, `neutro`, `rude`, `engracado` <!-- i18n-exempt: public API field and enum values retained for compatibility --> |
-| `absurdo` | choice | `violencia`, `magia`, `comer_beber`, `fora_do_jogo`, `trapaca`, `festa`, `desistir`, `sem_sentido`, `nada_disso` |
-| `objeto` | choice | objects visible in the room + inventory items + `nenhum` |
+| `action` | choice | the valid actions **now** (9 to 15), each with a description of the intent. E.g. at the start: `examine_desk`, `open_drawer`, `examine_mug`, `read_whiteboard`, `examine_portrait`, `examine_clock`, `use_safe`, `use_lab_door`, `look_around`, `check_inventory`, `ask_for_hint`, `impossible_action`. They appear with the state: `pick_up_key`, `pick_up_card`, `go_to_laboratory`, `talk_to_bip`, `apologize_to_bip`, `give_chip_to_bip`, `open_box`, `pick_up_chip`, `use_terminal`, `read_terminal`, `go_exit`, `use_exit_keypad`, `examine_item`… |
+| `tone` | choice | `polite`, `neutral`, `rude`, `funny` |
+| `absurd` | choice | `violence`, `magic`, `eat_drink`, `off_topic`, `cheating`, `party`, `give_up`, `nonsense`, `not_applicable` |
+| `object` | choice | objects visible in the room + inventory items + `no_object` |
 
 One more call, only at the end: the ranking nickname goes through a `noul` ("does it contain profanity, offense, hate, sexual content or
 advertising?"); ≥ 0.6 becomes "Anonymous fugitive".
 
-Engine rules (code, not model): `acao` with confidence < 0.55 → "Did you mean…?" with the 2 best options (≥ 8%);
+Engine rules (code, not model): `action` with confidence < 0.55 → "Did you mean…?" with the 2 best options (≥ 8%);
 tone only counts with probability ≥ 0.5 (extra narrator/Bip reactions with ≥ 0.75). Codes (3-1-4, 4-2-7, "four two
 seven", "π") and the password are read from the text by ordinary code after Jev chose the action — Jev does not extract text.
 
@@ -52,25 +52,25 @@ exit. Exit: keypad `427`.
 - Final e2e: **94 checks, 0 failures, 0 console errors** (~63 s).
 - Accuracy in the e2e: 22/22 informal phrases became the expected action ("take a look at the desk", "pull that drawer
   there", "grab the key", "bip, help me please", "shove this chip into the robot", "popcorn", "look around", "type 4-2-7 on the keypad"…);
-  "asdfgh qwerty zxcv" → `acao_impossivel` + `sem_sentido`; "bip, hurry up, you tin can!" → tone `rude` 98%.
+  "asdfgh qwerty zxcv" → `impossible_action` + `nonsense`; "bip, hurry up, you tin can!" → tone `rude` 98%.
 
 ## 60 s video script
 1. (0–5 s) Page open on the diary's leather cover: "Dr. Maestro's Laboratory", "Escape before he comes back", the three
    steps and the brass button **Start the escape**. Click it: the office engraving lands on the open diary and the first
    page writes itself.
 2. (5–15 s) In the typewriter's brass bar, type **"take a look at the desk"**: in the **Jev X-Ray** (the
-   brass decoder on the right), the needle rises, the tape prints `examinar_mesa` and the display shows the certainty. Type
+   brass decoder on the right), the needle rises, the tape prints `examine_desk` and the display shows the certainty. Type
    **"wiggle it"** (before opening the drawer): the needle sits in the red doubt zone and the diary asks "Did you
    mean:" with **open the drawer** and **look at the desk** (Jev knows when it doesn't know). Click **open the drawer** → the drawer
    opens in the engraving, with no new Jev call.
 3. (15–22 s) Click the note **"keep this key in your pocket 🔑"** → the key appears under "In your pockets". Type
-   **"kick the safe 🦶"** → funny response; the tape shows `acao_impossivel` and the tags "absurd: violence" and
+   **"kick the safe 🦶"** → funny response; the tape shows `impossible_action` and the tags "absurd: violence" and
    "target: safe".
 4. (22–32 s) Move fast: "read the painting", "what time does the clock show?", "type 3-1-4 into the safe", "take the card",
    "swipe the card on the door" → the engraving becomes Plate II (laboratory) and the map marks "Laboratory · you".
 5. (32–42 s) Type **"bip, hurry up, you tin can!"** → on the tone annunciator, the flag drops to "rude" (~99%) and Bip
    turns his back ("HMPF!"). Type **"my bad, Bip, sorry 🙏"** → he forgives you; on the punched card,
-   `pedir_desculpas_bip` existed only at that moment.
+   `apologize_to_bip` existed only at that moment.
 6. (42–55 s) "look at the shelf", "open the little box with the key", "take the chip", "put the chip in bip" → Bip remembers the password;
    type just **"popcorn"** → terminal unlocked; "let's go to the exit!", **"type 4-2-7 on the keypad"** → the door opens with sunlight,
    a flash and confetti of paper and gold leaf.
@@ -89,7 +89,7 @@ Captures: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-
 
 ## Files
 - `game.mjs` — engine: rooms, items, dynamic action list, texts, hints, Bip's lines per tone, absurd responses.
-- `server.mjs` — routes (`/api/novo`, `/api/estado`, `/api/comando`, `/api/escolher`, `/api/ranking`, `/api/info`), sessions in <!-- i18n-exempt: existing API route names -->
+- `server.mjs` — routes (`/api/new`, `/api/state`, `/api/command`, `/api/choose`, `/api/ranking`, `/api/info`), sessions in <!-- i18n-exempt: existing API route names -->
   memory (TTL 2 h, max 5,000, 1 command at a time per run, max 300 commands), ranking/statistics in `DATA_DIR`.
 - `public/` — `index.html` (the Victorian cabinet: bound diary with the room engraving, "In your pockets", "Map",
   notes "Phrases to try", "Escape diary", typewriter brass bar, the "Jev X-Ray" as a

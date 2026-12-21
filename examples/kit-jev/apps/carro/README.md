@@ -1,6 +1,6 @@
 # Autonomous Car
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-carro.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar carro`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-carro.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export carro`.
 
 
 Jev is the brain of an autonomous car. A top-down 2D simulator (canvas, 60 fps) shows a one-way avenue with 2 lanes
@@ -29,7 +29,7 @@ react live.
 ## How it works
 ```
 browser (sim.js 120 Hz + render.js 60 fps)          server (server.mjs + politica.mjs)        gateway → Jev
-  sensors (numbers/enums only) ── POST /api/decidir ──▶ validates, builds the state in plain language and ──▶ 1 call,
+  sensors (numbers/enums only) ── POST /api/decide ──▶ validates, builds the state in plain language and ──▶ 1 call,
   applies action ◀──────────── action, reason, danger, probs ◀── the 3 questions (dynamic criteria) ◀─ 3 answers
 ```
 - **Pipeline**: requests the next decision as soon as the previous one arrives (minimum 0.33 s between requests). Physics does not wait.
@@ -100,8 +100,8 @@ Shortcuts: **Space** pause/resume · **C** cone · **P** pedestrian · **L** slo
   on-screen messages; without a Jev answer, the car brakes for safety.
 
 ## Files
-- `server.mjs` — routes `POST /api/decidir` (one Jev call), `GET /api/stats` (km and demo decisions),
-  `GET /api/politica` (criteria, read-only). Writes statistics to `DATA_DIR` (default `data-runtime/`).
+- `server.mjs` — routes `POST /api/decide` (one Jev call), `GET /api/stats` (km and demo decisions),
+  `GET /api/policy` (criteria, read-only). Writes statistics to `DATA_DIR` (default `data-runtime/`).
 - `politica.mjs` — sensor validation, plain-language state, questions and action mask.
 - `public/sim.js` — world, physics, IDM of ordinary cars, pedestrians, traffic lights, sensors, emergency brake, scoreboard.
 - `public/render.js` — city at night in 2.5D, camera following the car, perception boxes, minimap.

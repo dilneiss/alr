@@ -1,17 +1,17 @@
 # Tron: You vs Jev
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-tron.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar tron`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-tron.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export tron`.
 
 
 Light cycles in a neon 48×32 arena against an AI that decides **every turn**. At every step, Jev receives the arena
-sensors and chooses `seguir_reto`, `virar_esquerda` or `virar_direita` — and the bike obeys. It is the "game character
+sensors and chooses `straight`, `turn_left` or `turn_right` — and the bike obeys. It is the "game character
 controlled by Jev" case: typed decisions, in milliseconds, with the probabilities visible next to the bike.
 
 The screen is a 1982 arcade cabinet: neon marquee, the arena on a CRT screen and, on the control panel, the three
 modes as arcade buttons: **You vs Jev** (orange; arrows/WASD; on mobile, swipe or D-pad), **Jev vs Classic bot**
 (yellow; free-space heuristic) and **Jev vs Jev** (cyan; a single call decides both bikes). On the
 sides, the **Jev's brain**, **Real time** and **Records of the day** screens (You × Jev, Jev × Classic bot and
-Jev × Jev wins, with 3-letter initials: JEV, HUM, ROB, AZU, ROS).
+Jev × Jev wins, with 3-letter initials: JEV, YOU, BOT, BLU, PNK).
 
 ## Why this is a smart use of Jev
 - **Real-time control with a typed decision**: Jev generates no text and invents no moves — it returns one of the 3 valid
@@ -19,24 +19,24 @@ Jev × Jev wins, with 3-letter initials: JEV, HUM, ROB, AZU, ROS).
 - **Sensors computed by code, decision by Jev**: for each option the server measures whether it CRASHES, the **reachable space**
   (flood fill), the **territory** (cells you reach before the opponent, BFS on both sides), the territory advantage,
   the head-on collision risk and how many free cells remain in a straight line. Jev weighs the trade-off: the classic bot only
-  maximizes space and goes straight; Jev cuts off the opponent when the territory pays off (`modo: atacar`).
+  maximizes space and goes straight; Jev cuts off the opponent when the territory pays off (`mode: attack`).
 - **Real-time honesty**: the tick adjusts to the measured latency; if the decision arrives after the tick, the bike uses the
   autopilot (the option with the most space) and that shows up as a red bar and in "% on time".
 - **Jev vs Jev in one call**: 4 questions (movement + mode for each bike) evaluated in parallel, same latency as 1.
 - **Cheap**: US$ 0.00004 per decision (~920 tokens). A whole match against the bot (≈130 steps) ≈ US$ 0.005.
 
-## Questions sent (see `engine.mjs → perguntasMoto` and `visaoMoto`)
-One call per step. `state` = rules + `voce` (color, column/row, direction) + `oponente` (relative position: "7 cells
-ahead and 3 to the right", distance, where it is heading) + `situacao` (fighting over the same region / separate regions) + `opcoes`
+## Questions sent (see `engine.mjs → bikeQuestions` and `bikeView`)
+One call per step. `state` = rules + `you` (color, column/row, direction) + `opponent` (relative position: "7 cells
+ahead and 3 to the right", distance, where it is heading) + `situation` (fighting over the same region / separate regions) + `options`
 with, for each movement: `CRASHES into the wall/own trail/opponent's trail (defeat)` **or**
-`{ casa, espaco, beco, territorio, territorio_oponente, vantagem, livre_em_frente }`.
+`{ cell, space, deadEnd, territory, opponent_territory, advantage, clear_ahead }`.
 
 | id | type | criteria |
 |---|---|---|
-| `movimento` | choice | `seguir_reto`, `virar_esquerda`, `virar_direita` — instruction: never an option that CRASHES; avoid head-on risk and dead ends; prefer more space; with similar spaces, more territory advantage |
-| `modo` | choice | `sobreviver` (separate/tight), `atacar` (you can cut off the opponent), `fugir` (opponent close / head-on risk) |
+| `movement` | choice | `straight`, `turn_left`, `turn_right` — instruction: never an option that CRASHES; avoid head-on risk and dead ends; prefer more space; with similar spaces, more territory advantage |
+| `mode` | choice | `survive` (separate/tight), `attack` (you can cut off the opponent), `escape` (opponent close / head-on risk) |
 
-In Jev vs Jev: `movimento_azul`, `modo_azul`, `movimento_rosa`, `modo_rosa` in the same call, with `moto_azul` and `moto_rosa`
+In Jev vs Jev: `movement_blue`, `mode_blue`, `movement_pink`, `mode_pink` in the same call, with `bike_blue` and `bike_pink`
 in the `state`.
 
 ## Real time (authoritative server)
@@ -75,7 +75,7 @@ in the `state`.
    kept 522. Whoever has more space wins.") and the 6 numbers (duration, steps, decisions, on time, average latency,
    cost); the "Jev" in the marquee blinks.
 5. (45–60 s) **Switch mode** → orange **You vs Jev** button: play with the arrows until you crash (or win!) and show the
-   **Records of the day** on the left ("1st JEV … 10 · 2nd HUM … 00"). Optional: the cyan **Jev vs Jev** button to show two
+   **Records of the day** on the left ("1st JEV … 10 · 2nd YOU … 00"). Optional: the cyan **Jev vs Jev** button to show two
    brains deciding in the same call.
 
 ## Running and testing
@@ -83,15 +83,15 @@ in the `state`.
 cd "."
 PORT=4114 node apps/tron/server.mjs      # Jev gateway at http://127.0.0.1:8787
 ```
-Captures: `test/shots/01-inicio.png`, `02-jev-vs-robo.png`, `03-fim-robo.png`, `04-voce-vs-jev.png`, `05-fim-humano.png`,
+Captures: `test/shots/01-start.png`, `02-jev-vs-robot.png`, `03-over-robot.png`, `04-you-vs-jev.png`, `05-over-human.png`,
 `06-jev-vs-jev.png`, `mobile.png`.
 
 ## Files
 - `engine.mjs` — arena, simultaneous collisions, BFS/flood fill, territory, isolated regions, classic bot (and fallback),
-  `visaoMoto` (Jev's `state`) and `perguntasMoto`.
+  `bikeView` (Jev's `state`) and `bikeQuestions`.
 - `server.mjs` — matches (adaptive tick, decision pipeline, pause, abandonment, scoreboard), routes:
-  `POST /api/partida {modo}`, `GET /api/partida/:id/sse`, `POST /api/partida/:id/tecla {dir 0-3}`,
-  `POST /api/partida/:id/pausa {pausar}`, `POST /api/partida/:id/sair`, `GET /api/info`.
+  `POST /api/match {mode}`, `GET /api/match/:id/sse`, `POST /api/match/:id/key {dir 0-3}`,
+  `POST /api/match/:id/pause {pause}`, `POST /api/match/:id/leave`, `GET /api/info`.
 - `public/` — `index.html` (the cabinet: marquee, CRT screen, control panel and the side screens), `tron.css`
   (1982 arcade identity), `app.js` (layered canvas: grid, glow, core, interpolated bikes, particles;
   probability HUD; panels; keyboard, swipe and D-pad).
@@ -100,7 +100,7 @@ Captures: `test/shots/01-inicio.png`, `02-jev-vs-robo.png`, `03-fim-robo.png`, `
 
 ## Deploy
 - Node 22, zero dependencies. `PORT=4114`, `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`), `DATA_DIR` (default
-  `apps/tron/data-runtime/`, gitignored) with `placar.json` (scoreboard of the day, São Paulo timezone).
+  `apps/tron/data-runtime/`, gitignored) with `scoreboard.json` (scoreboard of the day, Sao Paulo timezone).
 - SSE: the proxy must keep the connection open and unbuffered (the kit already sends `X-Accel-Buffering: no`; in nginx use
   `proxy_buffering off` and `proxy_read_timeout` ≥ 5 min).
 - Matches live in memory: restarting the process ends matches in progress.

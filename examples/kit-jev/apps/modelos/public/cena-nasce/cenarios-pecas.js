@@ -1,4 +1,4 @@
-// Peças e helpers do desenho dos cenários. Não conhece base nem variante: só sabe desenhar.
+// Pieces and helpers for drawing scenarios. Knows neither base nor variant: it only knows how to draw.
 export const V = 'viewBox="-200 0 2000 900" preserveAspectRatio="none"';
 
 export const svg = (corpo, defs = '') =>
@@ -14,20 +14,20 @@ export const rad = (id, cores) =>
   cores.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('') +
   `</radialGradient>`;
 
-// números pseudoaleatórios estáveis: o mesmo desenho sempre
+// stable pseudorandom numbers: same drawing every time
 export function rnd(semente) {
   let s = semente >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-// semente estável por id: a mesma variante desenha sempre igual
+// stable seed per id: the same variant always draws the same way
 export function hashDe(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
 
-// ---------- vegetação ----------
+// ---------- vegetation ----------
 export function arvoreRedonda(x, y, t, c1 = '#7fd35a', c2 = '#3b8f3a', id = 'arv') {
   return `<g><rect x="${x - t * 0.07}" y="${y - t * 0.42}" width="${t * 0.14}" height="${t * 0.44}" rx="${t * 0.05}" fill="url(#${id}-tronco)"/>`
     + `<circle cx="${x - t * 0.18}" cy="${y - t * 0.52}" r="${t * 0.26}" fill="url(#${id}-copa)"/><circle cx="${x + t * 0.2}" cy="${y - t * 0.55}" r="${t * 0.27}" fill="url(#${id}-copa)"/>`
@@ -64,8 +64,8 @@ export function florzinhas(r, n, y0, y1, cores) {
   return s;
 }
 
-// ---------- peças de chão e de cenário ----------
-// pedras soltas no chão (praia rochosa, caverna, obra)
+// ---------- ground and scenery pieces ----------
+// loose stones on the ground (rocky beach, cave, construction site)
 export function pedras(r, n, y0, y1, cor = '#7b8794') {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -76,14 +76,14 @@ export function pedras(r, n, y0, y1, cor = '#7b8794') {
   return s;
 }
 
-// costão rochoso: pedra sólida subindo da areia (praia rochosa)
+// rocky shore: solid rock rising from the sand (rocky beach)
 export function costao(cor = '#8b9aa8', y = 700) {
   return `<path d="M-200 ${y} L-60 ${y - 90} L40 ${y - 40} L180 ${y - 130} L320 ${y} Z" fill="${cor}"/>`
     + `<path d="M1400 ${y} L1540 ${y - 110} L1660 ${y - 50} L1800 ${y - 140} L1800 ${y} Z" fill="${cor}"/>`
     + `<path d="M-60 ${y - 90} L40 ${y - 40} L180 ${y - 130} L260 ${y - 40}" stroke="#6b7b8a" stroke-width="4" fill="none"/>`;
 }
 
-// estrela-do-mar e concha avulsas (fundo do mar, praia)
+// starfish and shell scattered (seabed, beach)
 export function estrelaDoMar(x, y, t, cor) {
   const p = [];
   for (let i = 0; i < 10; i++) {
@@ -107,7 +107,7 @@ export function conchas(r, n, y0, y1) {
   return s;
 }
 
-// folhas secas espalhadas (floresta outono)
+// dry leaves scattered (autumn forest)
 export function folhasSecas(r, n, y0, y1) {
   const cores = ['#d98a3d', '#b45309', '#e0b04a'];
   let s = '';
@@ -118,7 +118,7 @@ export function folhasSecas(r, n, y0, y1) {
   return s;
 }
 
-// troncos queimados, sem copa (floresta queimada)
+// charred trunks without crowns (burned forest)
 export function troncosQueimados(r, n, y0, y1) {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -129,21 +129,21 @@ export function troncosQueimados(r, n, y0, y1) {
   return s;
 }
 
-// paredes em ruína com ameias quebradas (castelo em ruínas, floresta queimada)
+// ruined walls with broken battlements (ruined castle, burned forest)
 export function ruinas(x, y, t) {
   return `<g fill="#9ca3af">`
     + `<path d="M${x} ${y} L${x} ${y - t} L${x + t * 0.12} ${y - t} L${x + t * 0.12} ${y - t * 0.8} L${x + t * 0.24} ${y - t * 0.9} L${x + t * 0.36} ${y - t * 0.6} L${x + t * 0.48} ${y - t * 0.78} L${x + t * 0.6} ${y} Z"/>`
     + `</g><path d="M${x} ${y} L${x + t * 0.6} ${y}" stroke="#6b7280" stroke-width="4"/>`;
 }
 
-// cristais brilhando (caverna cristais, planeta alienígena)
+// shining crystals (crystal cave, alien planet)
 export function cristais(x, y, t) {
   return `<g><path d="M${x} ${y} L${x - t * 0.22} ${y - t * 0.9} L${x} ${y - t * 1.35} L${x + t * 0.22} ${y - t * 0.9} Z" fill="#7dd3fc" opacity=".9"/>`
     + `<path d="M${x} ${y} L${x + t * 0.2} ${y - t * 0.7} L${x + t * 0.42} ${y} Z" fill="#38bdf8" opacity=".75"/>`
     + `<path d="M${x} ${y} L${x - t * 0.2} ${y - t * 0.7} L${x - t * 0.42} ${y} Z" fill="#a5f3fc" opacity=".6"/></g>`;
 }
 
-// tochas, para mina e masmorra
+// torches, for mine and dungeon
 export function tochas(r, n, y0, y1) {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -155,7 +155,7 @@ export function tochas(r, n, y0, y1) {
   return s;
 }
 
-// bandeirinhas de festa (escola festa junina, castelo em festa, circo)
+// party pennants (June festival school, party castle, circus)
 export function bandeirinhas(y, cores = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6']) {
   let s = `<path d="M-200 ${y} Q600 ${y + 40} 1800 ${y}" stroke="#6b7280" stroke-width="2" fill="none"/>`;
   for (let i = 0; i < 40; i++) {
@@ -165,7 +165,7 @@ export function bandeirinhas(y, cores = ['#ef4444', '#f59e0b', '#22c55e', '#3b82
   return s;
 }
 
-// caixas empilhadas (galpão, mercado, mudança)
+// stacked crates (warehouse, market, moving)
 export function caixas(r, n, y0, y1, cor = '#c98b3f') {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -176,7 +176,7 @@ export function caixas(r, n, y0, y1, cor = '#c98b3f') {
   return s;
 }
 
-// macas e soro (hospital, clínica)
+// stretchers and IV drip (hospital, clinic)
 export function macas(r, n, y0, y1) {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -187,7 +187,7 @@ export function macas(r, n, y0, y1) {
   return s;
 }
 
-// neve acumulada no chão (geada em qualquer base, telhados)
+// snow accumulated on the ground (frost on any base, roofs)
 export function neveAcumulada(r, n, y0, y1) {
   let s = '';
   for (let i = 0; i < n; i++) {
@@ -197,7 +197,7 @@ export function neveAcumulada(r, n, y0, y1) {
   return s;
 }
 
-// areia fina ou poeira voando (maresia, tempestade de areia, nebulosa)
+// fine sand or dust flying (sea spray, sandstorm, nebula)
 export function poeira(cor = '#e8d7a8', op = 0.35) {
   let s = '';
   for (let i = 0; i < 60; i++) {

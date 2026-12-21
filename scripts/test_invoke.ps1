@@ -20,16 +20,16 @@ foreach ($el in $allInDoc) {
 }
 
 if ($btnDoc -ne $null) {
-    Write-Host "Invocando InvokePattern no botao Documento..."
+    Write-Host "Invoking InvokePattern on the Documento button..."
     $inv = [System.Windows.Automation.InvokePattern]$btnDoc.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
     $inv.Invoke()
-    Write-Host "Invoke executado com sucesso!"
+    Write-Host "Invoke executed successfully!"
 }
 
 Start-Sleep -Milliseconds 800
 
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-Write-Host "`nElementos no documento apos Invoke:"
+Write-Host "`nElements in the document after Invoke:"
 for ($i = 0; $i -lt $allInDoc2.Count; $i++) {
     $el = $allInDoc2[$i]
     $name = $el.Current.Name

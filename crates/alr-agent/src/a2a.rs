@@ -239,7 +239,7 @@ impl DiffEngine {
     }
 }
 
-/// Executor de Pipeline de Agentes A2A (Sequencial e Integrado)
+/// A2A Agent Pipeline Executor (Sequential and Integrated)
 pub struct A2APipelineRunner {
     agents: HashMap<String, AgentCard>,
 }

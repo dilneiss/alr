@@ -1,8 +1,8 @@
 /* =====================================================================================
-   Carro Autônomo · cockpit de carro esportivo
-   O canvas é o para-brisa (com colunas A discretas). Embaixo, o cluster: velocímetro com a
-   faixa vermelha acima do limite, a tela central com a decisão do Jev (a manobra acende
-   como luz-espia) e o medidor de perigo. À direita, o computador de bordo e o console.
+   Autonomous Car · sports-car cockpit
+   The canvas is the windshield (with subtle A-pillars). Below it, the cluster: speedometer with the
+   red band above the limit, the central display with Jev's decision (the maneuver lights up
+   like a warning lamp) and the hazard gauge. On the right, the trip computer and the console.
    ===================================================================================== */
 
 @font-face { font-family: "Saira Condensed"; src: url("fonts/saira-condensed-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -12,26 +12,26 @@
 @font-face { font-family: "Chivo Mono"; src: url("fonts/chivo-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  /* paleta do conceito */
-  --noite: #0A1426;          /* azul-noite */
-  --casco: #060D1A;          /* carcaça do painel */
-  --tela: #040A15;           /* telas (fundo de LCD) */
-  --branco: #F2F4F7;         /* branco de instrumento */
+  /* concept palette */
+  --noite: #0A1426;          /* night blue */
+  --casco: #060D1A;          /* panel shell */
+  --tela: #040A15;           /* screens (LCD background) */
+  --branco: #F2F4F7;         /* instrument white */
   --muted: #A3B1C6;
   --dim: #8494AB;
-  --jev: #3AA0FF;            /* azul elétrico: o Jev */
+  --jev: #3AA0FF;            /* electric blue: Jev */
   --jev-rgb: 58, 160, 255;
-  --ambar: #FFB020;          /* âmbar de alerta */
-  --vermelho: #E5322D;       /* faixa vermelha */
-  --vermelho-hi: #FF5A4E;    /* vermelho para texto e luzes */
-  --verde: #34D27B;          /* verde de pisca-pisca (luz-espia) */
+  --ambar: #FFB020;          /* alert amber */
+  --vermelho: #E5322D;       /* red band */
+  --vermelho-hi: #FF5A4E;    /* red for text and lights */
+  --verde: #34D27B;          /* blinker green (warning lamp) */
   --filete: rgba(242, 244, 247, .08);
   --filete-2: rgba(242, 244, 247, .15);
   --carbono:
     linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .28)),
     conic-gradient(from 90deg, #0B1628 0 25%, #070F1D 0 50%, #0B1628 0 75%, #070F1D 0) 0 0 / 6px 6px;
 
-  /* variáveis do design system compartilhado, trazidas para o cockpit */
+  /* shared design-system variables, brought into the cockpit */
   --bg: var(--noite);
   --bg-elev: #0E1B31;
   --bg-elev-2: #13233D;
@@ -73,14 +73,14 @@ body {
     linear-gradient(180deg, #0A1426 0%, #070E1C 100%) fixed;
   background-color: var(--noite);
 }
-/* o degradê radial e a grade compartilhados não combinam com o interior de um carro */
+/* the shared radial gradient and grid do not match a car interior */
 body::before, body::after { content: none; display: none; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 ::selection { background: rgba(58, 160, 255, .35); }
 :focus-visible { outline: 2px solid var(--jev); outline-offset: 2px; }
 .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--jev); -webkit-text-fill-color: currentColor; }
 
-/* ======================================================================== topbar (teto) */
+/* ======================================================================== topbar (roof) */
 .jev-topbar {
   background: linear-gradient(180deg, #081224 0%, #050C18 100%);
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -119,7 +119,7 @@ body::before, body::after { content: none; display: none; }
 .jev-topbar .jev-btn:hover { border-color: var(--border-hover); background: linear-gradient(180deg, #1A2D4E, #0F1E36); }
 .jev-topbar .jev-btn--ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--muted); }
 .jev-topbar .jev-btn--ghost:hover { color: var(--branco); border-color: var(--filete-2); background: transparent; }
-/* o 🔍 do kit vira uma lupa desenhada (o emoji fica com tamanho 0) */
+/* the kit's 🔍 becomes a drawn magnifier (the emoji has size 0) */
 .jev-topbar button[title^="Ver exatamente"] { font-size: 0; gap: 0; }
 .jev-topbar button[title^="Ver exatamente"] > span { font-size: 15px; }
 .jev-topbar button[title^="Ver exatamente"]::before {
@@ -129,7 +129,7 @@ body::before, body::after { content: none; display: none; }
 }
 @media (max-width: 900px) { .jev-topbar button[title^="Ver exatamente"]::before { margin-right: 0; } }
 
-/* ======================================================================== cockpit (grade) */
+/* ======================================================================== cockpit (grid) */
 .cockpit {
   --side: 372px;
   display: grid;
@@ -148,7 +148,7 @@ body::before, body::after { content: none; display: none; }
 .console { grid-area: console; flex: none; }
 .board { grid-area: board; flex: 1 1 auto; }
 
-/* ======================================================================== para-brisa */
+/* ======================================================================== windshield */
 .windshield {
   position: relative; min-height: 0; min-width: 0;
   padding: 7px 7px 9px;
@@ -163,14 +163,14 @@ body::before, body::after { content: none; display: none; }
   box-shadow: inset 0 0 0 1px rgba(160, 200, 255, .08);
 }
 .stage canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
-/* vidro: faixa degradê do topo do para-brisa + um reflexo discreto */
+/* glass: gradient band at the top of the windshield + a subtle reflection */
 .glass {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background:
     linear-gradient(180deg, rgba(3, 8, 18, .7) 0, rgba(3, 8, 18, .3) 54px, rgba(3, 8, 18, 0) 120px),
     linear-gradient(104deg, transparent 0 57%, rgba(214, 232, 255, .045) 61%, transparent 67%);
 }
-/* colunas A: cunhas escuras com um filete de luz na borda interna */
+/* A-pillars: dark wedges with a thin light line on the inner edge */
 .pillar {
   position: absolute; top: 0; z-index: 4; width: 40px; height: 54%; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23010409'/%3E%3Cstop offset='.7' stop-color='%23060E1C'/%3E%3Cstop offset='1' stop-color='%230D1A30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H40L0 100Z' fill='url(%23p)'/%3E%3Cpath d='M40 0 0 100' fill='none' stroke='%235D7BA8' stroke-opacity='.5' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
@@ -178,7 +178,7 @@ body::before, body::after { content: none; display: none; }
 .pillar.l { left: 0; }
 .pillar.r { right: 0; transform: scaleX(-1); }
 
-/* HUD: notificações do percurso (topo, à esquerda) */
+/* HUD: trip notifications (top, left) */
 .feed { position: absolute; left: 50px; top: 14px; z-index: 3; width: min(360px, 40%); display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
 .feed div {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: baseline;
@@ -191,7 +191,7 @@ body::before, body::after { content: none; display: none; }
 .feed div.old { opacity: 0; }
 @keyframes feed-in { from { opacity: 0; transform: translateX(-14px); } }
 
-/* HUD: navegação (minimapa) */
+/* HUD: navigation (minimap) */
 .nav {
   position: absolute; right: 50px; top: 14px; z-index: 3; width: 184px; height: 114px; border-radius: 8px;
   background: rgba(4, 10, 22, .8);
@@ -200,7 +200,7 @@ body::before, body::after { content: none; display: none; }
 .nav canvas { width: 100%; height: 100%; display: block; }
 .nav-lbl { position: absolute; left: 12px; top: 0; padding: 3px 7px 4px 8px; border-radius: 0 0 4px 4px; background: #040A15; box-shadow: 0 0 0 1px rgba(58, 160, 255, .22); clip-path: inset(0 -2px -2px -2px); font: 700 9.5px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; color: var(--jev); }
 
-/* HUD: o "pensamento" do Jev projetado junto do carro */
+/* HUD: Jev's "thought" projected next to the car */
 .thought {
   --a-rgb: var(--jev-rgb);
   position: absolute; left: 50%; top: calc(70% + 30px); transform: translate(-50%, 0); z-index: 3; pointer-events: none;
@@ -226,7 +226,7 @@ body::before, body::after { content: none; display: none; }
 .thought.emerg { animation: t-emerg .5s steps(1, end) infinite; }
 @keyframes t-emerg { 50% { border-color: rgba(var(--a-rgb), .15); } }
 
-/* dica de uso no pé do para-brisa */
+/* usage hint at the bottom of the windshield */
 .hint {
   position: absolute; left: 16px; bottom: 14px; z-index: 3; margin: 0; pointer-events: none;
   display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 6px;
@@ -235,7 +235,7 @@ body::before, body::after { content: none; display: none; }
 .hint svg { width: 16px; height: 16px; color: var(--ambar); flex: none; }
 .hint b { color: var(--ambar); font-weight: 600; }
 
-/* ======================================================================== sobreposições */
+/* ======================================================================== overlays */
 .overlay {
   position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 20px;
   background: radial-gradient(ellipse at 50% 45%, rgba(3, 8, 18, .25), rgba(3, 8, 18, .66));
@@ -246,7 +246,7 @@ body::before, body::after { content: none; display: none; }
   box-shadow: inset 0 0 0 1px rgba(58, 160, 255, .22), 0 30px 80px rgba(0, 0, 0, .55);
   animation: card-in .5s cubic-bezier(.2, .8, .2, 1) .15s both;
 }
-/* cantoneiras de HUD */
+/* HUD corner brackets */
 .ov-card::before, .ov-card::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--jev); pointer-events: none; }
 .ov-card::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
 .ov-card::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
@@ -261,7 +261,7 @@ body::before, body::after { content: none; display: none; }
 .ov-card .route { list-style: none; display: none; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin: 0 auto 20px; padding: 0; max-width: 540px; font: 600 13px/1.2 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .ov-card .route li + li::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 12px; border-radius: 50%; background: var(--vermelho); vertical-align: middle; }
 .ov-card .fine { text-wrap: balance; margin-top: 14px; font: 400 12.5px/1.4 var(--mono); color: var(--dim); }
-/* botão de partida: redondo, com anel metálico e luz que respira */
+/* start button: round, with a metal ring and a breathing light */
 .start-btn {
   position: relative; width: 132px; height: 132px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
   display: inline-grid; place-items: center; align-content: center; gap: 6px;
@@ -288,7 +288,7 @@ body::before, body::after { content: none; display: none; }
 .stage:has(> .overlay:not([hidden]):not(.soft)) :is(.nav, .feed, .hint) { opacity: 0; }
 .nav, .feed, .hint { transition: opacity .3s; }
 .overlay[data-kind="inicio"] { place-items: start center; padding-top: clamp(14px, 4.5%, 34px); background: linear-gradient(180deg, rgba(3, 8, 18, .72) 0%, rgba(3, 8, 18, .5) 55%, rgba(3, 8, 18, .12) 100%); }
-/* pausa: cartão menor no alto, sem escurecer a pista */
+/* pause: smaller card at the top, without dimming the track */
 .overlay.soft { background: none; pointer-events: none; place-items: start center; padding-top: 16%; }
 .overlay.soft .ov-card { pointer-events: auto; max-width: 440px; padding: 16px 22px 16px; }
 .overlay.soft .ov-card h2 { font-size: 28px; margin-bottom: 6px; }
@@ -307,14 +307,14 @@ body::before, body::after { content: none; display: none; }
 .mfd { grid-area: mfd; }
 .pod-risk { grid-area: rk; }
 
-/* ---------------------------------------------------------------- mostradores analógicos */
+/* ---------------------------------------------------------------- analog gauges */
 .pod { position: relative; container-type: inline-size; width: 100%; max-width: 214px; aspect-ratio: 1; justify-self: center; }
 .dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 .dial .bezel { fill: none; stroke: url(#g-bezel); stroke-width: 5; }
 .dial .face { fill: url(#g-face); }
 .dial .band-red, .dial .band-amber { fill: none; stroke-width: 9; }
 .dial .band-red { stroke: var(--vermelho); }
-/* a faixa móvel (limite → 80) é só do velocímetro; no medidor de perigo valem os atributos do SVG (2,5 a 3) */
+/* the moving band (limit → 80) belongs only to the speedometer; on the hazard gauge the SVG attributes apply (2.5 to 3) */
 .pod-speed .band-red { stroke-dasharray: 90 999; stroke-dashoffset: -150; transition: stroke-dasharray .7s cubic-bezier(.2, .8, .2, 1), stroke-dashoffset .7s cubic-bezier(.2, .8, .2, 1); }
 .dial .band-amber { stroke: var(--ambar); opacity: .8; }
 .dial .sweep-trk { fill: none; stroke: rgba(242, 244, 247, .06); stroke-width: 3; }
@@ -346,7 +346,7 @@ body::before, body::after { content: none; display: none; }
   font: 700 max(13px, 8.6cqi)/1 var(--font); color: #0A1426;
   box-shadow: 0 0 0 2px #050B16, 0 6px 14px rgba(0, 0, 0, .55);
 }
-/* pulso quando o limite muda: 1× → 1,18× → 1× em 0,6 s (o app.js tira a classe no animationend) */
+/* pulse when the limit changes: 1× → 1.18× → 1× in 0.6 s (app.js removes the class on animationend) */
 .limit.bump { animation: limit-bump .6s ease; }
 @keyframes limit-bump { 50% { transform: scale(1.18); } }
 .pod-risk .cap { margin-bottom: 3px; font: 600 max(8px, 4.2cqi)/1 var(--font); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
@@ -356,7 +356,7 @@ body::before, body::after { content: none; display: none; }
 .risk-levels .jev-score { gap: 3px; }
 .risk-levels .jev-score .seg { height: 5px; border-radius: 1px; background: rgba(242, 244, 247, .09); }
 
-/* ---------------------------------------------------------------- tela central: a decisão do Jev */
+/* ---------------------------------------------------------------- central display: Jev's decision */
 .mfd {
   --a-rgb: 132, 148, 171;
   container: mfd / inline-size;
@@ -414,7 +414,7 @@ body::before, body::after { content: none; display: none; }
 @keyframes gear-in { from { opacity: .45; transform: translateY(4px); } }
 
 .mfd:not([data-acao=""]):has(.live:not(.on)) :is(.dec, .tts) { opacity: .55; filter: saturate(.55); transition: opacity .3s, filter .3s; }
-/* luzes-espia: uma por manobra, com a probabilidade do Jev */
+/* warning lamps: one per maneuver, with Jev's probability */
 .tts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .tt {
   --c: 132, 148, 171;
@@ -447,14 +447,14 @@ body::before, body::after { content: none; display: none; }
   .tt .nm i { display: none; }
   .tt .pc { font-size: 12px; }
 }
-/* pisca-pisca de verdade (~1,4 Hz) quando o Jev escolhe trocar de faixa */
+/* real blinker (~1.4 Hz) when Jev chooses to change lanes */
 .tt.on[data-k^="mudar"] .ti { animation: blink .72s steps(1, end) infinite; }
 @keyframes blink { 50% { color: rgba(242, 244, 247, .2); filter: none; } }
 
 .tape { position: relative; min-height: 28px; }
 .tape canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* ======================================================================== console (partida e comandos) */
+/* ======================================================================== console (start and commands) */
 .console { min-width: 0; }
 .toolbar {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ign mode reset" "sw sw sw";
@@ -507,7 +507,7 @@ body::before, body::after { content: none; display: none; }
 .switches .tool { flex-direction: column; gap: 5px; min-height: 60px; padding: 9px 6px 7px; font-size: 15px; }
 .switches .tool kbd { position: absolute; right: 6px; top: 6px; margin: 0; }
 
-/* ======================================================================== computador de bordo */
+/* ======================================================================== trip computer */
 .board {
   display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; padding: 0 14px 12px; border-radius: 14px;
   background: linear-gradient(180deg, #071124 0%, #040A15 100%);
@@ -585,7 +585,7 @@ body::before, body::after { content: none; display: none; }
 .odo .odo-n { margin-left: auto; font: 500 12px/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ======================================================================== camada do Jev (inspetor, diagramas, avisos) */
+/* ======================================================================== Jev layer (inspector, diagrams, notices) */
 .jev-drawer { background: #071022; border-left-color: rgba(58, 160, 255, .28); }
 .jev-drawer header h3 { font: 700 18px/1.1 var(--font); }
 .jev-drawer .explain { font: 400 15px/1.45 var(--font); background: rgba(58, 160, 255, .07); border-color: rgba(58, 160, 255, .25); }
@@ -601,7 +601,7 @@ body::before, body::after { content: none; display: none; }
 .jev-footer { max-width: none; padding: 16px 18px; background: #050B16; border-top: 1px solid var(--filete); font: 400 14px/1.4 var(--font); color: var(--dim); }
 .jev-footer a { color: var(--muted); }
 
-/* ======================================================================== entrada orquestrada */
+/* ======================================================================== orchestrated intro */
 @media (prefers-reduced-motion: no-preference) {
   .windshield { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
   .cluster { animation: rise .7s cubic-bezier(.2, .8, .2, 1) .12s both; }
@@ -612,7 +612,7 @@ body::before, body::after { content: none; display: none; }
   .board .page:nth-of-type(2) { animation-delay: .38s; }
   .board .page:nth-of-type(3) { animation-delay: .46s; }
   .board .page:nth-of-type(4) { animation-delay: .54s; }
-  /* ao ligar: os ponteiros varrem a escala e as luzes-espia acendem (checagem de lâmpadas), como num carro */
+  /* on power-up: the needles sweep the scale and the warning lamps light (bulb check), like in a car */
   .sweep-in { animation: needle-sweep 1.5s cubic-bezier(.45, 0, .2, 1) .5s both; }
   .tt .ti { animation: bulb-check 1.3s ease 1s; }
 }
@@ -621,7 +621,7 @@ body::before, body::after { content: none; display: none; }
 @keyframes needle-sweep { 0% { transform: rotate(0); } 45%, 55% { transform: rotate(240deg); } 100% { transform: rotate(0); } }
 @keyframes bulb-check { 10%, 72% { color: rgb(var(--c)); filter: drop-shadow(0 0 6px rgba(var(--c), .9)); } }
 
-/* ======================================================================== responsivo */
+/* ======================================================================== responsive */
 @container cluster (max-width: 900px) {
   .binnacle { grid-template-columns: 190px minmax(0, 1fr) 176px; gap: 12px; padding: 12px 12px; }
   .tt { padding: 6px 6px; }
@@ -712,7 +712,7 @@ body::before, body::after { content: none; display: none; }
   #log li { grid-template-columns: 38px 60px minmax(0, 1fr); gap: 6px; }
 }
 @media (max-width: 480px) {
-  /* só o valor da latência na barra do topo, com um rótulo curto */
+  /* only the latency value in the top bar, with a short label */
   .jev-metric.lat { font-size: 0; gap: 0; padding: 7px 8px; }
   .jev-metric.lat::before { content: "lat."; margin-right: 5px; font: 600 10px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
   .jev-metric.lat b { font-size: 12px; }
@@ -735,7 +735,7 @@ body::before, body::after { content: none; display: none; }
   #log .tag { display: none; }
 }
 
-/* o cartão inicial se ajusta ao para-brisa (depois das regras de celular, para prevalecer) */
+/* the opening card fits the windshield (after the phone rules, so it wins) */
 @container ws (min-width: 820px) {
   .overlay[data-kind="inicio"] .ov-card {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "eb btn" "h2 btn" "p btn" "rt btn" "fine fine";

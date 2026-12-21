@@ -1,7 +1,7 @@
 # The 100 kit apps
 
 Number, name and what each one does. To install, tell your agent the number or the name (or run
-`node kit/jev-kit.mjs apps escolher 1 5 18-27`). Apps 1 to 17 are **large** (each has its own server and
+`node kit/jev-kit.mjs apps choose 1 5 18-27`). Apps 1 to 17 are **large** (each has its own server and
 address); apps 18 to 100 are **models** (one file each, all on a single server).
 
 This page is generated from `catalogo.json` by `node scripts/build_kit_catalog_md.mjs`.

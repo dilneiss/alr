@@ -58,6 +58,9 @@ try {
             browserErrors.push(message.params.exceptionDetails.exception?.description
                 || message.params.exceptionDetails.text);
         }
+        if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+            browserErrors.push(message.params.args.map((arg) => arg.value ?? arg.description ?? '').join(' '));
+        }
         const request = pending.get(message.id);
         if (!request) return;
         pending.delete(message.id);
@@ -83,7 +86,22 @@ try {
         for (;;) {
             const value = await evaluate(expression);
             if (value) return value;
-            if (Date.now() > deadline) throw new Error(`Timeout waiting for ${label}`);
+            if (Date.now() > deadline) {
+                const errors = browserErrors.length ? `; browser errors: ${browserErrors.join(' | ')}` : '';
+                let diag = '';
+                try {
+                    diag = await evaluate(`(() => {
+                        const menu = window.ALR_MENU_CATEGORIES || {};
+                        const keys = Object.keys(menu);
+                        const counts = {};
+                        for (const key of keys) counts[key] = menu[key].items.filter((it) => it.kitApp).length;
+                        return JSON.stringify({ keys, counts, hasInit: typeof window.initKitEmbedded });
+                    })()`);
+                } catch (err) {
+                    diag = String(err);
+                }
+                throw new Error(`Timeout waiting for ${label}${errors}; diag=${diag}`);
+            }
             await delay(25);
         }
     };
@@ -330,7 +348,7 @@ try {
     const carroWorkResult = await evaluate(`({
         pills: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-res-pill')).map((n) => n.textContent),
         steps: document.querySelectorAll('#kjev-test-work-result .kjev-work-step').length,
-        okSteps: document.querySelectorAll('#kjev-test-work-result .kjev-work-step:not(.erro)').length,
+        okSteps: document.querySelectorAll('#kjev-test-work-result .kjev-work-step:not(.erro)').length, // i18n-exempt: CSS class selector
         highlights: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-work-hl-label')).map((n) => n.textContent),
         values: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-work-hl-value')).map((n) => n.textContent),
         raw: document.querySelector('#kjev-test-work-result details.kjev-raw-response pre')?.textContent || '',
@@ -630,7 +648,7 @@ try {
     );
     const aggregate = await evaluate(`({
         status: document.getElementById('kjev-test-all-status').textContent,
-        errorClass: document.getElementById('kjev-test-all-status').classList.contains('erro'),
+        errorClass: document.getElementById('kjev-test-all-status').classList.contains('erro'), // i18n-exempt: CSS class selector
         rows: document.querySelectorAll('#kjev-test-all-results .kjev-test-all-row').length,
         okCells: document.querySelectorAll('#kjev-test-all-results .kjev-test-all-cell.ok').length,
         primitives: document.querySelector('#kjev-test-all-results .kjev-test-all-primitives')?.textContent || '',
@@ -664,7 +682,7 @@ try {
         const status = document.getElementById('kjev-test-all-works-status');
         return {
             text: status.textContent,
-            errorClass: status.classList.contains('erro'),
+            errorClass: status.classList.contains('erro'), // i18n-exempt: CSS class selector
             rows: rows.length,
             statuses: cells.map((row) => row[0]),
             alrCells: cells.map((row) => row[1]),

@@ -8,7 +8,7 @@
 @font-face { font-family: 'Onest'; src: url('fonts/onest-wght.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  /* paleta do conceito */
+  /* concept palette */
   --sand: #EFE6D6;
   --sand-2: #E5D9C3;
   --paper: #FBF7EF;
@@ -40,7 +40,7 @@
   --noise-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .16 0 0 0 0 .13 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --noise-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* o design system compartilhado, traduzido para o conceito (a camada do Jev restaura os valores escuros abaixo) */
+  /* the shared design system, translated to the concept (the Jev layer restores the dark values below) */
   --bg: var(--sand);
   --bg-elev: var(--paper);
   --bg-elev-2: var(--paper-2);
@@ -62,7 +62,7 @@
   font-synthesis: none;
 }
 
-/* ---------- camada do Jev: inspetor, diagrama e toasts continuam no tema escuro original ---------- */
+/* ---------- Jev layer: inspector, diagram and toasts keep the original dark theme ---------- */
 .jev-drawer, .jev-drawer-backdrop, .jev-dg, .jev-toasts {
   --bg-card: rgba(255, 255, 255, .04);
   --bg-card-2: rgba(255, 255, 255, .065);
@@ -81,12 +81,12 @@
   color: var(--text);
 }
 .jev-drawer ::-webkit-scrollbar-thumb, .jev-dg ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .14); }
-.jev-drawer:not(.open) { box-shadow: none; } /* fechado, a sombra do kit vazava como uma faixa escura na borda direita da mesa */
+.jev-drawer:not(.open) { box-shadow: none; } /* when closed, the kit shadow leaked as a dark strip on the right edge of the table */
 .jev-toast { background: var(--olive); color: var(--board-text); border: 1px solid rgba(0, 0, 0, .3); border-left: 4px solid var(--mustard); border-radius: 8px; font-family: var(--sans); box-shadow: 0 16px 30px -14px rgba(31, 40, 29, .7); }
 .jev-toast.err { border-left-color: #E4572E; }
 .jev-toast.ok { border-left-color: #93A86F; }
 
-/* ---------- base: a mesa ---------- */
+/* ---------- base: the table ---------- */
 html { background: var(--sand); }
 body {
   background-color: var(--sand);
@@ -106,7 +106,7 @@ a { color: var(--terra-ink); }
 .jev-shell :focus-visible, .jev-topbar :focus-visible, .minibar:focus-visible { outline: 2.5px solid var(--terra); outline-offset: 2px; }
 .seller :focus-visible { outline-color: var(--mustard); }
 
-/* ---------- barra do topo (compartilhada, reestilizada) ---------- */
+/* ---------- top bar (shared, restyled) ---------- */
 .jev-topbar {
   background: var(--sand);
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -161,10 +161,10 @@ a { color: var(--terra-ink); }
 .tcount.bump { animation: bump .6s var(--spring); }
 @keyframes bump { 40% { transform: scale(1.35); background: var(--terra); } }
 
-/* ---------- a mesa dividida: ficha 58% · prancheta 42% ---------- */
+/* ---------- split table: form 58% · clipboard 42% ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: 28px; align-items: stretch; }
 
-/* ---------- a ficha (papel) ---------- */
+/* ---------- the form (paper) ---------- */
 .fcard {
   position: relative; display: flex; flex-direction: column; min-width: 0;
   min-height: max(620px, calc(100vh - 170px));
@@ -176,7 +176,7 @@ a { color: var(--terra-ink); }
 .fbrand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font: 700 11.5px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fmark { flex: none; width: 9px; height: 9px; background: var(--terra); transform: rotate(45deg); }
 .fstep { font: 600 12.5px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
-/* progresso em 8 casas, uma por pergunta */
+/* progress in 8 boxes, one per question */
 .fprog {
   position: relative; height: 4px; margin: 0 30px; background: var(--sand-2);
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 4px), transparent calc(12.5% - 4px) 12.5%);
@@ -208,7 +208,7 @@ a { color: var(--terra-ink); }
 .shake { animation: shake .4s ease; }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 
-/* capa da ficha */
+/* form cover */
 .welcome .kicker { display: inline-flex; align-items: center; gap: 10px; font: 700 11.5px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--terra-ink); }
 .welcome .kicker::before { content: ""; width: 8px; height: 8px; background: var(--terra); transform: rotate(45deg); }
 .welcome h2 { max-width: 650px; margin: 18px 0 16px; font: 400 clamp(32px, 3.45vw, 50px)/1.07 var(--serif); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
@@ -219,7 +219,7 @@ a { color: var(--terra-ink); }
 .wmeta li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
 .wmeta .ic { color: var(--terra-ink); }
 
-/* a pergunta */
+/* the question */
 .qn { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .qn-i { font: 400 22px/1 var(--serif); color: var(--terra); font-variant-numeric: lining-nums tabular-nums; }
 .qn-r { flex: 0 0 54px; height: 1px; background: var(--terra); opacity: .55; }
@@ -303,7 +303,7 @@ textarea.qi {
 .navbtn:disabled { opacity: .35; cursor: default; }
 .jev-shell .jev-empty { color: var(--ink-muted); border-color: var(--rule-2); border-radius: 10px; }
 
-/* ---------- selos (no papel) ---------- */
+/* ---------- badges (on paper) ---------- */
 .jev-shell .jev-badge { gap: 6px; padding: 4px 9px 3px; border-radius: 4px; border: 1px solid currentColor; background: transparent; font: 700 10.5px/1.3 var(--sans); letter-spacing: .12em; }
 .jev-shell .jev-badge .ic { width: 12px; height: 12px; }
 .jev-shell .jev-badge.violet { color: var(--paper); background: var(--olive); border-color: var(--olive); }
@@ -315,7 +315,7 @@ textarea.qi {
 .jev-shell .jev-badge.info { color: #50605F; }
 .jev-shell .jev-badge.good { color: var(--good); }
 
-/* ---------- finais ---------- */
+/* ---------- endings ---------- */
 .final { max-width: 720px; }
 @media (min-width: 1181px) {
   .stage:has(> .final) { padding: 12px 40px; }
@@ -375,7 +375,7 @@ textarea.qi {
 .why .wm { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(138, 95, 18, .4); font-size: 12.5px; color: var(--ink-muted); }
 .why .wm b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 
-/* ---------- a prancheta do vendedor ---------- */
+/* ---------- the seller clipboard ---------- */
 .seller {
   position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
   padding: 40px 22px 18px; border-radius: 20px; color: var(--board-text);
@@ -384,7 +384,7 @@ textarea.qi {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .07), inset 0 -3px 0 rgba(0, 0, 0, .22),
     0 3px 0 rgba(31, 40, 29, .45), 0 32px 48px -28px rgba(31, 40, 29, .8);
 }
-/* o prendedor de metal (assinatura) */
+/* the metal clip (signature) */
 .clip { position: absolute; top: -27px; left: 50%; z-index: 2; width: 184px; height: 62px; margin-left: -92px; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(20, 26, 18, .5)); }
 .clip svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 70%; }
 .clip .lever { transform-box: view-box; transform-origin: 92px 34px; }
@@ -404,7 +404,7 @@ textarea.qi {
 .sh-m b { color: var(--board-text); font-weight: 650; }
 .sh-m.err { color: #F4B49A; }
 
-/* veredito + medidor de compra em 30 dias */
+/* verdict + 30-day purchase meter */
 .sum { display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 18px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--olive-line); }
 .sum-l { min-width: 0; }
 .seller .jev-badge { gap: 7px; padding: 4px 8px 3px; border-radius: 3px; border: 1px solid rgba(251, 247, 239, .32); background: transparent; color: var(--board-muted); font: 700 10px/1.3 var(--sans); letter-spacing: .16em; }
@@ -518,7 +518,7 @@ textarea.qi {
 .chart .vl { font: 700 11.5px var(--sans); fill: var(--paper); font-variant-numeric: tabular-nums; }
 .chart .empty { font: 500 12px var(--sans); fill: var(--ink-soft); }
 
-/* os mostradores do BANT */
+/* the BANT dials */
 .bant { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .bt { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .dialw { width: 100%; max-width: 92px; }
@@ -566,7 +566,7 @@ textarea.qi {
 .ns-t b { font: 400 18px/1.15 var(--serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-t span { font-size: 12px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-p { display: grid; place-items: center; align-content: center; border-left: 2px dashed rgba(43, 42, 38, .45); font: 700 22px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
-.ns-p::after { content: "certeza"; display: block; margin-top: 5px; font: 700 8.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.ns-p::after { content: "certainty"; display: block; margin-top: 5px; font: 700 8.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
 .nextstep:not(.on) { background: rgba(251, 247, 239, .03); transform: none; -webkit-mask: none; mask: none; outline: 1.5px dashed rgba(251, 247, 239, .3); outline-offset: -1.5px; }
 .nextstep:not(.on) .ns-kicker, .nextstep:not(.on) .ns-t b, .nextstep:not(.on) .ns-t span, .nextstep:not(.on) .ns-p, .nextstep:not(.on) .ns-p::after { color: var(--board-muted); }
 .nextstep:not(.on) .ns-ic { border-color: rgba(251, 247, 239, .35); color: var(--board-muted); }
@@ -574,7 +574,7 @@ textarea.qi {
 .nextstep.swap { animation: ticket .6s var(--spring); }
 @keyframes ticket { 0% { transform: translateY(-12px) rotate(-3.5deg); opacity: .1; } 100% { transform: rotate(-.7deg); opacity: 1; } }
 
-/* ---------- painel de leads: o livro do vendedor ---------- */
+/* ---------- leads panel: the seller book ---------- */
 .leadsview {
   position: relative; min-height: 560px; padding: 26px 30px 30px; border-radius: 12px;
   background-color: var(--paper); background-image: var(--noise-dark);
@@ -600,8 +600,8 @@ textarea.qi {
 .lv-list { display: flex; flex-direction: column; }
 .lead { position: relative; border-bottom: 1px solid var(--rule); transition: background .2s; }
 .lead:hover { background: rgba(239, 230, 214, .5); }
-.lead.meu::before { content: ""; position: absolute; left: -30px; top: 16px; bottom: 16px; width: 4px; border-radius: 0 3px 3px 0; background: var(--mustard); }
-.lead.novo { animation: newlead 1.8s ease; }
+.lead.mine::before { content: ""; position: absolute; left: -30px; top: 16px; bottom: 16px; width: 4px; border-radius: 0 3px 3px 0; background: var(--mustard); }
+.lead.new { animation: newlead 1.8s ease; }
 @keyframes newlead { 0%, 35% { background: rgba(217, 164, 65, .3); } }
 .lrow { display: grid; grid-template-columns: 34px 56px minmax(0, 2.1fr) minmax(0, 1.3fr) 176px minmax(0, 1.25fr) 116px; align-items: center; gap: 16px; width: 100%; padding: 12px 4px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lrank { font: 400 17px var(--serif); font-variant-numeric: lining-nums; color: var(--ink-soft); text-align: center; }
@@ -619,9 +619,9 @@ textarea.qi {
 .lbant div { font: 700 10.5px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: center; }
 .lbant i { position: relative; display: block; height: 5px; margin-top: 4px; overflow: hidden; border-radius: 1px; background: rgba(43, 42, 38, .1); }
 .lbant i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); }
-.letapa { min-width: 0; font-size: 13px; }
-.letapa b { display: block; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.letapa span { display: block; font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lstage { min-width: 0; font-size: 13px; }
+.lstage b { display: block; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lstage span { display: block; font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lspark { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11.5px; color: var(--ink-soft); }
 .lspark svg { width: 110px; height: 30px; overflow: visible; }
 .sp-b { stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: 2 3; }
@@ -639,7 +639,7 @@ textarea.qi {
 .lv-art .a-clip { fill: #BDB5A3; }
 .lv-art .a-line { fill: none; stroke: var(--rule-2); stroke-width: 3; stroke-linecap: round; }
 
-/* ---------- barra compacta da prancheta (telas estreitas) ---------- */
+/* ---------- compact clipboard bar (narrow screens) ---------- */
 .minibar {
   position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px;
   border-radius: 12px; background: var(--olive); border: 1px solid rgba(0, 0, 0, .35); box-shadow: 0 16px 34px -12px rgba(31, 40, 29, .75);
@@ -658,7 +658,7 @@ textarea.qi {
 .jev-footer a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .jev-footer .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--terra-ink); -webkit-text-fill-color: currentColor; }
 
-/* ---------- entrada orquestrada + autoteste dos instrumentos ---------- */
+/* ---------- orchestrated entrance + instrument self-test ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
 @keyframes leverSnap { 0% { transform: translateY(-9px) rotate(-5deg); } 65% { transform: translateY(1.5px); } 100% { transform: none; } }
@@ -676,7 +676,7 @@ body.selftest .bt:nth-child(3) .ndl { animation-delay: .7s; }
 body.selftest .bt:nth-child(4) .ndl { animation-delay: .8s; }
 body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1); }
 
-/* ---------- responsivo ---------- */
+/* ---------- responsive ---------- */
 @media (max-width: 1380px) {
   .ruler { height: 66px; }
   .rz span { white-space: normal; line-height: 1.1; }
@@ -712,7 +712,7 @@ body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1
   .lwho { grid-area: w; }
   .lq { grid-area: q; }
   .lbant { grid-area: b; }
-  .letapa { grid-area: e; }
+  .lstage { grid-area: e; }
   .lspark { display: none; }
   .ldet { padding-left: 98px; }
 }
@@ -774,10 +774,10 @@ body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1
   .leadsview .jev-kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .leadsview .jev-kpi .v { font-size: 26px; }
   .lv-filters .jev-chip { min-height: 44px; }
-  .lead.meu::before { left: -16px; }
+  .lead.mine::before { left: -16px; }
   .lrow { grid-template-columns: 26px 48px minmax(0, 1fr); gap: 10px; padding: 12px 2px; }
   .lscore { width: 46px; height: 46px; font-size: 15px; }
-  .lq, .lbant, .letapa { grid-column: 3; }
+  .lq, .lbant, .lstage { grid-column: 3; }
   .ldet { padding: 0 4px 14px; }
   .lead.open .ldet { grid-template-columns: 1fr; }
 }

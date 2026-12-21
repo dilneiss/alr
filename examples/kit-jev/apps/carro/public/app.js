@@ -1,7 +1,7 @@
-/* Carro Autônomo — liga o simulador (sim.js), o renderizador (render.js) e o Jev (via /api/decidir).
-   Pipeline: pede a próxima decisão assim que a anterior chega (mínimo 0,33 s entre pedidos); a física não espera.
-   Interface em forma de cockpit: para-brisa (canvas), cluster (velocímetro, tela central com a manobra escolhida
-   acesa como luz-espia, medidor de perigo), console (partida e comandos) e computador de bordo. */
+/* Autonomous Car — connects the simulator (sim.js), the renderer (render.js), and Jev (via /api/decide).
+   Pipeline: requests the next decision as soon as the previous one arrives (minimum 0.33 s between requests); physics does not wait.
+   Cockpit-style interface: windshield (canvas), cluster (speedometer, central screen with the chosen maneuver
+   lit as a telltale light, danger meter), console (start and commands), and trip computer. */
 (function () {
   'use strict';
   const { fmt, el, bars, scoreMeter, toast, escapeHtml } = JevKit;
@@ -9,12 +9,12 @@
 
   const $ = (id) => document.getElementById(id);
   const C = window.CarroSim, RN = window.CarroRender;
-  const DT = 1 / 120;          // passo da física (s)
-  const MIN_GAP = 330;         // ms mínimos entre pedidos de decisão
-  const LINK_MS = 1600;        // sem decisão nova por mais que isso → carro freia por segurança
-  const MAX_RUN = Math.min(180, +(new URLSearchParams(location.search).get('maxrun')) || 180); // pausa automática após 3 min rodando (controle de custo; ?maxrun= só pode reduzir, para testes)
+  const DT = 1 / 120;          // physics step (s)
+  const MIN_GAP = 330;         // minimum ms between decision requests
+  const LINK_MS = 1600;        // no new decision for longer than this → car brakes for safety
+  const MAX_RUN = Math.min(180, +(new URLSearchParams(location.search).get('maxrun')) || 180); // auto-pause after 3 min running (cost control; ?maxrun= can only reduce it, for tests)
 
-  // manobras (a cor e o ícone de cada luz-espia estão em carro.css e no sprite SVG de index.html)
+  // maneuvers (the color and icon of each telltale light are in carro.css and the SVG sprite in index.html)
   const ACAO = {
     acelerar: { label: 'Accelerate' },
     manter: { label: 'Maintain speed' },
@@ -36,7 +36,7 @@
   const MOTIVO_CURTO = { pista_livre: 'clear road', carro_lento_a_frente: 'slow car', semaforo_vermelho: 'red light', semaforo_amarelo: 'yellow light', pedestre: 'pedestrian', obstaculo: 'obstacle', limite_de_velocidade: 'limit' };
   const PERIGO = ['safe', 'caution', 'risk', 'imminent danger'];
   const PERIGO_COR = ['#6BE39B', '#FFD27A', '#FFB020', '#FF5A4E'];
-  const SP_MAX = 80;           // fundo de escala do velocímetro (km/h)
+  const SP_MAX = 80;           // speedometer full-scale value (km/h)
   const MOTIVOS_VAZIO = '<p class="empty">Each decision’s reason appears here when Jev takes the wheel.</p>';
 
   // ------------------------------------------------------------------ estado
@@ -47,22 +47,22 @@
   const SID = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 36);
   let running = false, pausedReason = 'inicio', speed = 1, epoch = 0;
   let runTime = 0, runSinceStart = 0, lastDecisionAt = 0, nDec = 0, costTotal = 0, lastLat = null, lastR = null, netErrors = 0, budgetOut = false;
-  const decTimes = [];      // tempos (runTime) das decisions, para decisions/min
+  const decTimes = [];      // decision timestamps (runTime), for decisions/min
   const tape = [];          // fita: { t, acao, conf }
-  const logs = [];          // diário: { t, icon, text, kind }
-  const history = [];       // últimas decisions (para o teste e depuração)
+  const logs = [];          // log: { t, icon, text, kind }
+  const history = [];       // latest decisions (for the test and debugging)
   let lastThought = '';
-  let rttEma = 380;          // ida e volta média (ms) → compensação de latência nos sensores
-  let linkHold = 0;          // até quando (performance.now) o aviso de limite fica no link sem o HUD reescrever
+  let rttEma = 380;          // average round trip (ms) → latency compensation on sensors
+  let linkHold = 0;          // until when (performance.now) the limit warning stays on the link without the HUD rewriting it
 
-  // ------------------------------------------------------------------ laço de decisions (pipeline)
+  // ------------------------------------------------------------------ decisions loop (pipeline)
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function decisionLoop(my) {
     while (running && my === epoch) {
       const t0 = performance.now();
       let r;
       try {
-        r = await JevKit.api('/api/decidir', { s: sim.sensors(rttEma / 1000), sid: SID, odo: Math.round(sim.ego.odo) }, { silent: true, label: 'driving' });
+        r = await JevKit.api('/api/decide', { s: sim.sensors(rttEma / 1000), sid: SID, odo: Math.round(sim.ego.odo) }, { silent: true, label: 'driving' });
       } catch (e) {
         if (my !== epoch) return;
         if (e.code === 'budget_exhausted') { budgetOut = true; pause('orcamento'); return; }
@@ -95,7 +95,7 @@
     updateThought(r);
   }
 
-  // ------------------------------------------------------------------ tela central do cluster: a decisão do Jev
+  // ------------------------------------------------------------------ central cluster screen: Jev's decision
   const TT = {};
   for (const li of document.querySelectorAll('#bars .tt')) TT[li.dataset.k] = { li, pc: li.querySelector('.pc') };
   const iconSvg = (id, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -107,7 +107,7 @@
     const a = ACAO[acao], m = MOTIVO[r.motivo] || { label: r.motivo };
     const pA = (r.prob_acao && r.prob_acao[r.acao]) || 0;
     brain.dataset.acao = acao;
-    if (acao !== lastAcao) {   // troca de manobra: a luz nova acende com um clarão e o nome "engata"
+    if (acao !== lastAcao) {   // maneuver change: the new light flashes bright and the name "clicks in"
       $('decIc').innerHTML = iconSvg(acao);
       brain.classList.remove('chg'); void brain.offsetWidth; brain.classList.add('chg');
       lastAcao = acao;
@@ -151,7 +151,7 @@
     for (const id of ['mLat', 'mRate', 'mCost1', 'mCostMin']) $(id).textContent = '—';
   }
 
-  // "pensamento" mostrado junto do carro (HUD): texto nosso, escolha do Jev
+  // "thought" shown next to the car (HUD): our text, Jev's choice
   function thoughtFor(r) {
     const e = sim.ego, v = e.v * 3.6, parado = v < 1.5, a = r.acao, m = r.motivo;
     const lim = C.limitAt(e.s);
@@ -218,11 +218,11 @@
 
   // ------------------------------------------------------------------ instrumentos (10 Hz)
   let hudAcc = 0, lastStats = {}, lastLim = null;
-  $('limit').addEventListener('animationend', (ev) => ev.currentTarget.classList.remove('bump'));   // a placa pulsa e volta ao normal
+  $('limit').addEventListener('animationend', (ev) => ev.currentTarget.classList.remove('bump'));   // the sign pulses and returns to normal
   function hud(dt, force) {
     hudAcc += dt; if (!force && hudAcc < 0.1) return; hudAcc = 0;
     const e = sim.ego, kmh = e.v * 3.6, lim = C.limitAt(e.s);
-    // velocímetro: ponteiro, arco azul até a velocidade e a faixa vermelha a partir do limite
+    // speedometer: needle, blue arc up to the speed and red band from the limit
     const spNum = $('spNum');
     spNum.textContent = Math.round(kmh);
     spNum.classList.toggle('over', kmh > lim + 3);
@@ -277,7 +277,7 @@
   }
   function setLink(txt, bad) { const l = $('link'); if (l.textContent !== txt) l.textContent = txt; l.classList.toggle('lost', !!bad); }
 
-  // ------------------------------------------------------------------ log de viagem (e avisos no para-brisa)
+  // ------------------------------------------------------------------ trip log (and windshield warnings)
   const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const TAG = { sistema: 'Jev', usuario: 'You', vermelho: 'Stopped', obstaculo: 'Stopped', sinal: 'Signal', desvio: 'Detour', ultrapassagem: 'Overtake', pedestre: 'Pedestrian', troca: 'Lane', veto: 'Blocked', emergencia: 'Emergency', colisao: 'Collision', avanco: 'Run', quase: 'Near miss', zona: 'Zone' };
   function addLog(ev) {
@@ -298,7 +298,7 @@
   }
   function drainEvents() { if (sim.events.length) for (const ev of sim.events.splice(0)) addLog(ev); }
 
-  // ------------------------------------------------------------------ fita de decisions (rodapé da tela central)
+  // ------------------------------------------------------------------ decisions tape (footer of the central screen)
   function drawTape() {
     const dpr = Math.min(2, window.devicePixelRatio || 1), w = tapeCv.clientWidth, h = tapeCv.clientHeight;
     if (!w || !h) return;
@@ -325,7 +325,7 @@
     g.globalAlpha = 1;
   }
 
-  // ------------------------------------------------------------------ sobreposições
+  // ------------------------------------------------------------------ overlays
   function overlay(kind) {
     const ov = $('overlay'), card = $('ovCard');
     if (!kind) { ov.hidden = true; return; }
@@ -350,7 +350,7 @@
   }
 
   // ------------------------------------------------------------------ controles
-  // botão de partida (o mesmo botão liga e pausa, como o start/stop de um carro)
+  // start button (the same button starts and pauses, like a car's start/stop)
   const PLAY = { idle: ['▶', 'power', 'Start'], running: ['⏸', 'pause', 'Pause'], paused: ['▶', 'play', 'Continue'] };
   function setPlay(state) {
     const b = $('play'), [g, ic, t] = PLAY[state];
@@ -381,7 +381,7 @@
     if (running) pause('usuario');
     sim.reset(7); rend.snap();
     nDec = 0; costTotal = 0; runTime = 0; runSinceStart = 0; lastR = null; lastThought = '';
-    budgetOut = false;   // Reiniciar destrava a partida; se o orçamento seguir esgotado, o próximo pedido volta a avisar
+    budgetOut = false;   // Restart unlocks the start; if the budget is still exhausted, the next request signals again
     decTimes.length = 0; tape.length = 0; logs.length = 0; lastStats = {};
     $('log').innerHTML = '<li class="empty-log">Trip reset. Events will appear here.</li>';
     $('feed').innerHTML = '';
@@ -395,7 +395,7 @@
   $('play').addEventListener('click', () => (running ? pause('usuario') : start()));
   for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => setSpeed(+b.dataset.speed));
   function setSpeed(v) { speed = v; for (const b of document.querySelectorAll('.seg button')) { const on = +b.dataset.speed === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
-  // tecla do console acende o LED quando o comando entra
+  // console key lights the LED when the command comes in
   function fired(id) { const b = $(id); if (!b) return; b.classList.remove('fired'); void b.offsetWidth; b.classList.add('fired'); clearTimeout(b._fired); b._fired = setTimeout(() => b.classList.remove('fired'), 700); }
   const act = (fn, id) => () => { const r = fn(); if (!r.ok) toast(r.why || 'That did not work just now.', 'err'); else fired(id); drainEvents(); };
   $('btnCone').addEventListener('click', act(() => sim.dropConeAhead(), 'btnCone'));
@@ -420,7 +420,7 @@
     else if (k === 'l') act(() => sim.spawnSlowCar(), 'btnSlow')();
     else if (k === '1' || k === '2') setSpeed(+k);
   });
-  // pop-up “Arquitetura” aberto → o carro congela; ao fechar, segue sozinho
+  // “Architecture” pop-up open → the car freezes; when closed, it resumes on its own
   document.addEventListener('jev:diagram', (e) => {
     if (e.detail && e.detail.open) { if (running) pause('diagrama'); }
     else if (pausedReason === 'diagrama') start();
@@ -430,9 +430,9 @@
     else if (!document.hidden && pausedReason === 'aba') start();
   });
   window.addEventListener('resize', () => { rend.resize(); });
-  // o para-brisa também muda de tamanho sem a janela mudar (fontes carregando, grade reorganizando)
+  // the windshield also changes size without the window changing (fonts loading, grid reflowing)
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => rend.resize())).observe($('stage'));
-  // Inspetor aberto → o carro congela (o kit redesenha a gaveta a cada decisão; parado, dá para ler o estado com calma)
+  // Inspector open → the car freezes (the kit redraws the drawer on every decision; paused, you can read the state calmly)
   function onDrawer() {
     const aberto = !!document.querySelector('.jev-drawer.open');
     if (aberto && running) pause('inspetor');
@@ -443,7 +443,7 @@
     if (d && !d.dataset.observado) { d.dataset.observado = '1'; new MutationObserver(onDrawer).observe(d, { attributes: true, attributeFilter: ['class'] }); onDrawer(); }
   }).observe(document.body, { childList: true });
 
-  // ------------------------------------------------------------------ laço de quadros (60 fps)
+  // ------------------------------------------------------------------ frame loop (60 fps)
   let last = performance.now(), acc = 0;
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
@@ -463,7 +463,7 @@
     requestAnimationFrame(frame);
   }
 
-  // ------------------------------------------------------------------ odômetro da demo (estatística global)
+  // ------------------------------------------------------------------ demo odometer (global statistics)
   async function loadGlobal() {
     try {
       const s = await JevKit.api('/api/stats', undefined, { silent: true });
@@ -478,14 +478,14 @@
     } catch {}
   }
 
-  // ------------------------------------------------------------------ início
+  // ------------------------------------------------------------------ start
   overlay('inicio');
   hud(0, true);
   requestAnimationFrame(frame);
   loadGlobal(); setInterval(loadGlobal, 30000);
   if (/[?&]auto\b/.test(location.search)) start();
 
-  // ganchos para o teste de ponta a ponta (somente leitura + ajudas de coordenada)
+  // hooks for the end-to-end test (read-only + coordinate helpers)
   window.__carro = {
     sim, rend,
     status: () => ({ running, pausedReason, runTime, t: sim.t, s: sim.ego.s, v: sim.ego.v, lane: sim.ego.lane, lc: !!sim.ego.lc, odo: sim.ego.odo, stats: { ...sim.stats }, nDec, cost: costTotal, lastLat, rate: decRate() }),

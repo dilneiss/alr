@@ -1,8 +1,8 @@
-// Catálogo especializado de 100 Animais para o "Fale e a Cena Nasce".
-// Cada linha: [id, nome, emoji, altura, olha, tipo, ...apelidos]
-// Tipos: 'personagem' (recebe animações de locomoção, olhares e interação).
+// Specialized catalog of 100 Animals for "Speak and the Scene Is Born".
+// Each row: [id, name, emoji, height, facing, type, ...aliases]
+// Types: 'personagem' (gets locomotion animations, looks, and interaction).
 export const ANIMAIS_100 = [
-  // ---------- Mata Tropical e Floresta (20) ----------
+  // ---------- Tropical Forest and Rainforest (20) ----------
   ['anim_onca_pintada', 'Onça-Pintada Predadora', '🐆', 140, 'esq', 'personagem', 'onça-pintada predadora', 'jaguar das matas', 'onça rugindo'],
   ['anim_capivara_lider', 'Capivara Sentinela', '🦫', 120, 'esq', 'personagem', 'capivara sentinela', 'capivara grande da beira do rio'],
   ['anim_tamandua_bandeira', 'Tamanduá-Bandeira', '🐜', 130, 'esq', 'personagem', 'tamanduá-bandeira', 'tamanduá gigante', 'comedor de formigas'],
@@ -24,7 +24,7 @@ export const ANIMAIS_100 = [
   ['anim_papagaio_verdadeiro', 'Papagaio-Verdadeiro Falador', '🦜', 95, 'esq', 'personagem', 'papagaio-verdadeiro', 'ave verde falante'],
   ['anim_camaleao_folha', 'Camaleão Camuflado', '🦎', 80, 'esq', 'personagem', 'camaleão camuflado', 'lagarto que muda de cor'],
 
-  // ---------- Savanas e Selvas Africanas (20) ----------
+  // ---------- African Savannas and Jungles (20) ----------
   ['anim_leao_majestoso', 'Leão Majestoso', '🦁', 170, 'frente', 'personagem', 'leão majestoso', 'rei leão da savana', 'grande leão com juba'],
   ['anim_leoa_cacadora', 'Leoa Veloz', '🦁', 150, 'esq', 'personagem', 'leoa veloz', 'leoa caçadora ágil'],
   ['anim_tigre_bengala', 'Tigre-de-Bengala Listrado', '🐯', 165, 'esq', 'personagem', 'tigre-de-bengala', 'grande felino listrado'],
@@ -46,7 +46,7 @@ export const ANIMAIS_100 = [
   ['anim_suricato_sentinela', 'Suricato em Alerta', '🐿️', 80, 'frente', 'personagem', 'suricato em alerta', 'guardião do formigueiro'],
   ['anim_lemure_cauda_anel', 'Lêmure de Cauda Anelada', '🐒', 90, 'esq', 'personagem', 'lêmure de cauda anelada', 'primata saltador de madagascar'],
 
-  // ---------- Oceanos, Rios e Áreas Polares (20) ----------
+  // ---------- Oceans, Rivers, and Polar Areas (20) ----------
   ['anim_baleia_azul_colosso', 'Baleia-Azul Colossal', '🐋', 260, 'esq', 'personagem', 'baleia-azul colossal', 'maior criatura dos oceanos'],
   ['anim_tubarao_branco_rei', 'Tubarão-Branco Feroz', '🦈', 180, 'esq', 'personagem', 'tubarão-branco feroz', 'predador dos mares'],
   ['anim_tubarao_martelo_oceano', 'Tubarão-Martelo', '🦈', 165, 'esq', 'personagem', 'tubarão-martelo', 'tubarão de cabeça chata'],
@@ -68,7 +68,7 @@ export const ANIMAIS_100 = [
   ['anim_lula_colossal_abismo', 'Lula-Colossal do Abismo', '🦑', 190, 'esq', 'personagem', 'lula-colossal', 'monstro marinho de tentáculos longos'],
   ['anim_peixe_palhaco_anemona', 'Peixe-Palhaço da Anêmona', '🐠', 65, 'esq', 'personagem', 'peixe-palhaço da anêmona', 'peixinho laranja e branco'],
 
-  // ---------- Fazenda e Animais Domésticos (20) ----------
+  // ---------- Farm and Domestic Animals (20) ----------
   ['anim_cavalo_puro_sangue', 'Cavalo Puro-Sangue de Corrida', '🐴', 175, 'esq', 'personagem', 'cavalo puro-sangue', 'garanhão veloz'],
   ['anim_potro_brincalhao', 'Potrinho Saltador', '🐎', 120, 'esq', 'personagem', 'potrinho saltador', 'filhote de cavalo alegre'],
   ['anim_cao_pastor_fiel', 'Cão Pastor de Ovelhas', '🐕', 125, 'esq', 'personagem', 'cão pastor de ovelhas', 'cachorro pastor'],
@@ -90,7 +90,7 @@ export const ANIMAIS_100 = [
   ['anim_ganso_vigilante_guarda', 'Ganso Vigilante do Pátio', '🪿', 115, 'esq', 'personagem', 'ganso vigilante', 'ganso protetor'],
   ['anim_burro_trabalhador_carga', 'Burro Trabalhador Manso', '🫏', 145, 'esq', 'personagem', 'burro trabalhador', 'jumento de carga'],
 
-  // ---------- Míticos, Pré-históricos e Minecraft (20) ----------
+  // ---------- Mythical, Prehistoric, and Minecraft (20) ----------
   ['anim_dragao_fogo_rubro', 'Dragão Rubro Flamejante', '🐉', 240, 'esq', 'personagem', 'dragão rubro', 'dragão cuspidor de chamas'],
   ['anim_dragao_gelo_azul', 'Dragão de Gelo Cristalino', '🐉', 240, 'esq', 'personagem', 'dragão de gelo', 'dragão das neves congeladas'],
   ['anim_unicornio_pegaso_asado', 'Pégaso Unicórnio Alado', '🦄', 175, 'esq', 'personagem', 'pégaso alado', 'cavalo branco com asas e chifre'],

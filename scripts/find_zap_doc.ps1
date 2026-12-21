@@ -23,13 +23,13 @@ for ($i = 0; $i -lt $docs.Count; $i++) {
 }
 
 if ($zapDoc -ne $null) {
-    Write-Host ("Zap Max Document encontrado: '" + $zapDoc.Current.Name + "'")
+    Write-Host ("Zap Max Document found: '" + $zapDoc.Current.Name + "'")
     $all = $zapDoc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-    Write-Host ("Elementos dentro do Zap Max Doc: " + $all.Count)
+    Write-Host ("Elements inside the Zap Max Doc: " + $all.Count)
     foreach ($el in $all) {
         $name = $el.Current.Name
         $type = $el.Current.ControlType.ProgrammaticName
-        if ($name -and ($name -like "*Documento*" -or $name -like "*Nome*" -or $name -like "*Arquivo*" -or $name -like "*Perguntas*")) {
+        if ($name -and ($name -like "*Documento*" -or $name -like "*Nome*" -or $name -like "*Arquivo*" -or $name -like "*Perguntas*")) { # i18n-exempt: external ZapMax UI label
             Write-Host (" - [" + $type + "] '" + $name + "'")
         }
     }

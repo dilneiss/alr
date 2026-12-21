@@ -34,7 +34,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   const MOD = Object.fromEntries(spec.modulos.map((m) => [m.id, m]));
   const img = (nome, cls = '', alt = '') => el('img', { class: cls, src: url(`assets/${nome}_3d.png`), alt, draggable: 'false', decoding: 'async' });
 
-  // ---------- topo da loja ----------
+  // ---------- store top ----------
   const sacolaN = el('b', { text: '0' });
   const topo = el('header', { class: 'vr-loja-topo' }, [
     el('div', { class: 'vr-marca' }, [img('cloud', 'vr-marca-ic'), el('b', { text: P.loja })]),
@@ -72,7 +72,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
   function trocarFoto(f) { foto = f; aplicarFoto(); }
   function proximaFoto() { trocarFoto(FOTOS[(FOTOS.indexOf(foto) + 1) % FOTOS.length]); }
 
-  // ---------- informações, preço, cores, comprar, frete ----------
+  // ---------- information, price, colors, buy, shipping ----------
   const parcPill = el('span', { class: 'vr-parc' }, [img('credit_card', 'vr-parc-ic'), el('span', {}, ['or ', el('b', { text: P.parcela }), ' interest free'])]);
   const preco = el('div', { class: 'vr-preco', 'data-area': 'preco' }, [
     el('div', { class: 'vr-valor mj-num', text: P.preco }),
@@ -98,7 +98,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     nota, preco, cores,
     el('div', { class: 'vr-botoes' }, [comprar, sacolaBt]),
     frete,
-    // só em telas altas (o CSS mostra a partir de ~1000 px de altura): a ficha completa
+    // only on tall screens (the CSS shows it from ~1000 px height): the full spec sheet
     el('ul', { class: 'vr-detalhes', 'data-area': 'ficha', 'aria-label': 'Product highlights' }, [
       ['muted_speaker', 'Active noise cancelling, with ambient mode'],
       ['battery', '40 h battery; 10 min on the charger gives 5 h'],
@@ -107,7 +107,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     ].map(([ic, tx]) => el('li', {}, [img(ic), el('span', { text: tx })]))),
   ]);
 
-  // ---------- a coluna viva: "Para você, agora" ----------
+  // ---------- the live column: "For you, now" ----------
   const cartoes = el('div', { class: 'vr-cartoes' });
   const DICA_PADRAO = 'Modules the display picks <b>from your face</b> appear here: 10x interest free, cheaper version, comparison...';
   const vazioTx = el('p', { html: DICA_PADRAO });
@@ -115,7 +115,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     el('div', { class: 'vr-vazio-ics', 'aria-hidden': 'true' }, ['credit_card', 'label', 'balance_scale', 'camera_with_flash', 'clapper_board'].map((n) => img(n))),
     vazioTx,
   ]);
-  // com a câmera ligada, o espaço vazio vira uma sugestão do que testar
+  // with the camera on, the empty space becomes a suggestion of what to try
   function dica(aoVivo) {
     vazioTx.innerHTML = aoVivo ? 'Camera on! Try it: <b>smile</b> at the photos, <b>frown</b> at the price, look away...' : DICA_PADRAO;
   }
@@ -137,8 +137,8 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     espera, brilhos, cursor, anuncio,
   ]);
 
-  // ---------- os módulos ----------
-  const ativos = new Map();   // id → { t, no?, porque }
+  // ---------- the modules ----------
+  const ativos = new Map();   // id → { t, no?, why }
   const linha = (rot, a, b, cls = '') => el('div', { class: 'vr-cmp-l ' + cls }, [el('span', { text: rot }), el('b', { text: a }), el('b', { text: b })]);
   const MONTA = {
     mais_barata: () => [
@@ -210,11 +210,11 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
       curto(mod),
       el('p', { class: 'vr-porque' }, [el('span', { text: 'because: ' }), porque || 'what the display read']),
     ]);
-    // FLIP: os cartões que já estavam deslizam para baixo e encolhem; o novo entra por cima
+    // FLIP: existing cards slide down and shrink; the new one enters from above
     const antes = new Map([...cartoes.children].map((n) => [n, n.getBoundingClientRect()]));
     for (const n of cartoes.children) n.classList.add('compacto');
     cartoes.prepend(card);
-    // quantos cartões cabem: o novo aberto (~150 px) e os outros compactos (~52 px)
+    // how many cards fit: the new one open (~150 px) and the others compact (~52 px)
     const max = Math.max(2, Math.min(spec.ritmo.maxCartoes, 1 + Math.floor((cartoes.clientHeight - 150) / 52)));
     const lista = [...cartoes.querySelectorAll('.vr-mod:not(.sai)')];
     for (const velho of lista.slice(max)) {
@@ -249,7 +249,7 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     if (manual) { som.whoosh(); aoLimpar && aoLimpar(); }
   }
 
-  // o humor que o Jev leu muda a página na hora (sem precisar de módulo novo)
+  // the mood Jev read changes the page right away (without needing a new module)
   let humorAtual = null;
   function humor(id, p) {
     const forte = p >= 0.5;
@@ -278,15 +278,15 @@ export function criarLoja({ ui, url, som, spec, aoLimpar }) {
     setTimeout(() => { brilhos.innerHTML = ''; }, 2200);
   }
 
-  // contagem regressiva do "chega amanhã" (decorativa, de demonstração)
+  // countdown for "arrives tomorrow" (decorative, for the demo)
   let seg = 2 * 3600 + 14 * 60;
   setInterval(() => { seg = seg > 0 ? seg - 1 : 2 * 3600 + 14 * 60; prazo.textContent = `${Math.floor(seg / 3600)} h ${String(Math.floor((seg % 3600) / 60)).padStart(2, '0')} min`; }, 1000);
 
-  // ---------- o cursor de mentira (simulação): anda até uma área e "fica" lá ----------
+  // ---------- the fake cursor (simulation): walks to an area and "stays" there ----------
   function alvoDe(area) {
     const n = area === 'longe' ? null : area.startsWith('mod-') ? cartoes.querySelector(`[data-area="${area}"]`) : no.querySelector(`[data-area="${area}"]`);
     const b = no.getBoundingClientRect();
-    if (!n) return { x: b.width - 70, y: 26 };   // "longe do produto": lá no canto do topo da loja
+    if (!n) return { x: b.width - 70, y: 26 };   // "away from the product": in the top corner of the store
     const r = (area === 'preco' ? n.querySelector('.vr-valor') : area === 'fotos' ? palco : n).getBoundingClientRect();
     return { x: r.left - b.left + r.width * 0.55, y: r.top - b.top + r.height * 0.55 };
   }

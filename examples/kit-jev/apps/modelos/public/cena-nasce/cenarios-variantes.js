@@ -1,17 +1,17 @@
-// As entradas de cenário. Variante é DADO, não desenho:
+// Scenario entries. A variant is DATA, not a drawing:
 //   { base, paleta?, props?, camadas?, interior?, vazio?, atmosfera? }
-// - paleta: sobrescreve gradientes nomeados que a base define
-// - props: peças de cenarios-pecas.js posicionadas com semente fixa por id
-// - camadas: substitui longe/meio/perto/frente inteira (só quando paleta+props não bastam)
-// Regra de ouro: sem `camadas`, a variante NÃO introduz geometria nova.
+// - paleta: overrides named gradients defined by the base
+// - props: pieces from cenarios-pecas.js positioned with a fixed seed per id
+// - camadas: replaces all of longe/meio/perto/frente (only when palette+props are not enough)
+// Golden rule: without `camadas`, the variant introduces NO new geometry.
 import { BASES } from './cenarios-base.js';
 import * as P from './cenarios-pecas.js';
 
-// quantos cenários o app deve ter no fim do trabalho (guarda em scripts/test-cena-nasce-mega.mjs)
+// how many scenarios the app should end up with (guarded by scripts/test-cena-nasce-mega.mjs)
 export const META = { cenariosEsperados: 100 };
 
 export const VARIANTES = {
-  // ---------- os 19 lugares que já existiam (variante comum = base pura) ----------
+  // ---------- the 19 existing places (common variant = plain base) ----------
   campo: { base: 'campo' },
   praia: { base: 'praia' },
   floresta: { base: 'floresta' },
@@ -32,7 +32,7 @@ export const VARIANTES = {
   datacenter_datasnap: { base: 'datacenter_datasnap' },
   clinica_qualhora: { base: 'clinica_qualhora' },
 
-  // ---------- variantes sem props: paleta, interior, vazio ou atmosfera ----------
+  // ---------- variants without props: palette, interior, empty, or atmosphere ----------
   campo_florido: { base: 'campo', props: ['florzinhas'] },
   floresta_outono: { base: 'floresta', paleta: { copa: ['#d98a3d', '#8a4b1f'] }, props: ['folhas_secas'] },
   floresta_encantada: { base: 'floresta', paleta: { copa: ['#7c3aed', '#2e1065'] }, props: ['cogumelos_brilhantes'], atmosfera: 'vagalumes' },
@@ -71,7 +71,7 @@ export const VARIANTES = {
   clinica_qualhora_sala_de_espera_cheia: { base: 'clinica_qualhora', interior: true, props: ['macas'] },
 };
 
-// props disponíveis: nome -> (rnd, chao) => string SVG
+// available props: name -> (rnd, chao) => SVG string
 export const PROPS = {
   florzinhas: (r, chao) => P.florzinhas(r, 30, chao, 900, ['#fff', '#ff8fb5', '#ffd84a']),
   folhas_secas: (r, chao) => P.folhasSecas(r, 40, chao, 900),
@@ -98,7 +98,7 @@ export const PROPS = {
   lago: () => `<ellipse cx="1200" cy="760" rx="360" ry="70" fill="#38bdf8" opacity=".85"/>`,
 };
 
-// resolvedor: base + variante -> { longe, meio, perto, frente, luzes, chao, ceu, interior, agua }
+// resolver: base + variant -> { longe, meio, perto, frente, luzes, chao, ceu, interior, agua }
 export function resolver(id, u) {
   const v = VARIANTES[id];
   if (!v) return null;

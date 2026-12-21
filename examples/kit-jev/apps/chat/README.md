@@ -1,6 +1,6 @@
 # Chat with Live Moderation
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-chat.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar chat`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-chat.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export chat`.
 
 
 A public chat in the style of a YouTube live where **every message goes through Jev before appearing** (~350 ms). The audience
@@ -91,8 +91,8 @@ toxicity 144 + state ~230 + 84 per rule.
 
 ## Routes
 `GET /api/config` · `GET /api/stats` · `GET /api/stream?sid=` (SSE: `init`, `msg`, `sim`, `online`) ·
-`POST /api/sessao` (syncs nickname/rules, reapplies rules) · `POST /api/entrar` (nickname) ·
-`POST /api/regras` (sets the list, reapplies to the history) · `POST /api/enviar` · `POST /api/simular` · `POST /api/simular/parar`.
+`POST /api/session` (syncs nickname/rules, reapplies rules) · `POST /api/join` (nickname) ·
+`POST /api/rules` (sets the list, reapplies to the history) · `POST /api/send` · `POST /api/simulate` · `POST /api/simulate/stop`.
 Per-IP/per-minute limits: send 40 (+ slow mode of 1 s per session), rules 20, nickname 12, session 60, simulate 6
 (1 simulation at a time on the server, daily cap `CHAT_MAX_SIM_DIA`=300), up to 30 SSE connections per IP and 3,000 in total.
 

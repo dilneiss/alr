@@ -1,6 +1,6 @@
 # Support Desk with Triage
 
-> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-suporte.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar suporte`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-suporte.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publish`. To take the app to another project: `node kit/jev-kit.mjs export suporte`.
 
 
 A helpdesk for an online AI school (the fictional **Sinapse**) where **every incoming ticket is triaged by Jev in a
@@ -48,7 +48,7 @@ Derived in code: priority level = `round(score)` (P = 4 − level), deadline (SL
 (LAST CALL if cancellation risk is ≥ 0.5; PRIORITY if P1 or P2; otherwise BOARDING). Inside each gate,
 tickets are ordered by the continuous priority `score`.
 
-Batch (`/api/triar-lote`): state `{ empresa, tickets: { t01: {...}, … } }` and, per ticket, `tXX_departamento` (choice),
+Batch (`/api/triage-batch`): state `{ empresa, tickets: { t01: {...}, … } }` and, per ticket, `tXX_departamento` (choice),
 `tXX_prioridade` (score) and `tXX_pede_reembolso` (noul), with the same criteria.
 
 ## Measured (2026-09-23, Mac in Brazil → local gateway → OpenRouter)
@@ -90,8 +90,8 @@ Reproduce: `node apps/suporte/test/avaliar.mjs` (60 real calls, ~US$ 0.006).
 Shortcuts: `?auto=1` opens with the desk already running; `?ticket=texto` triages a ticket straight from the link.
 
 ## Files
-- `server.mjs` — routes `/api/config`, `/api/tickets`, `/api/stats`, `POST /api/triar` (90/min per IP) and
-  `POST /api/triar-lote` (8/min per IP).
+- `server.mjs` — routes `/api/config`, `/api/tickets`, `/api/stats`, `POST /api/triage` (90/min per IP) and
+  `POST /api/triage-batch` (8/min per IP).
 - `triagem.mjs` — the policy: departments, priorities, signals, the 20 macros, questions and interpretation (single and batch).
 - `data/tickets.json` — 60 realistic tickets (email/WhatsApp/Instagram; polite, annoyed, CAPS, irony, English) + answer key.
 - `public/` — `index.html`, `style.css`, `app.js` (no build, no dependencies).

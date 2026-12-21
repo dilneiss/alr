@@ -286,7 +286,7 @@ impl CctvSurveillanceEngine {
             return Vec::new();
         }
 
-        // 2. Agrupamento por componentes conectados (8-conectividade na grade de blocos)
+        // 2. Grouping by connected components (8-connectivity on the block grid)
         let mut clusters: Vec<(u32, u32, u32, u32, u32)> = Vec::new(); // (min_x, min_y, max_x, max_y, motion_pixels)
         let mut queue = VecDeque::new();
 
@@ -510,7 +510,7 @@ impl CctvSurveillanceEngine {
                 }
             }
 
-            // Tag do alvo
+            // Target tag
             if y0 < out_h && x0 < out_w {
                 let tag = format!("{}:{}", char_repr, idx + 1);
                 for (ti, ch) in tag.chars().enumerate() {

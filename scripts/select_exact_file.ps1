@@ -36,7 +36,7 @@ $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [Sy
 # 1. Clicks the file button
 $btnFile = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.Name -like "Arquivo (opcional):*") {
+    if ($el.Current.Name -like "Arquivo (opcional):*") { # i18n-exempt: external ZapMax UI label
         $btnFile = $el
         break
     }
@@ -60,7 +60,7 @@ if ($btnFile -ne $null) {
         
         $condItem = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::NameProperty,
-            "comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
+            "comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
         )
         $item = $abrirDialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condItem)
         

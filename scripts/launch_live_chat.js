@@ -36,5 +36,5 @@ console.log("Opening the conversation window in Google Chrome...");
 
     const page = await browser.newPage();
     await page.goto(`http://localhost:${PORT}`, { waitUntil: 'networkidle2' });
-    console.log("Janela de conversa aberta on your screen! Pode interagir ao vivo.");
+    console.log("Chat window open on your screen! You can interact live.");
 });

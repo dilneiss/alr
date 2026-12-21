@@ -21,7 +21,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const lastTime = recentActions.get(actionKey) || 0;
 
     if (now - lastTime < 1800) {
-      console.log("[ALR Anti-Duplication] Descartando disparo repetido em janela de 1.8s:", actionKey);
+      console.log("[ALR Anti-Duplication] Dropping repeated trigger inside the 1.8s window:", actionKey);
       sendResponse({ success: true, deduplicated: true, status: "ignored_duplicate" });
       return true;
     }
@@ -102,7 +102,7 @@ async function handleBrowserAction(action, params = {}) {
 
     case "clicar_elemento": {
       const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!activeTab || !activeTab.id) return { success: false, reason: "Nenhuma aba ativa" };
+      if (!activeTab || !activeTab.id) return { success: false, reason: "No active tab" };
 
       if (params.mode === "ordinal") {
         return await chrome.tabs.sendMessage(activeTab.id, {
@@ -199,7 +199,7 @@ async function handleBrowserAction(action, params = {}) {
 // Capture the active Chrome tab and send it to ALR's vision engine
 async function captureAndAnalyzeScreen(backendUrl) {
   const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!activeTab || !activeTab.id) throw new Error("Nenhuma aba ativa");
+  if (!activeTab || !activeTab.id) throw new Error("No active tab");
 
   const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: "png" });
 

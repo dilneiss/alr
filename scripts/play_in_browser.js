@@ -29,7 +29,7 @@ const puppeteer = require('puppeteer');
     };
 
     await startGame();
-    console.log("Jogo iniciado no navegador!");
+    console.log("Game started in the browser!");
 
     let currentDir = "ArrowRight";
     let step = 0;
@@ -55,15 +55,15 @@ const puppeteer = require('puppeteer');
                         const g = imgData[idx + 1];
                         const b = imgData[idx + 2];
 
-                        // Red apple (R alto, G baixo, B baixo)
+                        // Red apple (high R, low G, low B)
                         if (r > 190 && g < 90 && b < 90) {
                             foodCandidates.push({ x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20, weight: 1.0, type: "apple" });
                         }
-                        // Estrela Dourada (R alto, G alto, B baixo)
+                        // Golden Star (high R, high G, low B)
                         else if (r > 200 && g > 180 && b < 60) {
                             foodCandidates.push({ x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20, weight: 2.0, type: "golden_star" });
                         }
-                        // Power-up Escudo Azul (B alto, G moderado)
+                        // Blue Shield power-up (high B, moderate G)
                         else if (b > 180 && g > 100 && r < 120) {
                             foodCandidates.push({ x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20, weight: 1.5, type: "shield" });
                         }
@@ -176,7 +176,7 @@ const puppeteer = require('puppeteer');
                 safeMoves = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
             }
 
-            // BFS / A* local de 1 passo toward the best target
+            // 1-step local BFS / A* toward the best target
             let bestKey = safeMoves[0];
             let bestDist = Infinity;
 

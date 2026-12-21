@@ -1,5 +1,5 @@
-/* Convença o Porteiro — portaria à noite (âmbar), o Seu Valdir em SVG com expressões em CSS, balões de quadrinho,
-   medidores de confiança (verde) e paciência (âmbar), e a porta de vidro que abre quando você ganha. */
+/* Convince the Doorman — night lobby (amber), Seu Valdir in SVG with CSS expressions, comic balloons,
+   trust meters (green) and patience (amber), and the glass door that opens when you win. */
 .cp {
   --cp-ambar: #f59e0b; --cp-verde: #10b981; --cp-papel: #fffaf0; --cp-tinta: #1d140b;
   position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px 16px 14px;
@@ -10,7 +10,7 @@
   color: #f7efe3; overflow: hidden;
 }
 
-/* ---------- topo: medidores ---------- */
+/* ---------- top: meters ---------- */
 .cp-hud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px 22px; align-items: center; }
 .cp-med { --v: 0; position: relative; display: grid; gap: 7px; min-width: 0; }
 .cp-med .cab { position: relative; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
@@ -42,7 +42,7 @@
 .cp-bt-mini:hover { background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .5); }
 .cp-hud-dir .mj-som { height: 34px; }
 
-/* ---------- meio: a cena e o lado ---------- */
+/* ---------- middle: the scene and the side ---------- */
 .cp-meio { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
 .cp-cena-cel { position: relative; min-width: 0; min-height: 0; display: grid; place-items: start center; }
 .cp-cena { --w: 760px; position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #2b1c10; box-shadow: 0 26px 60px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 235, 200, .1); }
@@ -55,7 +55,7 @@
 .cp-t-adesivo { font-size: 20px; font-weight: 900; fill: #b91c1c; }
 .cp-t-cracha { font-size: 22px; font-weight: 900; fill: #3a2410; letter-spacing: .06em; }
 
-/* o Seu Valdir: respira, pisca e troca de cara */
+/* Seu Valdir: breathes, blinks, and changes face */
 .cp-respira { animation: cp-respira 4.2s ease-in-out infinite; }
 @keyframes cp-respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 .cp-svg .cp-cabeca { transform-origin: 760px 600px; transition: transform .45s var(--mj-ease); }
@@ -113,7 +113,7 @@
 @keyframes cp-lagrima { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
 @keyframes cp-aceno { 0%, 100% { transform: none; } 35% { transform: rotate(2deg) translateY(8px); } 70% { transform: rotate(-1deg) translateY(-2px); } }
 
-/* a porta de vidro, o vapor do café, o fone que vai para a orelha */
+/* the glass door, coffee steam, the headset that goes to the ear */
 .cp-svg .cp-porta { transition: transform 1.5s cubic-bezier(.2, .8, .2, 1); }
 .cp-svg.aberta .cp-porta-e { transform: translateX(-196px); }
 .cp-svg.aberta .cp-porta-d { transform: translateX(196px); }
@@ -130,7 +130,7 @@
 .cp-svg .cp-ligando { opacity: 0; transform: translateY(70px); transition: opacity .3s, transform .55s var(--mj-ease); pointer-events: none; }
 .cp-svg.perdeu .cp-ligando { opacity: 1; transform: none; }
 
-/* balão de quadrinho (fica na cena, com o rabicho apontando para a boca) */
+/* comic balloon (stays in the scene, with the tail pointing at the mouth) */
 .cp-balao, .cp-missao { position: absolute; z-index: 4; left: 2%; top: 4%; width: 33%; }
 .cp-balao {
   padding: .62em .9em .72em; border-radius: 26px; background: var(--cp-papel); color: var(--cp-tinta); border: 4px solid var(--cp-tinta);
@@ -152,7 +152,7 @@
 .cp-balao.pensa::after { right: auto; left: calc(70% + 22px); bottom: -42px; width: 12px; height: 12px; border-radius: 50%; clip-path: none; background: var(--cp-papel); border: 3px solid var(--cp-tinta); }
 @keyframes cp-pensa { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 -10% 0 0); } }
 
-/* a missão (antes de começar) */
+/* the mission (before starting) */
 .cp-missao {
   padding: 16px 18px 14px; border-radius: 20px; background: rgba(27, 19, 11, .9); border: 2px solid rgba(245, 158, 11, .55);
   box-shadow: 0 18px 40px rgba(0, 0, 0, .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity .3s, transform .35s var(--mj-ease);
@@ -167,7 +167,7 @@
 .cp-bt:hover { transform: translateY(-1px); }
 .cp-bt:active { transform: translateY(1px); }
 
-/* o carimbo da jogada, a faixa do fim e o confete */
+/* the play stamp, the end banner, and confetti */
 .cp-carimbo {
   position: absolute; z-index: 5; left: 45%; bottom: 4.5%; padding: .3em .7em .34em; border: .14em solid currentColor; border-radius: .38em;
   font-size: clamp(18px, calc(var(--w) * .036), 40px); font-weight: 900; line-height: 1.05; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
@@ -194,7 +194,7 @@
 .cp-confete i { position: absolute; top: 18%; width: 10px; height: 16px; border-radius: 3px; animation: cp-cai var(--d) cubic-bezier(.2, .7, .4, 1) forwards; }
 @keyframes cp-cai { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(calc(var(--x) * 260px), 420px) rotate(var(--r)); opacity: 0; } }
 
-/* ---------- lado: a jogada, as táticas e a memória ---------- */
+/* ---------- side: the play, tactics, and memory ---------- */
 .cp-lado { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: hidden; }
 .cp-lado.fim .cp-grade { display: none; }
 .cp-cartao { border-radius: 20px; background: rgba(255, 247, 235, .05); border: 1px solid rgba(255, 230, 190, .11); padding: 11px 14px; min-width: 0; }
@@ -239,12 +239,12 @@
 .cp-mem-vazio { font-size: 15px; color: #b8a588; }
 @keyframes cp-mem { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 
-/* ---------- barra de voz ---------- */
+/* ---------- voice bar ---------- */
 .cp-voz { position: relative; z-index: 2; }
 .cp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cp.ocupado .mj-voz-ex { pointer-events: none; opacity: .45; }
 
-/* ---------- navegador com fonte mínima (18 px) e telas menores ---------- */
+/* ---------- browser with minimum font (18 px) and smaller screens ---------- */
 .mj-fonte-grande .cp-info { display: none; }
 .mj-fonte-grande .cp-some { display: none; }
 @media (min-width: 1400px) and (min-height: 860px) {

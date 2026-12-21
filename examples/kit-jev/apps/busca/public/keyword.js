@@ -1,7 +1,7 @@
-/* Busca tradicional por palavra-chave — implementação honesta, como a de uma loja comum:
-   normaliza (minúsculas, sem acento), tira palavras vazias, reduz plural, aplica uma lista pequena de sinônimos
-   e pontua por campo (nome > categoria > público/descrição) com peso IDF. Busca por prefixo enquanto digita.
-   Não entende intenção, ocasião, orçamento nem negação — e é justamente isso que o vídeo compara. */
+/* Traditional keyword search — an honest implementation, like a common store's:
+   normalizes (lowercase, accent-free), removes stop words, reduces plurals, applies a small synonym list
+   and scores by field (name > category > audience/description) with IDF weight. Searches by prefix while typing.
+   It does not understand intent, occasion, budget, or negation — and that is exactly what the video compares. */
 (function () {
   'use strict';
   const semAcento = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -10,9 +10,9 @@
     'muito muita muitos muitas mais menos bem so ja nao sim quero queria preciso gostaria algo alguma algum alguns algumas coisa coisas tipo tem ter ' +
     'ta to estou esta sou ser foi era ate como qual quais quem onde quando porque pq bom boa todo toda todos todas qualquer ' +
     'the for an of to and or with my i is it in on at').split(' '));
-  // lista curta de sinônimos, do tipo que lojas configuram no buscador (sinônimos de verdade + variações que um
-  // stemmer de português como o RSLP juntaria, ex.: correr/corrida, cozinhar/cozinha). "jardinagem" NÃO vira "jardim":
-  // nenhum stemmer junta as duas, e a busca comum não sabe que quem gosta de jardinagem compra coisas de jardim.
+  // short synonym list, like stores configure in search (real synonyms + variations that a
+  // Portuguese stemmer such as RSLP would merge, e.g. correr/corrida, cozinhar/cozinha). "jardinagem" does NOT become "jardim":
+  // no stemmer merges the two, and common search does not know that someone who likes gardening buys garden things.
   const SIN = {
     cachorro: ['cao', 'caes'], cao: ['cachorro'], caes: ['cachorro'], cachorrinho: ['cachorro', 'cao'], gato: ['gatos'], gatinho: ['gato'],
     acampar: ['camping', 'acampamento'], acampamento: ['camping', 'acampar'], camping: ['acampamento', 'acampar'],
@@ -44,7 +44,7 @@
     for (const d of docs) for (const t of d.all) df.set(t, (df.get(t) || 0) + 1);
   }
 
-  // termos da consulta: cada termo vira um grupo {termo original, variantes aceitas}
+  // query terms: each term becomes a group {original term, accepted variants}
   function queryTerms(q) {
     const out = [];
     const seen = new Set();
@@ -60,7 +60,7 @@
 
   function matchTok(tok, v, prefixOk) { return tok === v || (prefixOk && v.length >= 3 && tok.startsWith(v)); }
 
-  // devolve [{ id, score, termos: [palavras que casaram] }] ordenado
+  // returns [{ id, score, termos: [matched words] }] sorted
   function search(q, opts) {
     opts = opts || {};
     const terms = queryTerms(q);
@@ -69,7 +69,7 @@
     for (const d of docs) {
       let score = 0; const hit = [];
       terms.forEach((t, ti) => {
-        const last = ti === terms.length - 1 && opts.typing; // prefixo só na palavra que está sendo digitada
+        const last = ti === terms.length - 1 && opts.typing; // prefix only on the word being typed
         let best = 0, bestIdf = 0;
         for (const [campo, w] of CAMPOS) {
           for (const tok of d.f[campo]) {
@@ -89,7 +89,7 @@
     return { terms, results: res };
   }
 
-  // destaca no texto as palavras que casaram (para mostrar POR QUE a busca comum escolheu o produto)
+  // highlights the matched words in the text (to show WHY common search picked the product)
   function highlight(text, termos) {
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     if (!termos || !termos.length) return esc(text);

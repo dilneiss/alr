@@ -1,4 +1,4 @@
-/* Modelos do Jev — visual comum a todos os apps-modelo.
+/* Jev Models — shared visual for all model apps.
    Dark studio theme with each app's accent (tema.acento in app.config.mjs); optional light mode (tema.modo).
    Fonts served by the app itself: Onest (text), JetBrains Mono (numbers), Instrument Serif (titles). */
 @font-face { font-family: "Onest"; src: url("fontes/onest-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -81,7 +81,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 @keyframes mj-respira { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--mj-acento) 10%, transparent); } }
 .mj-btn[disabled] { opacity: .5; cursor: not-allowed; }
 
-/* ---------- topo ---------- */
+/* ---------- top bar ---------- */
 .mj-topo {
   position: sticky; top: 0; z-index: 30; height: var(--mj-topo); display: flex; align-items: center; gap: 14px; padding: 0 22px;
   background: color-mix(in srgb, var(--mj-bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -127,7 +127,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-sec-t .n { margin-left: auto; color: var(--mj-texto); }
 .mj-erro { color: var(--mj-ruim); }
 
-/* ---------- componentes ---------- */
+/* ---------- components ---------- */
 .mj-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font: 600 11.5px/1.25 var(--mj-f); background: var(--mj-card2); border: 1px solid var(--mj-borda); color: var(--mj-texto); white-space: nowrap; }
 .mj-chip i { font-style: normal; }
 .mj-chip.acento { color: var(--mj-acento); border-color: color-mix(in srgb, var(--mj-acento) 40%, transparent); background: color-mix(in srgb, var(--mj-acento) 12%, transparent); }
@@ -157,7 +157,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-anel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mj-anel b { font: 700 10px/1 var(--mj-mono); }
 
-/* ---------- toasts, modal e inspetor ---------- */
+/* ---------- toasts, modal, and inspector ---------- */
 .mj-toasts { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
 .mj-toast { max-width: 380px; padding: 11px 14px; border-radius: 12px; background: var(--mj-bg3); border: 1px solid var(--mj-borda2); box-shadow: var(--mj-sombra); font-size: 13.5px; animation: mj-entra .3s var(--mj-ease); }
 .mj-toast.erro { border-color: color-mix(in srgb, var(--mj-ruim) 60%, transparent); }
@@ -199,7 +199,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-chamada .mj-json { border-radius: 0; max-height: 300px; }
 .mj-adapte ol { font-size: 14px; }
 
-/* ================= MOTOR FLUXO ================= */
+/* ================= FLUXO ENGINE ================= */
 .mj-fluxo { display: grid; grid-template-columns: minmax(250px, 300px) 116px minmax(0, 1fr); gap: 14px; height: calc(100vh - var(--mj-topo) - 190px); min-height: 520px; }
 .mj-fila, .mj-raias-box { display: flex; flex-direction: column; min-height: 0; padding: 12px; }
 .mj-fila-lista { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 10px 2px; }
@@ -253,7 +253,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-cartao.mini .chips { grid-column: 1 / 3; }
 .mj-cartao.alerta { border-color: color-mix(in srgb, var(--mj-ruim) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mj-ruim) 12%, transparent); }
 
-/* resumo final do fluxo */
+/* final flow summary */
 .mj-resumo { position: fixed; left: 50%; bottom: 96px; z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-radius: 16px; background: var(--mj-bg2); border: 1px solid color-mix(in srgb, var(--mj-acento) 45%, transparent); box-shadow: var(--mj-sombra), 0 0 40px color-mix(in srgb, var(--mj-acento) 25%, transparent); animation: mj-entra .4s var(--mj-ease); }
 .mj-resumo .k { display: flex; flex-direction: column; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--mj-dim); }
 .mj-resumo .k b { font: 750 19px/1.2 var(--mj-mono); color: var(--mj-texto); letter-spacing: 0; text-transform: none; }
@@ -281,7 +281,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-feed-wrap .mj-placar { display: grid; grid-template-columns: 1fr 1fr; }
 .mj-feed-wrap .mj-entrada textarea { height: 64px; }
 
-/* layout linha do tempo */
+/* timeline layout */
 .mj-linha-box { padding: 16px; }
 .mj-trilho { position: relative; height: 72px; border-radius: 12px; background: var(--mj-card2); overflow: hidden; margin: 8px 0 6px; }
 .mj-seg { position: absolute; top: 8px; bottom: 8px; border-radius: 7px; background: color-mix(in srgb, var(--mj-dim) 35%, transparent); border: 1px solid var(--mj-borda2); transition: background .5s, transform .3s; display: grid; place-items: center; font: 700 11px/1 var(--mj-mono); color: #fff; overflow: hidden; cursor: pointer; }
@@ -290,7 +290,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-regua { display: flex; justify-content: space-between; font: 11px/1 var(--mj-mono); color: var(--mj-dim); }
 .mj-linha-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 9px; margin-top: 14px; max-height: calc(100vh - var(--mj-topo) - 420px); min-height: 240px; overflow: auto; }
 
-/* ================= MOTOR AO VIVO ================= */
+/* ================= LIVE ENGINE ================= */
 .mj-aovivo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; min-height: calc(100vh - var(--mj-topo) - 220px); }
 .mj-editor { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .mj-editor-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--mj-borda); font-size: 13px; color: var(--mj-mudo); }
@@ -337,7 +337,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-render { min-width: 0; }
 
 
-/* skins do editor (ao vivo) */
+/* editor skins (live) */
 .skin-prompt { background: #07080c; }
 .skin-prompt textarea { font: 15px/1.7 var(--mj-mono); color: #e6e8ef; }
 .skin-prompt .mj-editor-cab { background: #0d0f15; }
@@ -353,10 +353,10 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .skin-papel textarea { color: #1d1b17; font: 19px/34px var(--mj-serif); background-image: linear-gradient(transparent 33px, rgba(37,99,235,.16) 34px); background-size: 100% 34px; background-attachment: local; padding: 4px 26px 16px 56px; box-shadow: inset 44px 0 0 -42px rgba(220,38,38,.45); }
 .skin-checkout textarea { color: #1d1b17; font: 14px/1.75 var(--mj-mono); background: repeating-linear-gradient(transparent 0 23px, rgba(29,27,23,.05) 23px 24px); }
 .skin-anuncio textarea { font-size: 17px; line-height: 1.55; }
-.skin-anuncio .mj-editor-cab::after { content: "Patrocinado"; margin-left: 8px; font: 600 11px/1 var(--mj-mono); color: var(--mj-dim); }
+.skin-anuncio .mj-editor-cab::after { content: "Sponsored"; margin-left: 8px; font: 600 11px/1 var(--mj-mono); color: var(--mj-dim); }
 .skin-email .mj-editor-campos b { color: var(--mj-texto); }
 
-/* ================= MOTOR CONVERSA ================= */
+/* ================= CONVERSATION ENGINE ================= */
 .mj-conversa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; height: calc(100vh - var(--mj-topo) - 190px); min-height: 540px; }
 .mj-palco { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .mj-palco-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--mj-borda); }
@@ -437,7 +437,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .skin-rpg .mj-msg.mestre, .skin-rpg .mj-msg.q-mestre { align-self: stretch; max-width: 100%; background: color-mix(in srgb, #b45309 14%, var(--mj-bg3)); border-color: color-mix(in srgb, #f59e0b 35%, transparent); font-style: italic; }
 .skin-chat-site .mj-msg.dir { background: var(--mj-acento); color: #fff; border-color: transparent; }
 
-/* ================= MOTOR AGENTE ================= */
+/* ================= AGENT ENGINE ================= */
 .mj-agente { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px; height: calc(100vh - var(--mj-topo) - 190px); min-height: 540px; }
 .mj-sessao { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .mj-sessao-lista { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -477,7 +477,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-pagina .el.alvo { border-color: var(--mj-acento); background: color-mix(in srgb, var(--mj-acento) 18%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mj-acento) 30%, transparent); }
 .mj-pagina .el.alvo.incerto { border: 2px dashed #d97706; background: #fffbeb; box-shadow: none; }
 
-/* ================= MOTOR PARES ================= */
+/* ================= PAIRS ENGINE ================= */
 .mj-pares { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(260px, .8fr); gap: 18px; min-height: calc(100vh - var(--mj-topo) - 190px); }
 .mj-pares-col { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 2; }
 .mj-pares-svg { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
@@ -505,7 +505,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-tabela .ok { color: var(--mj-bom); } .mj-tabela .x { color: var(--mj-ruim); }
 .mj-grandes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 
-/* ================= responsivo ================= */
+/* ================= responsive ================= */
 @media (max-width: 1180px) {
   .mj-metricas { display: none; }
   .mj-faixa { grid-template-columns: 1fr; }

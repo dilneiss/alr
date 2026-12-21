@@ -111,9 +111,9 @@ fn test_contrato_lupa_18_clauses_oracle_regression() {
     // 1. Proof of 100% local execution in ALR with no teacher and no cost
     assert_eq!(
         resp.provider, "ALR System 1",
-        "Provider deve ser ALR System 1"
+        "Provider must be ALR System 1"
     );
-    assert_eq!(resp.usage.cost, 0.0, "Custo local ALR deve ser zero");
+    assert_eq!(resp.usage.cost, 0.0, "Local ALR cost must be zero");
 
     // 2. Accuracy proof across all 18 clauses
     let mut ok_nivel = 0;
@@ -147,10 +147,10 @@ fn test_contrato_lupa_18_clauses_oracle_regression() {
 
     assert_eq!(
         ok_nivel, 18,
-        "Todas as 18 cláusulas devem ter o nível correto"
+        "All 18 clauses must have the correct level"
     );
     assert_eq!(
         ok_tipo, 17,
-        "Todas as 17 cláusulas com tipo definido devem ter o tipo correto"
+        "All 17 clauses with a defined type must have the correct type"
     );
 }

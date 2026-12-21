@@ -17,7 +17,7 @@ import { CATALOGO_HISTORIAS, HISTORIAS_JEV } from './historias-catalogo.mjs';
 // image looks ('esq' | 'dir' | 'frente') · voa = floats even when still · fundo = big object, stays behind everyone ·
 // veiculo = instead of an action, "still or moving"
 const CATALOGO_BASE = [
-  // personagens
+  // characters
   { id: 'menina', nome: 'menina', tipo: 'personagem', img: 'menina.png', altura: 172, olha: 'frente', apelidos: ['garota', 'garotinha', 'menininha', 'princesa', 'filha', 'meninas'] },
   { id: 'menino', nome: 'menino', tipo: 'personagem', img: 'menino.png', altura: 172, olha: 'frente', apelidos: ['garoto', 'garotinho', 'menininho', 'príncipe', 'filho', 'meninos', 'moleque'] },
   { id: 'vovo', nome: 'vovó', tipo: 'personagem', img: 'vovo.png', altura: 168, olha: 'frente', apelidos: ['avó', 'vó', 'velhinha', 'vovozinha', 'senhora idosa'] },
@@ -43,7 +43,7 @@ const CATALOGO_BASE = [
   { id: 'super_heroi', nome: 'super-herói', tipo: 'personagem', img: 'super_heroi.png', altura: 180, olha: 'frente', apelidos: ['super-heroína', 'herói', 'heroína', 'super-heróis'] },
   { id: 'zumbi', nome: 'zumbi', tipo: 'personagem', img: 'emoji/1f9df.svg', altura: 176, olha: 'frente', apelidos: ['zumbis', 'zombie', 'morto-vivo', 'mortos-vivos'] },
   { id: 'esqueleto', nome: 'esqueleto', tipo: 'personagem', img: 'emoji/1f480.svg', altura: 176, olha: 'frente', apelidos: ['esqueletos', 'skeleton', 'homem de ossos'] },
-  // objetos
+  // objects
   { id: 'castelo', nome: 'castelo', tipo: 'objeto', img: 'castelo.png', altura: 330, olha: 'frente', fundo: true, apelidos: ['palácio', 'castelos'] },
   { id: 'casa', nome: 'casa', tipo: 'objeto', img: 'casa.png', altura: 250, olha: 'frente', fundo: true, apelidos: ['casinha', 'cabana', 'casas'] },
   { id: 'arvore', nome: 'árvore', tipo: 'objeto', img: 'arvore.png', altura: 300, olha: 'frente', fundo: true, apelidos: ['arvorezinha', 'árvores', 'macieira', 'pé de manga'] },
@@ -284,9 +284,9 @@ for (const c of CATALOGO) {
 // files that never existed in the art package (404 in the console): swapped for equivalent art
 const ARTE_SUBSTITUTA = {
   'bau.svg': 'emoji/1f9f0.svg',              // chest
-  'guerreiro.png': 'emoji/1f93a.svg',        // esgrimista/cavaleiro
+  'guerreiro.png': 'emoji/1f93a.svg',        // fencer/knight
   'aldeao.png': 'emoji/1f9d1-200d-1f33e.svg',// peasant
-  'apresentador.png': 'emoji/1f3a4.svg',     // microfone
+  'apresentador.png': 'emoji/1f3a4.svg',     // microphone
 };
 for (const c of CATALOGO) if (ARTE_SUBSTITUTA[c.img]) c.img = ARTE_SUBSTITUTA[c.img];
 
@@ -363,7 +363,7 @@ export function citadosFortes(texto, { soComposto = false, permiteMc = false } =
   const achados = [];
   for (const c of CATALOGO) {
     if (c.ambiente) continue;
-    if (!permiteMc && c.id.startsWith('mc_')) continue;   // fora do modo blocos, nada de textura de Minecraft
+    if (!permiteMc && c.id.startsWith('mc_')) continue;   // outside blocks mode, no Minecraft texture
     if (!soComposto && c.tipo !== 'objeto') continue;     // character: only through Jev
     for (const p of PALAVRAS[c.id]) {
       if (soComposto && !p.includes(' ')) continue;       // compound name only
@@ -457,7 +457,7 @@ function contextoExpressao(texto, item, personagens) {
   return normalizado.slice(inicio, fim);
 }
 
-// ---------- tests (story passages with the expectation; they run on the real Jev with tools/testar.mjs) ----------
+// ---------- tests (story passages with the expectation; they run on the real Jev with tools/test.mjs) ----------
 const cena = (lugar, hora = 'dia', clima = 'limpo') => ({ lugar, hora, clima });
 const elenco = (...pares) => pares.map(([id, acao]) => ({ id, acao }));
 const T = (titulo, historia, novo, c, el, esperado) => ({ titulo, jogada: 'cena', dados: { historia, novo, cena: c, elenco: el }, esperado });

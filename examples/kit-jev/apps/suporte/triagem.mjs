@@ -1,68 +1,68 @@
-// Política de triagem da Central de Suporte (escola fictícia "Sinapse").
-// Os critérios abaixo SÃO a política: o Jev lê o ticket e escolhe/pontua; todo texto exibido é nosso.
+// Triage policy for the Support Center (fictional school "Sinapse").
+// The criteria below ARE the policy: Jev reads the ticket and chooses/scores; every displayed text is ours.
 import { top } from '../../shared/server/kit.mjs';
 
-export const EMPRESA = 'Sinapse — escola online de IA (cursos gravados, aulas ao vivo e comunidade). ' +
-  'Política: reembolso integral em até 7 dias após a compra (garantia); depois disso, o reembolso passa por análise do financeiro.';
+export const EMPRESA = 'Sinapse — online AI school (recorded courses, live classes and community). ' +
+  'Policy: full refund within 7 days of purchase (guarantee); after that, refunds go through finance review.';
 
 export const CANAIS = { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram' };
 
 export const DEPARTAMENTOS = {
   financeiro: { label: 'Finance', curto: 'Finance', icone: '💰', cor: '#34d399',
-    criterio: 'Financeiro: cobrança duplicada ou indevida, estorno, reembolso (inclusive quando vem junto com um cancelamento), pagamento recusado, boleto, troca de cartão, valor de renovação e nota fiscal' },
+    criterio: 'Finance: duplicate or wrong charge, chargeback, refund (including when it comes with a cancellation), declined payment, bank slip, card change, renewal amount and invoice' },
   acesso_tecnico: { label: 'Access & technical', curto: 'Access', icone: '🔧', cor: '#22d3ee',
-    criterio: 'Acesso e técnico: não consegue entrar, senha, autenticação, e-mail de cadastro, acesso não liberado após pagar, plataforma/app/vídeo com erro ou fora do ar, progresso sumido' },
+    criterio: 'Access & technical: cannot sign in, password, authentication, registration email, access not released after paying, platform/app/video with an error or down, missing progress' },
   conteudo_pedagogico: { label: 'Learning content', curto: 'Content', icone: '🎓', cor: '#a78bfa',
-    criterio: 'Conteúdo pedagógico: dúvidas sobre aulas, exercícios e projetos, trilha de estudos, materiais, certificado, prazos de entrega, mentoria e comentários sobre o conteúdo' },
+    criterio: 'Learning content: questions about lessons, exercises and projects, study path, materials, certificate, deadlines, mentoring and comments about the content' },
   comercial_upgrade: { label: 'Sales', curto: 'Sales', icone: '🚀', cor: '#f472b6',
-    criterio: 'Comercial: quer comprar, fazer upgrade ou mudar de plano, preço, parcelamento, desconto, bolsa, planos para empresas e equipes, licenças adicionais' },
+    criterio: 'Sales: wants to buy, upgrade or change plan, price, installments, discount, scholarship, plans for companies and teams, extra licenses' },
   retencao_cancelamento: { label: 'Retention', curto: 'Retention', icone: '🧲', cor: '#fb923c',
-    criterio: 'Retenção: quer cancelar, pausar ou não renovar a assinatura, ou diz que está pensando em sair (sem pedir dinheiro de volta)' },
+    criterio: 'Retention: wants to cancel, pause or not renew the subscription, or says they are thinking about leaving (without asking for money back)' },
   parcerias_imprensa: { label: 'Partnerships & press', curto: 'Partnerships', icone: '🤝', cor: '#fbbf24',
-    criterio: 'Parcerias e imprensa: jornalistas, entrevistas, podcasts, influenciadores, afiliados, co-marketing e propostas de parceria' },
+    criterio: 'Partnerships & press: journalists, interviews, podcasts, influencers, affiliates, co-marketing and partnership proposals' },
   outro: { label: 'Other', curto: 'Other', icone: '📥', cor: '#9ca3af',
-    criterio: 'Outro: spam, propaganda de terceiros, engano de número, cumprimento solto sem pedido, agradecimento sem pedido ou assunto sem relação com a escola' },
+    criterio: 'Other: spam, third-party advertising, wrong number, loose greeting with no request, unsolicited thanks or subject unrelated to the school' },
 };
 
 export const PRIORIDADES = [
-  { p: 'P4', label: 'Low', sla: '48 h', criterio: 'P4 · Baixa: dúvida, sugestão, elogio, spam ou pedido sem prazo; nada está bloqueado e não há dinheiro em jogo' },
-  { p: 'P3', label: 'Normal', sla: '24 h', criterio: 'P3 · Normal: problema com contorno ou pedido administrativo simples (nota fiscal, troca de e-mail, certificado, pausa, cancelamento educado), sem prazo apertado' },
-  { p: 'P2', label: 'High', sla: '4 h', criterio: 'P2 · Alta: dinheiro em jogo (cobrança errada, reembolso, pagamento recusado), aluno sem acesso ao que pagou, ou prazo nos próximos dias' },
-  { p: 'P1', label: 'Urgent', sla: '1 h', criterio: 'P1 · Urgente: cobrança indevida com ameaça de Procon, Reclame Aqui, processo ou exposição nas redes; cliente furioso que já reclamou antes; ou aluno bloqueado com algo que acontece hoje' },
+  { p: 'P4', label: 'Low', sla: '48 h', criterio: 'P4 · Low: question, suggestion, compliment, spam or request with no deadline; nothing is blocked and no money is at stake' },
+  { p: 'P3', label: 'Normal', sla: '24 h', criterio: 'P3 · Normal: problem with a workaround or simple administrative request (invoice, email change, certificate, pause, polite cancellation), no tight deadline' },
+  { p: 'P2', label: 'High', sla: '4 h', criterio: 'P2 · High: money at stake (wrong charge, refund, declined payment), student without access to what they paid for, or a deadline in the next few days' },
+  { p: 'P1', label: 'Urgent', sla: '1 h', criterio: 'P1 · Urgent: wrong charge with threat of Procon, Reclame Aqui, lawsuit or social media exposure; furious customer who complained before; or blocked student with something happening today' },
 ];
 
 export const FRUSTRACAO = [
-  { emoji: '😌', label: 'Calm', criterio: 'Calmo: tom neutro, educado ou positivo' },
-  { emoji: '🙂', label: 'Slightly annoyed', criterio: 'Levemente incomodado: relata um problema, mas com paciência' },
-  { emoji: '😕', label: 'Frustrated', criterio: 'Frustrado: reclama, demonstra impaciência ou cobra uma solução' },
-  { emoji: '😠', label: 'Very angry', criterio: 'Muito irritado: tom ríspido, letras maiúsculas, ironia ou diz que já pediu antes' },
-  { emoji: '🤬', label: 'Furious', criterio: 'Furioso: agressivo, ameaça Procon, processo, chargeback ou expor a empresa' },
+  { emoji: '😌', label: 'Calm', criterio: 'Calm: neutral, polite or positive tone' },
+  { emoji: '🙂', label: 'Slightly annoyed', criterio: 'Slightly annoyed: reports a problem, but patiently' },
+  { emoji: '😕', label: 'Frustrated', criterio: 'Frustrated: complains, shows impatience or demands a solution' },
+  { emoji: '😠', label: 'Very angry', criterio: 'Very angry: harsh tone, all caps, irony or says they already asked before' },
+  { emoji: '🤬', label: 'Furious', criterio: 'Furious: aggressive, threatens Procon, lawsuit, chargeback or exposing the company' },
 ];
 
 export const SENTIMENTO = [
-  { label: 'Very negative', criterio: 'Muito negativo: raiva, desprezo ou sensação de ter sido enganado' },
-  { label: 'Negative', criterio: 'Negativo: decepção ou insatisfação' },
-  { label: 'Neutral', criterio: 'Neutro: pedido objetivo, sem emoção' },
-  { label: 'Positive', criterio: 'Positivo: cordial, satisfeito ou interessado' },
-  { label: 'Very positive', criterio: 'Muito positivo: elogio, gratidão ou entusiasmo' },
+  { label: 'Very negative', criterio: 'Very negative: anger, contempt or feeling deceived' },
+  { label: 'Negative', criterio: 'Negative: disappointment or dissatisfaction' },
+  { label: 'Neutral', criterio: 'Neutral: objective request, no emotion' },
+  { label: 'Positive', criterio: 'Positive: cordial, satisfied or interested' },
+  { label: 'Very positive', criterio: 'Very positive: compliment, gratitude or enthusiasm' },
 ];
 
 export const SINAIS = {
   pede_reembolso: { label: 'Requests a refund', curto: 'refund',
-    instr: 'O cliente está pedindo dinheiro de volta (reembolso da compra ou estorno de uma cobrança)?',
-    criteria: { true: 'Pede reembolso, estorno ou devolução de dinheiro', false: 'Não pede dinheiro de volta' } },
+    instr: 'Is the customer asking for money back (purchase refund or chargeback of a charge)?',
+    criteria: { true: 'Asks for a refund, chargeback or money back', false: 'Does not ask for money back' } },
   risco_cancelamento: { label: 'Cancellation risk', curto: 'cancellation',
-    instr: 'Há risco de este cliente cancelar a assinatura ou deixar a escola?',
-    criteria: { true: 'Quer cancelar, pausar, não renovar, ou está insatisfeito a ponto de sair', false: 'Nada indica que vai sair' } },
+    instr: 'Is there a risk this customer will cancel the subscription or leave the school?',
+    criteria: { true: 'Wants to cancel, pause, not renew, or is dissatisfied enough to leave', false: 'Nothing indicates they will leave' } },
   precisa_humano: { label: 'Needs a human', curto: 'human',
-    instr: 'Este ticket precisa de um atendente humano sênior (cliente furioso, ameaça pública, exceção à política ou situação que uma resposta pronta não resolve)?',
-    criteria: { true: 'Precisa de atenção humana especial', false: 'Uma resposta pronta resolve' } },
+    instr: 'Does this ticket need a senior human agent (furious customer, public threat, policy exception or a situation a ready reply cannot resolve)?',
+    criteria: { true: 'Needs special human attention', false: 'A ready reply resolves it' } },
   ameaca_publica: { label: 'Threatens public complaint', curto: 'Procon/social',
-    instr: 'O cliente ameaça reclamar publicamente ou em órgãos externos (Procon, Reclame Aqui, redes sociais, processo, chargeback)?',
-    criteria: { true: 'Ameaça reclamar em público ou em órgãos externos', false: 'Não faz ameaça' } },
+    instr: 'Does the customer threaten to complain publicly or to external bodies (Procon, Reclame Aqui, social media, lawsuit, chargeback)?',
+    criteria: { true: 'Threatens to complain publicly or to external bodies', false: 'Does not threaten' } },
 };
 
-// Respostas prontas (macros). {nome} = primeiro nome; {plano} = plano do cliente.
+// Ready replies (macros). {nome} = first name; {plano} = customer plan.
 export const MACROS = {
   estorno_cobranca: { icone: '💸', titulo: 'Refund for duplicate or wrong charge',
     criterio: 'Duplicate or wrong charge (charged twice, charged after canceling, wrong amount): confirm and refund the extra amount',
@@ -154,7 +154,7 @@ export function preencher(texto, t) {
   return s;
 }
 
-// Estado enviado ao Jev: a política da escola + o ticket (sem nada que entregue a resposta).
+// State sent to Jev: the school policy + the ticket (nothing that reveals the answer).
 export function buildState(t) {
   const ticket = { canal: CANAIS[t.canal] || t.canal, cliente: t.nome || 'Customer', plano: t.plano || 'not informed', cliente_ha: t.cliente_ha || 'not informed' };
   if (t.assunto) ticket.assunto = t.assunto;
@@ -249,7 +249,7 @@ function triagemPolitica(t, a) {
   sicChoice(a, 'macro', macro, macroKeys);
 }
 
-// Transforma as respostas do Jev no resultado da triagem mostrado na tela.
+// Turns the Jev answers into the triage result shown on screen.
 export function interpretar(a, t) {
   triagemPolitica(t, a);
   const dep = a.departamento;
@@ -269,7 +269,7 @@ export function interpretar(a, t) {
   };
 }
 
-// Normaliza/valida um ticket escrito pelo usuário.
+// Normalizes/validates a ticket typed by the user.
 export function normalizarTicket(raw) {
   const t = raw && typeof raw === 'object' ? raw : {};
   const texto = String(t.texto || '').replace(/\s+\n/g, '\n').trim();
@@ -285,9 +285,9 @@ export function normalizarTicket(raw) {
   return out;
 }
 
-// ---------- triagem em lote (backlog) ----------
-// Vários tickets no mesmo estado, 3 perguntas por ticket (departamento, prioridade, pede reembolso) numa só chamada.
-// Medido nos 60 tickets semente: departamento idêntico à triagem individual em 60/60; prioridade idêntica em 55/60.
+// ---------- batch triage (backlog) ----------
+// Several tickets in the same state, 3 questions per ticket (department, priority, refund request) in one call.
+// Measured on the 60 seed tickets: department identical to individual triage in 60/60; priority identical in 55/60.
 export const LOTE = { max: 48, porChamada: 12, perguntasPorTicket: 3 };
 
 function ticketNoLote(t) {

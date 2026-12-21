@@ -34,8 +34,8 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 
-$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
-$cleanTitle = "Comissão sobre faturamento bruto vs comissão sobre lucro líquido no CELIT"
+$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external document fixture path
+$cleanTitle = "Comissão sobre faturamento bruto vs comissão sobre lucro líquido no CELIT" # i18n-exempt: external UI or document fixture
 
 $proc = Get-Process -Id 66444
 [WinDirect]::SetForegroundWindow($proc.MainWindowHandle)
@@ -72,7 +72,7 @@ if ($editNome -ne $null) {
 # 2. Clicks the file button
 $btnFile = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.Name -like "Arquivo (opcional):*") {
+    if ($el.Current.Name -like "Arquivo (opcional):*") { # i18n-exempt: external ZapMax UI label
         $btnFile = $el
         break
     }
@@ -80,15 +80,15 @@ foreach ($el in $allInDoc) {
 
 if ($btnFile -ne $null) {
     $rect = $btnFile.Current.BoundingRectangle
-    # Clicks inside the 'Escolher arquivo' area (left of the button)
+    # Clicks inside the 'Escolher arquivo' area (left of the button) # i18n-exempt: external ZapMax UI label
     $clickX = [int]($rect.X + 80)
     $clickY = [int]($rect.Y + ($rect.Height / 2))
     
-    # Coordenadas relativas ao RenderWidgetHostHWND (Left=5, Top=126)
+    # Coordinates relative to RenderWidgetHostHWND (Left=5, Top=126)
     $clientX = $clickX - 5
     $clientY = $clickY - 126
     
-    Write-Host "Clicking the file button at screen ($clickX, $clickY) / cliente ($clientX, $clientY)..."
+    Write-Host "Clicking the file button at screen ($clickX, $clickY) / cliente ($clientX, $clientY)..." # i18n-exempt: external UI or document fixture
     
     # Finds the RenderWidgetHost HWND
     $hwnd = [IntPtr]0x1190E20
@@ -153,7 +153,7 @@ Start-Sleep -Milliseconds 600
 # Checks the file button state
 $allInDoc2 = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 foreach ($el in $allInDoc2) {
-    if ($el.Current.Name -like "Arquivo (opcional)*") {
-        Write-Host "New name of the Arquivo button: $($el.Current.Name)"
+    if ($el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external ZapMax UI label
+        Write-Host "New name of the Arquivo button: $($el.Current.Name)" # i18n-exempt: external ZapMax UI label
     }
 }

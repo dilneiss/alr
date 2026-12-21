@@ -1,5 +1,5 @@
 // Shared shell of the Jev models: builds the page from app.config.mjs and hands it to the right engine.
-// Motores: fluxo · aovivo · conversa · agente · pares · provas · laboratorio
+// Engines: fluxo · aovivo · conversa · agente · pares · provas · laboratorio
 import { el, esc, fmt, toast, modal, jsonCor, listaOpcoes, listaNiveis, sleep } from './ui.js';
 
 const BOLT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>';
@@ -17,7 +17,7 @@ export async function iniciar(spec) {
   const chamadas = [];
   let gaveta = null;
 
-  // ---------- topo ----------
+  // ---------- top ----------
   const elLat = el('b', { text: '—' }), elDec = el('b', { text: '0' }), elCusto = el('b', { text: 'US$ 0' });
   const btPlay = el('button', { class: 'mj-btn mj-btn--play', type: 'button', title: 'Run the automatic demonstration' }, [el('span', { class: 'ic', text: '▶' }), el('span', { class: 'tx', text: 'See it working' })]);
   const btInsp = el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'See exactly what Jev received and answered', onclick: () => abrirInspetor() }, ['🔍 ', el('span', { class: 'mj-some-celular', text: 'What Jev sees' })]);
@@ -80,14 +80,14 @@ export async function iniciar(spec) {
   async function decidir(entrada, rotulo, { silencioso = false } = {}) {
     let r, dados;
     try {
-      r = await fetch('api/decidir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada) });
+      r = await fetch('api/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada) });
       dados = await r.json().catch(() => ({}));
     } catch (e) {
       avisar('No connection to the server. Try again.', silencioso);
       throw e;
     }
     if (!r.ok || dados.ok === false) {
-      const msg = dados.error || dados.erro || `Error ${r.status}`;
+      const msg = dados.error || `Error ${r.status}`;
       avisar(msg, silencioso);
       const err = new Error(msg); err.status = r.status; err.codigo = dados.code; throw err;
     }
@@ -191,7 +191,7 @@ export async function iniciar(spec) {
         el('li', { html: window.MJ_KIT ? `In the kit folder, open <code>apps/modelos/public/${spec.id}/app.config.mjs</code>.` : hosted ? 'Click <b>⬇ Download</b> and unzip the folder.' : 'Open this app folder.' }),
         el('li', { html: 'Replace the <b>context</b> (your business rules and data), the <b>decisions</b> (the questions Jev answers) and the example <b>data</b>.' }),
         el('li', { html: window.MJ_KIT ? 'Ask your agent in the kit folder: "adapt app ' + spec.id + ' to my clinic, store, or office and publish it".' : 'Create a key at <b>openrouter.ai</b>, put it in the <code>.env</code> file and run <code>node server.mjs</code> (Node 22, nothing to install).' }),
-        el('li', { html: window.MJ_KIT ? 'To use it in another project: <code>node kit/jev-kit.mjs exportar ' + spec.id + '</code>.' : 'Ask any AI for help: "adapt this app.config.mjs to my clinic / store / office".' }),
+        el('li', { html: window.MJ_KIT ? 'To use it in another project: <code>node kit/jev-kit.mjs export ' + spec.id + '</code>.' : 'Ask any AI for help: "adapt this app.config.mjs to my clinic / store / office".' }),
       ]),
       el('p', { class: 'dim', text: 'The decisions of this app, as they are in the file (summary):' }),
       el('pre', { class: 'mj-json', html: jsonCor(decs) }),
@@ -199,7 +199,7 @@ export async function iniciar(spec) {
     modal('Adapt it to your case', box, { largo: true });
   }
 
-  // ---------- motor ----------
+  // ---------- engine ----------
   let motor;
   try {
     const mod = await import(`./${spec.motor}.js`);

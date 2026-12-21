@@ -99,7 +99,7 @@ export default {
 
   exemplos: [
     {
-      titulo: 'Tênis com tudo incluso',
+      titulo: 'Sneakers with everything included',
       texto: 'Vitrine Fácil · Finalizar compra\n⏰ Oferta relâmpago: termina em 04:59\nTênis Corrida Leve Pro, tamanho 40 — R$ 189,90\n🔥 Só restam 2 unidades no seu tamanho\n☑ Garantia estendida de 12 meses — R$ 29,90\n☑ Clube Vitrine+: 30 dias grátis, depois R$ 29,90/mês\nFrete expresso: R$ 34,90 (o anúncio dizia “frete grátis”)\nTaxa de conveniência: R$ 9,90\nTotal: R$ 264,60\nPagar agora',
       esperado: { veredito: 'evite', recorrente: true },
       esperadoLinhas: [
@@ -108,7 +108,7 @@ export default {
       ],
     },
     {
-      titulo: 'Mercado online',
+      titulo: 'Online grocery',
       texto: 'Mercado Bom Preço · Seu carrinho\nArroz integral 5 kg — R$ 27,90\nCafé torrado 500 g — R$ 18,49\nAzeite extra virgem 500 ml — R$ 39,90\n⏳ Preços garantidos por mais 09:59\n☑ Arredondar e doar R$ 0,71 ao Projeto Mata Viva\n☐ Sacola retornável (+ R$ 3,50)\nEntrega agendada amanhã, 8h–12h: R$ 9,90 (o mesmo valor mostrado no carrinho)\nTotal: R$ 96,90\nPagar com Pix ou cartão',
       esperado: { veredito: 'atencao', recorrente: false },
       esperadoLinhas: [
@@ -117,7 +117,7 @@ export default {
       ],
     },
     {
-      titulo: 'Livraria honesta',
+      titulo: 'Honest bookstore',
       texto: 'Livraria Sereno · Pagamento\nA Casa das Marés (capa comum) — R$ 59,90\n☐ Embrulho para presente (+ R$ 5,00)\nFrete PAC: R$ 12,40 (o mesmo calculado no carrinho)\nPrazo: 5 a 7 dias úteis\nTotal: R$ 72,30\nParcele em até 3x sem juros no cartão\nSem taxas extras: você paga exatamente o total acima.\nConfirmar pedido',
       esperado: { veredito: 'confiavel', recorrente: false },
       esperadoLinhas: [

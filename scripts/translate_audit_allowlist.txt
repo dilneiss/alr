@@ -18,3 +18,18 @@ examples/kit-jev/catalogo/catalogo.json
 package-lock.json
 # Captured conversation logs are retained as pt-BR test fixtures, not project prose.
 .alr-round59/**
+
+# Kit Jev sales call scripts are Brazilian Portuguese demo inputs used by the app.
+examples/kit-jev/apps/vendas/data/**
+examples/kit-jev/apps/*/data/**
+examples/kit-jev/apps/site/public/dados/**
+examples/kit-jev/apps/site/dev/descricao.txt
+examples/kit-jev/apps/estudio/public/dev/fixtures/**
+examples/kit-jev/apps/hub/public/demos.json
+examples/kit-jev/apps/modelos/numeros.json
+examples/kit-jev/apps/modelos/public/editor-corta/assets/exemplo.json
+# Captured Kit Jev diagram payloads are pt-BR example inputs used by the diagrams.
+examples/kit-jev/shared/ui/diagramas/*.json
+examples/kit-jev/plataforma/shared/ui/diagramas/*.json
+# Intentionally Portuguese Pix dispute input used by the decisions examples.
+examples/decisions/pt_br_pix_fraud_triage.json

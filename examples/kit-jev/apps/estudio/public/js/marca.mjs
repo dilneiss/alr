@@ -56,7 +56,7 @@ export async function carregarFontes(f, extras = []) {
     const pesos = String(face.weight).split(' ').map(Number);
     for (const w of new Set([pesos[0], pesos[pesos.length - 1], 700].filter((x) => x >= pesos[0] && x <= pesos[pesos.length - 1]))) pedidos.push(`${face.style === 'italic' ? 'italic ' : ''}${w} 40px "${face.family}"`);
   }
-  try { await Promise.all(pedidos.map((p) => document.fonts.load(p, 'ÁaçõÉ'))); } catch { /* segue com a fonte de reserva */ }
+  try { await Promise.all(pedidos.map((p) => document.fonts.load(p, 'ÁaçõÉ'))); } catch { /* fall back to the backup font */ }
 }
 export function fontesCarregadas(f, extras = []) {
   if (typeof document === 'undefined' || !document.fonts) return true;
@@ -153,7 +153,7 @@ export function logoSVG(ctx, { variante = 'cor', compacto = false, altura = null
       <g transform="translate(${nw + 12} ${base - fs * 0.78})"><g transform="scale(.42)">${simbolo(ctx.icone, M.forma === 'nenhuma' ? 'circulo' : M.forma, iconeCores)}</g></g>
       <rect x="2" y="${base + fs * 0.2}" width="${Math.min(nw, 120)}" height="3" rx="1.5" fill="${c.pri}"/>
       <text x="${Math.min(nw, 120) + 12}" y="${base + fs * 0.2 + 3}" font-family="${famBody}" font-weight="700" font-size="${tagFs}" letter-spacing="${tagFs * tagTr}" fill="${cor.tag}">${esc(tag)}</text>`;
-  } else if (compacto) { // versão de uma linha (menu do site, rodapé, avatar): símbolo + nome, sem a linha de categoria
+  } else if (compacto) { // one-line version (site menu, footer, avatar): symbol + name, without the category line
     const fs = f.scriptLogo ? 62 : 52, nw = medir(nome, f.logo, f.lw, fs, tracking);
     W = 100 + 18 + nw + 6; H = 100;
     corpo = `${sym(1)}

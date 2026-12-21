@@ -1,14 +1,14 @@
 // "Call the Match": a TV broadcast of an imaginary game. Top-down pitch (SVG) with 22 players running to the ball, a trailing ball,
 // referee and assistant referees; TV scoreboard and clock; GOAL animation with a moving net, banner, confetti, and crowd;
 // animated cards and whistle; play-by-play feed and timeline.
-// O Jev entra por duas portas, com a mesma jogada "lance":
+// Jev enters through two doors, with the same "lance" play:
 //   · At each speech pause (sentence still open), api.ultima(): only the latest response changes the screen.
 //   · At each closed sentence: queue one call at a time without dropping any; that is what closes the event.
 // The score is controlled by code: a goal counts only when Jev answers "yes" to "new goal?" (never two in one sentence or two
 // within 10 s without a new play between them); "goal disallowed?" reverses only the latest goal, for up to 3 sentences (2+ words at a pause).
 
 const W = 1050, H = 680;                 // pitch dimensions in decimetres (105 × 68 m)
-const MX = 175, MY = 70;                 // arquibancada em volta
+const MX = 175, MY = 70;                 // stands around the pitch
 const VBW = W + 2 * MX, VBH = H + 2 * MY;
 const NS = 'http://www.w3.org/2000/svg';
 const VEL = 20;                          // The match clock runs 20× faster (45 min ≈ 2 min 15 s).
@@ -28,7 +28,7 @@ const TERCO = { def: [0, 350], meio: [350, 700], ata: [700, W] };
 const FAIXA = { esq: [0, 227], centro: [227, 453], dir: [453, H] };
 const MIOLO_U = { def: [120, 300], meio: [400, 650], ata: [780, 985] };
 const MIOLO_V = { esq: [70, 190], centro: [258, 422], dir: [490, 610] };
-// lances que entram na linha do tempo, com o lado da marca
+// moves that enter the timeline, with the mark's side
 const MARCA = new Set(['gol', 'amarelo', 'vermelho', 'penalti', 'trave', 'substituicao']);
 const JOGADA_NOVA = new Set(['inicio', 'passe', 'drible', 'cruzamento', 'chute', 'escanteio', 'penalti', 'falta', 'defesa', 'fora', 'trave', 'impedimento']);
 
@@ -88,17 +88,17 @@ export async function montar(api) {
     return n;
   };
 
-  // ---------- estado da partida ----------
+  // ---------- match state ----------
   let par = PARES[0];
   const times = () => ({ casa: par.casa, visitante: par.visitante });
   let estado = 'pre';                      // State values: pre · jogo · intervalo · fim (stable runtime keys).
-  let tempo = 1;                           // 1º ou 2º tempo
+  let tempo = 1;                           // 1st or 2nd half
   let seg = 0;                             // Match clock, in seconds.
   let placar = { casa: 0, visitante: 0 };
   let dir = { casa: 1, visitante: -1 };    // Direction of each team's attack (reversed at half-time).
   let posse = null;                        // casa · visitante · null
   let frases = [];                         // Closed sentences for this match (the queue uses the index).
-  let lances = [];                         // os lances registrados: { id, tipo, time, min, slot, t, anulado, trecho }
+  let lances = [];                         // recorded plays: { id, tipo, time, min, slot, t, anulado, trecho }
   let est = null;                          // Broadcast statistics.
   let partida = 0;                         // Increments on a new match so stale responses are ignored.
   let versaoEnviada = 0, versaoAplicada = 0, versaoDoUltimoLance = 0, emVoo = 0, naFila = 0;
@@ -119,7 +119,7 @@ export async function montar(api) {
   const quadro = el('div', { class: 'nf-quadro' }, [svg]);
   const campo = el('div', { class: 'nf-campo', role: 'img', 'aria-label': 'Top-down football pitch with 22 players, the ball, and the scoreboard' }, [quadro]);
 
-  // placar de TV
+  // TV scoreboard
   const plCasa = el('span', { class: 'g mj-num', text: '0' }), plVis = el('span', { class: 'g mj-num', text: '0' });
   const plSigCasa = el('b', { class: 'sig' }), plSigVis = el('b', { class: 'sig' });
   const plCartCasa = el('span', { class: 'cart' }), plCartVis = el('span', { class: 'cart' });
@@ -145,7 +145,7 @@ export async function montar(api) {
   const estatNo = el('div', { class: 'nf-estat' });
   quadro.append(placarNo, aoVivo, dica, tarja, faixa, cartaoNo, confete, estatNo);
 
-  // linha do tempo 0' → 90'
+  // timeline 0' → 90'
   const ltBarra = el('i', { class: 'enche' });
   const ltMarcas = el('div', { class: 'marcas' });
   const linha = el('div', { class: 'nf-linha', role: 'img', 'aria-label': 'Match timeline' }, [
@@ -155,7 +155,7 @@ export async function montar(api) {
     el('div', { class: 'nf-fita' }, [api.fita.no]),
   ]);
 
-  // lateral: seletor, o que o Jev leu, lance a lance
+  // sidelined: selector, what Jev read, play by play
   const btClassico = el('button', { class: 'nf-bt nf-classico', type: 'button', title: 'Change teams', onclick: () => escolherClassico() });
   const btNovo = el('button', { class: 'nf-bt', type: 'button', title: 'Start a new match from the beginning', onclick: () => novoJogo() }, ['↺ ', el('span', { class: 'tx', text: 'New match' })]);
   const leuLance = el('div', { class: 'nf-leu-lance' }, [el('span', { class: 'ic', text: '🎙️' }), el('b', { text: 'Waiting for commentary' }), el('span', { class: 'pc mj-num' })]);
@@ -186,7 +186,7 @@ export async function montar(api) {
   raiz.append(el('div', { class: 'nf-palco' }, [el('section', { class: 'nf-tv' }, [campo, linha]), lado]), vozBox);
   area.append(raiz);
 
-  // ---------- o desenho do campo ----------
+  // ---------- the pitch drawing ----------
   const defs = s('defs', {}, [
     s('pattern', { id: 'nf-rede', width: 7, height: 7, patternUnits: 'userSpaceOnUse' }, [s('path', { d: 'M0 0L7 7M7 0L0 7', class: 'fio' })]),
     s('radialGradient', { id: 'nf-luz', cx: '50%', cy: '42%', r: '72%' }, [s('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '.13' }), s('stop', { offset: '.6', 'stop-color': '#fff', 'stop-opacity': '0' }), s('stop', { offset: '1', 'stop-color': '#000', 'stop-opacity': '.32' })]),
@@ -227,7 +227,7 @@ export async function montar(api) {
   }
   svg.append(gArq);
 
-  // placas de publicidade (LED) nas laterais
+  // LED advertising boards on the sides
   const ledTxt = [];
   const gLed = s('g', { class: 'nf-led' });
   for (const y of [-38, H + 22]) {
@@ -263,7 +263,7 @@ export async function montar(api) {
   for (const z of Object.keys(ZONA)) { calor[z] = s('rect', { rx: 18, class: 'zona' }); gCalor.append(calor[z]); }
   svg.append(gCalor);
 
-  // linha de impedimento e spray do juiz
+  // offside line and referee spray
   const impedLinha = s('line', { class: 'nf-imped', x1: 0, y1: -6, x2: 0, y2: H + 6 });
   const spray = s('path', { class: 'nf-spray', d: '' });
   svg.append(impedLinha, spray);
@@ -280,14 +280,14 @@ export async function montar(api) {
     ]);
     redes[ladoG] = g; svg.append(g);
   }
-  // bandeirinhas de escanteio
+  // corner flags
   const cantos = {};
   for (const [k, x, y] of [['ne', W, 0], ['se', W, H], ['no', 0, 0], ['so', 0, H]]) {
     cantos[k] = s('g', { class: 'nf-canto', transform: `translate(${x} ${y})` }, [s('line', { x1: 0, y1: 0, x2: 0, y2: -22, class: 'mastro' }), s('path', { d: 'M0 -22 L15 -17 L0 -12 Z', class: 'pano' })]);
     svg.append(cantos[k]);
   }
 
-  // jogadores, juiz, bandeirinhas e a bola
+  // players, referee, assistant referees and the ball
   const gJog = s('g', { class: 'nf-jogadores' });
   const elenco = { casa: [], visitante: [] };
   for (const ladoT of LADOS) {
@@ -413,7 +413,7 @@ export async function montar(api) {
       const c = posse && maisPerto(posse, bola);
       if (c) { c.tx = bola.x - 16 * dir[posse]; c.ty = bola.y + (bola.y < H / 2 ? 14 : -14); }
     }
-    // goleiro que vai na bola (defesa)
+    // goalkeeper going for the ball (save)
     if (bola.mergulho && performance.now() < bola.mergulho.ate) { const g = bola.mergulho.g; g.tx = bola.mergulho.x; g.ty = bola.mergulho.y; }
   }
 
@@ -455,7 +455,7 @@ export async function montar(api) {
       if (dd > 0.5) { const st = Math.min(dd, v * dt); p.x += (dx / dd) * st; p.y += (dy / dd) * st; }
     }
     moverArbitragem(dt);
-    // bola
+    // ball
     if (bola.modo === 'voo') {
       const t = clamp((agora - bola.t0) / bola.dur, 0, 1), e = bola.alto ? easeInOut(t) : easeOut(t);
       const nx = lerp(bola.de.x, bola.para.x, e), ny = lerp(bola.de.y, bola.para.y, e);
@@ -686,7 +686,7 @@ export async function montar(api) {
     setTimeout(() => juiz.g.classList.remove('apita'), 900);
   }
 
-  // ---------- lance a lance e linha do tempo ----------
+  // ---------- play-by-play and timeline ----------
   function textoDoLance(l) {
     const T = times(), t = l.time ? T[l.time] : null;
     const team = t ? t.nome : '';
@@ -739,7 +739,7 @@ export async function montar(api) {
     ltMarcas.append(m);
   }
 
-  // ---------- registrar e animar os lances ----------
+  // ---------- record and animate moves ----------
   function registrar(tipo, t, p, ctx, extra) {
     const l = { id: ++idLance, tipo, time: t, min: minuto(), slot: ctx.slot, t: performance.now(), anulado: false, trecho: ctx.trecho, p, extra };
     lances.push(l);
@@ -812,7 +812,7 @@ export async function montar(api) {
     ultimaAnulacao = { slot: ctx.slot, t: performance.now() };
     esconderFaixa(); clearTimeout(timerFesta); clearTimeout(timerDepois);
     confete.innerHTML = '';
-    setTimeout(() => mostrarFaixa('anulado', 'GOL ANULADO', porque, g.time, 3400), 120);
+    setTimeout(() => mostrarFaixa('anulado', 'GOAL DISALLOWED', porque, g.time, 3400), 120);
     apitar(); som.erro(); setTimeout(() => som.torcida(0.35), 350);
     festaDaTorcida(outro(g.time), 2400);
 // Raise the flag on the offside line (where the attacker was) and award the ball to the defense.
@@ -832,7 +832,7 @@ export async function montar(api) {
     const a = [...lances].reverse().find((x) => x.tipo === 'anulado');
     if (!a || a.motivoDito) return;
     const txt = semAcento(ctx.trecho || '');
-    const porque = /\bvar\b/.test(txt) ? 'VAR' : /imped|bandeir/.test(txt) ? 'impedimento' : null;
+    const porque = /\bvar\b/.test(txt) ? 'VAR' : /imped|bandeir/.test(txt) ? 'offside' : null;
     if (!porque) return;
     a.motivoDito = true; a.extra = `Goal disallowed: ${porque}`;
     if (a.li) a.li.querySelector('b').textContent = a.extra;
@@ -1035,7 +1035,7 @@ export async function montar(api) {
     estatNo.classList.add('mostra');
   }
 
-  // ---------- conversa com o Jev ----------
+  // ---------- conversation with Jev ----------
   function montarDados(trecho, slot) {
     return {
       par: par.id, placar: [placar.casa, placar.visitante], minuto: minuto(), tempo,
@@ -1073,7 +1073,7 @@ export async function montar(api) {
     if (palavras(f) < 1) return;
     naFila++;
     const minha = partida;
-    fila = fila.then(async () => { try { if (minha === partida) await chamar('frase', f, slot); } catch { /* segue */ } finally { naFila--; } });
+    fila = fila.then(async () => { try { if (minha === partida) await chamar('frase', f, slot); } catch { /* continue */ } finally { naFila--; } });
   }
 
 // Decide what the response changes; the score changes only here.
@@ -1107,7 +1107,7 @@ export async function montar(api) {
       const jogadaNova = ug && lances.some((x) => x.t > ug.t && JOGADA_NOVA.has(x.tipo));
       if (!(ug && (ug.slot === ctx.slot || (agora - ug.t < 10000 && !jogadaNova)))) lance = gol(t, pg, ctx);
     } else if (evId && !['nada_novo', 'gol', 'anulado'].includes(evId)) {
-      // 3) os outros lances, com o limiar e sem repetir na mesma frase
+      // 3) the other moves, with the threshold and without repeating in the same sentence
       const L = LANCE[evId];
       let lim = LIM.lance;
       if (ctx.origem === 'pausa' && L.peso >= 2) lim = Math.max(lim, 0.8);
@@ -1133,7 +1133,7 @@ export async function montar(api) {
 // "gol… não, impedimento" in one sentence, with no goal recorded: the score stays the same, but show the event.
       comecarSeAindaNao(ctx);
       const t = timeDoLance('anulado', r, posseAntes);
-      registrar('anulado', t, evP, ctx, 'Lance anulado');
+      registrar('anulado', t, evP, ctx, 'Disallowed play');
       levantarBandeira(clamp(bola.x, 60, W - 60)); apitar();
       mostrarTarja('🚩', 'Disallowed play', t, evP);
     }

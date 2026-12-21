@@ -1,4 +1,4 @@
-// Utilidades das ferramentas (Node): leitura das opções de uma decisão sem depender do navegador.
+// Tool helpers (Node): reads a decision's options without depending on the browser.
 export function listaOpcoesNode(dec, spec) {
   const ctx = typeof spec.contexto === 'function' ? spec.contexto() : (spec.contexto || {});
   let op = typeof dec.opcoes === 'function' ? dec.opcoes(ctx, {}) : dec.opcoes;

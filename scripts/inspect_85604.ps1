@@ -10,9 +10,9 @@ $elements = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
     $condProc
 )
 
-Write-Host "Janelas do PID 85604: $($elements.Count)"
+Write-Host "Windows for PID 85604: $($elements.Count)"
 foreach ($el in $elements) {
-    Write-Host "Janela: '$($el.Current.Name)' | Class: $($el.Current.ClassName) | Rect: $($el.Current.BoundingRectangle)"
+    Write-Host "Window: '$($el.Current.Name)' | Class: $($el.Current.ClassName) | Rect: $($el.Current.BoundingRectangle)"
     
     $all = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
     for ($i = 0; $i -lt [Math]::Min(15, $all.Count); $i++) {

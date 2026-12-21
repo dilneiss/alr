@@ -10,7 +10,7 @@ $condTab = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.ControlType]::TabItem
 )
 $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
-Write-Host "Total de abas encontradas na barra: $($tabs.Count)"
+Write-Host "Total tabs found in the tab bar: $($tabs.Count)"
 
 for ($i = 0; $i -lt $tabs.Count; $i++) {
     $t = $tabs[$i]

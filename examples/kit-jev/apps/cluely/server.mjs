@@ -1,7 +1,7 @@
 // Mini Cluely — a copilot that sees the screen and hears the conversation, in the style of Cluely.
-//   ⚡ Jev decide: a cada fala, 1 chamada com ~18 perguntas (quem falou, momento, precisa de ajuda?, que ajuda, tom, modo,
+//   ⚡ Jev decides: on every utterance, 1 call with ~18 questions (who spoke, moment, needs help?, which help, tone, mode,
 //      urgency, sentiment, notes, coverage); on every screen, 1 call that picks the important OCR lines and the action;
-//      numa pergunta livre, 1 chamada que decide de onde vem a resposta (tela, conversa, contexto ou conhecimento geral).
+//      on a free question, 1 call that decides where the answer comes from (screen, conversation, context or general knowledge).
 //   ✍️ Fast text model writes: Qwen3-4B on the server, streaming, with the prefix warmed in the cache.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ setInterval(() => { const corte = Date.now() - 3 * 3600e3; for (const [k, s] of 
 
 // Jev calls from the same tab go in a queue: measured in production, overlapping calls rise from a 280 ms median
 // to ~950 ms each. The queue keeps every decision fast; a PARTIAL analysis is dropped if another one is already running.
-// Mas a espera na fila tem teto (600 ms): quando o Jev fica lento (medido: 1,5–3,6 s por chamada em alguns minutos de
+// But queue wait has a ceiling (600 ms): when Jev gets slow (measured: 1.5–3.6 s per call in some minutes of
 // 23/09), the next call goes in parallel instead of piling up delay utterance after utterance.
 const ESPERA_MAX_FILA = +(process.env.JEV_QUEUE_WAIT_MS || 600);
 function jevEmFila(S, fn) {
@@ -120,10 +120,10 @@ app.post('/api/stt-token', async ({ body }) => {
   return { ok: true, token: j.token };
 }, { rate: 30 });
 
-// ---------- prompt de sistema pronto no cache do modelo de texto antes da 1ª resposta ----------
+// ---------- system prompt warmed in the text model cache before the first answer ----------
 // A cold server reads ~640 system+context tokens before the 1st word (~5 s; with two answers at the same time, 6–11 s).
 const mensagensBase = (ctx) => [{ role: 'system', content: P.sistema(ctx) }, { role: 'user', content: P.prefixoConversa([]) }];
-app.post('/api/preparar', ({ body }) => {
+app.post('/api/prepare', ({ body }) => {
   const S = sessao(body.sid);
   const ctx = P.normalizarContexto(body.contexto, CONTEXTOS);
   const msgs = mensagensBase(ctx);
@@ -248,7 +248,7 @@ function cluelyPolitica(texto, ctx, a) {
   cNoul(a, 'conhecimento_geral', geral ? 0.85 : 0.08);
 }
 
-app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
+app.post('/api/listen', async ({ body, jev, ip, sse }) => {
   const sid = String(body.sid || '');
   const S = sessao(sid);
   const bruta = limpa(body.fala, LIMITES.fala + 1);
@@ -335,7 +335,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
         onPrevia: (p) => { if (!ch.closed) ch.send('saber-previa', { seq, fonte: p.fonte, frases: p.frases, ms: p.ms }); },
         escreverResumo: (messages) => gerar({ sid, substituivel: false, messages, max_tokens: 130, temperature: 0.2 }).then((m) => m.text),
       });
-    } catch (e) { r = { ok: false, motivo: e.message || 'falha na busca' }; }
+    } catch (e) { r = { ok: false, motivo: e.message || 'search failed' }; }
     stats.saber = (stats.saber || 0) + 1; if (r.ok) stats.saber_ok = (stats.saber_ok || 0) + 1; sujo = true;
     if (!ch.closed) ch.send('saber-fim', { seq, ok: !!r.ok, texto: r.texto || '', fonte: r.fonte || null, motivo: r.motivo || null, ms: Math.round(performance.now() - t0), etapas: r.ms });
   };
@@ -374,7 +374,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
 }, { rate: 150 });
 
 // ---------- ROBUST transcript (2nd layer): the utterance audio → Whisper with the context → revised text ----------
-app.post('/api/transcrever', async ({ body }) => {
+app.post('/api/transcribe', async ({ body }) => {
   const S = sessao(body.sid);
   if ((S.transcricoes = (S.transcricoes || 0) + 1) > LIMITES.transcricoesPorSessao) throw new HttpError(429, 'This tab reached the limit of transcripts. Reload the page.', 'limite_sessao');
   const m = /^data:audio\/wav;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.audio || ''));
@@ -391,8 +391,8 @@ app.post('/api/transcrever', async ({ body }) => {
   return { ok: true, texto: textoFinal(pedacos, {}), bruto: r.texto, ms: r.ms, duracao_s: r.duracao_s };
 }, { rate: 90 });
 
-// ---------- 1 tela → OCR no servidor → Jev escolhe as linhas e a ajuda ----------
-app.post('/api/tela', async ({ body, jev, ip }) => {
+// ---------- 1 screen → OCR on the server → Jev picks the lines and the help ----------
+app.post('/api/screen', async ({ body, jev, ip }) => {
   const S = sessao(body.sid);
   if (S.telas++ >= LIMITES.telasPorSessao) throw new HttpError(429, 'This tab reached the limit of screens read. Reload the page.', 'limite_sessao');
   let buf, exemplo = null;
@@ -435,7 +435,7 @@ app.post('/api/tela', async ({ body, jev, ip }) => {
 const TIPOS = new Set(['responder', 'contornar', 'explicar_termo', 'seguir', 'perguntas', 'resumo', 'email', 'tela', 'livre', 'atalho']);
 const DE_CONVERSA = new Set(['responder', 'contornar', 'explicar_termo', 'seguir', 'perguntas', 'resumo', 'email']);
 
-app.post('/api/escrever', async ({ body, jev, sse }) => {
+app.post('/api/write', async ({ body, jev, sse }) => {
   const sid = String(body.sid || '');
   const S = sessao(sid);
   const tipo = String(body.tipo || '');

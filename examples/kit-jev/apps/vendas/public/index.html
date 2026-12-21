@@ -26,7 +26,7 @@
       </div>
       <div class="fgrp fg-run">
         <button class="key key--go" id="sim" type="button">Simulate call</button>
-        <div class="segctl" id="speed" role="radiogroup" aria-label="Velocidade">
+        <div class="segctl" id="speed" role="radiogroup" aria-label="Speed">
           <button type="button" role="radio" data-v="1" aria-checked="true">1×</button>
           <button type="button" role="radio" data-v="2" aria-checked="false">2×</button>
         </div>
@@ -35,16 +35,16 @@
       <div class="fgrp fg-mic">
         <button class="key key--mic" id="mic" type="button" aria-pressed="false" title="Live Portuguese transcription through your browser’s speech recognition (in Chrome, processed by Google servers). Only the transcript is sent to Jev.">Microphone</button>
         <div class="segctl" id="who" role="radiogroup" aria-label="Current speaker">
-          <button type="button" role="radio" data-v="cliente" aria-checked="true">Customer</button>
-          <button type="button" role="radio" data-v="vendedor" aria-checked="false">Salesperson</button>
+          <button type="button" role="radio" data-v="customer" aria-checked="true">Customer</button>
+          <button type="button" role="radio" data-v="salesperson" aria-checked="false">Salesperson</button>
         </div>
       </div>
     </section>
     <div class="fkeys" role="group" aria-label="Copilot prompts by type">
-      <span class="fk" data-tipo="objecao" title="F1 · Address: the customer raised an objection"><kbd>F1</kbd><span class="fk-n">Address</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="sinal" title="F2 · Close: the customer showed buying intent"><kbd>F2</kbd><span class="fk-n">Close</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="risco" title="F3 · Recover: real risk of losing the sale"><kbd>F3</kbd><span class="fk-n">Recover</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="sugestao" title="F4 · Guide: no objection, suggest the next conversational step"><kbd>F4</kbd><span class="fk-n">Guide</span><b class="fk-c">0</b></span>
+      <span class="fk" data-type="objection" title="F1 · Address: the customer raised an objection"><kbd>F1</kbd><span class="fk-n">Address</span><b class="fk-c">0</b></span>
+      <span class="fk" data-type="signal" title="F2 · Close: the customer showed buying intent"><kbd>F2</kbd><span class="fk-n">Close</span><b class="fk-c">0</b></span>
+      <span class="fk" data-type="risk" title="F3 · Recover: real risk of losing the sale"><kbd>F3</kbd><span class="fk-n">Recover</span><b class="fk-c">0</b></span>
+      <span class="fk" data-type="suggestion" title="F4 · Guide: no objection, suggest the next conversational step"><kbd>F4</kbd><span class="fk-n">Guide</span><b class="fk-c">0</b></span>
       <span class="grow"></span>
       <span class="rnote" id="rnote">waiting for the customer’s first turn</span>
     </div>
@@ -60,8 +60,8 @@
       </div>
       <div class="transcript" id="transcript" role="log" aria-label="Call transcript"><div class="t-empty t-loading">Connecting to the copilot…</div></div>
       <form class="typer" id="typer" autocomplete="off">
-        <label class="prompt" id="prompt" for="fala">Customer</label>
-        <input class="jev-input" id="fala" maxlength="600" placeholder="“That’s too expensive for me right now”" aria-label="Line to analyze">
+        <label class="prompt" id="prompt" for="line">Customer</label>
+        <input class="jev-input" id="line" maxlength="600" placeholder="“That’s too expensive for me right now”" aria-label="Line to analyze">
         <button class="key key--go" id="send" type="submit">Analyze</button>
       </form>
     </section>
@@ -91,8 +91,8 @@
         <div class="book">
           <div class="bk-row bk-obj"><span class="bk-l">Objection</span><span class="ob-now" id="ob-now">—</span></div>
           <div class="depth">
-            <div class="dp dp-buy"><span class="bk-l">Sinal de compra</span><b class="mono dp-v" id="v-sinal">—</b><span class="trk"><i id="b-sinal"></i></span></div>
-            <div class="dp dp-sell"><span class="bk-l">Risk of losing the sale</span><b class="mono dp-v" id="v-risco">—</b><span class="trk"><i id="b-risco"></i></span></div>
+            <div class="dp dp-buy"><span class="bk-l">Buying signal</span><b class="mono dp-v" id="v-signal">—</b><span class="trk"><i id="b-signal"></i></span></div>
+            <div class="dp dp-sell"><span class="bk-l">Risk of losing the sale</span><b class="mono dp-v" id="v-risk">—</b><span class="trk"><i id="b-risk"></i></span></div>
           </div>
           <div class="bk-row bk-sent"><span class="bk-l">Sentiment</span><span class="sent" id="sent"></span><b class="mono" id="v-sent">—</b></div>
           <div class="bk-rank">

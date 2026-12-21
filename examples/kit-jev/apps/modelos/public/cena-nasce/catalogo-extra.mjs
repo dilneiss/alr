@@ -1,6 +1,6 @@
-// Catálogo extra do "Fale e a Cena Nasce": 606 coisas do mundo real (em três lotes, o último
-// só de objetos: comida, armas, ferramentas, música, brinquedos e casa) e 407 do Minecraft. As listas ficam em arquivos próprios para o
-// app.config.mjs continuar legível; aqui só transformamos as linhas em objetos do catálogo.
+// Extra catalog for "Speak and the Scene Is Born": 606 real-world things (in three batches, the last
+// only objects: food, weapons, tools, music, toys, and house) and 407 Minecraft things. The lists live in their own files so
+// app.config.mjs stays readable; here we only turn rows into catalog objects.
 import { MUNDO_REAL } from './catalogo-real.mjs';
 import { MUNDO_REAL_2 } from './catalogo-real-2.mjs';
 import { MUNDO_REAL_3 } from './catalogo-objetos.mjs';
@@ -10,11 +10,11 @@ import { PERSONAGENS_100 } from './catalogo-personagens-100.mjs';
 import { ANIMAIS_100 } from './catalogo-animais-100.mjs';
 import { CASAS_100 } from './catalogo-casas-100.mjs';
 
-// emoji → arquivo em assets/emoji/. O downloader (tools/baixar-emoji.mjs) usa esta mesma tabela.
+// emoji → file in assets/emoji/. The downloader (tools/baixar-emoji.mjs) uses this same table.
 export function codigoEmoji(e) {
   return [...e]
     .map((ch) => ch.codePointAt(0))
-    .filter((cp) => cp !== 0xfe0f && cp !== 0xfe0e)   // seletor de variação não entra no nome do arquivo
+    .filter((cp) => cp !== 0xfe0f && cp !== 0xfe0e)   // variation selector does not enter the file name
     .map((cp) => cp.toString(16))
     .join('-');
 }
@@ -41,7 +41,7 @@ export const CATALOGO_EXTRA = [
   ...expandido(CASAS_100, { fundo: true, casa: true }),
 ];
 
-// grupos que a interface usa para filtrar/contar
+// groups the interface uses to filter/count
 export const GRUPOS_EXTRA = {
   real: REAIS.length,
   minecraft: MINECRAFTS.length,

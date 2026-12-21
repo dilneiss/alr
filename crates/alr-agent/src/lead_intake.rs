@@ -1,7 +1,7 @@
 //! Social Security lead intake, conversational triage and qualification engine
 //!
 //! Specialized in Social Security Law (INSS):
-//! - Aposentadorias (Idade, Tempo, Especial, Invalidez)
+//! - Retirement benefits (Age, Contribution time, Special, Disability)
 //! - Continuous Benefit Payment (BPC / LOAS - Law 8.742/93)
 //! - Sickness Benefit (Temporary Incapacity)
 //! - Survivor Pension and Benefit Reviews
@@ -161,10 +161,10 @@ impl LeadProfile {
     }
 }
 
-/// Mensagem individual de conversa no formato WhatsApp
+/// Single conversation message in WhatsApp format
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LeadDialogueMessage {
-    pub sender: String, // "lead" ou "assistant"
+    pub sender: String, // "lead" or "assistant"
     pub text: String,
     pub timestamp: i64,
     pub message_type: String, // "dialogue", "discard", "qualification", "handover", "learned_answer"
@@ -422,7 +422,7 @@ impl PrevidenciarioRuleEngine {
             || lower.contains("pontos")
         {
             Some(PrevidenciarioBenefitType::AposentadoriaTempo)
-        // 8. Aposentadoria por Idade
+        // 8. Retirement by Age
         } else if lower.contains("aposentadoria por idade")
             || lower.contains("aposentar por idade")
             || lower.contains("idade minima")
@@ -1063,7 +1063,7 @@ impl LeadIntakeEngine {
         });
 
         // =========================================================================
-        // CAMADA 1: FILTRO DE LIXO E FORA DO ESCOPO
+        // LAYER 1: JUNK AND OUT-OF-SCOPE FILTER
         // =========================================================================
         if let Some((discard_status, reason)) =
             PrevidenciarioRuleEngine::detect_discard_reason(incoming_message)
@@ -1119,7 +1119,7 @@ impl LeadIntakeEngine {
                 );
         }
 
-        // 5. Negativa do INSS
+        // 5. INSS denial
         if lead.has_inss_denial.is_none() {
             lead.has_inss_denial = PrevidenciarioRuleEngine::extract_inss_denial(
                 incoming_message,
@@ -1202,7 +1202,7 @@ impl LeadIntakeEngine {
             || (status == LeadQualificationStatus::QualifiedMediumPriority
                 && lead.dialogue_history.len() >= 4)
         {
-            // Lead altamente qualificado: aciona transbordo humano imediato!
+            // Highly qualified lead: trigger immediate human handover!
             lead.status = LeadQualificationStatus::HandoverToHuman;
             let handover_report = self.generate_whatsapp_handover(lead, &self.lawyer_whatsapp);
 

@@ -100,27 +100,27 @@ export default {
 
   exemplos: [
     {
-      titulo: 'Apê de 1 quarto',
+      titulo: 'One-bedroom apartment',
       texto: 'Oi, boa tarde! Vou mudar de um apê de 1 quarto na Vila Mariana pra Saúde, aqui em São Paulo mesmo, no mês que vem. O prédio de lá tem 3 andares e não tem elevador 😩 Tenho geladeira, fogão, cama de casal, sofá, máquina de lavar e umas 20 caixas. O guarda-roupa vai ter que desmontar.',
       esperado: { tipo: 'residencial_pequena', porte: [1, 2], escada_sem_elevador: true, itens_frageis: false, desmontagem: true, outra_cidade: false, urgente: false },
     },
     {
-      titulo: 'Frete para amanhã',
+      titulo: 'Small move for tomorrow',
       texto: 'Bom dia! Preciso levar só uma máquina de lavar e um sofá de 3 lugares da casa da minha mãe pra minha, no mesmo bairro, em Guarulhos. Dá pra ser amanhã cedo? As duas casas são térreas.',
       esperado: { tipo: 'frete_avulso', porte: 0, escada_sem_elevador: false, itens_frageis: false, desmontagem: false, outra_cidade: false, urgente: true },
     },
     {
-      titulo: 'Escritório inteiro',
+      titulo: 'Whole office',
       texto: 'Olá, somos um escritório de contabilidade com 14 pessoas e vamos sair de Campinas para Valinhos daqui a dois meses. São 14 estações de trabalho que precisam ser desmontadas, 2 servidores, arquivos de aço e uma TV de 65 polegadas na sala de reunião.',
       esperado: { tipo: 'comercial', porte: 3, escada_sem_elevador: false, itens_frageis: true, desmontagem: true, outra_cidade: true, urgente: false },
     },
     {
-      titulo: 'Casa com piano',
+      titulo: 'House with a piano',
       texto: 'Vamos mudar de uma casa de 4 quartos em Sorocaba para um apartamento em Santos, em janeiro. Temos um piano de armário, dois lustres de cristal e muita louça. Os móveis vão inteiros, sem desmontar, e o prédio novo tem elevador de serviço.',
       esperado: { tipo: 'residencial_grande', porte: 3, escada_sem_elevador: false, itens_frageis: true, desmontagem: false, outra_cidade: true, urgente: false },
     },
     {
-      titulo: 'Não é mudança',
+      titulo: 'Not a moving job',
       texto: 'Boa tarde, vocês estão contratando ajudante? Tenho 3 anos de experiência com mudança e moro em Osasco.',
       esperado: { tipo: 'nenhum', escada_sem_elevador: false, itens_frageis: false, desmontagem: false, outra_cidade: false, urgente: false },
     },
