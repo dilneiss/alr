@@ -383,11 +383,17 @@ const STOPWORDS_EN_PT: &[&str] = &[
 ];
 
 pub fn stem_content_en_pt(tok: &str) -> String {
-    let t = fold_ascii_lower(tok);
-    if t.len() <= 3 {
-        return t;
+    if tok.is_ascii() && !tok.bytes().any(|b| b.is_ascii_uppercase()) {
+        return stem_lower_en_pt(tok);
     }
-    match t.as_str() {
+    stem_lower_en_pt(&fold_ascii_lower(tok))
+}
+
+fn stem_lower_en_pt(t: &str) -> String {
+    if t.len() <= 3 {
+        return t.to_string();
+    }
+    match t {
         "paid" => return "pay".to_string(),
         "sent" => return "send".to_string(),
         "sold" => return "sell".to_string(),
@@ -427,7 +433,18 @@ pub fn stem_content_en_pt(tok: &str) -> String {
     if t.len() >= 5 && t.ends_with('e') && !t.ends_with("ee") {
         return t[..t.len() - 1].to_string();
     }
-    t
+    t.to_string()
+}
+
+fn stemmed_antonyms() -> &'static [(String, String)] {
+    static PAIRS: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    PAIRS.get_or_init(|| {
+        ANTONYMS
+            .iter()
+            .chain(V93_EXTRA_ANTONYMS.iter())
+            .map(|(a, b)| (stem_content_en_pt(a), stem_content_en_pt(b)))
+            .collect()
+    })
 }
 
 pub fn content_stems(text: &str) -> Vec<String> {
@@ -1793,7 +1810,11 @@ pub fn extract_named_entities(text: &str) -> Vec<String> {
 fn has_antonym_pair(p_stems: &[String], h_stems: &[String]) -> bool {
     let p_set: HashSet<&str> = p_stems.iter().map(String::as_str).collect();
     let h_set: HashSet<&str> = h_stems.iter().map(String::as_str).collect();
-    for &ps in &p_set {
+    has_antonym_pair_sets(&p_set, &h_set)
+}
+
+fn has_antonym_pair_sets(p_set: &HashSet<&str>, h_set: &HashSet<&str>) -> bool {
+    for &ps in p_set {
         if let Some(root) = ps.strip_suffix("-free") {
             let rs = stem_content_en_pt(root);
             if h_set.contains(rs.as_str()) {
@@ -1801,7 +1822,7 @@ fn has_antonym_pair(p_stems: &[String], h_stems: &[String]) -> bool {
             }
         }
     }
-    for &hs in &h_set {
+    for &hs in h_set {
         if let Some(root) = hs.strip_suffix("-free") {
             let rs = stem_content_en_pt(root);
             if p_set.contains(rs.as_str()) {
@@ -1809,9 +1830,7 @@ fn has_antonym_pair(p_stems: &[String], h_stems: &[String]) -> bool {
             }
         }
     }
-    for (a, b) in ANTONYMS.iter().chain(V93_EXTRA_ANTONYMS.iter()) {
-        let sa = stem_content_en_pt(a);
-        let sb = stem_content_en_pt(b);
+    for (sa, sb) in stemmed_antonyms() {
         if (p_set.contains(sa.as_str()) && h_set.contains(sb.as_str()))
             || (p_set.contains(sb.as_str()) && h_set.contains(sa.as_str()))
         {
@@ -1825,8 +1844,8 @@ fn has_antonym_pair(p_stems: &[String], h_stems: &[String]) -> bool {
 /// `shipping` vs `billing`, `staging` vs `production`) so a negated clause about entity B does
 /// not invert or refute an assertion about entity A.
 fn has_topic_entity_conflict(clause: &str, hypothesis: &str) -> bool {
-    let c_words: HashSet<String> = tokenize_folded_words(clause).into_iter().collect();
-    let h_words: HashSet<String> = tokenize_folded_words(hypothesis).into_iter().collect();
+    let c_words = tokenize_folded_words(clause);
+    let h_words = tokenize_folded_words(hypothesis);
     const SIBLING_SLOTS: &[&[&str]] = &[
         &["card", "cartao", "cartoes", "debit", "credit"],
         &["account", "conta", "contas", "wallet", "carteira"],
@@ -1848,8 +1867,10 @@ fn has_topic_entity_conflict(clause: &str, hypothesis: &str) -> bool {
         (&[6], &[7]),
         (&[8], &[9]),
     ];
-    let has_slot = |ws: &HashSet<String>, group_idx: usize| -> bool {
-        SIBLING_SLOTS[group_idx].iter().any(|w| ws.contains(*w))
+    let has_slot = |ws: &[String], group_idx: usize| -> bool {
+        SIBLING_SLOTS[group_idx]
+            .iter()
+            .any(|slot| ws.iter().any(|word| word.as_str() == *slot))
     };
     for (ga, gb) in slot_groups {
         let h_a = ga.iter().any(|&i| has_slot(&h_words, i));
@@ -1867,6 +1888,10 @@ pub(crate) fn has_scoped_entity_conflict(clause: &str, hypothesis: &str) -> bool
     if has_topic_entity_conflict(clause, hypothesis) {
         return true;
     }
+    has_scoped_entity_conflict_entities(clause, hypothesis)
+}
+
+fn has_scoped_entity_conflict_entities(clause: &str, hypothesis: &str) -> bool {
     let h_ents = extract_named_entities(hypothesis);
     let c_ents = extract_named_entities(clause);
     let h_scoped: Vec<(&str, &str)> = h_ents.iter().filter_map(|e| e.split_once(':')).collect();
@@ -1885,7 +1910,11 @@ pub fn extract_pair_structural_features(
     hypothesis: &str,
 ) -> [f64; NUM_STRUCTURAL_REL_FEATURES] {
     let mut f = [0.0f64; NUM_STRUCTURAL_REL_FEATURES];
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_split = crate::decision_stage_profile::span("struct_split");
     let clauses = split_clauses(premise);
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_split);
     let h_neg = analyze_clause_negation(hypothesis);
     let h_stems = content_stems(hypothesis);
     let h_set: HashSet<&str> = h_stems.iter().map(String::as_str).collect();
@@ -1894,6 +1923,21 @@ pub fn extract_pair_structural_features(
     if active_clauses.is_empty() && !clauses.is_empty() {
         active_clauses.push(&clauses[clauses.len() - 1]);
     }
+    let clause_texts: Vec<std::borrow::Cow<'_, str>> = active_clauses
+        .iter()
+        .map(|clause| clause.inference_text())
+        .collect();
+    let topic_conflicts: Vec<bool> = clause_texts
+        .iter()
+        .map(|text| has_topic_entity_conflict(text.as_ref(), hypothesis))
+        .collect();
+    let scoped_conflicts: Vec<bool> = clause_texts
+        .iter()
+        .enumerate()
+        .map(|(index, text)| {
+            topic_conflicts[index] || has_scoped_entity_conflict_entities(text.as_ref(), hypothesis)
+        })
+        .collect();
 
     let mut best_recall = 0.0f64;
     let mut best_clause_neg_xor = false;
@@ -1902,13 +1946,19 @@ pub fn extract_pair_structural_features(
     let mut any_nonfactual_overlap = false;
     let mut any_corr_overlap = false;
     let mut best_bigram = 0.0f64;
+    let h_bi: Vec<(&str, &str)> = h_stems
+        .windows(2)
+        .map(|w| (w[0].as_str(), w[1].as_str()))
+        .collect();
 
-    for cl in &active_clauses {
-        let resolved = cl.inference_text();
-        if has_topic_entity_conflict(&resolved, hypothesis) {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_loop = crate::decision_stage_profile::span("struct_clause_loop");
+    for (clause_index, cl) in active_clauses.iter().enumerate() {
+        if topic_conflicts[clause_index] {
             continue;
         }
-        let p_stems = content_stems(&resolved);
+        let resolved = clause_texts[clause_index].as_ref();
+        let p_stems = content_stems(resolved);
         let p_set: HashSet<&str> = p_stems.iter().map(String::as_str).collect();
         let hits = h_set.intersection(&p_set).count();
         let recall = if h_set.is_empty() {
@@ -1930,15 +1980,11 @@ pub fn extract_pair_structural_features(
                 any_nonfactual_overlap = true;
             }
         }
-        if has_antonym_pair(&p_stems, &h_stems) {
+        if has_antonym_pair_sets(&p_set, &h_set) {
             any_antonym = true;
         }
         if p_stems.len() >= 2 && h_stems.len() >= 2 {
             let p_bi: HashSet<(&str, &str)> = p_stems
-                .windows(2)
-                .map(|w| (w[0].as_str(), w[1].as_str()))
-                .collect();
-            let h_bi: Vec<(&str, &str)> = h_stems
                 .windows(2)
                 .map(|w| (w[0].as_str(), w[1].as_str()))
                 .collect();
@@ -1950,28 +1996,43 @@ pub fn extract_pair_structural_features(
         }
     }
 
-    let role_swap = active_clauses
-        .iter()
-        .any(|c| detect_role_swap(&c.inference_text(), hypothesis));
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_loop);
+    let role_swap = {
+        #[cfg(feature = "research-decision-stage-profile")]
+        let _stage = crate::decision_stage_profile::span("struct_role_swap");
+        clause_texts
+            .iter()
+            .any(|text| detect_role_swap(text.as_ref(), hypothesis))
+    };
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_quantities = crate::decision_stage_profile::span("struct_quantities");
     let (qty_ent, qty_con) = compare_quantities(
         &active_clauses
             .iter()
-            .filter(|c| !has_scoped_entity_conflict(&c.inference_text(), hypothesis))
-            .map(|c| c.inference_text())
+            .enumerate()
+            .filter(|(index, _)| !scoped_conflicts[*index])
+            .map(|(index, _)| clause_texts[index].as_ref())
             .collect::<Vec<_>>()
             .join(". "),
         hypothesis,
     );
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_quantities);
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_entities = crate::decision_stage_profile::span("struct_entities");
 
-    let p_all_words: HashSet<String> = active_clauses
+    let p_all_words: HashSet<String> = clause_texts
         .iter()
-        .flat_map(|c| tokenize_folded_words(&c.inference_text()))
+        .flat_map(|text| tokenize_folded_words(text.as_ref()))
         .collect();
-    let p_entities: HashSet<String> = active_clauses
+    let p_entities: HashSet<String> = clause_texts
         .iter()
-        .flat_map(|c| extract_named_entities(&c.inference_text()))
+        .flat_map(|text| extract_named_entities(text.as_ref()))
         .collect();
     let h_entities = extract_named_entities(hypothesis);
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_entities);
     let h_scoped: Vec<(&str, &str)> = h_entities
         .iter()
         .filter_map(|e| e.split_once(':'))
@@ -1993,13 +2054,13 @@ pub fn extract_pair_structural_features(
             && h_entities
                 .iter()
                 .all(|e| !p_entities.contains(e) && !p_all_words.contains(e)));
-    let topic_disjoint = !active_clauses.is_empty()
-        && active_clauses
-            .iter()
-            .all(|c| has_topic_entity_conflict(&c.inference_text(), hypothesis));
+    let topic_disjoint =
+        !active_clauses.is_empty() && topic_conflicts.iter().all(|&conflict| conflict);
     let entity_disjoint = named_entity_disjoint || topic_disjoint;
 
     // Temporal conflict: explicit deadline / before-after inversion.
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_temp = crate::decision_stage_profile::span("struct_temporal");
     let p_fold = active_clauses
         .iter()
         .map(|c| c.folded.as_str())
@@ -2019,6 +2080,8 @@ pub fn extract_pair_structural_features(
                 || h_fold.contains("depois ")
                 || h_fold.contains("missed deadline")
                 || h_fold.contains("atras")));
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_temp);
 
     f[0] = if role_swap { 1.0 } else { 0.0 };
     f[1] = if best_clause_neg_xor && best_recall >= 0.34 {
@@ -2169,6 +2232,8 @@ fn evaluate_noul_with_role_scope(
     // A complete bounded symbolic proof is not a neural prediction.
     // Keep its joint source excerpt and apply the existing operating profiles.
     if open_world && !records.is_empty() {
+        #[cfg(feature = "research-decision-stage-profile")]
+        let _stage_symbolic = crate::decision_stage_profile::span("noul_symbolic");
         use crate::noul_evidence::BinaryConstraintResult;
         let independent = records.len() > 1;
         if records
@@ -2531,6 +2596,8 @@ fn evaluate_noul_with_role_scope(
             };
         }
     }
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_prep = crate::decision_stage_profile::span("noul_clause_prep");
     let query_window = if open_world {
         crate::noul_evidence::explicit_state_query_window(proposition)
     } else {
@@ -2646,6 +2713,8 @@ fn evaluate_noul_with_role_scope(
         .join(". ");
     let joint_quant = evaluate_quantitative_entailment(&joined_active, &prop_decl);
     let (joint_qty_ent, joint_qty_con) = (joint_quant.entail_flag, joint_quant.contradict_flag);
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_prep);
 
     let is_v96 =
         repr.is_some_and(|m| m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_6);
@@ -2705,6 +2774,8 @@ fn evaluate_noul_with_role_scope(
     let mut max_matching_factual_overlap = 0usize;
     let mut max_nonfactual_overlap = 0usize;
 
+    #[cfg(feature = "research-decision-stage-profile")]
+    let stage_loop = crate::decision_stage_profile::span("noul_clause_loop");
     for (idx, cl) in clauses.iter().enumerate() {
         let resolved = &inference_texts[idx];
         let c_words = tokenize_folded_words(resolved);
@@ -2772,7 +2843,11 @@ fn evaluate_noul_with_role_scope(
             });
             continue;
         }
-        let sf = extract_pair_structural_features(&inner_text, structural_proposition);
+        let sf = {
+            #[cfg(feature = "research-decision-stage-profile")]
+            let _stage_sf = crate::decision_stage_profile::span("noul_structural_features");
+            extract_pair_structural_features(&inner_text, structural_proposition)
+        };
         let inner_stems: HashSet<String> = content_stems(&inner_text).into_iter().collect();
         let mut effective_stems = inner_stems.clone();
         if !open_world && has_pronoun_anaphora && cl.is_factual {
@@ -2928,6 +3003,9 @@ fn evaluate_noul_with_role_scope(
             conflict_kind: ck,
         });
     }
+
+    #[cfg(feature = "research-decision-stage-profile")]
+    drop(stage_loop);
 
     // Pass 2: aggregate support/contradiction cleanly with topic-relevance gating so orthogonal clauses
     // cannot inject fake `CONFLICTING_EVIDENCE`, while attributed/quantity conflicts always trigger.

@@ -5778,7 +5778,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     let tokens = tokens_of(clause);
     let lowered = canonical(clause);
     let quoted = clause.contains('"') || clause.contains('«') || clause.contains('\u{201c}');
-    let source = detect_source(clause);
+    let source = detect_source(&lowered, &tokens);
     let reported_question = has_reported_question(&lowered);
     let conditional = CONDITIONAL_PREFIXES
         .iter()
@@ -5825,8 +5825,8 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     }
 }
 
-fn detect_source(clause: &str) -> Option<String> {
-    let lowered = format!(" {} ", canonical(clause));
+fn detect_source(canonical_clause: &str, tokens: &[String]) -> Option<String> {
+    let lowered = format!(" {} ", canonical_clause);
     // Explicit "according to X" wins over verb order.
     for cue in ["according to ", "segundo ", "de acordo com "] {
         if let Some(rest) = lowered.split(cue).nth(1) {
@@ -5841,7 +5841,6 @@ fn detect_source(clause: &str) -> Option<String> {
             }
         }
     }
-    let tokens = tokens_of(clause);
     let reported_question = has_reported_question(&lowered);
     let verb_position = tokens.iter().position(|token| {
         REPORTING_VERBS.contains(&token.as_str())
